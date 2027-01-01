@@ -10,10 +10,9 @@ Weights are positive (w = t^2) or all equal (--equal). Nodes are inside the doma
 """
 import argparse, itertools, json, math, os, time
 import numpy as np
-from mpmath import mp, mpf
+from flint import arb, fmpq, ctx
 
-mp.dps = 80
-INNER = mpf(1) / 2
+INNER = fmpq(1, 2)
 R_TORUS = 2
 VOL = {"cylinder": 2 * math.pi, "cone": math.pi / 3, "shell": 4 * math.pi / 3 * (1 - 0.5 ** 3), "torus": 8 * math.pi ** 2}
 CODE = {"cylinder": "Y3", "cone": "K3", "shell": "H3", "torus": "Q3"}
@@ -21,24 +20,31 @@ ZMIRROR = {"cylinder": True, "cone": False, "shell": True, "torus": True}
 _MOM = {}
 
 
+def _double_factorial(n):
+    return math.prod(range(n, 0, -2))
+
+
 def moment(dom, j, c):
     """Mean of r^(2j) z^c over the domain (r the distance from the axis)."""
     key = (dom, j, c)
     if key not in _MOM:
         if dom != "cone" and c % 2:
-            v = mpf(0)
+            v = fmpq(0)
         elif dom == "cylinder":
-            v = mpf(1) / (j + 1) / (c + 1)
+            v = fmpq(1, (j + 1) * (c + 1))
         elif dom == "cone":
-            v = mpf(1) / (j + 1) * 3 / (c + 2 * j + 3)
+            v = fmpq(3, (j + 1) * (c + 2 * j + 3))
         elif dom == "shell":
             p = 2 * j + c + 3
-            v = (1 - INNER ** p) / (1 - INNER ** 3) * 3 / p * mp.beta(mpf(c + 1) / 2, j + 1) / 2
+            beta = fmpq(math.factorial(j))
+            for k in range(j + 1):
+                beta /= fmpq(c + 1 + 2 * k, 2)
+            v = (1 - INNER ** p) / (1 - INNER ** 3) * 3 / p * beta / 2
         else:   # torus surface: density (R + cos t), exact as a trigonometric sum
             e = 2 * j + 1
-            tot = mpf(0)
+            tot = fmpq(0)
             for i in range(0, e + 1, 2):
-                tot += mp.binomial(e, i) * mpf(R_TORUS) ** (e - i) * mp.fac2(i - 1) * mp.fac2(c - 1) / mp.fac2(i + c)
+                tot += fmpq(math.comb(e, i) * R_TORUS ** (e - i) * _double_factorial(i - 1) * _double_factorial(c - 1), _double_factorial(i + c))
             v = tot / R_TORUS
         _MOM[key] = v
     return _MOM[key]
@@ -54,22 +60,26 @@ def block(dom, n, m, zeven):
     key = (dom, n, m, zeven)
     if key not in _BASIS:
         ex = [(j, c) for d in range(n - m + 1) for j in range(d // 2 + 1) for c in [d - 2 * j] if not (zeven and c % 2)]
-        half = mpf(1) if m == 0 else mpf(1) / 2
-        G = lambda a, b: half * moment(dom, m + a[0] + b[0], a[1] + b[1])
-        rows, gramrows = [], []
-        for i, e in enumerate(ex):
-            v = [mpf(0)] * len(ex)
-            v[i] = mpf(1)
-            g = [G(e, f) for f in ex]                       # <v, monomial f>
-            for q, h in zip(rows, gramrows):
-                p = mp.fdot(q, g)
-                v = [a - p * b for a, b in zip(v, q)]
-                g = [a - p * b for a, b in zip(g, h)]
-            norm = mp.fdot(v, g)
-            if norm > G(e, e) * mpf("1e-40"):               # otherwise dependent on the domain
-                s = 1 / mp.sqrt(norm)
-                rows.append([a * s for a in v])
-                gramrows.append([a * s for a in g])
+        # Search basis only: use high-precision midpoint arithmetic, not
+        # interval enclosures. Exact moments are retained as rational numbers.
+        # Midpoints prevent dependency overestimation during Gram-Schmidt.
+        with ctx.workprec(300):
+            half = fmpq(1) if m == 0 else fmpq(1, 2)
+            G = lambda a, b: arb(half * moment(dom, m + a[0] + b[0], a[1] + b[1])).mid()
+            rows, gramrows = [], []
+            for i, e in enumerate(ex):
+                v = [arb(0)] * len(ex)
+                v[i] = arb(1)
+                g = [G(e, f) for f in ex]
+                for q, h in zip(rows, gramrows):
+                    p = sum(a * b for a, b in zip(q, g)).mid()
+                    v = [(a - p * b).mid() for a, b in zip(v, q)]
+                    g = [(a - p * b).mid() for a, b in zip(g, h)]
+                norm = sum(a * b for a, b in zip(v, g)).mid()
+                if norm > G(e, e) * arb("1e-40"):
+                    scale = (1 / norm.sqrt()).mid()
+                    rows.append([(a * scale).mid() for a in v])
+                    gramrows.append([(a * scale).mid() for a in g])
         _BASIS[key] = (ex, np.array([[float(a) for a in q] for q in rows]).reshape(len(rows), len(ex)))
     return _BASIS[key]
 
