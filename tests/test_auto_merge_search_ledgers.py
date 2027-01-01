@@ -153,6 +153,19 @@ class TestSearchLedgerMerge(unittest.TestCase):
             parse_ledger('{"version":1,"requests":[]}\n')
         self.assertFalse(amr.is_search_path(LEDGER.replace(".jsonl", ".json")))
 
+    def test_result_seconds_is_optional_terminal_finite_nonnegative(self):
+        old = searched(request())
+        self.assertEqual(parse_ledger(dump_ledger([old])), [old])
+        for duration in (0, 0.001, 360, 361.25):
+            new = dict(old, result_seconds=duration)
+            self.assertEqual(parse_ledger(dump_ledger([new])), [new])
+            self.assertEqual(self.problems(None, ledger(new)), [])
+        for duration in (-1, -0.5, True, None, "1.5", float("nan"), float("inf"), float("-inf")):
+            with self.subTest(duration=duration), self.assertRaises(ValueError):
+                validate_ledger([dict(old, result_seconds=duration)])
+        with self.assertRaises(ValueError):
+            validate_ledger([dict(request(), result_seconds=1)])
+
     def test_symmetric_embedded_uses_pair_cost(self):
         old = proposed_rule(12, 0)
         new = proposed_rule(11, 3)

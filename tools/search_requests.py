@@ -12,6 +12,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+from time import monotonic
 
 from rule_paths import ATLAS_FOLDERS, domain_directory, path_identity
 from search_request_schema import RULE_FILENAME, validate_ledger, parse_ledger, dump_ledger
@@ -135,7 +136,9 @@ def run_requests(root, base, output, runner=search, run_id=None):
                 print(f"{family}/{domain}: degree {row['degree']}, max {row['max_points']}, {row['seconds']} s, seed {row['seed']}", flush=True)
                 with tempfile.TemporaryDirectory(prefix="atlas-request-") as temp:
                     directory = Path(temp)
+                    started = monotonic()
                     runner(folder, row, directory)
+                    elapsed = round(monotonic() - started, 3)
                     candidates = list(new_rules(directory, folder, family, domain, row))
                     # No more than one candidate per request from the current
                     # wrapper; list format also allows future multi-rule fits.
@@ -151,6 +154,7 @@ def run_requests(root, base, output, runner=search, run_id=None):
                 row["result"] = result
                 if run_id is not None:
                     row["run_id"] = run_id
+                row["result_seconds"] = elapsed
                 validate_ledger(rows)
                 dest = output / "files" / name
                 dest.parent.mkdir(parents=True, exist_ok=True)
@@ -160,7 +164,7 @@ def run_requests(root, base, output, runner=search, run_id=None):
                 paths.update(relative for relative, _ in written)
                 paths.add(name)
                 manifest()
-                print(f"Completed: {result}", flush=True)
+                print(f"Completed in {elapsed:.3f} s: {result}", flush=True)
             except (OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError) as error:
                 row.clear()
                 row.update(original)

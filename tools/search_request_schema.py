@@ -1,9 +1,11 @@
 """Standard-library validation for persistent Atlas search request ledgers."""
 import json
+import math
 import re
 
 REQUEST_FIELDS = {"degree", "max_points", "seconds", "seed", "status"}
 RESULT_FIELDS = REQUEST_FIELDS | {"result"}
+OPTIONAL_RESULT_FIELDS = {"run_id", "result_seconds"}
 RULE_FILENAME = re.compile(r"CA-[A-Z0-9]+-[0-9]+-[0-9]+-[A-Z]+-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*\.json")
 
 
@@ -24,8 +26,8 @@ def validate_ledger(rows):
         if status not in ("requested", "searched"):
             raise ValueError("search request status must be requested or searched")
         expected = REQUEST_FIELDS if status == "requested" else RESULT_FIELDS
-        allowed = (expected, expected | {"run_id"}) if status == "searched" else (expected,)
-        if set(row) not in allowed:
+        allowed = expected | OPTIONAL_RESULT_FIELDS if status == "searched" else expected
+        if not expected <= set(row) <= allowed:
             raise ValueError("incorrect fields in " + status + " search request")
         for field in ("degree", "max_points", "seconds", "seed"):
             value = row[field]
@@ -38,6 +40,11 @@ def validate_ledger(rows):
         if status == "searched":
             if "run_id" in row and (type(row["run_id"]) is not int or row["run_id"] <= 0):
                 raise ValueError("invalid CI run_id")
+            if "result_seconds" in row:
+                elapsed = row["result_seconds"]
+                if (type(elapsed) not in (int, float) or elapsed < 0 or
+                        (type(elapsed) is float and not math.isfinite(elapsed))):
+                    raise ValueError("invalid result_seconds")
             results = row["result"]
             if not isinstance(results, list):
                 raise ValueError("search result must be a list of rule filenames")

@@ -59,7 +59,8 @@ class SearchRequests(unittest.TestCase):
             if r["degree"] == 3:
                 self.record(out, 3)
         output = self.root / "artifact"
-        self.assertEqual(requests.run_requests(self.root, self.base, output, runner=fit, run_id=99), 0)
+        with patch.object(requests, "monotonic", side_effect=[10.0, 12.34567, 25.0, 30.0]):
+            self.assertEqual(requests.run_requests(self.root, self.base, output, runner=fit, run_id=99), 0)
         self.assertEqual(calls, [3,5])
         manifest = json.loads((output/"manifest.json").read_text())
         self.assertEqual(len(manifest["files"]), 2)
@@ -67,6 +68,8 @@ class SearchRequests(unittest.TestCase):
         self.assertEqual(final[0]["result"], ["CA-B2-03-3-PI-EQW.json"])
         self.assertEqual(final[1]["result"], [])
         self.assertEqual(final[0]["run_id"], 99)
+        self.assertEqual(final[0]["result_seconds"], 2.346)
+        self.assertEqual(final[1]["result_seconds"], 5.0)
         self.assertEqual(parse_ledger(self.ledger.read_text())[0]["status"], "requested")
         validate_ledger(final)
 
@@ -79,6 +82,8 @@ class SearchRequests(unittest.TestCase):
         final = parse_ledger((output/"files"/self.ledger.relative_to(self.root)).read_text())
         self.assertEqual(final[0]["status"], "searched")
         self.assertEqual(final[1]["status"], "requested")
+        self.assertNotIn("result_seconds", final[1])
+        self.assertGreaterEqual(final[0]["result_seconds"], 0)
         self.assertFalse(any("05-5" in x for x in json.loads((output/"manifest.json").read_text())["files"]))
 
     def test_terminal_row_not_researched(self):
