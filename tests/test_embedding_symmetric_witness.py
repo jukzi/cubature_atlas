@@ -3,11 +3,14 @@ from fractions import Fraction as F
 from pathlib import Path
 import sys
 import unittest
+import json
+import tempfile
 from flint import ctx
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
 from embedding_published_proof import orbit_points
 from embedding_symmetric_witness import certify
+import verify_embedding as emb
 
 
 PYRAMID = [
@@ -56,6 +59,32 @@ class SymmetricEmbeddingWitnessTests(unittest.TestCase):
             result=certify('sphere3',11,*fixture('sphere3'),'PI','PI')
         self.assertEqual(result['mode'],'joint-b4-sphere-krawczyk')
         self.assertLess(result['dist'],1e-10)
+
+    def test_cached_certificate_round_trip_and_domain_binding(self):
+        for domain,degree,expected,other in (
+                ('pyramid',5,'joint-d4-pyramid-krawczyk','joint-b4-sphere-krawczyk'),
+                ('sphere3',11,'joint-b4-sphere-krawczyk','joint-d4-pyramid-krawczyk')):
+            with self.subTest(domain=domain), tempfile.TemporaryDirectory() as d:
+                x,w,ix,wl=fixture(domain)
+                path=Path(d)/'rule.json'
+                rule=dict(id='test',domain=domain,family='symmetric_embedded',degree=degree,
+                          dimension=len(x[0]),points=len(x),quality='PI',origin='found',
+                          nodes=[[*(float(a) for a in v),float(wi)] for v,wi in zip(x,w)],
+                          embedding=dict(degree=degree-2,points=len(ix),status='found',quality='PI',
+                                         weights=[[i,float(wi)] for i,wi in zip(ix,wl)]))
+                path.write_text(json.dumps(rule))
+                result=emb.certify(path,joint=True)
+                self.assertEqual(result.get('mode'),expected,result)
+                rule['embedding']['certificate']=result
+                path.write_text(json.dumps(rule))
+                self.assertTrue(emb.valid_certificate(rule,path))
+                rule['embedding']['certificate']['mode']=other
+                path.write_text(json.dumps(rule))
+                self.assertFalse(emb.valid_certificate(rule,path))
+                rule['embedding']['certificate']['mode']=expected
+                rule['embedding']['weights'][0][1] += .001
+                path.write_text(json.dumps(rule))
+                self.assertFalse(emb.valid_certificate(rule,path))
 
     def test_reject_incomplete_lower_orbit(self):
         X,W,ix,w=fixture('sphere3')

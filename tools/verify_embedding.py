@@ -299,6 +299,10 @@ def valid_certificate(rule, path=None):
             return checked_upper(rule, proof) and p.get('proof_sha') == upper_proof_digest(proof)
         if p['mode']=='joint-signed-permutation-krawczyk':
             return rule['domain'] in {'square','cube','tesseract','shell','hyperball','plane_gauss','space_gauss','hyperspace_gauss'} and not e.get('extra_nodes') and not p.get('proof_sha')
+        if p['mode']=='joint-d4-pyramid-krawczyk':
+            return rule['domain']=='pyramid' and not e.get('extra_nodes') and not p.get('proof_sha')
+        if p['mode']=='joint-b4-sphere-krawczyk':
+            return rule['domain']=='sphere3' and not e.get('extra_nodes') and not p.get('proof_sha')
         if p['mode']=='joint-partial-signed-permutation-krawczyk':
             return rule['domain'] in {'ball','shell'} and bool(e.get('extra_nodes')) and not p.get('proof_sha')
         if p['mode']=='joint-gaussian-algebraic-witness':
