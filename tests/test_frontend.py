@@ -2078,6 +2078,96 @@ if (triOrb.onMirror.filter(Boolean).length!==1) throw new Error("triangle degree
         # 4. Triangle octant view reserves bottom padding for edge ticks and caption.
         self.assertIn("var padBot=O&&dim===2?", html)
 
+    @unittest.skipUnless(shutil.which("node"), "node not installed")
+    def test_graphics_layout_and_mobile_regressions(self):
+        with open(os.path.join(ROOT, "site_template", "index.html"), encoding="utf8") as fh:
+            html = fh.read()
+        self.assertIn(".qg-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}", html)
+        self.assertIn("#statistik .workspace-columns{grid-template-columns:minmax(0,1.38fr) minmax(380px,1fr)}", html)
+        self.assertIn(".tablewrap thead th{position:sticky;top:-1px;", html)
+        self.assertIn(".rule-controls>.slider{order:1;", html)
+        self.assertIn(".rule-inspector>.viewer{order:4}", html)
+        script = r"""
+const assert=require('assert'),fs=require('fs');
+const html=fs.readFileSync('site_template/index.html','utf8');
+const read=(a,b)=>{const i=html.indexOf(a);assert.ok(i>=0,a);const j=html.indexOf(b,i);assert.ok(j>i,b);return html.slice(i,j);};
+const en=JSON.parse(fs.readFileSync('i18n/en.json','utf8'));
+eval(read('function gl(m)', '/* ---------- Gebiete'));
+eval(read('function syUnit(', '\nfunction '));
+eval(read('function syRGBA(', '\nfunction '));
+eval(read('function syDepthPath(', 'function syRoundBase('));
+eval(read('var SQ2=Math.SQRT2', 'function knnGrid('));
+eval(read('var HPI=Math.PI/2;', '/* Octant view of the triangle'));
+eval(read('function figureTaylorDegree(', 'function draw(){'));
+eval(read('var angleBoundaryCache=', 'function rotate4('));
+eval(read('function drawRuleCanvas(', 'var last=0'));
+const rotYP=(y,p)=>{const cy=Math.cos(y),sy=Math.sin(y),cp=Math.cos(p),sp=Math.sin(p);return [[cy,0,-sy],[-sp*sy,cp,-sp*cy],[cp*sy,sp,cp*cy]];};
+const dot3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const octOn=()=>false,zoomCtx=()=>1,cssv=()=>'#333',parse=()=>[20,60,90],lerpc=a=>a;
+const lastCol=p=>p[p.length-1],t=k=>en[k]||k,viewRule=()=>curRule,clearHover=()=>{},histAny=()=>false,histSel=()=>true;
+const drawMirrorSides=()=>{},drawSymDomain=()=>{},drawRuleGaussGuides=()=>{},packBall=(ctx,q,r)=>{ctx.beginPath();ctx.arc(q.x,q.y,r,0,6.2832);ctx.fill();};
+const DOM={
+  sphere:{dim:3,box:false,c:[0,0,0],s:1,verts:[[0,0,0]],edges:[],vol:4*Math.PI},
+  cube:{dim:3,box:true,c:[0,0,0],s:1,vol:8,
+    verts:[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]],
+    edges:[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]]}
+};
+const window={devicePixelRatio:1},hov={i:-1};
+let st={dom:'sphere',n:5,R:rotYP(.55,.38),R2:rotYP(0,0),size:true,pack:false,edge:true,sym:false,trig:false,persp:false,guides:false,cells:false,dance:false};
+const leb=JSON.parse(fs.readFileSync('rules/literature/2d/sphere/sym/lebedev_laikov_1999/CA-S2-05-14-PI-LEB.json','utf8'));
+let curRule={n:leb.points,deg:leb.degree,pts:leb.nodes};
+const figureRepresentatives=r=>{r._orb={onMirror:r.pts.map(()=>false),mirrorSides:[],symEdges:[],symPlanes:[]};return r.pts.map(()=>1);};
+function makeCanvas(w,h){
+  const texts=[],arcs=[];let tx=0,ty=0,ang=0,stack=[];
+  const cv={clientWidth:w,clientHeight:h,width:w,height:h};
+  const ctx={canvas:cv,font:'11px sans-serif',lineWidth:1,strokeStyle:'#333',fillStyle:'#333',globalAlpha:1,
+    save(){stack.push([tx,ty,ang,this.font,this.globalAlpha]);},
+    restore(){[tx,ty,ang,this.font,this.globalAlpha]=stack.pop();},
+    translate(x,y){tx+=x;ty+=y;},rotate(a){ang+=a;},
+    beginPath(){},closePath(){},moveTo(){},lineTo(){},rect(){},stroke(){},fill(){},setLineDash(){},
+    arc(x,y,r){arcs.push({x,y,r});},
+    measureText(s){return {width:String(s).length*6.6};},
+    fillText(s,x,y,mw){texts.push({s:String(s),x:tx+x,y:ty+y,ang,mw,w:String(s).length*6.6});}
+  };
+  cv.ctx=ctx;cv.texts=texts;cv.arcs=arcs;
+  return cv;
+}
+// 1. Sphere N=14 literal-weight markers fit completely inside canvas bounds in both A1 and QSC A2.
+for(const trig of [false,true]){
+  st.dom='sphere';st.trig=trig;
+  for(const sz of [280,420]){
+    const cv=makeCanvas(sz,sz);
+    drawRuleCanvas(cv,cv.ctx);
+    assert.strictEqual(cv._pts.length,14);
+    for(const q of cv._pts){
+      assert.ok(q.x-q.r>=0 && q.x+q.r<=sz && q.y-q.r>=0 && q.y+q.r<=sz,
+        `clipped sphere marker (${trig?'QSC':'A1'} ${sz}px): x=${q.x} y=${q.y} r=${q.r}`);
+    }
+  }
+}
+// 2. Cube Angle view wraps drawTrigTag on narrow Comparison canvases and separates shared-corner labels.
+st.dom='cube';st.n=5;st.trig=true;
+curRule={n:1,deg:5,pts:[[0,0,0,8]]};
+for(const [sz,cmp] of [[280,{rule:curRule,bounds:{pts:[],allPts:curRule.pts}}],[420,null]]){
+  const cv=makeCanvas(sz,sz);
+  drawRuleCanvas(cv,cv.ctx,cmp);
+  const tagLines=cv.texts.filter(t=>t.s.includes('sin u')||t.s.includes('−π/2, π/2]'));
+  assert.ok(tagLines.length>=(sz<360?2:1),'expected formula tag lines');
+  for(const l of tagLines)assert.ok(l.w<=sz-16,`formula line overflows ${sz}px canvas: ${l.s} (${l.w})`);
+  const endpoints=cv.texts.filter(t=>t.ang===0&&!t.s.includes('sin u')&&!t.s.includes('−π/2, π/2]'));
+  for(let i=0;i<endpoints.length;i++){
+    const a=endpoints[i];
+    if(!cmp)assert.ok(!(a.y-6<33&&a.x-a.w/2<Math.min(sz*.58,195)),`endpoint overlaps .figtag: ${a.s}`);
+    for(let j=i+1;j<endpoints.length;j++){
+      const b=endpoints[j];
+      const overlap=Math.abs(a.x-b.x)<(a.w+b.w)/2 && Math.abs(a.y-b.y)<11;
+      assert.ok(!overlap,`overlapping cube endpoint labels at ${sz}px: "${a.s}" (${a.x.toFixed(1)},${a.y.toFixed(1)}) vs "${b.s}" (${b.x.toFixed(1)},${b.y.toFixed(1)})`);
+    }
+  }
+}
+"""
+        subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
+
 
 if __name__ == "__main__":
     unittest.main()
