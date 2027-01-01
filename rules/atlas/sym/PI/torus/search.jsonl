@@ -1,2 +1,2 @@
 {"degree":3,"max_points":12,"seconds":240,"seed":40303,"status":"searched","result":["CA-Q3-03-8-PI-MSYM.json"],"run_id":53140453516,"result_seconds":2}
-{"degree":9,"max_points":65,"seconds":660,"seed":40309,"status":"searched","result":[],"run_id":53140453516,"result_seconds":12}
+{"degree":9,"max_points":85,"seconds":660,"seed":44109,"status":"requested"}
