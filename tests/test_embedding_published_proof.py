@@ -96,5 +96,47 @@ class PublishedEmbeddingTest(unittest.TestCase):
             self.assertIsNone(pub.joint_signed_permutation(dom,n,X,W,ix,w,q,qlow))
 
 
+    def test_partial_ball_signed_permutation(self):
+        # Higher degree five, lower degree three. Only the centre is shared.
+        d=3
+        volume=4*math.pi/3
+        zero=(0.,)*d
+        H={zero:volume*44/315}
+        for i,s in product(range(d),(-1,1)):
+            p=[0.]*d
+            p[i]=s*math.sqrt(3/5)
+            H[tuple(p)]=volume*5/63
+        for signs in product((-1,1),repeat=d):
+            H[tuple(s*math.sqrt(3/11) for s in signs)]=volume*121/2520
+        r=.9
+        weight=volume/(10*r*r)
+        L={zero:volume-6*weight}
+        extra=[]
+        for i,s in product(range(d),(-1,1)):
+            p=[0.]*d
+            p[i]=s*r
+            L[tuple(p)]=weight
+            extra.append(p+[weight])
+        rule=self.source_rule(H,L,'embedded','ball',5,'PI','PI')
+        rule['embedding']['extra_nodes']=extra
+        self.write(rule)
+        p=emb.certify(self.path,joint=True)
+        self.assertEqual(p.get('mode'),'joint-partial-signed-permutation-krawczyk',p)
+        self.assertLess(p['dist'],1e-12)
+        rule['embedding']['certificate']=p
+        self.write(rule)
+        self.assertTrue(emb.valid_certificate(rule,self.path))
+        _,raw=emb.read_input(self.path)
+        dom,n,X,W,ix,w,q,qlow=emb.validate_input(raw)
+        # One unpaired lower orbit coordinate cannot use the orbit proof.
+        X[-1]=tuple(v+F(1,1000) if v else v for v in X[-1])
+        with ctx.workprec(128):
+            self.assertIsNone(pub.joint_signed_permutation(dom,n,X,W,ix,w,q,qlow))
+        rule['embedding']['extra_nodes'][0][-1]+=.001
+        self.write(rule)
+        self.assertFalse(emb.valid_certificate(rule,self.path))
+        self.assertFalse(emb.certify(self.path,joint=True)['proved'])
+
+
 if __name__=='__main__':
     unittest.main()

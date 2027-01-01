@@ -299,6 +299,8 @@ def valid_certificate(rule, path=None):
             return checked_upper(rule, proof) and p.get('proof_sha') == upper_proof_digest(proof)
         if p['mode']=='joint-signed-permutation-krawczyk':
             return rule['domain'] in {'square','cube','tesseract'} and not e.get('extra_nodes') and not p.get('proof_sha')
+        if p['mode']=='joint-partial-signed-permutation-krawczyk':
+            return rule['domain']=='ball' and bool(e.get('extra_nodes')) and not p.get('proof_sha')
         if p['mode']=='joint-gaussian-algebraic-witness':
             return (rule.get('family')=='vanzandt_gaussian_2019' and rule['domain']=='hyperspace_gauss'
                     and (int(rule['degree']),int(rule['points']),int(e['points'])) in ((4,16,6),(5,23,11))
@@ -1092,6 +1094,9 @@ def certify(rule_path, upper_proof=None, *, joint=None):
                 p = interval_weights(dom,n,X,ix,w,qlow,proof,upper_count=len(W))
             if p is None:
                 p = exact_interpolatory(dom,n,X,W,ix,w,q,qlow)
+            if p is None and joint and dom=='ball' and len(X)>len(W):
+                from embedding_published_proof import joint_signed_permutation
+                p = joint_signed_permutation(dom,n,X,W,ix,w,q,qlow)
             if p is None and joint:
                 p = joint_central(dom,n,X,W,ix,w,q,qlow)
             if p is None and joint:
