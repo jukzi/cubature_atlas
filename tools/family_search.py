@@ -21,6 +21,7 @@ import numpy as np
 from scipy.spatial import cKDTree
 
 import build_atlas as atlas
+import boundary_check
 import family_checks
 from rule_io import load_rule, write_rule
 from rule_paths import family_directory, family_directories, domain_directory, domain_directories, domain_rule_files, path_identity, INTERVAL_IDS, ATLAS_IDS, ATLAS_FOLDERS
@@ -556,6 +557,23 @@ def admissible_lower_bound(family, dom, n, quality):
         # m*d^3=-1/270, hence d=-2/15 and m=25/16>1, incompatible
         # with positive centroid weight (or no centroid).
         strengthen(6, "positive S3 cubic invariant bound")
+    if dom == "triangle" and family in BOUNDARY and quality == "PI" and n >= 1:
+        m = (n + 1) // 2
+        if boundary_check.facet_degree(dom, n) == 2*m:
+            # Xu (2011), Theorem 2.1, doi:10.1137/100792263:
+            # restricting to bubble-weighted polynomials gives the interior
+            # lower bound for the Jacobi weight xyz. The restriction also
+            # holds when there are no vertices. Each edge must integrate
+            # degree 2m. An edge with j nodes, k endpoints cannot exceed
+            # degree 2j-k-1 (a nonnegative polynomial vanishing at every
+            # node proves this). Full D3 symmetry has either all vertices
+            # or none; counting shared vertices once gives >=3(m+1)
+            # distinct boundary nodes in both cases. This is a necessary
+            # bound, not an empirical expected count or existence claim.
+            interior = m*(m-1)//2
+            if n % 2 == 0:
+                interior += (m-1)//2
+            strengthen(interior + 3*(m+1), "Xu triangle boundary node lower bound")
     if dom == "sphere" and family in SYMMETRIC:
         # A nonzero vector has at least six images under the full signed
         # permutation group; the only smaller orbit, the origin, is not

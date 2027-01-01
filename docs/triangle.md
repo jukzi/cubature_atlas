@@ -110,6 +110,11 @@ The same residual from independent runs (14/40, 16/51, 18/64) suggests that no s
 - With spare unknowns, `code/pull_triangle_inward.py --steps 8` made 98/1653 and 99/1689 provable; `code/pull_triangle_inside.py` helped at 99/1734.
 - `minimize_l2.py` changes nothing on nearly square C3 systems.
 
+## Proven boundary-node lower bound
+
+For positive fully symmetric boundary-collocated and recursive triangle rules of degree p, set m = floor((p+1)/2). Multiplying by the barycentric bubble xyz gives a degree p−3 cubature with Jacobi weight xyz solely on interior nodes: [Xu (2011), Theorem 2.1](https://doi.org/10.1137/100792263) requires at least m(m−1)/2 interior nodes for odd p, plus floor((m−1)/2) for even p (trivial for p ≤ 2). The same restriction applies with or without corner nodes.
+Each edge must integrate degree 2m; an edge with j nodes including k endpoints has degree at most 2j−k−1, by the nonnegative polynomial of degree 2j−k that vanishes at those nodes. Full D3 symmetry implies either no corners or all three. Hence at least 3(m+1) distinct boundary nodes: without corners there are m+1 per edge, or with corners m+2 per edge minus three double-counted corners. So N ≥ (m+2)(m+3)/2 for odd p, plus floor((m−1)/2) for even p. This necessary condition is used by `admissible_lower_bound`; it is not an existence claim or an empirical filter estimate. Xu's degree-five and degree-seven examples have Lobatto edge precision below the Atlas requirement and do not qualify as boundary-collocated.
+
 ## Literature
 
 - Xiao–Gimbutas (2010): 110@24 and 118@25 have no node data (the paper lists reflection-symmetric rules; the authors' repository `zgimbutas/triasymq` has only rotationally symmetric ones with 111 and 117 nodes).

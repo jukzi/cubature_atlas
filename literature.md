@@ -549,6 +549,12 @@ The degree-eight 16-node Gaussian-weighted planar design from §3.2 is included 
 
 > Summary: connects minimal cubature and tight Euclidean designs, reviews planar examples, and analyses their relationship to Gaussian designs.
 
+### Y. Xu: On Gauss–Lobatto integration on the triangle. SIAM J. Numer. Anal. 49(2) (2011), 541–548. <https://doi.org/10.1137/100792263>
+
+Theorem 2.1 gives the interior-node lower bound used in the triangle boundary-collocated search, together with the Atlas facet exactness requirement.
+
+> Establishes lower bounds for the node count of triangle Gauss–Lobatto cubatures and constructs examples using Jacobi-weighted interior rules and edge quadrature.
+
 ### A. S. Popov: Search for the best cubature formulas for the sphere invariant under the tetrahedral rotation group. Cubature formulas, Monte Carlo methods and their applications, Krasnoyarsk (2011), 94–97. <https://matem.anrb.ru/sites/default/files/publications/2011._kubaturnye_formuly_metody_monte-karlo_i_ih_prilozheniya._krasnoyarsk_0.pdf#page=96>
 
 The explicit degree-10 and degree-13 numerical orbit tables on p. 96 are expanded in the family `popov_2011`.
