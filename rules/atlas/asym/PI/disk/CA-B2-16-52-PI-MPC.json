@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Exact copy of rules/takaki_2022/disk/CA-B2-17-55-PI-TFR.json; nodes and weights unchanged. taken from the literature (polar coordinates and weights of the supplement, replicated by the stated symmetry), moment equations re-checked by the build",
  "reproduce": {"script": "code/quality_reduce_asym.py", "seed": [495857591, 4074745007, 3827587746], "command": "python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\disk\\CA-B2-17-55-PI-MPC.json' --degree 16 --seconds 20.0 --seed 495857591 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\disk\\CA-B2-16-54-PI-MPC.json' --degree 16 --seconds 20.0 --seed 4074745007 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PO\\disk\\CA-B2-16-53-PO-MPC.json' --degree 16 --seconds 20.0 --seed 3827587746 --steps 20 --tries 12 --out results"},
@@ -65,5 +65,7 @@
   [0.7705250043832619, -0.5753413447584518, 0.03363142913617857],
   [0.9333967900758161, -0.2663506155600961, 0.027323959672810236],
   [0.5468166505731468, -0.8255693339784813, 0.013070336175512901]
- ]
+ ],
+ "embedding": {"degree":14,"status":"no_reduction","points":52,"reason":"numerically full column rank at degree 9"},
+ "interpolation": {"degree": 8, "condition": 3.0326888768762843}
 }
