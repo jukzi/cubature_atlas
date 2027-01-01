@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "g24",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Theoretical boundary density on D2h horizontal polygon rings; orders [6, 6, 6, 6, 6, 6, 6, 6, 1, 1, 1], midplane [False, False, False, False, True, False, True, False, False, False, False], exact harmonic cancellation, analytic normalized-density Jacobian and orbit elimination.",
  "reproduce": {"script": "code/cylinder_theoretical_rings.py", "seed": 329, "command": "python code/cylinder_theoretical_rings.py --degree 9 --max-points 150 --seconds 55 --seed 329 --out results"},
@@ -103,5 +103,7 @@
   [0.0, 0.0, -0.22616155165374793, 0.1804855739933826],
   [0.0, 0.0, 0.881849053573754, 0.0873684218187191],
   [0.0, 0.0, -0.881849053573754, 0.0873684218187191]
- ]
+ ],
+ "embedding": {"degree":7,"status":"no_reduction","points":90,"reason":"numerically full column rank at degree 7"},
+ "interpolation": {"degree": 5, "condition": 11.927023753728793}
 }
