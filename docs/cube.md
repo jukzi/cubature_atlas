@@ -107,3 +107,5 @@ A BCC lattice in Chebyshev angles, twisted by 3 to 8 degrees about (1,1,1), trim
 - Embedded q8/10 H91/K51 from q12/114 and q10/71 warm rules failed best .03183; no candidate.
 
 - Fixed-density unrestricted even-degree descent (`box_full_density_warm.py`): q4/14→12 from q5/16 (seed1604; N11 best6.59e-3); q10/98→96 from q11/108 (seed1610; N95 best1.83e-4, N94 2.80e-4). Stock moment residuals ≤2.22e-16, density deviations≤6.45e-16; minsep .817/.217. q6 from q7/34 N27 failed best .00131; q12 from q13/168 N151 .0001779 and N152 .00009128, q14 from q15/248 N226 4.4458e-5; no gains. CI proof pending (#3975).
+
+- EQW9 103→99 seed2529 best .00640458; no valid fit.

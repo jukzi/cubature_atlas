@@ -245,6 +245,12 @@ def prove_design(n, Xq, Wq):
         result = prove_stoyanova(n, Xq, Wq)
         if result is not None:
             return result
+    # Recognize regular Hopf-fiber products before dense S3 proofs.
+    # The original S2 interval proof and an all-node enclosure are required.
+    from sphere3_hopf_proof import prove_hopf
+    hopf = prove_hopf(n, Xq, Wq)
+    if hopf is not None:
+        return hopf
     # For fully matched signed-permutation starts the invariant fixed-node
     # problem may be square even when the unrestricted dense system is huge.
     if n >= 12:

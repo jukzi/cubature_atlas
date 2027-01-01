@@ -17,3 +17,5 @@
 - Embedded q2/4 K10→9 at fixed H12 from existing PI metadata (H11 best .05164); q5/7 K18/H42 from H43, joint lower residual1.34e-16 distance1.53e-12, H41 failed joint proof and K17 at H42 stalled2.25e-8. q3/5 smaller K13 at H16 best3.54e-9, no certificate; q6/8 H55 K27 best .03607, q7/9 H70 K35 best .02321. Existing warm seed and certificate pruning scripts.
 
 - Even q10/102, q12/146, q14/198, q16/258 and q18/326 EQW (and constant-density TW) from proven next odd 112/160/212/274/344 by Fourier parity release and balanced thinning, seed2026123110. Further point-count q10/101 norm7.845e-5, q12/145 3.887e-5, q14/197 9.980e-5, q16/257 7.937e-5, q18/325 3.032e-5 failed. Stock residual ≤1.36e-14, minsep≥.26667. Existing `torus_equal_release.py`.
+
+- Kuijlaars (1995), Theorem 8, proves Θ(n²) order of the minimum equal-weight node count on the Euclidean torus surface for fixed radius ratio; general lower bound n²/8 (weaker than half-degree quotient rank) and constructive upper order. DOI 10.1090/S0025-5718-1995-1250771-6. No explicit finite node tuple.

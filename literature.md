@@ -279,6 +279,12 @@ Orthonormal Proriol–Koornwinder–Dubiner basis, used for the independent chec
 
 Summary in our own words, the publisher's abstract is not reproduced: the paper obtains multidimensional spectral methods as warped products of one-dimensional ones, which generalises tensor products. Applications are spectral approximation on a disk and on a triangle, with the disk method used for Navier-Stokes simulation in a periodic pipe and the triangle method in a spectral element scheme; the approximation degree of the triangle method is computed in a new way.
 
+### A. B. J. Kuijlaars: Chebyshev-type quadrature and partial sums of the exponential series. Math. Comp. 64 (1995), 251–263. <https://doi.org/10.1090/S0025-5718-1995-1250771-6>
+
+Theorem 8 gives the order Θ(n²) of the smallest equal-weight formula on an embedded torus with the Euclidean surface measure (arbitrary fixed ratio of minor to major radii in (0,1)); useful as a theoretical reference for equal-weight search estimates, not tabulated nodes.
+
+> The construction connects equal-weight quadrature of a modified arcsine density with partial sums of the exponential series and combines one-dimensional quadratures by tensor products on the torus.
+
 ### R. H. Hardin, N. J. A. Sloane: New spherical 4-designs. Discrete Math. 106/107 (1992) 255–264. <https://doi.org/10.1016/0012-365X(92)90552-Q>
 
 Cited by the non-symmetric polyhedral sphere literature family for the published twisted-icosahedron and compound design constructions.
@@ -877,6 +883,12 @@ Antipodal lifts of the projective designs were assessed as weighted and equal-we
 
 > Summary: numerical and explicit examples of real projective designs are found, with continuous families and little symmetry, using manifold optimization and repeated-angle structure.
 
+### G. P. Ismatullaev: Construction of cubature formulas for regions symmetrical with respect to coordinate axes. Uzbek Mathematical Journal 69(3) (2025), 93–99. <https://doi.org/10.29229/uzmj.2025-3-9>
+
+The planar degree-seven construction via reproducing kernels was tried; the literal formula fails normalization for the disk and is undefined for the product square. The other derivative-based formulas are not point-evaluation rules.
+
+> The article studies low-degree formulas on regions reflected in both coordinate axes, using orthogonal polynomials and a modified reproducing kernel method.
+
 ## 3. Not used yet
 
 ### L. Z. Xu (徐利治), Y. S. Zhou (周蕴时): High-dimensional numerical integration (高维数值积分). Science Press (1980; reprinted 2016, ISBN 9787030464064). <https://www.ecsponline.com/goods.php?id=209196>
@@ -897,6 +909,12 @@ Computes spherical-coordinate grid points and quadrature weights for integration
 Analytic invariant constructions for torus quadrature; potential source for future rule import.
 
 > Summary: construction of cubature formulas for surface integrals on a torus using invariant polynomials.
+
+### G. Ismatullaev, S. Bakhromov, R. Mirzakabilov: Construction of cubature formulas with minimal number of nodes. AIP Conf. Proc. 2365 (2021), 020019. <https://doi.org/10.1063/5.0056961>
+
+The positive degree-five seven-node formula (14) uses the Laguerre product density exp(-x-y)x^α y^α on the positive quadrant, outside the Atlas's standard uniform bounded or whole-space Gaussian domains.
+
+> The authors use orthogonal-polynomial kernels to construct minimal-node weighted planar cubature rules.
 
 ### A. S. Popov: Minimal cubature formula of 48th order of accuracy on the sphere. Siberian J. Numer. Math. 29(4) (2026), 453–460. <https://doi.org/10.15372/SJNM20260407>
 
