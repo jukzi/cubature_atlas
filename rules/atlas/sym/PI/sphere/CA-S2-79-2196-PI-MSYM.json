@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "full",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "method": "Warm full rule C:\\projekte\\claude\\cubature_atlas\\rules\\atlas\\sym\\PI\\sphere\\CA-S2-81-2300-PI-MSYM.json; delete-a31; demote-36-c; demote-60-c; delete-c19; delete-bl1; full signed-permutation harmonic projection, positive log masses and constrained orbit parameters, analytical Jacobian and genuine orbit deletion/demotion/fade trials. Warm full rule C:\\projekte\\claude\\cubature_atlas\\rules\\literature\\2d\\lebedev_laikov_1999\\sphere\\CA-S2-83-2354-PI-LEB.json; delete-a10; demote-27-c; delete-bl2; full signed-permutation harmonic projection, positive log masses and constrained orbit parameters, analytical Jacobian and genuine orbit deletion/demotion/fade trials. Nodes and weights from scipy.integrate.lebedev_rule (SciPy 1.18.1) as returned, unchanged; imported by code/import_sphere_literature.py.",
  "reproduce": {"script": "code/sphere_grid_search.py", "seed": 42, "command": "python code/sphere_grid_search.py --degree 81 --family minimal_fully_symmetric --mode full --grid auto --points 2244 --seed 42 --tries 4 --seconds 175.0 --out DIR --from-rule 'C:\\projekte\\claude\\cubature_atlas\\rules\\literature\\2d\\lebedev_laikov_1999\\sphere\\CA-S2-83-2354-PI-LEB.json' && python code/sphere_grid_search.py --degree 79 --family minimal_fully_symmetric --mode full --grid auto --points 2186 --seed 1973133708 --tries 4 --seconds 175.0 --out DIR --from-rule 'C:\\projekte\\claude\\cubature_atlas\\rules\\atlas\\sym\\PI\\sphere\\CA-S2-81-2300-PI-MSYM.json'"},
@@ -2209,5 +2209,6 @@
   [0.0, 0.6652066739364126, -0.7466592803618362, 0.005597521736744183],
   [0.0, -0.6652066739364126, 0.7466592803618362, 0.005597521736744183],
   [0.0, -0.6652066739364126, -0.7466592803618362, 0.005597521736744183]
- ]
+ ],
+ "embedding": {"degree":77,"status":"unavailable","reason":"degree 46: requested work limit exceeded"}
 }
