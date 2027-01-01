@@ -10,7 +10,7 @@
  "origin": "found",
  "method": "Weights w_i = 8 rho_i / sum_j rho_j, rho = sqrt((1-x^2)(1-y^2)(1-z^2)) (not unknowns), full octahedral symmetry, only the orbit angles solved with Levenberg-Marquardt in the invariant moments (code/theoretical_weights_oh.py)",
  "reproduce": {"script": "rules/atlas/sym/theoretical_weights/cube/search.py", "seed": 38117, "command": "python code/theoretical_weights_oh.py 17 0.943758573388203 0.02 /tmp/atlas-domain-search-_5gzahf4/1/out && python rules/atlas/sym/theoretical_weights/cube/search.py --degree 17 --max-points 688 --seconds 600 --seed 38117 --tries 4 --out results"},
- "status": "proposed",
+ "status": "proven",
  "nodes": [
   [0.34011416162644, -0.34011416162644, 0.34011416162644, 0.03371967603722838],
   [0.34011416162644, 0.34011416162644, -0.34011416162644, 0.03371967603722838],
@@ -700,5 +700,7 @@
   [0.15546917839535, -0.15546917839535, 0.15546917839535, 0.03908663563465308],
   [-0.15546917839535, -0.15546917839535, -0.15546917839535, 0.03908663563465308],
   [0.15546917839535, 0.15546917839535, -0.15546917839535, 0.03908663563465308]
- ]
+ ],
+ "embedding": {"degree":15,"status":"unavailable","reason":"degree 15: requested work limit exceeded"},
+ "interpolation": {"degree": 11, "condition": 10.807714876610103}
 }
