@@ -1,0 +1,33 @@
+{
+ "id": "CA-C4-09-165-PI-EMB",
+ "file": "rules/atlas/asym/embedded/tesseract/CA-C4-09-165-PI-EMB.json",
+ "domain": "tesseract",
+ "degree": 9,
+ "points": 165,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "bd476a0bc1fba13a",
+ "stored": {
+  "res_bound": 5.773575e-17,
+  "res_ok": true,
+  "margin_exact": 2.80335363769e-05,
+  "minw_exact": 9.63855421686747e-06,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "orbit-krawczyk",
+  "dist": 2.183011462156188e-11,
+  "pos": true,
+  "neg": false,
+  "equations": 295,
+  "unknowns": 411,
+  "orbits": 83,
+  "dev": 2.183011462156188e-11,
+  "box": 2.16292661528841e-31,
+  "quality_proved": "PI"
+ },
+ "seconds": 1.31,
+ "ok_stored": true,
+ "ok_exist": true
+}
