@@ -23,8 +23,11 @@
   [0.0, 0.0, 0.24166097335306103]
  ],
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT",
  "method": "Two concentric regular hexagons and centre; exact radial moment equations.",
- "reproduce": {"script": "code/gaussian_equal_regular_rings.py", "seed": 0, "command": "python code/gaussian_equal_regular_rings.py --degree 5 --out results"}
+ "reproduce": {"script": "code/gaussian_equal_regular_rings.py", "seed": 0, "command": "python code/gaussian_equal_regular_rings.py --degree 5 --out results"},
+ "embedding": {"degree":3,"status":"found","points":7,"quality":"PI","weights":[[6,0.25174772280221075],[7,0.2517477228022107],[8,0.2517477228022106],[9,0.2517477228022106],[10,0.25174772280221075],[11,0.25174772280221086],[12,1.631106316776529]],
+ "certificate": {"status":"proven","proved":true,"sha":"22c1823ae397f25e051a330e92b124b28c356f8d707add932ff0d04fe5433e64","stored_res_bound":2.0866176215047121e-16,"mode":"joint-central-krawczyk","dist":1.2032933374233532e-14,"equations":13}},
+ "interpolation": {"degree": 3, "condition": 117.26892140411039}
 }
