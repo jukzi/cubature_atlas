@@ -8,7 +8,7 @@
  "quality": "PO",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "method": "Remove node 139 from CA-T4-09-145-PO-MPC and refit free Cartesian moments. Remove node 93 from CA-T4-09-146-PI-MPC and refit free Cartesian moments. Own node elimination and fixed-size basin hopping (random relocation of orbits, kept if the moment residual drops) starting from CA-T4-09-147-PI-MPC (invariance group: trivial); Levenberg-Marquardt with geodesic acceleration on the orthonormal moments, interior parametrisation. Nodes and weights are newly fitted. One-node elimination from CA-T4-09-148-PI-SLT with mass redistribution, interior coordinate parameterization, orthonormal moments and analytic Jacobian using trust-region least squares.",
  "author": "OpenAI Codex (AI-assisted)",
  "nodes": [
@@ -157,5 +157,7 @@
   [0.034172423960542236, 0.014890170153932479, 0.12367556744872248, 0.7878821130792224, 8.925767278692248e-05],
   [0.058063038850041826, 0.03511784676784071, 0.008613887913561507, 0.8673531969788808, 4.2525708114387605e-05]
  ],
- "reproduce": {"script": "code/refit4d_free.py", "command": "git checkout 7ea80f409bf8a822ee1ac8220fdeb26092582ed8 -- rules/atlas/asym/PI/pentatope/CA-T4-09-147-PI-MPC.json && python code/refit4d.py --source rules/literature/4d/pentatope/asym/slobodkins_tausch_2023/CA-T4-09-148-PI-SLT.json --degree 9 --seed 412 --starts 1 --nfev 180 --seconds 200 --out results && python code/hop_4d.py rules/atlas/asym/PI/pentatope/CA-T4-09-147-PI-MPC.json 146 --group trivial --seed 1 --seconds 451.0 && python code/refit4d_free.py rules/atlas/asym/PI/pentatope/CA-T4-09-146-PI-MPC.json 93 --out results && python code/refit4d_free.py rules/atlas/asym/PO/pentatope/CA-T4-09-145-PO-MPC.json 139 --out results", "seed": 1}
+ "reproduce": {"script": "code/refit4d_free.py", "command": "git checkout 7ea80f409bf8a822ee1ac8220fdeb26092582ed8 -- rules/atlas/asym/PI/pentatope/CA-T4-09-147-PI-MPC.json && python code/refit4d.py --source rules/literature/4d/pentatope/asym/slobodkins_tausch_2023/CA-T4-09-148-PI-SLT.json --degree 9 --seed 412 --starts 1 --nfev 180 --seconds 200 --out results && python code/hop_4d.py rules/atlas/asym/PI/pentatope/CA-T4-09-147-PI-MPC.json 146 --group trivial --seed 1 --seconds 451.0 && python code/refit4d_free.py rules/atlas/asym/PI/pentatope/CA-T4-09-146-PI-MPC.json 93 --out results && python code/refit4d_free.py rules/atlas/asym/PO/pentatope/CA-T4-09-145-PO-MPC.json 139 --out results", "seed": 1},
+ "embedding": {"degree":7,"status":"no_reduction","points":144,"reason":"numerically full column rank at degree 6"},
+ "interpolation": {"degree": 5, "condition": 49.77929142351233}
 }
