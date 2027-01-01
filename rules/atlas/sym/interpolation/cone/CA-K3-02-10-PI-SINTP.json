@@ -7,7 +7,7 @@
  "points": 10,
  "quality": "PI",
  "symmetry": "g4",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "D2 parity-character orbit counts; positive normalized cone orthogonal moment fit and invariant linear mass re-solve; independent complete rank measurement.",
@@ -28,5 +28,6 @@
  "_res": 3.180554681463517e-16,
  "_margin": 0.06756869204568461,
  "_minw": 0.06235819285159374,
- "_q": "PI"
+ "_q": "PI",
+ "embedding": {"status":"not_applicable"}
 }
