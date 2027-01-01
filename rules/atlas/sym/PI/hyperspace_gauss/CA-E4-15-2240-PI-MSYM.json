@@ -2254,5 +2254,6 @@
   [1.8551928019789365, 1.8551928019789365, 1.8551928019789365, 0.7928892199669654, 2.732206444035726e-06]
  ],
  "symmetry": "full",
- "embedding": {"degree":13,"status":"unavailable","reason":"degree 13: requested work limit exceeded"}
+ "embedding": {"degree":13,"status":"unavailable","reason":"degree 13: requested work limit exceeded"},
+ "interpolation": {"degree": 7, "condition": 21.165423010203305}
 }
