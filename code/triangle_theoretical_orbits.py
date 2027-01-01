@@ -9,6 +9,7 @@ import numpy as np
 from scipy.optimize import least_squares
 from scipy.special import roots_legendre
 from scipy.spatial.distance import pdist
+from triangle_theoretical_polish import polish
 
 def nodes(p, m, g, c):
     """Representatives: mirror orbits, sorted triples, optional barycentre."""
@@ -85,7 +86,8 @@ def main():
                 err=float(max(abs(res(f.x,m,g,c))))
                 best=min(best,err)
                 if err>1e-10:continue
-                X,W=expand(f.x,m,g,c)
+                polished = polish(args.degree,f.x,m,g,c)
+                X,W=expand(polished,m,g,c)
                 # Recompute density from the precise stored Cartesian coordinates.
                 X=np.asarray(X,dtype=float)
                 rho=np.sqrt((1-X.sum(1))*X.prod(1))
@@ -96,7 +98,7 @@ def main():
                 dev=atlas.theoretical_weight_deviation("triangle",X,W)
                 if sep<1e-5 or margin<=1e-6 or mono>atlas.RES_TOL or dev>atlas.THEO_WEIGHT_TOL:continue
                 rid=f"CA-T2-{args.degree:02}-{n}-PI-STW"
-                d=dict(id=rid,domain="triangle",degree=args.degree,dimension=2,points=n,family="symmetric_theoretical_weights",quality="PI",origin="found",status="proposed",author="Cubature Atlas numerical search",method="Full S3 barycentric orbit configurations, prescribed theoretical weights sqrt(lambda1 lambda2 lambda3), whitened invariant moment fit; increasing node counts.",reproduce=dict(script="code/triangle_theoretical_orbits.py",seed=args.seed,command=f"python code/triangle_theoretical_orbits.py --degree {args.degree} --max-n {args.max_n} --seed {args.seed} --seconds {args.seconds:g} --min-n {args.min_n} --deficit {args.deficit}{' --mixed-first' if args.mixed_first else ''} --out results"),nodes=X.tolist(),weights=W.tolist())
+                d=dict(id=rid,domain="triangle",degree=args.degree,dimension=2,points=n,family="symmetric_theoretical_weights",quality="PI",origin="found",status="proposed",author="Cubature Atlas numerical search",method="Full S3 barycentric orbit configurations, prescribed theoretical weights sqrt(lambda1 lambda2 lambda3), whitened invariant moment fit and high-precision Newton polish with exact invariant targets; increasing node counts.",reproduce=dict(script="code/triangle_theoretical_orbits.py",seed=args.seed,command=f"python code/triangle_theoretical_orbits.py --degree {args.degree} --max-n {args.max_n} --seed {args.seed} --seconds {args.seconds:g} --min-n {args.min_n} --deficit {args.deficit}{' --mixed-first' if args.mixed_first else ''} --out results"),nodes=X.tolist(),weights=W.tolist())
                 write_rule(args.out/(rid+".json"),d)
                 print("PASS",rid,(m,g,c),"orthogonal",err,"mono",mono,"density",dev,"sep",sep,"margin",margin,"trial",tr,flush=True)
                 return
