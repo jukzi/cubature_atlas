@@ -1,0 +1,33 @@
+{
+ "id": "CA-T3-23-1068-PI-STW",
+ "file": "rules/atlas/sym/theoretical_weights/tetra/CA-T3-23-1068-PI-STW.json",
+ "domain": "tetra",
+ "degree": 23,
+ "points": 1068,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "73674cf5d57a0394",
+ "stored": {
+  "res_bound": 1.1540582469167122e-14,
+  "res_ok": true,
+  "margin_exact": 0.000259383026945,
+  "minw_exact": 5.887394531174783e-06,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.4214439989097274e-16,
+  "kratio": 0.6666666672999428,
+  "mode": "sym24",
+  "equations": 217,
+  "unknowns": 286,
+  "dist": 2.69565991004179e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 2.14,
+ "ok_stored": true,
+ "ok_exist": true
+}

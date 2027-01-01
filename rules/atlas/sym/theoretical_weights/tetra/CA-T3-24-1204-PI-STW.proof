@@ -1,0 +1,33 @@
+{
+ "id": "CA-T3-24-1204-PI-STW",
+ "file": "rules/atlas/sym/theoretical_weights/tetra/CA-T3-24-1204-PI-STW.json",
+ "domain": "tetra",
+ "degree": 24,
+ "points": 1204,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "9fbd0ba4a11b7f38",
+ "stored": {
+  "res_bound": 1.1815454543502291e-14,
+  "res_ok": true,
+  "margin_exact": 1.7940767124e-05,
+  "minw_exact": 5.565044599216281e-07,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.38939550056135e-16,
+  "kratio": 0.6666666674697637,
+  "mode": "sym24",
+  "equations": 243,
+  "unknowns": 320,
+  "dist": 2.234487604582078e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 2.84,
+ "ok_stored": true,
+ "ok_exist": true
+}
