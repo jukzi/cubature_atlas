@@ -1,0 +1,32 @@
+{
+ "id": "CA-B3-07-46-PI-STW",
+ "file": "rules/atlas/sym/theoretical_weights/ball/CA-B3-07-46-PI-STW.json",
+ "domain": "ball",
+ "degree": 7,
+ "points": 46,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "1fd47e8bd5b3b25f",
+ "stored": {
+  "res_bound": 1.4367396421834487e-16,
+  "res_ok": true,
+  "margin_exact": 0.002323221869040437,
+  "minw_exact": 0.015237467721058422,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "ball-generic",
+  "dist": 1.5455625995321605e-13,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "orbits": 14,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.05,
+ "ok_stored": true,
+ "ok_exist": true
+}
