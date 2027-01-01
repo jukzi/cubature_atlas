@@ -47,7 +47,7 @@ These are misses of sampled starts, not nonexistence results. Try other ranks, s
 
 ## Boundary-collocated pyramid starts
 
-Use the square base at z=0 with a positive rule of degree n. Each slanted triangle uses degree 2 floor((n+1)/2), as for triangular prism faces. The affine side coordinates are ((t+1-z)/2,z). Face and volume weights are independent. `code/pyramid_sbp.py` starts from edge-midpoint layouts, compact symmetric face rules or a collapsed Lobatto lattice and removes complete C4v orbits only if positive volume and all face moment fits remain feasible.
+Use the square base at z=0 with a positive rule of degree p. Each slanted triangle uses degree 2 floor((p+1)/2), as for triangular prism faces. The affine side coordinates are ((t+1-z)/2,z). Face and volume weights are independent. `code/pyramid_sbp.py` starts from edge-midpoint layouts, compact symmetric face rules or a collapsed Lobatto lattice and removes complete C4v orbits only if positive volume and all face moment fits remain feasible.
 
 Numerical results (interval proof left to CI): degree 1 / 8, 2 / 10, 3 / 27 (reduced from 44 and 33), 5 / 71, 7 / 120 (reduced from 168). The degree-2 nine-point start with only base edge midpoints fails the square degree-2 trace condition; adding its centre repairs it. Degree 9 and 11 initial lattice-only starts failed positivity; compact face reuse and further lattice variants are next.
 

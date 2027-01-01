@@ -14,7 +14,7 @@ A BCC lattice in Chebyshev angles, twisted by 3 to 8 degrees about (1,1,1), trim
 
 - **Degrees 25 to 39**: `--coords plain --steps 300 --win 30 --lam0 0.5 --geo-tau 0.05`, scan `--angle` 3, 4, 5, 6, 7, 8, 10, `--r0` 0.2, 0.25, 0.3, `--pnorm` 0 or 12 (42 starts per N, up to 60 s each): 25/773, 29/1179, 31/1427, 33/1708 (all Z − 1), 35/2021 (Z − 3), 37/2375 (Z), 39/2763 (Z − 2). Nothing below these counts (down to Z − 6 at 25 to 33, Z − 4 at 35 to 39). Degree 27 reached only 961 (stored 958).
 - **Degrees 43 to 53**: `--angle 6 --r0 0.25 --steps 120 --win 20 --pnorm 12 --lam0 0.5 --geo-tau 0.05 --coords plain --pull-margin 0.0012 --pull-steps 35` and only `--nodes` changed: 43/3670, 45/4187, 47/4750, 49/5374, 51/6026, 53/6741; 47, 51 and 53 lie at Z.
-- Centre node: N even for n = 1 (mod 4), N odd for n = 3 (mod 4).
+- Centre node: N even for p = 1 (mod 4), N odd for p = 3 (mod 4).
 - `--merge-tol` merges near-coincident diagonal pairs; `--lift-steps` raises the smallest weight when the proof fails.
 - Low degrees: 17/262, 19/358 in seconds.
 - `cubature_generic.py --symmetry chiral --single-start --weights varpro` gave 43/3677 (310 s).
