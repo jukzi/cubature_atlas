@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "method": "Constant theoretical density on the unit hypersphere; exact equal-weight coordinates and weights. Warm symmetry release, balanced moment-guided single-node deletion and unrestricted fixed-weight Newton refit; Warm symmetry release, balanced moment-guided single-node deletion and unrestricted fixed-weight Newton refit; Warm symmetry release, balanced moment-guided single-node deletion and unrestricted fixed-weight Newton refit; Exact copy of rules/literature/3d/hypersphere/asym/graef_2013/CA-S3-17-624-PI-GR13.json; nodes and weights unchanged. Published SO(3) equal-weight quadrature. Convert each published rounded rotation matrix to its unit quaternion (SciPy Rotation.from_matrix), duplicate antipodes, multiply normalized rotation weights by π². No cubature fit, no weight renormalization; mathematical coordinate conversion only.",
  "reproduce": {"script": "code/round_equal_free_warm.py", "seed": 42, "command": " && python code/round_equal_free_warm.py --source rules/atlas/asym/equal_weights/hypersphere/CA-S3-17-624-PI-EQW.json --degree 16 --counts 623 620 616 610 605 600 596 --seed 42 --seconds 75 --mode balanced --out results && python code/round_equal_free_warm.py --source results/CA-S3-16-605-PI-EQW.json --degree 16 --counts 604 603 602 601 600 --seed 54 --seconds 65 --mode balanced --jitter 0.0 --out results && python code/round_equal_free_warm.py --source results/CA-S3-16-600-PI-EQW.json --degree 16 --counts 599 598 597 596 595 --seed 91 --seconds 45 --mode balanced --jitter 0.0 --out results"},
  "nodes": [
@@ -611,5 +611,7 @@
   [-0.4424704618094186, -0.8903882255125029, 0.009438732779400077, 0.10648759842524079, 0.03295360401031505],
   [-0.8517227224457284, -0.4374159513745184, 0.21673653345790228, 0.1904231199655481, 0.03295360401031505],
   [-0.3558616797476085, 0.2603910206303334, -0.6674485602708754, -0.6000594975955629, 0.03295360401031505]
- ]
+ ],
+ "embedding": {"degree":14,"status":"unavailable","reason":"degree 11: requested work limit exceeded"},
+ "interpolation": {"degree": 10, "condition": 4.863031908329644}
 }
