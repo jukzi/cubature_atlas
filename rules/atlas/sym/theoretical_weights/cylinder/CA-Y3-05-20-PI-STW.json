@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "g16",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Theoretical boundary density on D2h horizontal polygon rings; orders [4, 4, 4, 1, 1], midplane [True, False, True, False, False], exact harmonic cancellation, analytic normalized-density Jacobian and orbit elimination.",
  "reproduce": {"script": "code/cylinder_theoretical_rings.py", "seed": 325, "command": "python code/cylinder_theoretical_rings.py --degree 5 --max-points 36 --seconds 45 --seed 325 --out results"},
@@ -33,5 +33,8 @@
   [0.0, 0.0, -0.9995832660835428, 0.025507084473915476],
   [0.0, 0.0, 0.5754760103875188, 0.72263445654049],
   [0.0, 0.0, -0.5754760103875188, 0.72263445654049]
- ]
+ ],
+ "embedding": {"degree":3,"status":"found","points":8,"quality":"PI","weights":[[0,0.7888225900472601],[1,0.7888225900472599],[2,0.7888225900472596],[3,0.7888225900472602],[16,0.792313832982891],[17,0.792313832982891],[18,0.7716336405123824],[19,0.7716336405123821]],
+ "certificate": {"status":"proven","proved":true,"sha":"3ab88f1538acba14697648077192e16a290d7acb89cb774629422ff8a5ba8143","stored_res_bound":6.472699408723953e-17,"mode":"joint-central-krawczyk","dist":1.8288266369597344e-15,"equations":29}},
+ "interpolation": {"degree": 2, "condition": 1.9525512177983997}
 }
