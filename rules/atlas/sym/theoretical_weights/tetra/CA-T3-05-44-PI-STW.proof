@@ -1,0 +1,33 @@
+{
+ "id": "CA-T3-05-44-PI-STW",
+ "file": "rules/atlas/sym/theoretical_weights/tetra/CA-T3-05-44-PI-STW.json",
+ "domain": "tetra",
+ "degree": 5,
+ "points": 44,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "c31f48e4716cf09c",
+ "stored": {
+  "res_bound": 5.880816264200711e-15,
+  "res_ok": true,
+  "margin_exact": 0.03886367998186,
+  "minw_exact": 0.0017890568370581607,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 5.551115123125789e-17,
+  "kratio": 0.6666666666666681,
+  "mode": "sym24",
+  "equations": 11,
+  "unknowns": 18,
+  "dist": 2.130242447717646e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.03,
+ "ok_stored": true,
+ "ok_exist": true
+}
