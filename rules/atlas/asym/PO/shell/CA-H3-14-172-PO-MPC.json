@@ -8,7 +8,7 @@
  "quality": "PO",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Lattice or radial-layer start, Levenberg-Marquardt on the invariant moment equations of a symmetry group, orbit removal (code/orbit_domain_lattice.py).",
  "reproduce": {"script": "code/quality_reduce_asym.py", "seed": [2672424467, 3533905477, 1947430937, 3415040638, 1611504620, 707619272], "command": "python code/orbit_domain_lattice.py --domain shell --degrees 14 --out out && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\shell\\CA-H3-14-178-PI-MPC.json' --degree 14 --seconds 20.0 --seed 2672424467 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PO\\shell\\CA-H3-14-177-PO-MPC.json' --degree 14 --seconds 20.0 --seed 3533905477 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PO\\shell\\CA-H3-14-176-PO-MPC.json' --degree 14 --seconds 20.0 --seed 1947430937 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PO\\shell\\CA-H3-14-175-PO-MPC.json' --degree 14 --seconds 20.0 --seed 3415040638 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PO\\shell\\CA-H3-14-174-PO-MPC.json' --degree 14 --seconds 20.0 --seed 1611504620 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PO\\shell\\CA-H3-14-173-PO-MPC.json' --degree 14 --seconds 20.0 --seed 707619272 --steps 20 --tries 12 --out results"},
@@ -185,5 +185,7 @@
   [-0.26199220470137446, 0.8577490490812145, 0.2741050374557813, 0.01594057909803984],
   [-0.07617393714637467, -0.026409228584528426, -0.8327397429092416, 0.029989690077841705],
   [0.10037942547754274, 0.8793977166902468, 0.21400245996114764, 0.02153448510467596]
- ]
+ ],
+ "embedding": {"degree":12,"status":"no_reduction","points":172,"reason":"numerically full column rank at degree 9"},
+ "interpolation": {"degree": 8, "condition": 68.17359760676648}
 }
