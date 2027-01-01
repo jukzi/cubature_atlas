@@ -26,3 +26,5 @@
 - Full-symmetry embedded upper degree 3 is impossible with exact lower degree 1: a normalized signed-permutation invariant rule on the unit sphere has zero odd and mixed second moments; all diagonal second moments agree and sum to 1, so it integrates every polynomial through degree 3. The lower degree-1 defect required by the embedded validator cannot occur.
 
 - B4 embedded q3/5 K8/H24/U24 uses the axes and hypercube vertices with independent lower weights on the axes. q5/7 K24/H48/U48 is an exact copy of the proved F4 pair. Stock numerical and both symmetry checks pass; new destination proofs pending.
+
+- Unrestricted fixed equal weights p16/N599 (#3852): exact stereographic charts and orthogonal Hopf Fourier–Jacobi equations (1784 equations, 1797 coordinates) with streamed Arb derivative blocks and certified outward BLAS products. Unchanged EQW and TW inputs pass strict PI, stored residual 1.251e-14, physical witness distance ≤4.073e-10, 37–49 s; all weights exactly 1/599 of the surface measure.

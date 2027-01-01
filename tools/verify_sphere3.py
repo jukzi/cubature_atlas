@@ -309,5 +309,19 @@ def prove_design(n, Xq, Wq):
         return result
     from sphere3_antipodal_proof import prove_equal_free
     result = prove_equal_free(n, Xq, Wq)
-    return result if result.get("proved") else out
+    if result.get("proved"):
+        return result
+    # Fixed equal weights admit a complete orthogonal basis in Hopf
+    # coordinates, with three exact chart variables per node. In particular
+    # this avoids the old dense Cartesian norm-equation workspace limit.
+    from sphere3_equal_free_hopf import prove_equal_hopf
+    try:
+        orthogonal = prove_equal_hopf(n, Xq, Wq)
+    except (ArithmeticError, ValueError):
+        return result
+    if orthogonal.get("proved"):
+        return orthogonal
+    if orthogonal.get("reason") not in ("not an equal-weight candidate", "unequal weights"):
+        return orthogonal
+    return out
 
