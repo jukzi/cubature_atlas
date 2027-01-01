@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "full",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "method": "Fixed TW weights (not variables), complete D4 orthogonal collapsed Legendre/Jacobi moments; genuine refit and orbit deletion 35 to 20. Full group character-matched orbit layouts; positive orbit mass fitting in normalized polynomial basis; full rank checked.",
  "reproduce": {"script": "rules/atlas/sym/theoretical_weights/pyramid/search.py", "seed": [42, 44504], "command": "python code/pyramid_fixed_orbit_refit.py --from-rule /home/runner/work/cubature_atlas/cubature_atlas/rules/atlas/sym/interpolation/pyramid/CA-P3-04-35-PI-SINTP.json --degree 4 --mode TW --seconds 1435 --tries 4 --out /tmp/atlas-domain-search-jazccnsv/1/out --drop-batch 1 && python rules/atlas/sym/theoretical_weights/pyramid/search.py --degree 4 --max-points 35 --seconds 1440 --seed 44504 --tries 4 --out results"},
@@ -33,5 +33,8 @@
   [0.4184456878371053, 0.49591304864185437, 0.0011058893696047998, 0.029155238673641493],
   [0.49591304864185437, -0.4184456878371053, 0.0011058893696047998, 0.029155238673641493],
   [0.49591304864185437, 0.4184456878371053, 0.0011058893696047998, 0.029155238673641493]
- ]
+ ],
+ "embedding": {"degree":2,"status":"found","points":10,"quality":"PI","weights":[[0,0.039351102461860896],[2,0.18010773694336685],[4,0.18690730289375257],[5,0.3433920159090138],[6,0.04656150632040994],[7,0.22186320192382353],[9,0.010995862077580805],[11,0.07091269541439295],[13,0.1743233722664977],[16,0.058918537122634375]],
+ "certificate": {"status":"proven","proved":true,"sha":"a833bbcdd432f24aee2d1f2cfb793c1b710d7ae41e384b11a774369582488ba9","stored_res_bound":1.294923362034019e-16,"mode":"upper-box-lower-weights","dist":2.8519726225245815e-10,"equations":10,"proof_sha":"4e03290e1eba3c8650f3f83fdc4f6928d9cb0fadbae4ecd9101f8ff03a12bea2"}},
+ "interpolation": {"degree": 2, "condition": 3.1227249680646825}
 }
