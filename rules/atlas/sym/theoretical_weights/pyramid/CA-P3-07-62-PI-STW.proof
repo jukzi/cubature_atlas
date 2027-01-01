@@ -1,0 +1,33 @@
+{
+ "id": "CA-P3-07-62-PI-STW",
+ "file": "rules/atlas/sym/theoretical_weights/pyramid/CA-P3-07-62-PI-STW.json",
+ "domain": "pyramid",
+ "degree": 7,
+ "points": 62,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "82d5dc0dd3cd2802",
+ "stored": {
+  "res_bound": 6.425505814599239e-15,
+  "res_ok": true,
+  "margin_exact": 0.0039384579874042,
+  "minw_exact": 0.004881980057901875,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 9.020562075079505e-17,
+  "kratio": 0.6666666666666718,
+  "mode": "sym8",
+  "equations": 26,
+  "unknowns": 43,
+  "dist": 1.6531916825074556e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.06,
+ "ok_stored": true,
+ "ok_exist": true
+}
