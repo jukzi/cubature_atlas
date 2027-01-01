@@ -33,3 +33,5 @@
 - Embedded degree 7/9 H58/K32/U89 near-coincidence and rank loss, withheld.
 
 - Embedded q7/9 H54/K32 angular best2.137e-10; Cartesian H56/K32 collapsed a lower-only node onto high-only. Coalescing exact cross duplicate yields H56/K32/S2/U86, upper/lower stock3.207e-15/1.484e-15 sep.07121, but joint row-rank relative9.62e-15 and no strict verdict within20s; withheld. Rotated asymmetric lower K30 best1.585e-11. Use orbit-pair sharing for antipodal starts; coalesce accidental cross coincidences before judging distinct support.
+
+- Ball equal weights q17/672 (incumbent732): warm thinning of proven q21/1416 fully symmetric internal angular orbit set, seed2871, 744→720→696→672, exact B3 symmetry/Atlas full=true, 22 concentric orbit shells (2 ×12, 13 ×24, 7 ×48), stock residual6.3611e−16, radial margin .0220441, min separation .0106717, equal weight .00623332. CI proof pending. Next N660 valid moments1.06e−15 but near collision sep5.96e−6, withheld; other N660 residual5.12e−4. `ball_equal_shell_warm.py` (clean version reproduced all q17/672 nodes bit-identically in 12 s smoke; stock checker passes).

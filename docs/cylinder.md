@@ -42,3 +42,5 @@
 - Embedded q5/7 H40/K18 numerical residual5.70e-12 but no joint witness, H39 and K17 similarly failed certificate. High-precision Newton gave condition3.05e14 and no valid pair.
 
 - EQW q20 C3 1770: mapped/projected central continuation reached t=.125, next stages stalled .058168/.011743, no valid candidate.
+
+- EQW regular horizontal polygon rings mirrored in z and with common reflection axes (`cylinder_equal_rings.py`, `cylinder_equal_rings_more.py`, `cylinder_ring_polish.py`): q5/20, q7/44 D4h; q9/106, q11/202 D6h; q13/347 D2h. Stock residual ≤7.35e-15, min separation ≥.03709, minimum margin .01244. The smaller unrestricted EQW rules lack full D2h, retain them; q13 polished 358→347, q15/17 bounded fits no robust candidate.
