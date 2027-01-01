@@ -7,7 +7,7 @@
  "quality": "PI",
  "family": "symmetric_equal_weights",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "method": "Exact copy of rules/atlas/asym/equal_weights/disk/CA-B2-11-48-PI-EQW.json; nodes and weights unchanged. Mixed regular concentric polygons (12, 12, 12, 12) with half-step phase flags (0, 1, 0, 1); center 0. Fixed equal node weights and orthogonal Zernike equations.",
  "reproduce": {"script": "code/disk_mixed_regular_rings.py", "seed": 20262811, "command": "python code/disk_mixed_regular_rings.py --degree 11 --max-points 48 --seed 20262811 --seconds 65.0 --layout 12 12 12 12 --out results"},

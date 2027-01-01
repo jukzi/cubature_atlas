@@ -66,11 +66,12 @@
   [0.8294058623040823, -0.10919335328596025, 0.05609986881410345]
  ],
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT",
  "method": "Exact copy of rules/atlas/asym/equal_weights/plane_gauss/CA-E2-07-56-PI-EQW.json; nodes and weights unchanged. Three concentric regular polygons with 8, 24 and 24 equally spaced nodes; solve the radial cubature equations by a cubic, exact through degree seven. Stagger the 24-gons to improve separation.",
  "reproduce": {"script": "code/gaussian_equal_regular_rings.py", "seed": 0, "command": "python code/gaussian_equal_regular_rings.py --degree 7 --out results"},
- "embedding": {"degree": 5, "status": "found", "points": 18, "quality": "PI", "weights": [[0, 0.05062162016996415], [1, 0.06246203097025955], [2, 0.05255477921618121], [3, 0.05876104490000871], [4, 0.05062162016996417], [5, 0.06246203097025957], [6, 0.05255477921618127], [7, 0.05876104490000873], [9, 0.23509066752375046], [13, 0.4381077582454898], [21, 0.23509066752375132], [25, 0.43810775824549014], [35, 0.038892986547807776], [39, 0.28130221794744964], [43, 0.35300322127398454], [47, 0.03889298654780737], [51, 0.2813022179474494], [55, 0.35300322127398515]]},
+ "embedding": {"degree": 5, "status": "found", "points": 18, "quality": "PI", "weights": [[0, 0.05062162016996415], [1, 0.06246203097025955], [2, 0.05255477921618121], [3, 0.05876104490000871], [4, 0.05062162016996417], [5, 0.06246203097025957], [6, 0.05255477921618127], [7, 0.05876104490000873], [9, 0.23509066752375046], [13, 0.4381077582454898], [21, 0.23509066752375132], [25, 0.43810775824549014], [35, 0.038892986547807776], [39, 0.28130221794744964], [43, 0.35300322127398454], [47, 0.03889298654780737], [51, 0.2813022179474494], [55, 0.35300322127398515]],
+ "certificate": {"status":"proven","proved":true,"sha":"ed8ada38fd47d88f0b8c70666484398ecb48c57b14251af44784752b12c169f6","stored_res_bound":1.453526132649634e-16,"mode":"joint-central-krawczyk","dist":2.708358542725415e-14,"equations":25}},
  "interpolation": {"degree": 5, "condition": 70.76822251983448},
  "copied_from": "rules/atlas/asym/equal_weights/plane_gauss/CA-E2-07-56-PI-EQW.json"
 }

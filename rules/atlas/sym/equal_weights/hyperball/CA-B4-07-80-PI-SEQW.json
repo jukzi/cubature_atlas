@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "full",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT",
  "method": "Exact copy of rules/atlas/asym/equal_weights/hyperball/CA-B4-07-80-PI-EQW.json; nodes and weights unchanged. Equal-weight full B4 concentric shell orbits; Beta(2,1) squared-radius moments and Gram-whitened invariant moments with analytic Jacobian.",
  "reproduce": {"script": "code/hyperball_shell_equal.py", "seed": 2807, "command": "python code/hyperball_shell_equal.py --degree 7 --cap 80 --seed 2807 --seconds 40 --replay --out results"},

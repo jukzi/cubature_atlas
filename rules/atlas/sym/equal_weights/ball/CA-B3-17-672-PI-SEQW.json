@@ -7,7 +7,7 @@
  "family": "symmetric_equal_weights",
  "quality": "PI",
  "symmetry": "full",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Exact copy of rules/atlas/asym/equal_weights/ball/CA-B3-17-672-PI-EQW.json; nodes and weights unchanged. Warm thinning of a higher-degree fully symmetric equal-weight angular shell set and refit of analytic invariant harmonic moments. Inverse volume-equal Lambert FCC lattice (start N=1601, midpoint between physical uniform and Lambert density, seed42); analytic harmonic/Jacobi invariant fit with exactly equal weights and whole-orbit deletion 1601→1600→1594→1588→1582→1576→1568→1560→1548→1536→1524→1512→1464→1416. Further eight 1368-node and eight 1392/1404-node trials rejected for near coincidence or nonconvergence. All weights fixed at volume/N and all points strictly interior.",

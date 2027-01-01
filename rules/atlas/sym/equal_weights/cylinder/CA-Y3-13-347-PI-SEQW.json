@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "g8",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Exact copy of rules/atlas/asym/equal_weights/cylinder/CA-Y3-13-347-PI-EQW.json; nodes and weights unchanged. Regular ring spacing and orbit-removal refit, orders [8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 14, 8, 8, 8, 8, 1, 1, 1, 1], midplane [True, False, False, False, False, False, False, False, True, False, False, False, False, False, False, True, True, False, False, True, False, False, False, True, False, False, False]; Equal-mass D2h regular horizontal polygon rings, orders [8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 14, 8, 8, 8, 8, 1, 1, 1, 1, 1], midplane [True, False, False, False, False, False, False, False, True, False, False, False, False, False, False, True, True, True, False, False, True, False, False, False, False, False, False, False, False], exact harmonic cancellation in orthonormal Zernike-Legendre moments, mirrored heights and orbit elimination.",
  "reproduce": {"script": "code/cylinder_ring_polish.py", "seed": 2802, "command": "python code/cylinder_equal_rings_more.py --degrees 9 11 13 15 17 --seconds 125 --seed 2802 --out results && python code/cylinder_ring_polish.py results/CA-Y3-13-358-PI-EQW.json --out results --seconds 20"},

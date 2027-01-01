@@ -10,7 +10,7 @@
  "author": "Mamone–Pileio–Levitt (2010)",
  "source": "S. Mamone, G. Pileio, M. H. Levitt, Orientational Sampling Schemes Based on Four Dimensional Polytopes, Symmetry 2(3), 1423–1449 (2010), table 3 and sec. 4–5, https://doi.org/10.3390/sym2031423 (CC BY 3.0).",
  "method": "Exact copy of rules/atlas/asym/equal_weights/hypersphere/CA-S3-05-24-PI-EQW.json; nodes and weights unchanged. Exact copy of rules/literature/3d/hypersphere/sym/polytopes_s3_2010/CA-S3-05-24-PI-PS3.json; nodes and weights unchanged. 24-cell: signed permutations of (1,1,0,0)/sqrt(2), equivalent to the regular 24-cell orientation; exact geometric construction, coordinates evaluated at 80 decimal digits and rounded once; weights 2π²/N.",
- "status": "proposed",
+ "status": "proven",
  "symmetry": "full",
  "nodes": [
   [-0.7071067811865476, -0.7071067811865476, 0.0, 0.0, 0.8224670334241132],

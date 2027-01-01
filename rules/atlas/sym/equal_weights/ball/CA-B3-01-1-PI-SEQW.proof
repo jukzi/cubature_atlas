@@ -1,0 +1,39 @@
+{
+ "id": "CA-B3-01-1-PI-SEQW",
+ "file": "rules/atlas/sym/equal_weights/ball/CA-B3-01-1-PI-SEQW.json",
+ "domain": "ball",
+ "degree": 1,
+ "points": 1,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "8b20eae47b3e355f",
+ "stored": {
+  "res_bound": 2.794120469845047e-15,
+  "res_ok": true,
+  "margin_exact": 0.9999999999999964,
+  "minw_exact": 4.1887902047863905,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "ball-cartesian-equal",
+  "dist": 8.382361409534994e-15,
+  "r": 1.0000000000000003e-30,
+  "equations": 3,
+  "unknowns": 3,
+  "free": 0,
+  "orbits": 1,
+  "contraction": 5.584421813864552e-16,
+  "ratio": 5.584421813864554e-16,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "equal_weights_proved": true
+ },
+ "seconds": 0.23,
+ "ok_stored": true,
+ "ok_exist": true
+}
