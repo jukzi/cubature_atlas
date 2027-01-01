@@ -865,6 +865,18 @@ The tabulated octahedral rules were expanded without refitting. Six candidates a
 
 > Summary: the authors construct sphere quadratures of degrees 13–39 by transferring symmetric formulas for an inverse square-root barycentric weight on a triangle to the unit sphere.
 
+### M. V. Noskov, I. M. Fedotova: On a minimal cubature formula of degree two for a torus in R³. Mat. Tr. 23(1) (2020), 177–186. <https://doi.org/10.33048/mattrudy.2020.23.109>
+
+The four-node degree-two recipe was evaluated at the atlas radius ratio. The published radical values violate the reproducing-kernel cross-node condition and the weights do not sum to one, so no rule was imported.
+
+> Summary: a reproducing-kernel method constructs a family of four-node formulas for a torus for a range of radius ratios.
+
+### A. Elzenaar, S. Waldron: Putatively Optimal Projective Spherical Designs With Little Apparent Symmetry. J. Combin. Designs 33(6) (2025), 222–234. <https://doi.org/10.1002/jcd.21979>
+
+Antipodal lifts of the projective designs were assessed as weighted and equal-weight sphere formulas; no new competitive cardinality resulted.
+
+> Summary: numerical and explicit examples of real projective designs are found, with continuous families and little symmetry, using manifold optimization and repeated-angle structure.
+
 ## 3. Not used yet
 
 ### L. Z. Xu (徐利治), Y. S. Zhou (周蕴时): High-dimensional numerical integration (高维数值积分). Science Press (1980; reprinted 2016, ISBN 9787030464064). <https://www.ecsponline.com/goods.php?id=209196>
@@ -885,3 +897,9 @@ Computes spherical-coordinate grid points and quadrature weights for integration
 Analytic invariant constructions for torus quadrature; potential source for future rule import.
 
 > Summary: construction of cubature formulas for surface integrals on a torus using invariant polynomials.
+
+### A. S. Popov: Minimal cubature formula of 48th order of accuracy on the sphere. Siberian J. Numer. Math. 29(4) (2026), 453–460. <https://doi.org/10.15372/SJNM20260407>
+
+Potential new degree-48 rule for the literature family.
+
+> Summary: a search over dihedrally invariant cubature rules produces an 800-node D7 formula, with parameters reported to sixteen significant digits.

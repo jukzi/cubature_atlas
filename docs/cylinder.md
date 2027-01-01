@@ -40,3 +40,5 @@
 
 - Interpolatory q4,6,8,10,12,14–20: two staggered exact positive polar Gauss-Legendre products (squared radius coordinate), QR basis selection and positive simplex pivots then square orthogonal moment solve. N=dim(Pq), stock residual ≤1.75e-15; margin ≥.0128. `code/round_interpolation_eliminate.py`.
 - Embedded q5/7 H40/K18 numerical residual5.70e-12 but no joint witness, H39 and K17 similarly failed certificate. High-precision Newton gave condition3.05e14 and no valid pair.
+
+- EQW q20 C3 1770: mapped/projected central continuation reached t=.125, next stages stalled .058168/.011743, no valid candidate.
