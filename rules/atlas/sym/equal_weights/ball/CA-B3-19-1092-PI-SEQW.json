@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "full",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "method": "Whole-orbit deletion 1139 to 1092; Inverse volume-equal Lambert BCC clipped lattice, start N=1139; fixed equal weights, analytic complete invariant orthogonal moments, interior orbit parameters.",
  "reproduce": {"script": "rules/atlas/sym/equal_weights/ball/search.py", "seed": 37219, "command": "python code/ball_equal_orbit_search.py --degree 19 --points 1120 --seed 37219 --seconds 2215 --skip-fits 0 --max-removals 10 --out /tmp/atlas-domain-search-3lu657pc/1/out && python rules/atlas/sym/equal_weights/ball/search.py --degree 19 --max-points 1120 --seconds 2220 --seed 37219 --tries 4 --out results"},
@@ -1105,5 +1105,7 @@
   [0.14651902193127903, -0.14651902193127903, 0.14651902193127903, 0.003835888465921603],
   [0.14651902193127903, 0.14651902193127903, -0.14651902193127903, 0.003835888465921603],
   [0.14651902193127903, 0.14651902193127903, 0.14651902193127903, 0.003835888465921603]
- ]
+ ],
+ "embedding": {"degree":17,"status":"unavailable","reason":"degree 17: requested work limit exceeded"},
+ "interpolation": {"degree": 15, "condition": 1670.5144725998532}
 }
