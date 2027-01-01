@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Projected moment fit with domain-aware surface/volume constraints and smaller point-count trials.",
  "reproduce": {"script": "code/quality_reduce_asym.py", "seed": [1699658391, 2102141643, 3868056093, 3327473110], "command": "python rules/atlas/asym/theoretical_weights/search.py --domain hyperball --degree 14 --seed 1699658391 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\theoretical_weights\\hyperball\\CA-B4-14-777-PI-TW.json' --degree 14 --seconds 20.0 --seed 2102141643 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\hyperball\\CA-B4-14-776-PI-MPC.json' --degree 14 --seconds 20.0 --seed 3868056093 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\hyperball\\CA-B4-14-775-PI-MPC.json' --degree 14 --seconds 20.0 --seed 3327473110 --steps 20 --tries 12 --out results"},
@@ -787,5 +787,7 @@
   [-0.030786505448055335, -0.12150492267831375, 0.6505131430874074, 0.5783306319463151, 0.007390498460761067],
   [0.11861125108650562, -0.13111264868304567, 0.13216662077826738, 0.9609165838488083, 0.00261086574548246],
   [0.13648049870332563, -0.01403290350276518, -0.06967494883860359, -0.8485824123418753, 0.007942386453364255]
- ]
+ ],
+ "embedding": {"degree":12,"status":"unavailable","reason":"degree 10: requested work limit exceeded"},
+ "interpolation": {"degree": 9, "condition": 25.32251833355298}
 }
