@@ -8,7 +8,7 @@
  "quality": "PO",
  "symmetry": "g2",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "method": "Remove node 22 from CA-T4-05-26-PI-MPC and refit free Cartesian moments. Starting rule provenance only: Exact copy of rules/literature/4d/pentatope/asym/slobodkins_tausch_2023/CA-T4-05-26-PI-SLT.json; nodes and weights unchanged. Exact rational affine transformation of author archive decimal nodes and weights, rounded once to binary64. Historical archive counts may differ from printed tables; no numerical refit.",
  "author": "OpenAI Codex (AI-assisted)",
  "nodes": [
@@ -39,5 +39,7 @@
   [-0.11728319039542329, -0.11728319039542283, -0.07875218908130119, 1.560634870434661, 7.965138155163825e-06]
  ],
  "reproduce": {"script": "code/refit4d_free.py", "command": "python code/refit4d_free.py rules/atlas/asym/PI/pentatope/CA-T4-05-26-PI-MPC.json 22 --out results", "seed": null},
- "source": "Starting rule only, nodes and weights refitted. A. Slobodkins and J. Tausch, Computers & Mathematics with Applications 144 (2023), 229–236, DOI 10.1016/j.camwa.2023.06.001; author archive 2024-03-19: https://github.com/arkslobodkins/gen-quad/blob/994f84ff4a39a5dbd5815345f7adf00e3fff2acf/ComputedRules/SIMPLEX/T4/quad_simplex_deg5_dim4.txt"
+ "source": "Starting rule only, nodes and weights refitted. A. Slobodkins and J. Tausch, Computers & Mathematics with Applications 144 (2023), 229–236, DOI 10.1016/j.camwa.2023.06.001; author archive 2024-03-19: https://github.com/arkslobodkins/gen-quad/blob/994f84ff4a39a5dbd5815345f7adf00e3fff2acf/ComputedRules/SIMPLEX/T4/quad_simplex_deg5_dim4.txt",
+ "embedding": {"degree":3,"status":"no_reduction","points":25,"reason":"numerically full column rank at degree 3"},
+ "interpolation": {"degree": 2, "condition": 19.078171229560173}
 }
