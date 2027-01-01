@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Warm balanced moment thinning (nearest=True), analytic homogeneous Dubiner-Legendre derivatives, active-boundary damped Newton and mass-fade continuation, spacing hinge 0.0005; Warm balanced moment thinning with analytic homogeneous Dubiner-Legendre derivatives and optional mass-fade continuation; Damped Newton on orthonormal moments in collapsed angle coordinates with prescribed weights.",
  "reproduce": {"script": "code/prism_equal_thin.py", "seed": 42, "command": "python rules/atlas/asym/equal_weights/search.py --domain prism --degree 19 --seed 42 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto && python code/prism_equal_thin.py --source rules/atlas/asym/equal_weights/prism/CA-W3-19-2663-PI-EQW.json --degree 18 --target 2000 --stride 100 --seconds 360 --seed 52118 --nearest --separation .0005 --out out18 && python code/prism_equal_thin.py --source out18/CA-W3-18-2288-PI-EQW.json --degree 18 --target 2180 --stride 30 --seconds 160 --stage-seconds 55 --seed 52120 --nearest --separation .0005 --out out18fine"},
@@ -2271,5 +2271,6 @@
   [0.27642965993582136, 0.32693809538202884, -0.6341293345799794, 0.0004428697962798937],
   [0.3429703216422476, 0.39753818164987387, 0.6514315030313589, 0.0004428697962798937],
   [0.6064115780463643, 0.2717680080050122, 0.47216481519495046, 0.0004428697962798937]
- ]
+ ],
+ "embedding": {"degree":16,"status":"unavailable","reason":"degree 16: requested work limit exceeded"}
 }
