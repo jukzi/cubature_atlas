@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-10-66-PI-SINTP",
+ "file": "rules/atlas/sym/interpolation/triangle/CA-T2-10-66-PI-SINTP.json",
+ "domain": "triangle",
+ "degree": 10,
+ "points": 66,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "b8bc7df892cf824c",
+ "stored": {
+  "res_bound": 5.051788994185418e-15,
+  "res_ok": true,
+  "margin_exact": 0.01383177743263407,
+  "minw_exact": 0.005216981297147122,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 8.3266726846887e-17,
+  "kratio": 0.6666666666666701,
+  "mode": "sym6",
+  "equations": 28,
+  "unknowns": 50,
+  "dist": 3.1207705707830832e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.18,
+ "ok_stored": true,
+ "ok_exist": true
+}
