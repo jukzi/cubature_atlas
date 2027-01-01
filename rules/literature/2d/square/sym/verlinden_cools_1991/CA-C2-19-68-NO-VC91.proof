@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-19-68-NO-VC91",
+ "file": "rules/literature/2d/square/sym/verlinden_cools_1991/CA-C2-19-68-NO-VC91.json",
+ "domain": "square",
+ "degree": 19,
+ "points": 68,
+ "quality": "NO",
+ "status": "proven",
+ "sha": "1612941be8cd96cd",
+ "stored": {
+  "res_bound": 5.067613049339962e-15,
+  "res_ok": true,
+  "margin_exact": -0.4710250632286601,
+  "minw_exact": -0.002101700440746382,
+  "quality_exact": "NO"
+ },
+ "exist": {
+  "proved": true,
+  "r": 7.766047556041457e-17,
+  "kratio": 0.6666666666691818,
+  "mode": "sym8",
+  "equations": 30,
+  "unknowns": 30,
+  "dist": 3.1064190224165837e-16,
+  "pos": false,
+  "neg": true,
+  "weights_proved": "N",
+  "quality_proved": "NO"
+ },
+ "seconds": 0.04,
+ "ok_stored": true,
+ "ok_exist": true
+}
