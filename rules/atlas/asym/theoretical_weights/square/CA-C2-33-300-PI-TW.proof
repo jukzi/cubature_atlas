@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-33-300-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/square/CA-C2-33-300-PI-TW.json",
+ "domain": "square",
+ "degree": 33,
+ "points": 300,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "962a4f6020cfbfb7",
+ "stored": {
+  "res_bound": 9.098199492194453e-15,
+  "res_ok": true,
+  "margin_exact": 0.0004530223985125,
+  "minw_exact": 0.00035697390350201687,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 6.600877752116666e-16,
+  "kratio": 0.666666676715577,
+  "mode": "full",
+  "equations": 595,
+  "unknowns": 900,
+  "dist": 5.447235821920562e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.88,
+ "ok_stored": true,
+ "ok_exist": true
+}
