@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Exact copy of rules/literature/3d/hypersphere/asym/graef_2013/CA-S3-09-86-PI-GR13.json; nodes and weights unchanged. Published SO(3) weighted quadrature. Convert each published rounded rotation matrix to its unit quaternion (SciPy Rotation.from_matrix), duplicate antipodes, multiply normalized rotation weights by π². No cubature fit, no weight renormalization; mathematical coordinate conversion only.",
  "reproduce": {"script": "code/quality_reduce_asym.py", "seed": 4237541401, "command": "python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\hypersphere\\CA-S3-09-86-PI-MPC.json' --degree 8 --seconds 20.0 --seed 4237541401 --steps 20 --tries 12 --out results"},
@@ -98,5 +98,7 @@
   [-0.16650053261548783, 0.24716468499464875, -0.7415928809545209, 0.6010217883303645, 0.24236446712194037],
   [-0.6559243324429853, -0.7537040875567338, 0.03604343270434035, -0.019856723505736848, 0.23331615129706074],
   [-0.00499923516582452, 0.5340704629414647, 0.4488863779953648, -0.7164110327957333, 0.23034133065428575]
- ]
+ ],
+ "embedding": {"degree":6,"status":"no_reduction","points":85,"reason":"numerically full column rank at degree 5"},
+ "interpolation": {"degree": 4, "condition": 1.108144119719512}
 }

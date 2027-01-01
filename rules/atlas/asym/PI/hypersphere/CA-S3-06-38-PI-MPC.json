@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Exact copy of rules/literature/3d/hypersphere/asym/sloane_hardin_cara_2003/CA-S3-06-42-PI-SHC.json; nodes and weights unchanged. Exact published regular-polygon construction, the specified orthonormal plane bases, 7-gon per plane; coordinates evaluated at 80 decimal digits and rounded once; weights 2π²/N.",
  "reproduce": {"script": "code/quality_reduce_asym.py", "seed": [903917869, 1326351550, 3253953011, 595655362], "command": "python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\hypersphere\\CA-S3-06-42-PI-MPC.json' --degree 6 --seconds 20.0 --seed 903917869 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\hypersphere\\CA-S3-06-41-PI-MPC.json' --degree 6 --seconds 20.0 --seed 1326351550 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\hypersphere\\CA-S3-06-40-PI-MPC.json' --degree 6 --seconds 20.0 --seed 3253953011 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\hypersphere\\CA-S3-06-39-PI-MPC.json' --degree 6 --seconds 20.0 --seed 595655362 --steps 20 --tries 12 --out results"},
@@ -51,5 +51,7 @@
   [0.6007324748944487, 0.14440910345423588, 0.724151222212431, -0.30638458155556175, 0.5015033579391636],
   [-0.008062969167900008, 0.5434897481617047, 0.8265467238195366, 0.1461998478607807, 0.5211329669107362],
   [-0.7693479164217621, 0.06866443348122772, -0.3203934334083895, 0.5483949552110956, 0.509829434276359]
- ]
+ ],
+ "embedding": {"degree":4,"status":"no_reduction","points":38,"reason":"numerically full column rank at degree 4"},
+ "interpolation": {"degree": 3, "condition": 1.1127202883234582}
 }

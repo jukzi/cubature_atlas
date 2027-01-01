@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Exact copy of rules/literature/3d/hypersphere/asym/sloane_hardin_cara_2003/CA-S3-06-42-PI-SHC.json; nodes and weights unchanged. Exact published regular-polygon construction, the specified orthonormal plane bases, 7-gon per plane; coordinates evaluated at 80 decimal digits and rounded once; weights 2π²/N.",
  "reproduce": {"script": "code/quality_reduce_asym.py", "seed": 903917869, "command": "python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\hypersphere\\CA-S3-06-42-PI-MPC.json' --degree 6 --seconds 20.0 --seed 903917869 --steps 20 --tries 12 --out results"},
@@ -54,5 +54,7 @@
   [0.6985449103230439, 0.19437298690795676, 0.6256782934774309, -0.28771656763805764, 0.5136553360262989],
   [0.20562660428614352, 0.699099333813453, 0.6095642691857528, 0.3121045062208496, 0.38705878760534873],
   [-0.7067037048997098, 0.1351174954604334, -0.46878570992401375, 0.5123993501874681, 0.40515160573839254]
- ]
+ ],
+ "embedding": {"degree":4,"status":"no_reduction","points":41,"reason":"numerically full column rank at degree 4"},
+ "interpolation": {"degree": 3, "condition": 1.176051851685214}
 }
