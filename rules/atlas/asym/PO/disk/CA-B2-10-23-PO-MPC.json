@@ -8,7 +8,7 @@
  "quality": "PO",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Exact copy of rules/literature/2d/disk/sym/haegemans_piessens_1976/CA-B2-11-25-PO-HP76.json; nodes and weights unchanged. taken from the literature (digits as printed, symmetric points generated), moment equations re-checked by the build (hexagonal symmetry, one point of each orbit printed per row)",
  "reproduce": {"script": "code/quality_reduce_asym.py", "seed": [75335650, 839571028], "command": "python code/quality_reduce_asym.py --from-rule rules/atlas/sym/PO/disk/CA-B2-11-25-PO-SMPCPO.json --degree 10 --seconds 5.0 --seed 75335650 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule results/CA-B2-10-24-PO-MPC.json --degree 10 --seconds 4.0 --seed 839571028 --steps 20 --tries 12 --out results"},
@@ -36,5 +36,7 @@
   [-0.003326940875555941, 0.9090456816172728, 0.11181869699704572],
   [-0.04547535933869852, -0.9388838104199242, 0.0782262554947751],
   [-0.10335959792488923, -0.050039976882297395, 0.2978136540088749]
- ]
+ ],
+ "embedding": {"degree":8,"status":"no_reduction","points":23,"reason":"numerically full column rank at degree 6"},
+ "interpolation": {"degree": 5, "condition": 7.101346013548502}
 }
