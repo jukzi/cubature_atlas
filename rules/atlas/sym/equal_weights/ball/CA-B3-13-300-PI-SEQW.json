@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "full",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "method": "Whole-orbit deletion 381 to 300; Inverse volume-equal Lambert FCC clipped lattice, start N=381; fixed equal weights, analytic complete invariant orthogonal moments, interior orbit parameters.",
  "reproduce": {"script": "rules/atlas/sym/equal_weights/ball/search.py", "seed": 36913, "command": "python code/ball_equal_orbit_search.py --degree 13 --points 380 --seed 36913 --seconds 715 --skip-fits 0 --max-removals 10 --out /tmp/atlas-domain-search-gnxty1je/1/out && python rules/atlas/sym/equal_weights/ball/search.py --degree 13 --max-points 380 --seconds 720 --seed 36913 --tries 4 --out results"},
@@ -313,5 +313,7 @@
   [0.24190952426679216, -0.12820676514006119, 0.12820676514006119, 0.013962634015954637],
   [0.24190952426679216, 0.12820676514006119, -0.12820676514006119, 0.013962634015954637],
   [0.24190952426679216, 0.12820676514006119, 0.12820676514006119, 0.013962634015954637]
- ]
+ ],
+ "embedding": {"degree":11,"status":"unavailable","reason":"degree 11: requested work limit exceeded"},
+ "interpolation": {"degree": 7, "condition": 6.48713595772153}
 }
