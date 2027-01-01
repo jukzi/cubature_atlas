@@ -10,7 +10,7 @@
  "nodes": [
   [-2.98248250541538e-19, 3.784089613128696e-20, 3.008711485351976e-19, 3.6651914291880967]
  ],
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Exact copy of rules/atlas/asym/PO/shell/CA-H3-01-1-PO-MPC.json; nodes and weights unchanged. Projected moment fit with domain-aware surface/volume constraints and smaller point-count trials.",

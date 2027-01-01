@@ -11,7 +11,7 @@
  "method": "Exact copy of rules/literature/2d/disk/sym/haegemans_piessens_1976/CA-B2-11-25-PO-HP76.json; nodes and weights unchanged. taken from the literature (digits as printed, symmetric points generated), moment equations re-checked by the build (hexagonal symmetry, one point of each orbit printed per row)",
  "author": "Haegemans, Piessens",
  "source": "A. Haegemans, R. Piessens: Construction of cubature formulas of degree eleven for symmetric planar regions, using orthogonal polynomials. Numer. Math. 25 (1976) 139-148, doi:10.1007/BF01462267, Table 4 (20 digits as printed). Retrieved 2026-12-30.",
- "status": "proposed",
+ "status": "proven",
  "nodes": [
   [0.4738762790916008, 0.27359259729611396, 0.2345261986388501],
   [0.4738762790916008, -0.27359259729611396, 0.2345261986388501],
