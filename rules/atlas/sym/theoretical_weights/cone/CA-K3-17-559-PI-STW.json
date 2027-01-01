@@ -7,7 +7,7 @@
  "points": 559,
  "quality": "PI",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "D2 horizontal reflected polygon orbits [-4, -4, 2, -4, -4, 2, -4, 2, -4, 2, 2, -4, -4, 1, 2, 2, 1, -4, -4, 2, -4, 2, 1, -4, -4, -4, -4, -4, -4, -4, -4, -4, -4, 2, -4, -4, -4, 1, 2, 2, -4, -4, 2, 18, 2, -4, -4, -4, -4, 1, 2, -4, 2, 2, 1, 18, -4, -4, -4, -4, 2, 2, -4, 18, 2, -4, 18, 2, 2, 2, -4, -4, -4, 2, 2, -4, 2, -4, 2, 18, -4, 2, -4, -4, -4, -4, -4, 2, -4, -4, -4, 1, 2, -4, -4, 18, -4, 2, -4, -4, -4, 1, -4, -4, 1, -4, -4, -4, -4, -4, -4, 2, -4, -4, 1, -4, -4, -4, -4, -4, -4, 2, -4, 2, 2, 2, -4, 2, -4, -4, -4, 2, -4, 2, 2, -4, -4, 2, -4, -4, 2, -4, -4, -4, 2, -4, -4, 2, 1]; analytic collapsed Zernike-Jacobi moments and normalized theoretical-density derivative, orbit deletion and demotion.",
  "reproduce": {"script": "rules/atlas/sym/theoretical_weights/cone/search.py", "seed": 44017, "command": "python code/cone_theoretical_orbits.py --degrees 17 --min-points 165 --max-points 700 --seed 44017 --seconds 1735 --out /tmp/atlas-domain-search-4tzmfwut/1/out && python rules/atlas/sym/theoretical_weights/cone/search.py --degree 17 --max-points 700 --seconds 1740 --seed 44017 --tries 4 --out results"},
@@ -572,5 +572,7 @@
   [-5.297495187157406e-17, -0.288382206246227, 0.28920159616031954, 0.00023946567855478166],
   [0.0, 0.0, 0.2219696175614695, 0.0025562837389684467]
  ],
- "symmetry": "g4"
+ "symmetry": "g4",
+ "embedding": {"degree":15,"status":"unavailable","reason":"degree 13: requested work limit exceeded"},
+ "interpolation": {"degree": 12, "condition": 479.6277081559661}
 }
