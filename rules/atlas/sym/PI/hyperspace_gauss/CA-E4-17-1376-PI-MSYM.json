@@ -1392,5 +1392,6 @@
  "reproduce": {"script": "code/gaussian_symmetric_prune.py", "seed": [1301], "command": "python code/gauss_weight_product.py 4 19 out && python code/gaussian_symmetric_prune.py --source rules/atlas/sym/PI/hyperspace_gauss/CA-E4-19-6240-PI-MSYM.json --degree 17 --seconds 110 --seed 1301 --cap 2000 --out results/e4q17"},
  "_symkey": "full",
  "_symorder": 384,
- "embedding": {"degree":15,"status":"unavailable","reason":"degree 12: requested work limit exceeded"}
+ "embedding": {"degree":15,"status":"unavailable","reason":"degree 12: requested work limit exceeded"},
+ "interpolation": {"degree": 10, "condition": 23223982.95960546}
 }
