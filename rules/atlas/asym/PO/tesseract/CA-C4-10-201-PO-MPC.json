@@ -8,7 +8,7 @@
  "quality": "PO",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Column-scaled damped dual Newton iteration with Cholesky solve for the free fit. Remove node 92 from CA-C4-10-203-PI-MPC and refit free Cartesian moments. One-node elimination from CA-C4-10-204-PI-SLT with mass redistribution, interior coordinate parameterization, orthonormal moments and analytic Jacobian using trust-region least squares.",
  "reproduce": {"script": "code/quality_reduce_asym.py", "seed": [412, 1677510953], "command": "python code/refit4d.py --source rules/literature/4d/tesseract/asym/slobodkins_tausch_2023/CA-C4-10-204-PI-SLT.json --degree 10 --seed 412 --starts 1 --nfev 400 --seconds 115 --out results && python -c 'from pathlib import Path\nimport sys\nsys.path.insert(0,'\"'\"'code'\"'\"')\n__file__='\"'\"'code/refit4d_free.py'\"'\"'\ns=Path(__file__).read_text()\nexec(s[:s.index('\"'\"'    square ='\"'\"')]+'\"'\"'    from scipy.linalg import cho_factor,cho_solve\\n    q=data.ravel()\\n    mu=1e-5\\n    for it in range(90):\\n        r=moments(q)\\n        err=np.linalg.norm(r)\\n        print(it,err,flush=True)\\n        if err<1e-10:break\\n        J=moments(q,True)\\n        inv=1/np.linalg.norm(J,axis=0)\\n        J*=inv\\n        A=J@J.T\\n        for t in range(7):\\n            step=inv*(J.T@cho_solve(cho_factor(A+mu*np.eye(len(A))),r))\\n            if np.linalg.norm(moments(q-step))<err:\\n                q-=step\\n                mu=max(1e-13,mu*.35)\\n                break\\n            mu*=6\\n'\"'\"'+s[s.index('\"'\"'    # Remove small'\"'\"'):])' rules/atlas/asym/PI/tesseract/CA-C4-10-203-PI-MPC.json 92 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PO\\tesseract\\CA-C4-10-202-PO-MPC.json' --degree 10 --seconds 20.0 --seed 1677510953 --steps 20 --tries 12 --out results"},
@@ -214,5 +214,7 @@
   [0.8253921275327505, 0.8940914093643513, 0.661358996329608, 0.6323970005596055, 0.047409122341431534],
   [0.8727970943940909, 0.611471948940857, 0.9925330753723135, -0.6602545440518804, 0.025560808014167012],
   [0.9150102829628098, 0.9161288738210184, 1.0964245791200717, 0.8300265517181539, 0.004104198686069227]
- ]
+ ],
+ "embedding": {"degree":8,"status":"no_reduction","points":201,"reason":"numerically full column rank at degree 6"},
+ "interpolation": {"degree": 5, "condition": 6.506439348626299}
 }
