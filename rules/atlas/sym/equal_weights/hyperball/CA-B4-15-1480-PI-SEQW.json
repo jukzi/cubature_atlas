@@ -1497,5 +1497,6 @@
  "_symkey": "full",
  "_symorder": 384,
  "embedding": {"degree": 13, "status": "unavailable", "reason": "degree 12: requested work limit exceeded"},
- "copied_from": "rules/atlas/asym/equal_weights/hyperball/CA-B4-15-1480-PI-EQW.json"
+ "copied_from": "rules/atlas/asym/equal_weights/hyperball/CA-B4-15-1480-PI-EQW.json",
+ "interpolation": {"degree": 8, "condition": 10.122169356832538}
 }
