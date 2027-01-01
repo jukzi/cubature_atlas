@@ -10,7 +10,7 @@
  "method": "Exact copy of rules/literature/2d/triangle/sym/dunavant_1985/CA-T2-20-79-NO-DU.json; nodes and weights unchanged. Published barycentric generators expanded by vertex permutations; no numerical fitting. Weights expressed for the reference simplex.",
  "author": "David Dunavant",
  "source": "David Dunavant: High degree efficient symmetrical Gaussian quadrature rules for the triangle. International Journal for Numerical Methods in Engineering 21 (1985), 1129–1148. https://doi.org/10.1002/nme.1620210612 Numerical transcription: John Burkardt, triangle_dunavant_rule, rule 20; GNU LGPL data, https://people.math.sc.edu/Burkardt/cpp_src/triangle_dunavant_rule/triangle_dunavant_rule.html",
- "status": "proposed",
+ "status": "proven",
  "symmetry": "full",
  "nodes": [
   [0.333333333333333, 0.333333333333333, 0.016528527770812],
