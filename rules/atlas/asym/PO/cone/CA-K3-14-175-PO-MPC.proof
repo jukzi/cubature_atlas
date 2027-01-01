@@ -1,0 +1,36 @@
+{
+ "id": "CA-K3-14-175-PO-MPC",
+ "file": "rules/atlas/asym/PO/cone/CA-K3-14-175-PO-MPC.json",
+ "domain": "cone",
+ "degree": 14,
+ "points": 175,
+ "quality": "PO",
+ "status": "proposed",
+ "sha": "150c6b149e1aba78",
+ "stored": {
+  "res_bound": 2.9255627500024735e-16,
+  "res_ok": true,
+  "margin_exact": -0.10853774561148177,
+  "minw_exact": 3.837403654426351e-05,
+  "quality_exact": "PO"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "volume-krawczyk-axial",
+  "dist": 2.383190462444676e-13,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "equations": 680,
+  "unknowns": 700,
+  "rotation_order": 1,
+  "weights_proved": "P",
+  "quality_proved": "PO",
+  "dx": 2.283190460061485e-13,
+  "dw": 2.3425605252578797e-15
+ },
+ "seconds": 17.06,
+ "ok_stored": true,
+ "ok_exist": true
+}
