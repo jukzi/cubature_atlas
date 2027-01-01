@@ -1,0 +1,33 @@
+{
+ "id": "CA-T3-20-843-PI-SBR",
+ "file": "rules/atlas/sym/recursive_collocated/tetra/CA-T3-20-843-PI-SBR.json",
+ "domain": "tetra",
+ "degree": 20,
+ "points": 843,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "011fe3520db3a9cd",
+ "stored": {
+  "res_bound": 1.0590212514291639e-14,
+  "res_ok": true,
+  "margin_exact": -7e-17,
+  "minw_exact": 2.685530632733539e-07,
+  "quality_exact": "PO"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.3548417570353253e-16,
+  "kratio": 0.6666666667897256,
+  "mode": "sym24",
+  "equations": 165,
+  "unknowns": 217,
+  "dist": 5.795738296428051e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 1.21,
+ "ok_stored": true,
+ "ok_exist": true
+}
