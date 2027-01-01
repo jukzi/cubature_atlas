@@ -425,6 +425,17 @@ def check(dom, n, Xq, Wq):
     if not res <= RES_TOL:
         return (dict(res_bound=res, res_ok=False, **base),
                 dict(proved=False, mode=mode, reason="the stored numbers fail"))
+    # Complete interpolatory sets have a square linear moment system with
+    # fixed nodes. Certify the weight correction before forming a much wider
+    # nonlinear Jacobian. Every unsuccessful enclosure retains the old path.
+    if len(Wq) == math.comb(n+d,d) and min(Wq)>0:
+        from gaussian_interpolatory_proof import prove_interpolatory
+        try:
+            proof = prove_interpolatory(n,d,Xq,Wq)
+        except (ArithmeticError,ValueError,MemoryError):
+            proof = None
+        if proof is not None:
+            return dict(res_bound=res,res_ok=True,**base),proof
     reason = "no symmetry group fits"
     groups = []
     found = rule_group(X, W, d)
