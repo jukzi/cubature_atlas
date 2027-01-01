@@ -74,6 +74,30 @@ DOMAINS = {
 }
 DOMAINS[BOUNDARY[0]] += ("disk", "ball", "shell", "hyperball")
 
+# DOMAINS is the legacy dispatch table. The free-quality solver covers
+# additional domain/family combinations; use the same gate for the bounded
+# wrapper, Search, and the interactive family selection.
+REDUCTION_FAMILIES = {PI[:-2]+q: ("asym", q) for q in ("NI", "NO")}
+REDUCTION_FAMILIES.update({"symmetric_pointcount_for_degree_n_"+q: ("sym", q) for q in ("NI", "NO")})
+
+
+def quality_reduction_supported(family, domain):
+    if family not in REDUCTION_FAMILIES:
+        return False
+    mode, quality = REDUCTION_FAMILIES[family]
+    if quality == "NO" and domain in GAUSSIAN_DOMAINS:
+        return False
+    script = "quality_reduce_" + ("sym" if mode == "sym" else "asym")
+    if not (CODE / (script+".py")).is_file():
+        return False
+    import importlib
+    return domain in importlib.import_module(script).SUPPORTED_DOMAINS
+
+
+def domain_supported(family, domain, solver="auto"):
+    return (domain in DOMAINS.get(family, ()) or
+            (solver != "legacy" and quality_reduction_supported(family, domain)))
+
 
 def symmetric_fixed_solver_available(family, domain, degree):
     if family == "symmetric_equal_weights" or domain in ("sphere", "sphere3", "torus"):
@@ -691,7 +715,7 @@ def numerical_prism_warm_ready(folder, path, mtime_ns, size_bytes):
 
 class Search:
     def __init__(self, folder, domain, degree, options, scratch):
-        if domain not in DOMAINS.get(logical_family(folder), ()):
+        if not domain_supported(logical_family(folder), domain, getattr(options, "solver", "auto")):
             raise ValueError(f"Search is disabled for {folder.name}/{domain}.")
         self.folder = folder
         self.family = logical_family(folder)
@@ -2569,10 +2593,12 @@ class Search:
             return None
         if self.dominance_source is not None:
             print(f"A proven higher-degree sphere rule sets a point-saving cap of {self.dominance_cap} nodes.")
-        if (RULES == ROOT / "rules" and self.quality in ("NI", "NO")
-                and (self.family in SYMMETRIC_SIGNED or self.family in (PI[:-2]+"NI", PI[:-2]+"NO"))
+        if (self.family in REDUCTION_FAMILIES and RULES == ROOT / "rules"
                 and getattr(self.args, "solver", "auto") != "legacy"
-                and self.quality_reduction_request()):
+                and quality_reduction_supported(self.family, self.dom)):
+            if not self.quality_reduction_request():
+                print("No checked reduction source or remaining search budget.", flush=True)
+            # Never silently fall back to a legacy sign-constrained solver.
             return self.best
         if self.family in SYMMETRIC_FIXED:
             self.symmetric_fixed_search()
@@ -2735,8 +2761,8 @@ def main(folder, argv=None):
     parser = argparse.ArgumentParser(description=__doc__,
         epilog="Without --degree or --max-degree, revisit prioritized degree gaps and probe higher degrees until interrupted.")
     family_id = None if folder is None else logical_family(folder)
-    reduction_ids = {PI[:-2]+q for q in ("NI", "NO")} | {"symmetric_pointcount_for_degree_n_"+q for q in ("NI", "NO")}
-    domain_choices = tuple(d for d in atlas.DOMAINS if d not in ("interval", "line_gauss")) if folder is None or family_id in reduction_ids else DOMAINS[family_id]
+    domain_choices = (tuple(d for d in atlas.DOMAINS if d not in ("interval", "line_gauss"))
+                      if folder is None else tuple(d for d in atlas.DOMAINS if domain_supported(family_id, d)))
     parser.add_argument("--domain", "--gebiet", choices=domain_choices,
                         type=lambda s: {"tetrahedron":"tetra","hypersphere":"sphere3"}.get(s.lower(),s.lower()))
     group = parser.add_mutually_exclusive_group()
@@ -2754,6 +2780,8 @@ def main(folder, argv=None):
     options = parser.parse_args(argv)
     if options.seed is not None and not 0 <= options.seed < 2**32:
         parser.error("seed must be in [0, 2**32)")
+    if family_id is not None and options.domain and not domain_supported(family_id, options.domain, options.solver):
+        parser.error(f"Search is disabled for {family_id}/{options.domain} with solver {options.solver}")
     even = options.degree is not None and options.degree % 2 == 0
     if folder is None:
         # Only the Atlas-owned physical directories are search destinations.
@@ -2777,15 +2805,14 @@ def main(folder, argv=None):
     # Local negative-weight searches are quality-independent: both classes
     # share the same degree reduction and the resulting class can change.
     # The per-domain CI request path still returns only the requested family.
-    reduction_families = {PI[:-2]+q: ("asym", q) for q in ("NI", "NO")}
-    reduction_families.update({"symmetric_pointcount_for_degree_n_"+q: ("sym", q) for q in ("NI", "NO")})
+    reduction_families = REDUCTION_FAMILIES
     use_reduction = RULES == ROOT / "rules" and options.solver != "legacy"
     if use_reduction and family_id in reduction_families:
         from quality_reduction_search import run_missing_family
         mode, quality = reduction_families[family_id]
         # The new kernel covers all multidimensional domains, not only those
         # supported by the legacy sign-constrained solvers.
-        domains = [options.domain] if options.domain else [d for d in atlas.DOMAINS if d not in ("interval", "line_gauss")]
+        domains = [options.domain] if options.domain else [d for d in atlas.DOMAINS if domain_supported(family_id, d)]
         return run_missing_family(domains, mode, quality, options)
     if use_reduction and folder is None:
         folders = [f for f in folders if logical_family(f) not in reduction_families]

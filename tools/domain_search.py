@@ -42,7 +42,7 @@ def identify(folder):
     meta = json.loads((canonical / "family.json").read_text(encoding="utf-8"))
     if meta.get("role") not in ("own", "pi", "po") or meta.get("id") != family:
         raise ValueError("domain search requires an Atlas-owned family")
-    if domain not in fs.DOMAINS.get(family, ()):
+    if not fs.domain_supported(family, domain):
         raise ValueError(f"Search is disabled for {family}/{domain}")
     return family, domain, canonical
 
