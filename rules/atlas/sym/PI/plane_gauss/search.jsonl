@@ -1,2 +1,4 @@
 {"degree":11,"max_points":35,"seconds":600,"seed":44111,"status":"searched","result":["CA-E2-11-25-PI-MSYM.json"],"run_id":53201459576,"result_seconds":7}
 {"degree":13,"max_points":43,"seconds":600,"seed":44113,"status":"searched","result":["CA-E2-13-36-PI-MSYM.json"],"run_id":53201459576,"result_seconds":12}
+{"degree":17,"max_points":63,"seconds":600,"seed":44217,"status":"requested"}
+{"degree":19,"max_points":68,"seconds":540,"seed":44229,"status":"requested"}
