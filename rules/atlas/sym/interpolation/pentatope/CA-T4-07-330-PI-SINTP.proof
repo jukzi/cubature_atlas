@@ -1,0 +1,33 @@
+{
+ "id": "CA-T4-07-330-PI-SINTP",
+ "file": "rules/atlas/sym/interpolation/pentatope/CA-T4-07-330-PI-SINTP.json",
+ "domain": "pentatope",
+ "degree": 7,
+ "points": 330,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "86b55fa634752734",
+ "stored": {
+  "res_bound": 2.68e-16,
+  "res_ok": true,
+  "margin_exact": 0.008522343543696242,
+  "minw_exact": 0.000106094238047153,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "orbit-krawczyk",
+  "dist": 2.466029050312942e-13,
+  "pos": true,
+  "neg": false,
+  "equations": 13,
+  "unknowns": 38,
+  "orbits": 13,
+  "dev": 2.466029050312942e-13,
+  "box": 4.383453062277355e-37,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.13,
+ "ok_stored": true,
+ "ok_exist": true
+}

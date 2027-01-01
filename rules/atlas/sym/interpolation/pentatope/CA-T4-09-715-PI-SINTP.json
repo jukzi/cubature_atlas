@@ -7,7 +7,7 @@
  "points": 715,
  "quality": "PI",
  "symmetry": "full",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Fully symmetric inward perturbation of a barycentric interpolation lattice with positive independently fitted orbit masses and complete polynomial rank measurement.",
@@ -729,5 +729,6 @@
   [0.2205781988155437, 0.11768720473782528, 0.2205781988155437, 0.2205781988155437, 5.7871860541466145e-05],
   [0.2205781988155437, 0.2205781988155437, 0.11768720473782528, 0.2205781988155437, 5.7871860541466145e-05],
   [0.2205781988155437, 0.2205781988155437, 0.2205781988155437, 0.11768720473782528, 5.7871860541466145e-05]
- ]
+ ],
+ "embedding": {"degree":7,"status":"unavailable","reason":"degree 7: requested work limit exceeded"}
 }
