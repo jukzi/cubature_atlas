@@ -465,9 +465,11 @@
   [0.034715560702028726, -0.21297228784430405, 0.03817341217730691, 0.006726803794126948],
   [-0.17495278160245892, -0.31533954394762903, 0.6712239349809226, 0.000810219390755543]
  ],
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Low-discrepancy inverse-density Duffy coordinates; orthonormal collapsed basis fixed theoretical weight fit and independent node deletion.",
- "reproduce": {"script": "rules/atlas/asym/theoretical_weights/search.py", "seed": 1699658370, "command": "python rules/atlas/asym/theoretical_weights/search.py --domain pyramid --degree 16 --seed 1699658370 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto"}
+ "reproduce": {"script": "rules/atlas/asym/theoretical_weights/search.py", "seed": 1699658370, "command": "python rules/atlas/asym/theoretical_weights/search.py --domain pyramid --degree 16 --seed 1699658370 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto"},
+ "embedding": {"degree":14,"status":"unavailable","reason":"degree 13: requested work limit exceeded"},
+ "interpolation": {"degree": 12, "condition": 1193639.1801857161}
 }

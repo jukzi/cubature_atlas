@@ -1,0 +1,33 @@
+{
+ "id": "CA-P3-14-278-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/pyramid/CA-P3-14-278-PI-TW.json",
+ "domain": "pyramid",
+ "degree": 14,
+ "points": 278,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "84d0d1064584e231",
+ "stored": {
+  "res_bound": 7.952525892217423e-15,
+  "res_ok": true,
+  "margin_exact": 0.0002938647595264743,
+  "minw_exact": 0.00015142041009929446,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 4.629046109177651e-16,
+  "kratio": 0.6823406678071453,
+  "mode": "full",
+  "equations": 680,
+  "unknowns": 1112,
+  "dist": 3.335369060133312e-14,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 1.2,
+ "ok_stored": true,
+ "ok_exist": true
+}
