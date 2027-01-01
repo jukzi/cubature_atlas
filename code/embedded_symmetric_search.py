@@ -76,6 +76,19 @@ def orbit_indices(rule, maps):
     return orbits
 
 
+def lower_degree_witness(domain, degree, nodes, weights):
+    """Fast preflight for the strict verifier's raw next-degree criterion.
+
+    The high-degree triangle verifier also accepts a rigorously enclosed
+    orthogonal marginal witness. Leave that special case to the existing
+    orthonormal numerical check and subsequent strict proof.
+    """
+    if domain == "triangle" and degree >= 18:
+        return True
+    defect = es.atlas.moment_residual(domain, degree + 1, nodes, weights)
+    return math.isfinite(defect) and defect > es.atlas.RES_TOL
+
+
 def find_companion(rule, seconds, seed=42, trials=8):
     """Find a smaller fixed-node lower rule with independent positive weights."""
     rule, x, upper = embedding._arrays(rule)
@@ -141,6 +154,8 @@ def find_companion(rule, seconds, seed=42, trials=8):
                         weights=[[int(ix[i]), float(w[i])] for i in order])
             candidate = dict(rule, embedding=info)
             if embedding.validate(candidate) or not is_symmetric_embedded(candidate):
+                continue
+            if not lower_degree_witness(rule["domain"], d, x[ix], w):
                 continue
             if best is None or info["points"] < best["points"]:
                 best = info
