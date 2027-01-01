@@ -1,0 +1,34 @@
+{
+ "id": "CA-E3-19-730-PI-SEMB",
+ "file": "rules/atlas/sym/embedded/space_gauss/CA-E3-19-730-PI-SEMB.json",
+ "domain": "space_gauss",
+ "degree": 19,
+ "points": 730,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "bd8cf886248a03f4",
+ "stored": {
+  "res_bound": 2.0286786795689985e-16,
+  "res_ok": true,
+  "margin_exact": 1.0,
+  "minw_exact": 1.4598029667926505e-07,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "gauss-weight-orbit-group",
+  "inside": true,
+  "outside": false,
+  "dist": 4.212895078218381e-14,
+  "equations": 53,
+  "unknowns": 53,
+  "group": 48,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.68,
+ "ok_stored": true,
+ "ok_exist": true
+}

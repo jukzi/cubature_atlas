@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "d4h",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Fully signed-permutation symmetric invariant orthonormal Hermite fit with analytic Jacobian.",
  "reproduce": {"script": "code/quality_reduce_asym.py", "seed": [42, 641551911], "command": "python code/gaussian_symmetric_search.py --domain space_gauss --degree 9 --target 61 --tries 2 --seed 42 --seconds 22.0 --family minimal_fully_symmetric --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\sym\\PI\\space_gauss\\CA-E3-09-53-PI-MSYM.json' --degree 9 --seconds 20.0 --seed 641551911 --steps 20 --tries 12 --out results"},
@@ -65,5 +65,7 @@
   [-1.9382006000137857, 1.0007333602719382, -1.931155407662897e-10, 0.01827973931452971],
   [1.9382006000137848, -1.0007333602719388, 1.9311513591484195e-10, 0.018279739314529732],
   [1.9382005999551906, 1.0007333604483462, 9.067884538456311e-11, 0.01827973931351357]
- ]
+ ],
+ "embedding": {"degree":7,"status":"no_reduction","points":52,"reason":"numerically full column rank at degree 7"},
+ "interpolation": {"degree": 4, "condition": 236.26200122673063}
 }
