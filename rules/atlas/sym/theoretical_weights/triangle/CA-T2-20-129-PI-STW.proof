@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-20-129-PI-STW",
+ "file": "rules/atlas/sym/theoretical_weights/triangle/CA-T2-20-129-PI-STW.json",
+ "domain": "triangle",
+ "degree": 20,
+ "points": 129,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "78f30b746136eb69",
+ "stored": {
+  "res_bound": 5.614018532888944e-15,
+  "res_ok": true,
+  "margin_exact": 0.0019757078234343903,
+  "minw_exact": 0.00031393544688409597,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.296552156605876e-16,
+  "kratio": 0.6666666666773673,
+  "mode": "sym6",
+  "equations": 72,
+  "unknowns": 99,
+  "dist": 4.03127736730616e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.28,
+ "ok_stored": true,
+ "ok_exist": true
+}
