@@ -7,7 +7,7 @@
  "points": 496,
  "quality": "PI",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Equal-weight D2 horizontal reflected polygon rings, orders [6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 10, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 6, 6, 6, 6, 1, 6, 1, 6, 1, 6, 10, 1, 6, 1, 6, 6, 6, 6, 6, 6, 6, 6, 1, 6, 1, 1, 6, 1, 1, 6, 1, 1, 1, 6, 1, 6, 1, 1, 1, 6, 1, 6, 6, 6, 6, 6, 1, 10, 1, 6, 6, 6, 6, 6, 6, 6, 6, 1, 6, 6, 1, 6, 6, 1, 6, 10, 1, 1, 1, 6, 6, 6, 1, 6, 6, 6, 6, 1, 1, 1, 6, 6, 6]; exact angular cancellation, projected damped Newton in collapsed coordinates, compact ring deletion and demotion.; Equal-weight D2 horizontal reflected polygon rings, orders [6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 10, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 6, 6, 6, 6, 1, 6, 1, 6, 1, 6, 10, 1, 6, 1, 6, 6, 6, 6, 6, 6, 6, 6, 1, 6, 1, 1, 6, 1, 1, 6, 1, 1, 1, 6]; exact angular cancellation, projected damped Newton in collapsed coordinates, compact ring deletion and demotion.; Exact copy of rules/atlas/asym/equal_weights/cone/CA-K3-09-143-PI-EQW.json; nodes and weights unchanged. Horizontal regular-ring refit with spacing improvement; Equal-mass D2 regular horizontal polygon rings with orders [6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 10, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], exact harmonic cancellation, compact mixed layout search.",
  "reproduce": {"script":"code/cone_equal_rings_continue.py","seed":50503,"command":"python code/cone_equal_rings_continue.py --degrees 10 11 12 --seconds 160 --seed 50503 --warm rules/atlas/sym/equal_weights/cone/CA-K3-09-143-PI-SEQW.json --out results"},
@@ -509,5 +509,7 @@
   [-1.4404557703244355e-16, -0.7841475987619924, 0.9804744595930137, 0.0021112853854770115],
   [0.6790917408444526, -0.3920737993809959, 0.9804744595930137, 0.0021112853854770115]
  ],
- "symmetry": "g4"
+ "symmetry": "g4",
+ "embedding": {"degree":9,"status":"unavailable","reason":"degree 9: requested work limit exceeded"},
+ "interpolation": {"degree": 8, "condition": 22236.203467864558}
 }
