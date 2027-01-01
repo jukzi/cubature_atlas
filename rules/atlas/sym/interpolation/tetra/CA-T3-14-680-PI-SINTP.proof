@@ -1,0 +1,33 @@
+{
+ "id": "CA-T3-14-680-PI-SINTP",
+ "file": "rules/atlas/sym/interpolation/tetra/CA-T3-14-680-PI-SINTP.json",
+ "domain": "tetra",
+ "degree": 14,
+ "points": 680,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "97edea659b326dd3",
+ "stored": {
+  "res_bound": 4.133803036861678e-14,
+  "res_ok": true,
+  "margin_exact": 0.00818966971419262,
+  "minw_exact": 0.00011498220200948041,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 6.245004513516571e-17,
+  "kratio": 0.6666666666666775,
+  "mode": "sym24",
+  "equations": 94,
+  "unknowns": 194,
+  "dist": 3.692189132209479e-14,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.99,
+ "ok_stored": true,
+ "ok_exist": true
+}
