@@ -6,6 +6,8 @@
  "degree": 14,
  "points": 330,
  "quality": "PI",
+ "status": "proven",
+ "symmetry": "none",
  "origin": "found",
  "author": "ChatGPT",
  "method": "Hopf-circle product (Okuda 2015, arXiv:1506.08414; Lindblad 2025, DOI 10.1007/s00454-025-00805-7), regular polygons of degree+1 vertices on each fiber, using base rules/atlas/asym/PI/sphere/CA-S2-07-22-PI-MPC.json. Node elimination on the sphere (surface of the ball) from a Womersley design: remove the node (pair) of smallest weight, re-solve the spherical harmonic moment equations by trust-region least squares, repeat while the weights stay positive.",
@@ -2325,5 +2327,7 @@
    -0.31971211942617334,
    0.05949104740811809
   ]
- ]
+ ],
+ "embedding": {"degree":12,"status":"unavailable","reason":"degree 9: requested work limit exceeded"},
+ "interpolation": {"degree": 7, "condition": 1.125338893224791}
 }
