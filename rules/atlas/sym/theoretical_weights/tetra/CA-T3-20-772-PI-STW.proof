@@ -1,0 +1,33 @@
+{
+ "id": "CA-T3-20-772-PI-STW",
+ "file": "rules/atlas/sym/theoretical_weights/tetra/CA-T3-20-772-PI-STW.json",
+ "domain": "tetra",
+ "degree": 20,
+ "points": 772,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "80fa1763c2b24dba",
+ "stored": {
+  "res_bound": 1.0248974374372535e-14,
+  "res_ok": true,
+  "margin_exact": 1.7542460484e-05,
+  "minw_exact": 5.596088249858183e-07,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.8758639599653144e-16,
+  "kratio": 0.666666666881846,
+  "mode": "sym24",
+  "equations": 158,
+  "unknowns": 211,
+  "dist": 2.0610896235528376e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 1.14,
+ "ok_stored": true,
+ "ok_exist": true
+}

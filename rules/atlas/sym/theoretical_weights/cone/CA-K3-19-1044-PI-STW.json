@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "g4",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Claude (AI-assisted)",
  "method": "Exact copy of rules/atlas/asym/theoretical_weights/cone/CA-K3-19-1044-PI-TW.json; nodes and weights unchanged. Levenberg-Marquardt in the orbit parameters of D2 invariant rules with theoretical weights, random start and orbit deletion",
  "reproduce": {"script": null, "seed": 4, "command": "orbit Levenberg-Marquardt"},
