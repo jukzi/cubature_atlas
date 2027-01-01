@@ -66,8 +66,11 @@
   [0.8294058623040823, -0.10919335328596025, 0.05609986881410345]
  ],
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT",
  "method": "Three concentric regular polygons with 8, 24 and 24 equally spaced nodes; solve the radial cubature equations by a cubic, exact through degree seven. Stagger the 24-gons to improve separation.",
- "reproduce": {"script": "code/gaussian_equal_regular_rings.py", "seed": 0, "command": "python code/gaussian_equal_regular_rings.py --degree 6 --out results"}
+ "reproduce": {"script": "code/gaussian_equal_regular_rings.py", "seed": 0, "command": "python code/gaussian_equal_regular_rings.py --degree 6 --out results"},
+ "embedding": {"degree":4,"status":"found","points":15,"quality":"PI","weights":[[0,0.04393474996875488],[1,0.08211205985526944],[2,0.04036122500162261],[3,0.055353076226920365],[4,0.07288834272958754],[5,0.023776744061318973],[6,0.07867702884488405],[7,0.05169572382446981],[12,0.41682233435831134],[17,0.29443157564098904],[26,0.2910487641035897],[31,0.34409417743559395],[39,0.3708561857705334],[46,0.6163968363001695],[54,0.35914382946777895]],
+ "certificate": {"status":"proven","proved":true,"sha":"07d818a0bda1dab367d3c7527e78a85e66a7f77adf8c14582c2942336bb8ae19","stored_res_bound":1.2384053620084295e-16,"mode":"upper-box-lower-weights","dist":2.1986043148436733e-12,"equations":15,"proof_sha":"6f3c00451771fd7081a95c32dd1d226ae3318f3fe4ccbdfe718e8bce75d5d8f2"}},
+ "interpolation": {"degree": 5, "condition": 70.76822251983448}
 }
