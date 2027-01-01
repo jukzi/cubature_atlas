@@ -145,7 +145,7 @@
   },
   {
     "y": "1977",
-    "t": "S. I. Konyaev: Ninth-order quadrature formulas invariant with respect to the icosahedral group. Dokl. Akad. Nauk SSSR 233(5) (1977) 784–787.",
+    "t": "S. I. Konyaev: Ninth-order quadrature formulas invariant with respect to the icosahedral group. Dokl. Akad. Nauk SSSR 233(5) (1977) 784–787. Theorem on p. 785 gives a degree-nine Gaussian three-space formula with 45 positive weights, also reproduced in Wilde et al. (2021), Appendix E; reported count pending inclusion of stock-proven data.",
     "u": "https://www.mathnet.ru/eng/dan40411",
     "n": 46
   },
@@ -154,6 +154,12 @@
     "y": "1977",
     "t": "P. Hillion, \"Numerical Integration on a Triangle\", International Journal for Numerical Methods in Engineering, Vol. 11, (1977),  pp.797-815.",
     "u": "https://www.math.unipd.it/~alvise/SETS_CUBATURE_TRIANGLE/rules_triangle.html"
+  },
+  {
+    "y": "1977",
+    "t": "A. Haegemans, R. Piessens: Construction of cubature formulas of degree seven and nine symmetric planar regions, using orthogonal polynomials. SIAM Journal on Numerical Analysis 14(3) (1977), 492–508. The 19-node degree-nine Gaussian plane formula is also tabulated in Wilde et al. (2021).",
+    "u": "https://doi.org/10.1137/0714029",
+    "n": 209
   },
   {
     "n": 72,
@@ -222,6 +228,12 @@
     "u": "https://doi.org/10.1137/0723043"
   },
   {
+    "y": "1986",
+    "t": "D. A. Dunavant: Efficient symmetrical cubature rules for complete polynomials of high degree over the unit cube. International Journal for Numerical Methods in Engineering 23 (1986), 397–407. The C3 overview of the Encyclopaedia of Cubature Formulas credits degree 9, 11, 13, 15, 17 and 19 exterior rules with negative weights to this work (reported counts only).",
+    "u": "https://doi.org/10.1002/nme.1620230306",
+    "n": 211
+  },
+  {
     "n": 7,
     "y": "1987",
     "t": "D. H. Ackley: A Connectionist Machine for Genetic Hillclimbing. Kluwer Academic Publishers (1987).",
@@ -238,6 +250,18 @@
     "t": "R. Cools, A. Haegemans: Construction of fully symmetric cubature formulae of degree 4k-3 for fully symmetric planar regions. Journal of Computational and Applied Mathematics 17(2) (1987), 173–180. 36-point rule of degree 13 for the disk, 20 digits.",
     "u": "https://doi.org/10.1016/0377-0427(87)90045-8",
     "n": 82
+  },
+  {
+    "y": "1987",
+    "t": "R. Cools, A. Haegemans: Automatic computation of knots and weights of cubature formulae for circular symmetric planar regions. Journal of Computational and Applied Mathematics 20 (1987), 153–158. Equations (3), (7)–(8), Sections 3.3 and 3.5: circular rules, including the 19-node degree-nine disk and Gaussian plane constructions.",
+    "u": "https://doi.org/10.1016/0377-0427(87)90132-4",
+    "n": 208
+  },
+  {
+    "y": "1987",
+    "t": "M. D. Skogen: Fullt symmetriske og gode integrasjonsregler for enhetskulen og kuleskall. Master’s thesis, University of Bergen (1987). The S3 overview of the Encyclopaedia of Cubature Formulas credits a degree-eleven 84-node PI ball rule to this thesis (reported count only).",
+    "u": "https://nines.cs.kuleuven.be/ecf/refs.html#sko87",
+    "n": 212
   },
   {
     "n": 8,
@@ -790,6 +814,12 @@
     "t": "C. V. Frontin, G. S. Walters, F. D. Witherden, C. W. Lee, D. M. Williams, D. L. Darmofal: Foundations of space-time finite element methods: Polytopes, interpolation, and integration. Applied Numerical Mathematics 166 (2021), 92–113.",
     "u": "https://doi.org/10.1016/j.apnum.2021.03.019",
     "n": 43
+  },
+  {
+    "y": "2021",
+    "t": "D. Wilde, A. Krämer, M. Bedrunka, D. Reith, H. Foysi: Cubature rules for weakly and fully compressible off-lattice Boltzmann methods. Journal of Computational Science 51 (2021), 101355, Appendix C (Haegemans–Piessens) and Appendix E (Konyaev); CC BY 4.0.",
+    "u": "https://doi.org/10.1016/j.jocs.2021.101355",
+    "n": 210
   },
   {
     "n": 25,

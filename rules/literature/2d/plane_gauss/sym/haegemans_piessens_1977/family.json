@@ -1,0 +1,22 @@
+{
+  "id": "haegemans_piessens_1977",
+  "tag": "HP77",
+  "role": "literature",
+  "name": {
+    "en": "Haegemans–Piessens 1977 (literature)",
+    "de": "Haegemans–Piessens 1977 (Literatur)"
+  },
+  "short": {
+    "en": "Haegemans–Piessens",
+    "de": "Haegemans–Piessens"
+  },
+  "description": {
+    "en": "Compact reflection-symmetric planar rules with orthogonal-polynomial construction.",
+    "de": "Kompakte spiegelsymmetrische ebene Regeln aus orthogonalen Polynomen."
+  },
+  "author": "A. Haegemans, R. Piessens",
+  "references": [
+    209,
+    210
+  ]
+}
