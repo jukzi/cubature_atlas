@@ -26,11 +26,12 @@ sys.path.insert(0, str(ROOT / 'tools'))
 import build_atlas as atlas
 import add_interpolation as interp
 import cubature_generic as cg
+from rule_paths import resolve_negative_rule_path
 from rule_io import load_rule, write_rule
 from tensor_moment_kernels import tensor_rows, tensor_axis
 
 SUPPORTED_DOMAINS = frozenset(atlas.DIM) - {'interval', 'line_gauss'}
-FAMILY = {q: ('minimal_pointcount_for_degree_n_'+q, 'MPC' if q.startswith('P') else 'MPC'+q)
+FAMILY = {q: ('minimal_pointcount_for_degree_n_'+q, 'MPC')
           for q in ('PI', 'PO', 'NI', 'NO')}
 SURFACE = frozenset({'sphere', 'sphere3'})
 
@@ -336,6 +337,7 @@ def main(argv=None):
     parser.add_argument('--out',type=Path,required=True)
     parser.add_argument('--surface-only',action='store_true',help='explicitly keep sphere/S³ nodes on the unit sphere; default is unrestricted')
     args = parser.parse_args(argv)
+    args.from_rule = resolve_negative_rule_path(args.from_rule)
     source = load_rule(args.from_rule)
     domain = source['domain']
     degree = args.degree

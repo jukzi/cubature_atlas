@@ -53,7 +53,7 @@ import boundary_check
 import pyramid
 from rule_io import unpack_rule, content_sha
 from domain_order import DOMAINS, DOMAIN_ORDER
-from rule_paths import (INTERVAL_FOLDERS, domain_directory, domain_directories,
+from rule_paths import (negative_name_variants, compatible_family_tag, share_family_tag, INTERVAL_FOLDERS, domain_directory, domain_directories,
                         family_directory, family_directories, rule_files, rule_file, relocated_rule_path, legacy_redirect_folders, LITERATURE_HOMES, INTRINSIC_DIMENSION, ATLAS_FOLDERS)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -557,7 +557,7 @@ def load_families():
         tag = f.get("tag", "")
         if not re.match(r"^[A-Za-z0-9]+$", tag):
             err("rules/%s/family.json: tag must be alphanumeric" % fid)
-        if tag in tags and not {f["role"], tags[tag][1]} <= {"pi", "po"}:
+        if tag in tags and not share_family_tag(tag, fid, tags[tag][0]):
             err("rules/%s/family.json: tag %s already used by %s" % (fid, tag, tags[tag][0]))
         tags[tag] = (fid, role)
         q = f.get("quality")
@@ -789,7 +789,7 @@ def _check_rule_data(fam_id, fam_tag, fam_quality, dom, r, fn, require_proof=Tru
         return errs
     if r.get("points") != len(W):
         errs.append("%s: points=%s but %d nodes stored" % (where, r.get("points"), len(W)))
-    if m.group(1) != SYM[dom] or int(m.group(2)) != n or int(m.group(3)) != len(W) or m.group(5) != fam_tag:
+    if m.group(1) != SYM[dom] or int(m.group(2)) != n or int(m.group(3)) != len(W) or not compatible_family_tag(fam_id, m.group(4), m.group(5), fam_tag):
         errs.append("%s: id does not agree with domain/degree/points/family tag" % where)
     res = r["_decimal_res"] if fam_id in ("newton_cotes", "gauss_legendre") else moment_residual(dom, n, X, W)
     marg = margin(dom, X)
@@ -990,9 +990,10 @@ def check_unique(fams):
     seen = {}
     for f in fams:
         for r in f["rules"]:
-            if r["id"] in seen:
-                err("%s: id %s also used in %s" % (rel(r["_path"]), r["id"], seen[r["id"]]))
-            seen[r["id"]] = rel(r["_path"])
+            identity = negative_name_variants(r["id"], f.get("id"))[0]
+            if identity in seen:
+                err("%s: id %s also used in %s" % (rel(r["_path"]), r["id"], seen[identity]))
+            seen[identity] = rel(r["_path"])
 
 
 def changed_rule_paths(base):
@@ -1793,8 +1794,10 @@ def index_page(fams, lang, t, *, _metadata=None):
             if info and info["certified"]:
                 label += " · %s %d/%d (%d + %d %s)" % (t.get("qualityEmbedded", "Embedded"),
                     info["degree"], r["degree"], r["points"], info["extra"], t["nodes"])
-            parts.append('<li id="%s"><a target="_blank" rel="noopener" href="%s">%s</a> <small>(%s)</small></li>' % (
-                html.escape(r["id"], quote=True), html.escape(rule_url(r, lang), quote=True),
+            aliases = "".join('<span id="%s"></span>' % html.escape(alias, quote=True)
+                              for alias in negative_name_variants(r["id"], f["id"]) if alias != r["id"])
+            parts.append('<li id="%s">%s<a target="_blank" rel="noopener" href="%s">%s</a> <small>(%s)</small></li>' % (
+                html.escape(r["id"], quote=True), aliases, html.escape(rule_url(r, lang), quote=True),
                 html.escape(label), html.escape(r["id"])))
         parts.append("</ul>")
     return """<!doctype html><html lang="%s"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#FAF9F6">
@@ -1826,7 +1829,8 @@ def render_404(fams):
             if "id" not in r:
                 continue
             path = r.get("_path") or rule_file(RULES, family["id"], r["domain"], r["id"] + ".json")
-            by_id[r["id"]] = rel(path).removeprefix("rules/")
+            for alias in negative_name_variants(r["id"], family["id"]):
+                by_id[alias] = rel(path).removeprefix("rules/")
     for family in set(INTERVAL_FOLDERS) | set(LITERATURE_HOMES) | set(ATLAS_FOLDERS):
         folders.setdefault(family, {})
     for family, domain, folder in legacy_redirect_folders():
