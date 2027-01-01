@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "full",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "method": "Proven higher-degree warm rule rules\\atlas\\sym\\PI\\ball\\CA-B3-79-25092-PI-MSYM.json; removed/demoted orbit 25092→25044; harmonic-degree separated invariant harmonic/radial Jacobi basis, positive log-mass interior damped Gauss-Newton; actual complete orbit removal/demotion trials. Mixed-shell Gauss-Jacobi start with sphere sources [(19, 'rules\\\\atlas\\\\sym\\\\PI\\\\sphere\\\\CA-S2-19-146-PI-MSYM.json'), (19, 'rules\\\\atlas\\\\sym\\\\PI\\\\sphere\\\\CA-S2-19-146-PI-MSYM.json'), (19, 'rules\\\\atlas\\\\sym\\\\PI\\\\sphere\\\\CA-S2-19-146-PI-MSYM.json'), (23, 'rules\\\\atlas\\\\sym\\\\PI\\\\sphere\\\\CA-S2-23-194-PI-MSYM.json'), (29, 'rules\\\\atlas\\\\sym\\\\PI\\\\sphere\\\\CA-S2-29-302-PI-MSYM.json'), (35, 'rules\\\\atlas\\\\sym\\\\PI\\\\sphere\\\\CA-S2-35-434-PI-MSYM.json'), (39, 'rules\\\\atlas\\\\sym\\\\PI\\\\sphere\\\\CA-S2-39-552-PI-MSYM.json'), (43, 'rules\\\\atlas\\\\sym\\\\PI\\\\sphere\\\\CA-S2-43-672-PI-MSYM.json'), (47, 'rules\\\\atlas\\\\sym\\\\PI\\\\sphere\\\\CA-S2-47-770-PI-MSYM.json'), (53, 'rules\\\\atlas\\\\sym\\\\PI\\\\sphere\\\\CA-S2-53-974-PI-MSYM.json'), (59, 'rules\\\\atlas\\\\sym\\\\PI\\\\sphere\\\\CA-S2-59-1202-PI-MSYM.json'), (65, 'rules\\\\atlas\\\\sym\\\\PI\\\\sphere\\\\CA-S2-65-1454-PI-MSYM.json'), (75, 'rules\\\\atlas\\\\sym\\\\PI\\\\sphere\\\\CA-S2-75-2000-PI-MSYM.json'), (81, 'rules\\\\atlas\\\\sym\\\\PI\\\\sphere\\\\CA-S2-81-2300-PI-MSYM.json'), (81, 'rules\\\\atlas\\\\sym\\\\PI\\\\sphere\\\\CA-S2-81-2300-PI-MSYM.json'), (81, 'rules\\\\atlas\\\\sym\\\\PI\\\\sphere\\\\CA-S2-81-2300-PI-MSYM.json'), (81, 'rules\\\\atlas\\\\sym\\\\PI\\\\sphere\\\\CA-S2-81-2300-PI-MSYM.json'), (81, 'rules\\\\atlas\\\\sym\\\\PI\\\\sphere\\\\CA-S2-81-2300-PI-MSYM.json'), (81, 'rules\\\\atlas\\\\sym\\\\PI\\\\sphere\\\\CA-S2-81-2300-PI-MSYM.json'), (81, 'rules\\\\atlas\\\\sym\\\\PI\\\\sphere\\\\CA-S2-81-2300-PI-MSYM.json')]; harmonic-degree separated invariant harmonic/radial Jacobi basis, positive log-mass interior damped Gauss-Newton; actual complete orbit removal/demotion trials.",
  "reproduce": {"script": "code/ball_harmonic_search.py", "seed": 1973133696, "command": "python code/ball_harmonic_search.py --degree 77 --family minimal_fully_symmetric --starter auto --seed 1973133696 --tries 4 --seconds 175.0 --out DIR --sphere-family 'rules\\atlas\\sym\\PI' --start-points 23268 --from-rule 'rules\\atlas\\sym\\PI\\ball\\CA-B3-79-25092-PI-MSYM.json'"},
@@ -25057,5 +25057,6 @@
   [0.7578393983808418, 0.045088829870377545, 0.6483791622919511, 2.8353924803374767e-05],
   [0.7578393983808418, 0.6483791622919511, -0.045088829870377545, 2.8353924803374767e-05],
   [0.7578393983808418, 0.6483791622919511, 0.045088829870377545, 2.8353924803374767e-05]
- ]
+ ],
+ "embedding": {"degree":75,"status":"unavailable","reason":"degree 52: 26235 x 25044 basis, estimated workspace 49445 MiB exceeds 7314 MiB available"}
 }
