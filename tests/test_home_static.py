@@ -76,12 +76,18 @@ class HomeStaticTests(unittest.TestCase):
                 home = re.search(r'<section id="atlas-home"[^>]*>.*?</section>(?=\s*<section id="gebiete")', page, re.S).group()
                 self.assertNotIn('hidden', home.split('>', 1)[0])
                 self.assertIn(self.texts[lang]["homeIntro"], home)
-                self.assertIn('<a href="https://jukzi.github.io/cubature_literatur/" data-i="homeBibliographyLink">'
-                              + static.esc(self.texts[lang]["homeBibliographyLink"]) + "</a>", home)
-                self.assertEqual(home.count('href="https://jukzi.github.io/cubature_literatur/"'), 1)
+                self.assertNotIn('cubature_literatur', home)
+                footer = re.search(r'<footer>.*?</footer>', page, re.S).group()
+                self.assertIn('<a href="https://jukzi.github.io/cubature_literatur/" data-i="footerBibliographyLink">'
+                              + static.esc(self.texts[lang]["footerBibliographyLink"]) + "</a>", footer)
+                self.assertIn(static.esc(self.texts[lang]["foot"]), footer)
+                self.assertEqual(page.count('href="https://jukzi.github.io/cubature_literatur/"'), 1)
                 self.assertIn(self.texts[lang]["homeNoScript"], home)
                 self.assertIn(self.texts[lang]["qualityGuideTitle"], home)
                 self.assertIn(self.texts[lang]["qualitySymmetricDetail"], home)
+                for key in ("embeddedHigherFigure", "embeddedLowerFigure"):
+                    self.assertIn('data-i="'+key+'">'+static.esc(self.texts[lang][key])+'</text>', home)
+                    self.assertNotIn("·", self.texts[lang][key])
                 self.assertEqual(page.count('id="quality-guide"'), 1)
                 self.assertIn('href="rules/index.html"', home)
                 self.assertIn('class="home-domain-name" href="./?tab=stats&amp;dom=tetra&amp;geometry=2&amp;weights=1', home)
