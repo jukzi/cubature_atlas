@@ -1,0 +1,33 @@
+{
+ "id": "CA-B4-13-896-PI-SEQW",
+ "file": "rules/atlas/sym/equal_weights/hyperball/CA-B4-13-896-PI-SEQW.json",
+ "domain": "hyperball",
+ "degree": 13,
+ "points": 896,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "d934df3f17364817",
+ "stored": {
+  "res_bound": 6.00260581980669e-14,
+  "res_ok": true,
+  "margin_exact": 0.028702067194985352,
+  "minw_exact": 0.005507591741679329,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "orbit-krawczyk",
+  "dist": 2.5840979056226983e-11,
+  "pos": true,
+  "neg": false,
+  "equations": 27,
+  "unknowns": 42,
+  "orbits": 16,
+  "dev": 5.236477168907557e-12,
+  "box": 9.230950450392388e-32,
+  "quality_proved": "PI"
+ },
+ "seconds": 2.8,
+ "ok_stored": true,
+ "ok_exist": true
+}
