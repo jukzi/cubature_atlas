@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "full",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT",
  "method": "Equal-weight full B4 concentric shell orbits; Beta(2,1) squared-radius moments and Gram-whitened invariant moments with analytic Jacobian.",
  "reproduce": {"script": "code/hyperball_shell_equal.py", "seed": 2815, "command": "python code/hyperball_shell_equal.py --degree 15 --cap 1480 --seed 2815 --seconds 90 --replay --out results"},
@@ -1495,5 +1495,6 @@
   [0.5567613887272465, 0.5567613887272465, 0.25879291633151025, 0.25879291633151025, 0.003334325811178837]
  ],
  "_symkey": "full",
- "_symorder": 384
+ "_symorder": 384,
+ "embedding": {"degree":13,"status":"unavailable","reason":"degree 12: requested work limit exceeded"}
 }

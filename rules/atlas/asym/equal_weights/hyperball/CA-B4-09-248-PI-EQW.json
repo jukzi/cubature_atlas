@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "full",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT",
  "method": "Concentric full-B4 equal-weight orbit layout elevated from lower degree with added mixed angular strata. Equal-weight full B4 concentric shell orbits; Beta(2,1) squared-radius moments and Gram-whitened invariant moments with analytic Jacobian.",
  "reproduce": {"script": "code/hyperball_shell_equal.py", "seed": [2807, 2899], "command": "python code/hyperball_shell_equal.py --degree 9 --cap 248 --seed 2899 --seconds 60 --replay --out results"},
@@ -263,5 +263,7 @@
   [0.7820941258506252, 0.3122403002788681, 0.3122403002788681, 0.3122403002788681, 0.019898395969938223]
  ],
  "_symkey": "full",
- "_symorder": 384
+ "_symorder": 384,
+ "embedding": {"degree":7,"status":"unavailable","reason":"degree 7: requested work limit exceeded"},
+ "interpolation": {"degree": 5, "condition": 2.6525021879561548}
 }
