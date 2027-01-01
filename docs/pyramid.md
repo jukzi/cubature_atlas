@@ -88,3 +88,7 @@ Numerical results (interval proof left to CI): degree 1 / 8, 2 / 10, 3 / 27 (red
 - TW18 from q21/802 seed2502 N772 four moment fits≤9.2e-15 but spacing3.84e-8–9.71e-6; N787 similarly rejected. Try spreading instead of unmodified warm starts.
 
 - Embedded q12/14 H172/K118/S6/U284 (U289→284), seed20262614; lower/upper stock4.16e-17, defect3.92e-6, sep.0152. U283 failed8.651e-6. q13/15 H203/K142 rank deficient. TW q18 spread/delete 756→720, next708 residual6.22e-9; candidate withheld because independent q19/625 #4030 is pending.
+
+- Full-symmetry interpolation: rotations by 90° and 180° fix exactly the same axial nodes, but the complete polynomial traces differ for every odd degree (trace generating functions 1/((1−t)²(1+t²)) and 1/(1−t²)², respectively). Equivariance of an invertible evaluation map therefore excludes every odd degree. At even degrees use the character-matched axial, edge-plane, diagonal-plane and generic orbits in symmetric_axial_interpolation.py.
+- Complete positive fully symmetric interpolation q4/35 (seed3304), stock residual1.67e−16, minimum margin .00797, interpolation condition64.6. Complete dimension fixes the node count.
+- q6/84 (seeds3306 and3396): independent positive interior fits reduced the interpolation condition from1.88e6 to5554, then2873. Complete dimension fixes the count. Minimum positive margin .0262; numerical stock checker passes.

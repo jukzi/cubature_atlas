@@ -59,3 +59,6 @@
 - TW q13 191→187 using `facet_tw_batch_warm.py` seed20262413, stock3.48e-15, density2.01e-16, margin.000207, sep.05790. N186/185 failed2.99e-5/1.14e-4; q5 N18 failed .00146.
 
 - Embedded q13/15 H220/K141/S9/U352 (U360→352), seed20262616; upper2.22e-16 lower5.55e-17, defect2.19e-5, sep.0338; budget ended on next reduction.
+
+- Full-symmetry interpolation: equivariant unisolvent evaluation forces every polynomial character to equal the number of fixed nodes. For a 120° triangle rotation combined with z reflection, the generating function of traces on complete spaces P_q is 1/((1+t)(1−t³)), with coefficient −1 for q≡1 mod6. These degrees are impossible; symmetric_axial_interpolation.py enumerates nonnegative integral orbit multiplicities from the exact traces at other degrees, then fits positive orbit masses and verifies full numerical rank.
+- Complete positive fully symmetric interpolation, seed3303–3306: q3/20, q4/35, q5/56, q6/84; orthonormal interpolation conditions 12.1, 85.6, 120.5, 321.0 and normalized stock moments ≤4.45e−16. These are exact complete-polynomial dimensions, so fewer nodes cannot be unisolvent.

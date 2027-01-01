@@ -1972,6 +1972,26 @@ class Search:
 
     def symmetric_embedded_search(self):
         """Symmetry-constrained paired support search, distinct from unrestricted search."""
+        d, q = self.dom, self.n
+        seconds = max(1, self.args.timeout-5)
+        if d in ("space_gauss", "hyperspace_gauss") and q in (3, 5, 7):
+            self.run("gaussian_symmetric_embedded_joint.py", "--dim", atlas.DIM[d],
+                     "--degree", q, "--cap", self.upper, "--seed", self.args.seed,
+                     "--seconds", seconds)
+        elif d in ("shell", "torus") and q == 3:
+            self.run("embedded_shell_torus_low.py", "--domain", d)
+        elif d == "shell" and q == 9:
+            paths = [leaf for dom, leaf in domain_directories(RULES, "minimal_fully_symmetric") if dom == d]
+            upper = next((p for leaf in paths for p in leaf.glob("CA-H3-09-58-PI-MSYM.json") if p.with_suffix(".proof").is_file()), None)
+            lower = next((p for leaf in paths for p in leaf.glob("CA-H3-07-32-PI-MSYM.json") if p.with_suffix(".proof").is_file()), None)
+            if upper is not None and lower is not None:
+                self.run("embedded_shell_joint_orbits.py", "--upper", upper.resolve(),
+                         "--lower", lower.resolve(), "--degree", q, "--seconds", int(seconds),
+                         "--seed", self.args.seed, "--augment", "both")
+        elif (d == "sphere3" and q == 5) or (d == "sphere" and q in (9, 11)):
+            self.run("surface_embedded_orbits.py", "--domain", d, "--degree", q)
+        if self.best is not None:
+            return
         if (CODE / "embedded_symmetric_search.py").is_file():
             self.run("embedded_symmetric_search.py", "--domain", self.dom, "--degree", self.n,
                      "--seed", self.args.seed, "--seconds", max(1, self.args.timeout-5))
@@ -1983,6 +2003,10 @@ class Search:
         if (CODE / "symmetric_interpolation_search.py").is_file() and (self.dom in ("triangle", "tetra", "pentatope") or (self.dom, self.n) in (("cone", 1), ("prism", 2))):
 
             self.run("symmetric_interpolation_search.py", "--domain", self.dom, "--degree", self.n,
+                     "--seed", self.args.seed, "--seconds", max(1, self.args.timeout-5))
+        elif (CODE / "symmetric_axial_interpolation.py").is_file() and (
+                self.dom == "prism" and 3 <= self.n <= 6 or self.dom == "pyramid" and self.n in (4, 6)):
+            self.run("symmetric_axial_interpolation.py", "--domain", self.dom, "--degree", self.n,
                      "--seed", self.args.seed, "--seconds", max(1, self.args.timeout-5))
         else:
             print("No dedicated symmetric interpolation solver for this domain yet.")

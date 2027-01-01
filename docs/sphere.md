@@ -27,3 +27,7 @@
 - Embedded q9/11 H50/K38 S2 U86 via relative rotation and coalescing an antipode; stock upper/lower1.555e-15/1.272e-15, sep.13470, family passed, strict joint certificate unavailable; further single-node coalescence rank deficient. Withheld.
 
 - Embedded q8/10 H48/K28/S10/U66: rigid rotation, jitter and actual shared-node coalescence U75→66 (seed25010), U65 best .0004276; stock upper/lower1.272e-15, defect.00134452, strict joint 202eq distance2.23453e-14. `embedded_sphere_rankwarm.py`.
+
+- Full-symmetry embedded upper degree 3 is impossible with exact lower degree 1: a normalized signed-permutation invariant rule on the unit sphere has zero odd and mixed second moments; all diagonal second moments agree and sum to 1, so it integrates every polynomial through degree 3. The lower degree-1 defect required by the embedded validator cannot occur.
+
+- Full octahedral embedded q7/9 K26/H50/U50, independent positive weights on shared axes, cube, edge and generic 24-point orbit; q9/11 K38/H50/S14/U74 jointly shares the axes and cube, with 24 lower-only points. Stock upper/lower residuals ≤2.13e-15, nonzero lower-degree defects. H62 shared-layout attempts failed. `code/surface_embedded_orbits.py`; strict shared-node proofs pending.

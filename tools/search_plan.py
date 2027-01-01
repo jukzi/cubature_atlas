@@ -112,7 +112,9 @@ def meaningful(family, dom, q):
         return False
     if family in ("embedded", "symmetric_embedded") and q < 3:
         return False
-    if family == "symmetric_interpolation" and (dom in CENTRAL or (dom, q) in (("pyramid", 1), ("prism", 1))):
+    if family == "symmetric_embedded" and dom in ("sphere", "sphere3") and q == 3:
+        return False  # every full signed-permutation rule on the unit sphere integrates degree 3
+    if family == "symmetric_interpolation" and (dom in CENTRAL or dom == "pyramid" and q % 2 == 1 or dom == "prism" and q % 6 == 1):
         return False  # polynomial parity trace excludes a full symmetric unisolvent set
     if q % 2 == 0:
         if family in ("symmetric", "symmetric_embedded", "symmetric_equal_weights", "symmetric_theoretical_weights") and dom in CENTRAL:
@@ -518,7 +520,9 @@ def solver_available(family, dom, q):
     if family == "symmetric_embedded":
         return (search.CODE / "embedded_symmetric_search.py").is_file()
     if family == "symmetric_interpolation":
-        return (search.CODE / "symmetric_interpolation_search.py").is_file() and (dom in ("triangle", "tetra", "pentatope") or (dom, q) in (("cone", 1), ("prism", 2)))
+        return ((search.CODE / "symmetric_interpolation_search.py").is_file() and (dom in ("triangle", "tetra", "pentatope") or (dom, q) in (("cone", 1), ("prism", 2)))
+                or (search.CODE / "symmetric_axial_interpolation.py").is_file() and (
+                    dom == "prism" and 3 <= q <= 6 or dom == "pyramid" and q in (4, 6)))
     return (dom in search.DOMAINS.get(fid, ()) and not (
         family == "boundary-collocated" and (
             (dom in search.FOUR_D and q > search.COLLOCATED_4D_MAX_DEGREE)
