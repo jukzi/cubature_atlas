@@ -4,6 +4,10 @@ The programs that produced the rules and checked them numerically, as published 
 
 | File | Purpose |
 |---|---|
+| `cylinder_equal_rings.py`, `cylinder_equal_rings_more.py`, `cylinder_ring_polish.py` | Equal-weight regular horizontal polygon rings with reflected height pairs on the cylinder, exact Fourier cancellation and orbit reduction. |
+| `ball_equal_shell_warm.py` | Thin whole concentric equal-weight signed-permutation shells on the ball and refit invariant harmonic moments. |
+| `hyperball_shell_equal.py` | Full B4 equal-weight radial shells on the hyperball, Beta(2,1) and invariant moment fits. Replay compact degrees 7, 9 and 15. |
+| `embedded_cube_oh_union.py` / `embedded_cube_central_release.py` | Joint octahedral embedded cube fits, inversion-symmetry release and pair elimination. |
 | `gaussian_equal_polyhedral_shells.py` / `gaussian_equal_polyhedral_reduce.py` | E3 Gaussian equal-weight fits on concentric regular icosahedral or dodecahedral shells, with radial moment fitting and complete-shell elimination. |
 | `gaussian_equal_icosahedral_q5.py` | Analytic E3 degree-five equal-weight rule on two regular icosahedra. |
 | `cone_equal_rings.py`, `cone_equal_rings_mixed.py`, `cone_equal_ring_compact.py`, `cone_equal_ring_high.py`, `cone_equal_ring_polish.py` | Fit and reduce equal-weight regular horizontal polygon rings on the cone, retaining mirror symmetry. |
