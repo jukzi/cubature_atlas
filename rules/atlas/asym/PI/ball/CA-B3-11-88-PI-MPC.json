@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "central",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Projected damped Newton iteration on Gram-scaled moments with seeded random starts.",
  "reproduce": {"script": "code/quality_reduce_asym.py", "seed": [42, 2775476933, 2524470456, 2507802490, 2430355459], "command": "OPENBLAS_NUM_THREADS=1 python code/gap_search.py ball 11 MPC 90 92 94 96 98 100 102 104 106 108 --central --out /tmp/extrares --tries 5 && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\ball\\CA-B3-11-92-PI-MPC.json' --degree 11 --seconds 20.0 --seed 2775476933 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\ball\\CA-B3-11-91-PI-MPC.json' --degree 11 --seconds 20.0 --seed 2524470456 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\ball\\CA-B3-11-90-PI-MPC.json' --degree 11 --seconds 20.0 --seed 2507802490 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\ball\\CA-B3-11-89-PI-MPC.json' --degree 11 --seconds 20.0 --seed 2430355459 --steps 20 --tries 12 --out results"},
@@ -101,5 +101,7 @@
   [-0.5465004295350723, 0.26534159629074533, 0.6989388050554032, 0.04275104996251881],
   [0.3529583429563548, -0.8650758475822828, -0.09472841892974958, 0.03528815061976225],
   [-0.5785405699864232, 0.0443928172777596, -0.5512733130992281, 0.02550693758016572]
- ]
+ ],
+ "embedding": {"degree":9,"status":"no_reduction","points":88,"reason":"numerically full column rank at degree 7"},
+ "interpolation": {"degree": 5, "condition": 2.489074861059559}
 }

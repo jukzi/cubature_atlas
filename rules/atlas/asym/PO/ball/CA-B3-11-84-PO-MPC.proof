@@ -1,0 +1,32 @@
+{
+ "id": "CA-B3-11-84-PO-MPC",
+ "file": "rules/atlas/asym/PO/ball/CA-B3-11-84-PO-MPC.json",
+ "domain": "ball",
+ "degree": 11,
+ "points": 84,
+ "quality": "PO",
+ "status": "proposed",
+ "sha": "235fa1c49fae548d",
+ "stored": {
+  "res_bound": 2.1225863472657655e-17,
+  "res_ok": true,
+  "margin_exact": -0.13079341722302562,
+  "minw_exact": 0.0016967414896966913,
+  "quality_exact": "PO"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "ball-generic",
+  "dist": 1.17772821690675e-10,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "orbits": 42,
+  "weights_proved": "P",
+  "quality_proved": "PO"
+ },
+ "seconds": 15.41,
+ "ok_stored": true,
+ "ok_exist": true
+}

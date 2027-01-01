@@ -8,7 +8,7 @@
  "quality": "PO",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Positive interior weighted Cartesian orthonormal moment fit with Numba analytic derivatives. Warm deletion from CA-B3-13-130-PI-MPC; merged closest neighbor by weight, ranked by weight-distance and weight; seed 20261242; 250 damped iterations per attempt.; original source blob f81aa6a0dd0eabff0e9367df4b2fcc86986dd68d; accepted deletion sequence 130→129→128→127→126→125→124→123→122→121→120→119→118→117.",
  "reproduce": {"script": "code/quality_reduce_asym.py", "seed": [266515768, 3546834915], "command": "python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\ball\\CA-B3-12-117-PI-MPC.json' --degree 12 --seconds 20.0 --seed 266515768 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PO\\ball\\CA-B3-12-116-PO-MPC.json' --degree 12 --seconds 20.0 --seed 3546834915 --steps 20 --tries 12 --out results"},
@@ -128,5 +128,7 @@
   [0.2334778459281942, 0.4264534567232256, 0.2965703273814154, 0.07026346654097046],
   [-0.28931378125305546, -0.671578514204251, -0.6202123753357047, 0.01530934314569843],
   [-0.12129182510994868, 0.7317222220700951, -0.437188533883687, 0.03994079969921928]
- ]
+ ],
+ "embedding": {"degree":10,"status":"no_reduction","points":115,"reason":"numerically full column rank at degree 7"},
+ "interpolation": {"degree": 6, "condition": 3.9633735729056787}
 }
