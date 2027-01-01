@@ -8,7 +8,7 @@
  "quality": "PO",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Successive nearest physical node coalescence with a positive search floor; lower source CA-B4-08-102-PI-MPC. Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Exact copy of rules/atlas/sym/PI/hyperball/CA-B4-11-224-PI-MSYM.json; nodes and weights unchanged. Fit positive orbit masses and invariant moments of the unit 4-ball.",
  "reproduce": {"script": "code/quality_reduce_asym.py", "seed": [128, 2610, 2940978871], "command": "python code/hyperball_orbit_search.py 11 1,1,2,2,3,3,4,4,6 --seed 128 --starts 1 --out results && python code/embedded_partial_merge.py --upper rules/atlas/asym/PI/hyperball/CA-B4-11-224-PI-MPC.json --lower rules/atlas/asym/PI/hyperball/CA-B4-08-102-PI-MPC.json --degree 10 --high 224 --low 104 --seed 2610 --seconds 115 --trial-seconds 28 --fast --out ../r26-4d/ball && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\embedded\\hyperball\\CA-B4-10-224-PI-EMB.json' --degree 10 --seconds 20.0 --seed 2940978871 --steps 20 --tries 12 --out results"},
@@ -236,5 +236,7 @@
   [0.7341722568013987, 0.448555768090078, -0.3159898388332396, 0.3173729887303107, 0.011660683995281031],
   [0.7277748940570743, 0.22502889309691182, 0.32500763496492463, -0.34282442479284925, 0.02409681233070047],
   [0.8173113311224839, 0.25653779088065276, 0.08229155318622527, 0.3243548632033054, 0.015482568197595503]
- ]
+ ],
+ "embedding": {"degree":8,"status":"no_reduction","points":223,"reason":"numerically full column rank at degree 7"},
+ "interpolation": {"degree": 6, "condition": 27.440306887719995}
 }
