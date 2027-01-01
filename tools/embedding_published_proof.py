@@ -63,23 +63,31 @@ def match_orbits(X,W,ix,wl):
 
 
 def joint_signed_permutation(dom,n,X,W,ix,w,q,qlow):
-    if dom not in {'square','cube','tesseract'} or len(X)!=len(W):return None
-    O=match_orbits(X,W,ix,w)
+    partial_ball = dom == 'ball' and len(X) > len(W)
+    if not partial_ball and (dom not in {'square','cube','tesseract'} or len(X) != len(W)):
+        return None
+    # Zero padding is only for orbit matching, not an actual upper rule weight.
+    O=match_orbits(X,W+[F(0)]*(len(X)-len(W)),ix,w)
     if O is None:return None
-    NO=len(O);L=[o for o in range(NO) if O[o]['lowweight'] is not None];li={o:i for i,o in enumerate(L)}
+    H=[];L=[]
+    for o,r in enumerate(O):
+        high=[i for i in r['ids'] if i<len(W)]
+        if high and len(high)!=len(r['ids']):return None
+        if high:H.append(o)
+        if r['lowweight'] is not None:L.append(o)
+    hi={o:i for i,o in enumerate(H)};li={o:i for i,o in enumerate(L)}
     c=[];ci=[]
     for o in O:ci.append(len(c));c+=o['v']
-    wb=len(c);c+=[o['weight'] for o in O];lowb=len(c);c += [O[o]['lowweight'] for o in L]
+    wb=len(c);c+=[O[o]['weight'] for o in H];lowb=len(c);c += [O[o]['lowweight'] for o in L]
     def invariant_exponents(deg,dim,minimum=0):
-        if dim==0:
-            yield ()
+        if dim==0:yield ()
         else:
             for j in range(minimum,deg//dim+1,2):
                 for tail in invariant_exponents(deg-j,dim-1,j):yield (j,)+tail
-    rows=[(side,e) for side,deg in ((0,n),(1,n-2)) for e in invariant_exponents(deg,DIM[dom])];m=len(rows);u=len(c)
+    rows=[(side,e) for side,deg in ((0,n),(1,n-2)) for e in invariant_exponents(deg,DIM[dom])]
+    m,u=len(rows),len(c)
     if u<m or not workspace_ok(m,u):return None
     T=[target(dom,e) for _,e in rows]
-    # Collapse orbit sums into sparse polynomials in the nonzero absolute coordinates.
     polynomials={}
     for o,rec in enumerate(O):
         for side,e in rows:
@@ -90,54 +98,56 @@ def joint_signed_permutation(dom,n,X,W,ix,w,q,qlow):
                 ex=tuple(sum(z for k,z in zip(p,e) if k==j) for j in range(len(rec['v'])))
                 terms[ex]=terms.get(ex,0)+factor
             polynomials[o,e]=terms
-
     def vals(v):
-        P=[powers(v[ci[o]:ci[o]+len(O[o]['v'])],n) for o in range(NO)]
+        P=[powers(v[ci[o]:ci[o]+len(O[o]['v'])],n) for o in range(len(O))]
         values={};deriv={}
         for (o,e),terms in polynomials.items():
             tab=P[o]
             values[o,e]=sum(a*math.prod(p[k] for p,k in zip(tab,b)) for b,a in terms.items())
             deriv[o,e]=[sum(a*b[j]*math.prod(p[k-(axis==j)] for axis,(p,k) in enumerate(zip(tab,b))) for b,a in terms.items() if b[j]) for j in range(len(tab))]
         return values,deriv
-
     def residual(v):
         val,_=vals(v);out=[]
         for i,(side,e) in enumerate(rows):
-            members=L if side else range(NO);offset=lowb if side else wb
+            members=L if side else H;offset=lowb if side else wb
             out.append([sum(v[offset+j]*val[o,e] for j,o in enumerate(members))-T[i]])
         return arb_mat(out)
-
-    owner={ci[o]+j:(o,j) for o in range(NO) for j in range(len(O[o]['v']))}
+    owner={ci[o]+j:(o,j) for o in range(len(O)) for j in range(len(O[o]['v']))}
     def jac_values(v,sel,S):
         val,D=vals(v);out=[]
         for side,e in rows:
             row=[]
             for k,j in enumerate(sel):
                 if j<wb:
-                    o,b=owner[j];idx=lowb+li[o] if side and o in li else wb+o
-                    a=0 if side and o not in li else v[idx]*D[o,e][b]
-                elif j<lowb:a=0 if side else val[j-wb,e]
+                    o,b=owner[j]
+                    if side:
+                        a=v[lowb+li[o]]*D[o,e][b] if o in li else 0
+                    else:
+                        a=v[wb+hi[o]]*D[o,e][b] if o in hi else 0
+                elif j<lowb:a=0 if side else val[H[j-wb],e]
                 else:a=val[L[j-lowb],e] if side else 0
                 row.append(S[k]*a)
             out.append(row)
         return out
-
     J=np.asarray(jac_values(list(map(float,c)),range(u),[1]*u),float)
-    def jacobian(v,sel,S):return arb_mat(jac_values(v,sel,S))
-    z=krawczyk_box(c,J,residual,jacobian)
+    z=krawczyk_box(c,J,residual,lambda v,sel,S:arb_mat(jac_values(v,sel,S)))
     if z is None:return None
     if not weight_signs(q,z[wb:lowb]) or not weight_signs(qlow,z[lowb:]):return None
-    xp=[None]*len(X);Wb=[None]*len(X);Lb={}
+    xp=[None]*len(X);Wb=[None]*len(W);Lb={}
     for o,rec in enumerate(O):
         for (_,sg,t),i in zip(rec['pool'],rec['ids']):
-            xp[i]=[arb(0) if z1==-1 else sg[a]*z[ci[o]+z1] for a,z1 in enumerate(t)];Wb[i]=z[wb+o]
+            xp[i]=[arb(0) if z1==-1 else sg[a]*z[ci[o]+z1] for a,z1 in enumerate(t)]
+            if o in hi:Wb[i]=z[wb+hi[o]]
             if o in li:Lb[i]=z[lowb+li[o]]
-    if set(Lb)!=set(ix):return None
+    if any(v is None for v in xp+Wb) or set(Lb)!=set(ix):return None
     if not exact_lower_degree(dom,n-2,[xp[i] for i in ix],[Lb[i] for i in ix]):return None
-    dx=[upper_float(abs(a-ball(b))) for p,r in zip(xp,X) for a,b in zip(p,r)];dw=[upper_float(abs(a-ball(b))) for a,b in zip(Wb,W)];dl=[upper_float(abs(Lb[i]-ball(v))) for i,v in zip(ix,w)]
+    if partial_ball and not all(sum(v*v for v in p)<1 for p in xp):return None
+    dx=[upper_float(abs(a-ball(b))) for p,r in zip(xp,X) for a,b in zip(p,r)]
+    dw=[upper_float(abs(a-ball(b))) for a,b in zip(Wb,W)]
+    dl=[upper_float(abs(Lb[i]-ball(v))) for i,v in zip(ix,w)]
     dist=max(dx+dw+dl)
     if not support_disjoint(X,F(dist)):return None
-    return {'mode':'joint-signed-permutation-krawczyk','equations':m,'unknowns':u,'high_orbits':NO,'low_orbits':len(L),'dist':dist}
+    return {'mode':('joint-partial-signed-permutation-krawczyk' if partial_ball else 'joint-signed-permutation-krawczyk'),'equations':m,'unknowns':u,'high_orbits':len(H),'low_orbits':len(L),'dist':dist}
 
 
 def comp(total, n):
