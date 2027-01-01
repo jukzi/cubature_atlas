@@ -160,3 +160,5 @@ The same residual from independent runs (14/40, 16/51, 18/64) suggests that no s
 
 - Embedded q17/19 defect-constrained warm solve (seed2527, H73/K65) merged U137→125 (13 shared); stock upper2.22e-16, lower2.176e-14, next-degree defect1.1164e-11, separation.002033, strict joint 381eq distance1.09315e-14. U124 failed3.207e-4; q18/20 fails exact lower-degree defect. `embedded_triangle_defect.py`.
 - EQW12 reduced to existing102, N101 .000288693; EQW14 N160 had near-collisions, mass fade toward159 stalled3.91455e-5. EQW6 N18 .002211.
+
+- Embedded q18/20 H80/K67/S5/U142, seed2620 with defect-constrained warm coalescence. U146→142; U141 failed best1.731e-4. Stock upper2.22e-16, lower5.55e-17, raw next moment9.73e-13 but orthonormal defect.98834; margin1.208e-7, separation .004285. Search now uses the same orthonormal next-degree recognition as the existing family validator; no rigorous criterion changed.

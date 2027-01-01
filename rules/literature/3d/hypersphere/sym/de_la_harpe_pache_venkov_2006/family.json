@@ -1,0 +1,22 @@
+{
+  "id": "de_la_harpe_pache_venkov_2006",
+  "tag": "HPV",
+  "role": "literature",
+  "quality": "PI",
+  "name": {
+    "en": "de la Harpe–Pache–Venkov lattice cubature",
+    "de": "Gitterkubatur nach de la Harpe–Pache–Venkov"
+  },
+  "short": {
+    "en": "de la Harpe et al. (2006)",
+    "de": "de la Harpe et al. (2006)"
+  },
+  "description": {
+    "en": "Positive spherical cubature supported on normalized shells of four-dimensional lattices, with symmetry under signed coordinate permutations.",
+    "de": "Positive sphärische Kubatur auf normierten Schalen vierdimensionaler Gitter mit Symmetrie unter Vorzeichenwechseln und Koordinatenpermutationen."
+  },
+  "references": [
+    199
+  ],
+  "author": "Pierre de la Harpe; Claude Pache; Boris Venkov"
+}

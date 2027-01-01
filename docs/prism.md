@@ -57,3 +57,5 @@
 - Theoretical weights warm degree/node reduction (`facet_tw_batch_warm.py`): q6 31→29, q7 44→40, q9 74→73, q10 96→95, seeds20262306/07/09/11. Residual ≤3.86e-15, density error ≤4.13e-16; next smaller N28/39/72/94 failed .000839/.000398/.000556/.0000646.
 
 - TW q13 191→187 using `facet_tw_batch_warm.py` seed20262413, stock3.48e-15, density2.01e-16, margin.000207, sep.05790. N186/185 failed2.99e-5/1.14e-4; q5 N18 failed .00146.
+
+- Embedded q13/15 H220/K141/S9/U352 (U360→352), seed20262616; upper2.22e-16 lower5.55e-17, defect2.19e-5, sep.0338; budget ended on next reduction.

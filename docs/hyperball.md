@@ -48,3 +48,5 @@
 - TW q20: C25/f9 warm-degree continuation from q19/2275, add35 reps, residual homotopy then orbit deletion 3150→3125→3100 (`hyperball_tw_degree_warm.py`). Stock residual9.0e-16, density1.13e-16, sep.1026, margin.00493; five direct and five fade trials N3075 failed.
 
 - EQW q20: C25/f9 fixed mass homotopy from TW20/3100, seed2404 add54 split orbit representatives, 4450→4425 with orbit-aware spreading. Stock residual1.62e-15, sep.00298, margin.01304; N4400 four attempts best .00284; N4150 mass plateau alpha.893 and direct degree warm plateau alpha.575. `hyperball_eqw_mass_spread.py`.
+
+- Embedded q8/10 H224/K104/S15/U313 from U328, seed2610, nearest coalescence; final next attempt failed at budget. Stock upper1.44e-15/lower1.26e-15, defect3.746e-4, sep.09060. q9/11 fully shared H347/K123 polar and Cartesian best5.705e-7/6.427e-7; no fit.

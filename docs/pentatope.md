@@ -25,3 +25,5 @@
 - EQW q11 seed41 C5 N900 failed,975→940, seed9449 margin-constrained single deletions 940→935, residual1.67e-16 sep2.10e-4; N934 missed3.62e-6. Independent larger option than pending failed-proof #3802, not a proof replacement.
 
 - Embedded q7/9 Cartesian partial coalescence from exact PI9/146 and PI7/67: H150/K72 split starts best .002187, H146/K67 start .005157; first sharing failed.
+
+- Embedded q7/9 exact symmetric q9/151 and q7/70 first coalescence H151/K70 U220 best1.262e-8; split H158/K72 U229 best5.268e-5, no accepted pair.

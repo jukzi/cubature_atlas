@@ -90,3 +90,5 @@ Sweep over `--extra-unk` 0, 4, 8, 12 and `--r0` 0.72, 0.76 with `--dr 0.86`, 1 t
 - Embedded q6/8 K35/H62→59, q7/9 K50/H86→83: higher-degree warm coordinates (q10/73 and q11/91), Hungarian support matching and joint-certified single-node deletion. Stock upper residual4.68e-14/4.16e-17, joint distances2.40e-10/9.36e-14. H58 best .007129, K34/H59 .0009074; H82 best2.315e-9, K49/H83 best6.158e-6. Initial H78/K45 q9 failed .00194.
 
 - EQW q4 N13 best .0578/N14 .00929, no valid lower-count fit.
+
+- Embedded q13/15 H209/K145/S3/U351 from U353, seed20262617 symmetric stock starts; upper1.665e-16 lower2.498e-16, defect3.015e-10, sep.00609. Compact H203/K141 one-overlap best9.786e-5.
