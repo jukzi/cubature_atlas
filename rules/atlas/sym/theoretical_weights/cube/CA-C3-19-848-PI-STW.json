@@ -10,7 +10,7 @@
  "origin": "found",
  "method": "Weights w_i = 8 rho_i / sum_j rho_j, rho = sqrt((1-x^2)(1-y^2)(1-z^2)) (not unknowns), full octahedral symmetry, only the orbit angles solved with Levenberg-Marquardt in the invariant moments (code/theoretical_weights_oh.py)",
  "reproduce": {"script": "rules/atlas/sym/theoretical_weights/cube/search.py", "seed": 37719, "command": "python code/theoretical_weights_oh.py 19 0.85 0.02 /tmp/atlas-domain-search-hc74ikq7/1/out && python rules/atlas/sym/theoretical_weights/cube/search.py --degree 19 --max-points 850 --seconds 1500 --seed 37719 --tries 4 --out results"},
- "status": "proposed",
+ "status": "proven",
  "nodes": [
   [0.97742986857717, -0.97742986857717, 0.2507661052099, 0.0013761686298302174],
   [-0.2507661052099, -0.97742986857717, 0.97742986857717, 0.0013761686298302172],
@@ -860,5 +860,7 @@
   [-0.16804538723691, 0.16804538723691, 0.16804538723691, 0.030512566932486895],
   [0.16804538723691, 0.16804538723691, 0.16804538723691, 0.030512566932486895],
   [-0.16804538723691, -0.16804538723691, 0.16804538723691, 0.030512566932486895]
- ]
+ ],
+ "embedding": {"degree":17,"status":"no_reduction","points":848,"reason":"numerically full column rank at degree 17 in exact reflection character blocks"},
+ "interpolation": {"degree": 13, "condition": 27.025315804450653}
 }
