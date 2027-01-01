@@ -74,8 +74,10 @@ class DomainSearchTests(unittest.TestCase):
     def test_unsupported_symmetric_interpolation_grade(self):
         with self.assertRaisesRegex(ValueError, "not a meaningful"):
             ds.ensure_supported("symmetric_interpolation", "ball", 3)
-        with self.assertRaisesRegex(ValueError, "no implemented solver"):
+        with self.assertRaisesRegex(ValueError, "not a meaningful"):
             ds.ensure_supported("symmetric_interpolation", "pyramid", 3)
+        with self.assertRaisesRegex(ValueError, "no implemented solver"):
+            ds.ensure_supported("symmetric_interpolation", "pyramid", 8)
 
     def test_unused_id_for_embedded_same_upper_count(self):
         with tempfile.TemporaryDirectory() as directory:
