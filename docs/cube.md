@@ -111,3 +111,5 @@ A BCC lattice in Chebyshev angles, twisted by 3 to 8 degrees about (1,1,1), trim
 - EQW9 103→99 seed2529 best .00640458; no valid fit.
 
 - Embedded q15/17 K199/H425 all shared. Joint O_h union of q17/282 and q15/199, orbit elimination H481→433, inversion release + pair deletion 433→425 (`embedded_cube_oh_union.py`, `embedded_cube_central_release.py`); H423 missed1.03e-4. Stock upper1.865e-14, lower2.498e-16, q16 defect1.641e-5, separation.0478. Strict joint-central Krawczyk 897 equations, distance7.118e-12. q14/16 needs noncentral symmetry.
+
+- Symmetric theoretical weights, zero-coordinate strata (`code/cube_theoretical_orbit_layout.py`): q5/20 (two axis orbits and one body-diagonal orbit), q9/90 (mixed axes, diagonals and 24-node strata), invariant residuals 4.47e-16/1.21e-15, stock numerical/family checks passed. Lower q5 layouts N18/19 missed .200/.222; q9 N88/89 missed .00235/.00355. q11/160→159 (seed32121), invariant residual1.06e-16, separation .19746, margin .01577. q13/250→249→248 (seed32123), invariant residual4.96e-16, separation .12135, margin .01704; N247 missed .000519. Legacy angle-lattice solver omitted the zero-coordinate strata.

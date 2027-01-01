@@ -81,7 +81,7 @@ def symmetric_fixed_solver_available(family, domain, degree):
                 or (domain == "disk" and (CODE / "disk_mixed_regular_rings.py").is_file())
                 or (domain == "cone" and degree in (5, 6, 7, 8, 9) and (CODE / "cone_equal_rings.py").is_file())
                 or (domain == "cylinder" and degree in (5, 7, 9, 11, 13) and (CODE / "cylinder_equal_rings.py").is_file()))
-    return domain in ("square", "cube", "tetra", "prism", "pyramid")
+    return domain in ("square", "cube", "tetra", "prism", "pyramid", "cylinder")
 
 
 @dataclass(frozen=True)
@@ -2036,6 +2036,10 @@ class Search:
                      "--seed", self.args.seed, "--seconds", seconds)
         elif equal and d in ("cone", "cylinder") and symmetric_fixed_solver_available(self.family, d, q):
             self.run(d+"_equal_rings.py", "--degrees", q, "--seconds", seconds, "--seed", self.args.seed)
+        elif d == "prism" and 3 <= q <= 8 and (CODE / "prism_fixed_product_search.py").is_file():
+            layout = ("--dense-start",) if equal and q >= 7 else ()
+            self.run("prism_fixed_product_search.py", "--degree", q, "--max-points", cap,
+                     "--mode", mode, "--seed", self.args.seed, "--seconds", seconds, *layout)
         elif d in ("prism", "pyramid"):
             if equal and d == "pyramid" and q <= 8:
                 # Independent layouts for low-degree gaps; retain the
@@ -2057,6 +2061,12 @@ class Search:
                     break
         elif not equal and d == "square":
             self.run("theoretical_weights_sym.py", "--domain", d, "--degrees", q)
+        elif not equal and d == "cylinder" and (CODE / "cylinder_theoretical_rings.py").is_file():
+            self.run("cylinder_theoretical_rings.py", "--degree", q, "--max-points", cap,
+                     "--seed", self.args.seed, "--seconds", int(seconds))
+        elif not equal and d == "cube" and 3 <= q <= 13 and cap <= 350 and (CODE / "cube_theoretical_orbit_layout.py").is_file():
+            self.run("cube_theoretical_orbit_layout.py", "--degree", q, "--max-points", cap,
+                     "--seed", self.args.seed, "--seconds", int(seconds))
         elif not equal and d in ("cube", "tetra"):
             # The legacy orbit fit accepts the output directory positionally.
             scale = ((q+1)/2)**3 if d == "cube" else ceil(comb(q+3,3)/4)
