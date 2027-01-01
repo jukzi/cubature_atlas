@@ -27,3 +27,5 @@
 - Embedded q7/9 Cartesian partial coalescence from exact PI9/146 and PI7/67: H150/K72 split starts best .002187, H146/K67 start .005157; first sharing failed.
 
 - Embedded q7/9 exact symmetric q9/151 and q7/70 first coalescence H151/K70 U220 best1.262e-8; split H158/K72 U229 best5.268e-5, no accepted pair.
+
+- EQW p12/1651 and p13/2281, C5 cycles plus one centroid: generic monomial proof failed at condition 1.7e14; orthogonal invariant Jacobians condition 1.26e3/1.03e4. Contract barycentric representatives by 2e-5 towards the centre and re-fit with fixed equal weights (`pentatope_equal_inward.py`); strict PI residuals 9.74e-17/2.30e-16, interior margins 1.12e-5/1.83e-5, witness distances 7.14e-12/3.66e-10. The C5 verifier now also constrains one matched exact centroid.

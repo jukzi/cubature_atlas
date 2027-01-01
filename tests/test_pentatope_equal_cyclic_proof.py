@@ -32,6 +32,29 @@ class PentatopeEqualCyclicTests(unittest.TestCase):
         self.assertEqual(proof["equations"],2)
         self.assertLess(proof["dist"],1e-12)
 
+    def test_exact_centroid_plus_cycle(self):
+        # Six equal masses: one centre and a regular five-node orbit.
+        # Solving the degree-two second moment gives s²=1/5.
+        a = Fraction((1+4/math.sqrt(5))/5)
+        b = (1-a)/4
+        bary = (a,b,b,b,b)
+        X = [(bary[i:]+bary[:i])[:4] for i in [3,0,4,1,2]]
+        X.insert(2, (Fraction(1,5),)*4)
+        W = [Fraction(1,144)]*6
+        stored, proof = verify_4d.check("pentatope",2,X,W)
+        self.assertTrue(stored["res_ok"])
+        self.assertTrue(proof["proved"],proof)
+        self.assertTrue(proof["fixed_centroid"])
+        self.assertEqual(proof["exact_weight"],"1/144")
+        self.assertEqual(proof["mode"],"fixed-equal-weight-c5-orthogonal-krawczyk")
+        # No centroid or two centroid copies cannot masquerade as a
+        # six-node C5 rule, even though its count has the right remainder.
+        X[2] = (Fraction(1,6),)*4
+        self.assertIsNone(prove_equal_cyclic(2,X,W))
+        X[2] = (Fraction(1,5),)*4
+        X[3] = X[2]
+        self.assertIsNone(prove_equal_cyclic(2,X,W))
+
     def test_missing_and_non_equal_nodes_rejected(self):
         points = list(self.x)
         points[-1] = points[0]
