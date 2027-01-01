@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-12-54-PI-STW",
+ "file": "rules/atlas/sym/theoretical_weights/triangle/CA-T2-12-54-PI-STW.json",
+ "domain": "triangle",
+ "degree": 12,
+ "points": 54,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "5099a591d4e05e2b",
+ "stored": {
+  "res_bound": 1.854799772357039e-12,
+  "res_ok": true,
+  "margin_exact": 0.00041936351280276446,
+  "minw_exact": 0.0005317923280357837,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 7.844051595025086e-17,
+  "kratio": 0.6666666666670019,
+  "mode": "sym6",
+  "equations": 31,
+  "unknowns": 42,
+  "dist": 1.4872236691450893e-12,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.09,
+ "ok_stored": true,
+ "ok_exist": true
+}

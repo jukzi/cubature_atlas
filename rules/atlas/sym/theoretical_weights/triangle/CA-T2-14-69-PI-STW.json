@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "full",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "method": "High-precision exact-target S3 Newton polish. Full S3 barycentric orbit configurations, prescribed theoretical weights sqrt(lambda1 lambda2 lambda3), whitened invariant moment fit; increasing node counts.",
  "reproduce": {"script": "rules/atlas/sym/theoretical_weights/triangle/search.py", "seed": 35114, "command": "python code/triangle_theoretical_orbits.py --degree 14 --max-n 78 --seed 35114 --seconds 895 --min-n 36 --deficit 0 --mixed-first --out results && python rules/atlas/sym/theoretical_weights/triangle/search.py --degree 14 --max-points 78 --seconds 900 --seed 35114 --tries 4 --out results && python code/triangle_theoretical_polish.py --from-rule results/CA-T2-14-69-PI-STW.json --out results-polished"},
@@ -82,5 +82,7 @@
   [0.8465609756548023, 0.01546411551436729, 0.0035308410045507086],
   [0.01546411551436729, 0.13797490883083044, 0.0035308410045507095],
   [0.13797490883083044, 0.01546411551436729, 0.0035308410045507095]
- ]
+ ],
+ "embedding": {"degree":12,"status":"no_reduction","points":69,"reason":"numerically full column rank at degree 11"},
+ "interpolation": {"degree": 10, "condition": 24.281683877464793}
 }
