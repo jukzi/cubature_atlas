@@ -162,3 +162,5 @@ The same residual from independent runs (14/40, 16/51, 18/64) suggests that no s
 - EQW12 reduced to existing102, N101 .000288693; EQW14 N160 had near-collisions, mass fade toward159 stalled3.91455e-5. EQW6 N18 .002211.
 
 - Embedded q18/20 H80/K67/S5/U142, seed2620 with defect-constrained warm coalescence. U146→142; U141 failed best1.731e-4. Stock upper2.22e-16, lower5.55e-17, raw next moment9.73e-13 but orthonormal defect.98834; margin1.208e-7, separation .004285. Search now uses the same orthonormal next-degree recognition as the existing family validator; no rigorous criterion changed.
+
+- Full S3 triangle TW via orbit layouts (3-point mirrors, 6-point generic triples, optional centroid), fixed normalized sqrt(prod barycentrics), QR-whitened invariant moments. q4–11 N=9,12,18,21,27,33,39,45; stock residual <=1.97e-14, density <=5.88e-16; bounded deficitary smaller-layout searches best .000899–.0674. Seeds 34004–34010/34211; code/triangle_theoretical_orbits.py. No global minimality claim.

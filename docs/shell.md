@@ -60,3 +60,5 @@
 - Embedded q9/11 nominal H94/K50/U143 moment residual1e-15 but structurally rank-deficient; H96/K58/U153 cross-collision2.64e-5, rank4.23e-14; asymmetric warm H99/K59 best2.121e-10. Withheld.
 
 - Fully octahedral embedded q1/3 K6/H12/U12: two axial shells r=.7,.9, exact second radial moment with positive shell masses; one shared axial shell provides degree1 subset. Shell q7/9 K38/H64/S20/U82: joint matching complete octahedral strata from the proven q9/58 and q7/32, splitting an axial orbit on both sides (seed3309, embedded_shell_joint_orbits.py); U90 H58/K38/S6 inferior. Stock high7.62e-14 low1.46e-13, next-degree defect.00132, min separation.2134; strict proof pending. q11/13 H160/K88 joint matching tried without convergence.
+
+- Fully octahedral theoretical-weight radial-shell fits (`code/spherical_density_orbits.py`): degrees 5/7/9/11 at 20/46/90/146 nodes using the new physical density sqrt((1-r)(r-1/2)); orbit populations and radii vary independently. Numerical checks pass. Smaller q7/44, q9/88 and q11/134 trials miss (best whitened residual 5.85e-2, 1.24e-2, 7.62e-3); q5 axis-only layouts cannot match mixed fourth moments.

@@ -78,10 +78,15 @@ DOMAINS[BOUNDARY[0]] += ("disk", "ball", "shell", "hyperball")
 def symmetric_fixed_solver_available(family, domain, degree):
     if family == "symmetric_equal_weights" or domain in ("sphere", "sphere3", "torus"):
         return (domain in ("triangle", "square", "ball", "prism", "pyramid", "shell", "torus", *GAUSSIAN_DOMAINS)
+                or (domain == "sphere" and 5 <= degree <= 19 and (CODE / "sphere_equal_full_orbits.py").is_file())
                 or (domain == "disk" and (CODE / "disk_mixed_regular_rings.py").is_file())
+                or (domain == "cube" and 3 <= degree <= 13 and (CODE / "cube_equal_orbit_layout.py").is_file())
                 or (domain == "cone" and degree in (5, 6, 7, 8, 9) and (CODE / "cone_equal_rings.py").is_file())
                 or (domain == "cylinder" and degree in (5, 7, 9, 11, 13) and (CODE / "cylinder_equal_rings.py").is_file()))
-    return domain in ("square", "cube", "tetra", "prism", "pyramid")
+    return (domain in ("square", "cube", "tetra", "prism", "pyramid")
+            or (domain == "disk" and 5 <= degree <= 15 and (CODE / "disk_theoretical_orbits.py").is_file())
+            or (domain == "triangle" and 4 <= degree <= 15 and (CODE / "triangle_theoretical_orbits.py").is_file())
+            or (domain in ("shell", "ball") and 4 <= degree <= 11 and (CODE / "spherical_density_orbits.py").is_file()))
 
 
 @dataclass(frozen=True)
@@ -2008,6 +2013,9 @@ class Search:
                 self.dom == "prism" and 3 <= self.n <= 6 or self.dom == "pyramid" and self.n in (4, 6)):
             self.run("symmetric_axial_interpolation.py", "--domain", self.dom, "--degree", self.n,
                      "--seed", self.args.seed, "--seconds", max(1, self.args.timeout-5))
+        elif (CODE / "cone_symmetric_interpolation.py").is_file() and self.dom == "cone" and 2 <= self.n <= 5:
+            self.run("cone_symmetric_interpolation.py", "--degree", self.n,
+                     "--seed", self.args.seed, "--seconds", max(1, self.args.timeout-5))
         else:
             print("No dedicated symmetric interpolation solver for this domain yet.")
 
@@ -2030,6 +2038,9 @@ class Search:
             self.run("equal_weights_triangle_sym.py", "--degree", q, "--m", ceil(cap**.5), "--reduce")
         elif equal and d == "square":
             self.run("equal_weights_square.py", "--degree", q, "--lattice", ceil(cap**.5), "--sym", "d4")
+        elif equal and d == "cube" and symmetric_fixed_solver_available(self.family, d, q):
+            self.run("cube_equal_orbit_layout.py", "--degree", q, "--max-points", cap,
+                     "--seed", self.args.seed, "--seconds", seconds)
         elif equal and d == "ball":
             self.run("ball_equal_orbit_search.py", "--degree", q, "--points", cap,
                      "--seed", self.args.seed, "--seconds", int(seconds))
@@ -2038,6 +2049,9 @@ class Search:
             self.run("orbit_domain_search.py", "--domain", d, "--degrees", q, "--equal",
                      "--min-group", 48 if d == "shell" else 8, "--min-points", self.lower,
                      "--max-points", cap, "--seconds", seconds, "--seed", self.args.seed)
+        elif equal and d == "sphere" and symmetric_fixed_solver_available(self.family, d, q):
+            self.run("sphere_equal_full_orbits.py", "--degree", q, "--min-n", self.lower,
+                     "--max-n", cap, "--seed", self.args.seed, "--seconds", seconds, "--family", self.family)
         elif equal and d == "disk" and (CODE / "disk_mixed_regular_rings.py").is_file():
             self.run("disk_mixed_regular_rings.py", "--degree", q, "--max-points", cap,
                      "--seed", self.args.seed, "--seconds", seconds)
@@ -2053,6 +2067,16 @@ class Search:
                              "--degree", q, "--mode", mode, "--seconds", seconds,
                              "--tries", self.args.tries)
                     break
+        elif not equal and d == "disk" and symmetric_fixed_solver_available(self.family, d, q):
+            self.run("disk_theoretical_orbits.py", "--degree", q, "--max-points", cap,
+                     "--min-points", self.lower, "--seconds", seconds, "--seed", self.args.seed)
+        elif not equal and d == "triangle" and symmetric_fixed_solver_available(self.family, d, q):
+            self.run("triangle_theoretical_orbits.py", "--degree", q, "--max-n", cap,
+                     "--min-n", self.lower, "--seed", self.args.seed, "--seconds", seconds, "--mixed-first")
+        elif not equal and d in ("ball", "shell") and symmetric_fixed_solver_available(self.family, d, q):
+            self.run("spherical_density_orbits.py", "--domain", d, "--degree", q,
+                     "--min-points", self.lower, "--max-points", cap, "--seed", self.args.seed, "--seconds", seconds,
+                     *(["--balanced"] if q>=11 else []))
         elif not equal and d == "square":
             self.run("theoretical_weights_sym.py", "--domain", d, "--degrees", q)
         elif not equal and d in ("cube", "tetra"):

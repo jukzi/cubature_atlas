@@ -303,3 +303,5 @@ with the original reproduction chain. Final rigorous acceptance is unchanged.
 ### Low-degree round-domain searches
 
 `cone_collocated_low.py`, `cylinder_sbp_low.py` and `shell_boundary_layers.py` construct compact positive boundary-collocated rules with independent facet traces. `cylinder_d2h_gap.py` and `cylinder_d2h_demote.py` fit and reduce axial mirror orbits; `torus_d2h_gap.py` fits D2h orbits using the stable Fourier basis. All save candidates with reproduction hints; rigorous proofs remain with CI.
+
+`spherical_density_orbits.py` enumerates complete signed-permutation strata (origin on ball only, axes, edge midpoints, body diagonals, face-generic, two-equal and generic directions) and solves uniform moments with normalized physical theoretical weights, analytic Numba-optional derivatives and whitened invariant moment rows. Example: `python code/spherical_density_orbits.py --domain shell --degree 11 --min-points 132 --max-points 180 --seconds 65 --seed 34051 --starts 3 --balanced --out results`. The balanced policy prioritizes diverse angular shapes, not a proven lower bound. CI proves the resulting rules.
