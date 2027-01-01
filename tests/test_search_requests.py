@@ -68,8 +68,9 @@ class SearchRequests(unittest.TestCase):
         self.assertEqual(final[0]["result"], ["CA-B2-03-3-PI-EQW.json"])
         self.assertEqual(final[1]["result"], [])
         self.assertEqual(final[0]["run_id"], 99)
-        self.assertEqual(final[0]["result_seconds"], 2.346)
-        self.assertEqual(final[1]["result_seconds"], 5.0)
+        self.assertIs(type(final[0]["result_seconds"]), int)
+        self.assertEqual(final[0]["result_seconds"], 2)
+        self.assertEqual(final[1]["result_seconds"], 5)
         self.assertEqual(parse_ledger(self.ledger.read_text())[0]["status"], "requested")
         validate_ledger(final)
 
