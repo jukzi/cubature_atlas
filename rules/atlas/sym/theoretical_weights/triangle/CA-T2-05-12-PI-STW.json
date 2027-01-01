@@ -1,0 +1,29 @@
+{
+ "id": "CA-T2-05-12-PI-STW",
+ "domain": "triangle",
+ "degree": 5,
+ "dimension": 2,
+ "points": 12,
+ "family": "symmetric_theoretical_weights",
+ "quality": "PI",
+ "symmetry": "full",
+ "origin": "found",
+ "status": "proposed",
+ "author": "Cubature Atlas numerical search",
+ "method": "Full S3 barycentric orbit configurations, prescribed theoretical weights sqrt(lambda1 lambda2 lambda3), whitened invariant moment fit; increasing node counts.",
+ "reproduce": {"script": "code/triangle_theoretical_orbits.py", "seed": 34005, "command": "python code/triangle_theoretical_orbits.py --degree 5 --max-n 20 --seed 34005 --seconds 32 --out results"},
+ "nodes": [
+  [0.4694228810887264, 0.06115423782254725, 0.04929227603078792],
+  [0.4694228810887264, 0.4694228810887264, 0.04929227603078792],
+  [0.06115423782254725, 0.4694228810887264, 0.04929227603078792],
+  [0.22507833248355186, 0.5498433350328963, 0.07086870711128246],
+  [0.22507833248355186, 0.22507833248355186, 0.07086870711128244],
+  [0.5498433350328963, 0.22507833248355186, 0.07086870711128246],
+  [0.14939602992548429, 0.8263117958794796, 0.023252841762298176],
+  [0.8263117958794796, 0.14939602992548429, 0.023252841762298176],
+  [0.02429217419503615, 0.8263117958794796, 0.023252841762298172],
+  [0.8263117958794796, 0.02429217419503615, 0.023252841762298172],
+  [0.02429217419503615, 0.14939602992548429, 0.023252841762298172],
+  [0.14939602992548429, 0.02429217419503615, 0.023252841762298172]
+ ]
+}
