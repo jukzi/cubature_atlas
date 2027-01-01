@@ -3722,9 +3722,10 @@
   [0.9982862698764916, -0.9982862698764916, 5.34512847355146e-06],
   [0.9982862698764916, 0.9982862698764916, 5.34512847355146e-06]
  ],
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Full-symmetry boundary-collocated PI rule on [-1, 1]^2 with fixed LGL edge nodes and 462 interior orbits solved by Levenberg-Marquardt; compact warm start: staggered angle lattice 0.77",
- "reproduce": {"script": "rules/atlas/sym/recursive_collocated/search.py", "seed": 1125589957, "command": "python rules/atlas/sym/recursive_collocated/search.py --domain square --degree 133 --seed 1125589957 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto"}
+ "reproduce": {"script": "rules/atlas/sym/recursive_collocated/search.py", "seed": 1125589957, "command": "python rules/atlas/sym/recursive_collocated/search.py --domain square --degree 133 --seed 1125589957 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto"},
+ "embedding": {"degree":131,"status":"unavailable","reason":"degree 85: requested work limit exceeded"}
 }
