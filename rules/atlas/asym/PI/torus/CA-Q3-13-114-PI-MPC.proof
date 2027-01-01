@@ -1,0 +1,35 @@
+{
+ "id": "CA-Q3-13-114-PI-MPC",
+ "file": "rules/atlas/asym/PI/torus/CA-Q3-13-114-PI-MPC.json",
+ "domain": "torus",
+ "degree": 13,
+ "points": 114,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "ccbba11f41bd2e47",
+ "stored": {
+  "res_bound": 4.0014790121031585e-16,
+  "res_ok": true,
+  "margin_exact": -1.1102230246251565e-13,
+  "minw_exact": 0.460346883404344,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "torus-krawczyk",
+  "dist": 2.2705185465216582e-10,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "equations": 340,
+  "unknowns": 342,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dx": 2.2705185442511392e-10,
+  "dw": 3.5279950481328485e-11
+ },
+ "seconds": 0.93,
+ "ok_stored": true,
+ "ok_exist": true
+}
