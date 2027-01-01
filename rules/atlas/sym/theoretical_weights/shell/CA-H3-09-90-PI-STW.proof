@@ -1,0 +1,34 @@
+{
+ "id": "CA-H3-09-90-PI-STW",
+ "file": "rules/atlas/sym/theoretical_weights/shell/CA-H3-09-90-PI-STW.json",
+ "domain": "shell",
+ "degree": 9,
+ "points": 90,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "aba6b12e9db14bad",
+ "stored": {
+  "res_bound": 1.6321030941810116e-15,
+  "res_ok": true,
+  "margin_exact": 0.02012455097472421,
+  "minw_exact": 0.022927986541832125,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "shell-orbit-group",
+  "dist": 2.6681752012510788e-14,
+  "equations": 11,
+  "unknowns": 11,
+  "group": 48,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.83,
+ "ok_stored": true,
+ "ok_exist": true
+}
