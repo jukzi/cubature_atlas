@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Original 80-digit published binary320 values; standard-normal coordinates divided by sqrt(2) and normalized weights multiplied by pi^(d/2), the exact change to Atlas measure exp(-r^2). No fitting or rounding to binary64.",
  "reproduce": {"script": "code/quality_reduce_asym.py", "seed": [4214949997, 3503442269, 44473407, 1587085206, 2231706713, 1372693534], "command": "python code/quality_reduce_asym.py --from-rule 'rules\\literature\\3d\\space_gauss\\sym\\pinkse_2026\\CA-E3-15-184-PI-PK.json' --degree 14 --seconds 20.0 --seed 4214949997 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\space_gauss\\CA-E3-14-183-PI-MPC.json' --degree 14 --seconds 20.0 --seed 3503442269 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\space_gauss\\CA-E3-14-182-PI-MPC.json' --degree 14 --seconds 20.0 --seed 44473407 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\space_gauss\\CA-E3-14-181-PI-MPC.json' --degree 14 --seconds 20.0 --seed 1587085206 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\space_gauss\\CA-E3-14-180-PI-MPC.json' --degree 14 --seconds 20.0 --seed 2231706713 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\space_gauss\\CA-E3-14-179-PI-MPC.json' --degree 14 --seconds 20.0 --seed 1372693534 --steps 20 --tries 12 --out results"},
@@ -191,5 +191,7 @@
   [-0.013219138971890136, -2.4986066983523223, -0.04282511007296063, 0.0024316431116474723],
   [2.4565162621601466, 0.0352726314299594, 0.010535831968017483, 0.0027370440436251375],
   [-2.5349276814342896, 0.0643315178643596, 0.06027068576930561, 0.001982195395787918]
- ]
+ ],
+ "embedding": {"degree":12,"status":"no_reduction","points":178,"reason":"numerically full column rank at degree 9"},
+ "interpolation": {"degree": 8, "condition": 31704985.702464733}
 }
