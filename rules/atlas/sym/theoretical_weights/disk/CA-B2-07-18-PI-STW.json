@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "d2",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "method": "Fully D2 reflection-symmetric Zernike fit on independent circular axis/reflection orbits with prescribed sqrt(1-r^2) density and analytic Jacobian.",
  "reproduce": {"script": "code/disk_theoretical_orbits.py", "seed": 3457, "command": "python code/disk_theoretical_orbits.py --degree 7 --max-points 18 --seconds 48.0 --seed 3457 --out results"},
@@ -31,5 +31,7 @@
   [-0.3251904000807487, 0.23085238328332666, 0.2724314768378075],
   [0.3251904000807487, -0.23085238328332666, 0.2724314768378075],
   [0.3251904000807487, 0.23085238328332666, 0.2724314768378075]
- ]
+ ],
+ "embedding": {"degree":5,"status":"no_reduction","points":18,"reason":"numerically full column rank at degree 5"},
+ "interpolation": {"degree": 4, "condition": 3.8940630485851675}
 }
