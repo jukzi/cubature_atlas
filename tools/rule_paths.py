@@ -93,6 +93,12 @@ ATLAS_FOLDERS = {
     "boundary_collocated": "atlas/sym/boundary_collocated",
     "boundary_collocated_recursive": "atlas/sym/recursive_collocated",
     "equal_weights": "atlas/asym/equal_weights",
+    "symmetric_equal_weights": "atlas/sym/equal_weights",
+    "symmetric_embedded": "atlas/sym/embedded",
+    "symmetric_interpolation": "atlas/sym/interpolation",
+    "symmetric_pointcount_for_degree_n_PO": "atlas/sym/PO",
+    "symmetric_pointcount_for_degree_n_NI": "atlas/sym/NI",
+    "symmetric_pointcount_for_degree_n_NO": "atlas/sym/NO",
     "embedded": "atlas/asym/embedded",
     "interpolation": "atlas/asym/interpolation",
     "minimal_fully_symmetric": "atlas/sym/PI",
@@ -101,6 +107,7 @@ ATLAS_FOLDERS = {
     "minimal_pointcount_for_degree_n_PI": "atlas/asym/PI",
     "minimal_pointcount_for_degree_n_PO": "atlas/asym/PO",
     "theoretical_weights": "atlas/asym/theoretical_weights",
+    "symmetric_theoretical_weights": "atlas/sym/theoretical_weights",
 }
 ATLAS_IDS = {folder: family for family, folder in ATLAS_FOLDERS.items()}
 ATLAS_IDS["atlas/boundary_collocated"] = "boundary_collocated"  # interim migration path

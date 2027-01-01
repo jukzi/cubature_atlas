@@ -41,6 +41,8 @@ def load_rules():
                 "w2": sum(w * w for w in weights), "copied_from": data.get("copied_from"),
                 "emb": (data.get("embedding") or {}).get("status") == "found",
                 "interp": bool(data.get("interpolation")),
+                "pair_cost": (data["points"] + len((data.get("embedding") or {}).get("extra_nodes", [])),
+                              (data.get("embedding") or {}).get("points", float("inf"))),
             })
     return rules
 
@@ -82,7 +84,14 @@ def superseder(x, kept, family_index):
     for r in family_index[(x["family"], x["domain"])]:
         if r["id"] == x["id"] or r["id"] not in kept:
             continue
-        if r["degree"] == x["degree"]:
+        if x["family"] in ("embedded", "symmetric_embedded"):
+            if r["degree"] != x["degree"]:
+                continue
+            a = r.get("pair_cost", (r["n"], float("inf")))
+            b = x.get("pair_cost", (x["n"], float("inf")))
+            ok = a < b or (a == b and r["w2"] < x["w2"])
+            reason = "same embedded degrees, fewer evaluations or lower nodes" if a < b else "same pair cost, smaller sum of w^2"
+        elif r["degree"] == x["degree"]:
             ok = r["n"] < x["n"] or (r["n"] == x["n"] and r["w2"] < x["w2"])
             reason = "same degree, fewer nodes" if r["n"] < x["n"] else "same degree and nodes, smaller sum of w^2"
         else:

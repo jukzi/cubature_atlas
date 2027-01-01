@@ -807,21 +807,24 @@ def _check_rule_data(fam_id, fam_tag, fam_quality, dom, r, fn, require_proof=Tru
         errs.append("%s: quality in the id is %s but the data give %s" % (where, m.group(4), q))
     if fam_quality and q != fam_quality:
         errs.append("%s: family %s holds %s rules, this rule is %s" % (where, fam_id, fam_quality, q))
-    if r.get("embedding") is not None or fam_id == "embedded":
+    if r.get("embedding") is not None or fam_id in ("embedded", "symmetric_embedded"):
         from embedding import validate
         from verify_embedding import valid_certificate
         errs.extend("%s: %s" % (where, e) for e in validate(r))
         info = r.get("embedding") or {}
-        if fam_id == "embedded" and (not isinstance(info, dict) or info.get("status") != "found"):
+        if fam_id in ("embedded", "symmetric_embedded") and (not isinstance(info, dict) or info.get("status") != "found"):
             errs.append("%s: embedded family requires a smaller lower-degree rule sharing at least one node" % where)
-        if require_proof and fam_id == "embedded" and not valid_certificate(r, path=r["_path"]):
+        if require_proof and fam_id in ("embedded", "symmetric_embedded") and not valid_certificate(r, path=r["_path"]):
             errs.append("%s: missing verified shared-node embedding certificate" % where)
         cert = info.get("certificate") if isinstance(info, dict) else None
         if cert is not None and not isinstance(cert, dict):
             errs.append("%s: malformed shared-node certificate" % where)
         if require_proof and isinstance(cert, dict) and cert.get("status") == "proven" and not valid_certificate(r, path=r["_path"]):
             errs.append("%s: invalid shared-node embedding certificate" % where)
-    if fam_id == "interpolation":
+        if fam_id == "symmetric_embedded":
+            from symmetric_embedding import symmetric_embedding_errors
+            errs.extend("%s: %s" % (where, e) for e in symmetric_embedding_errors(r))
+    if fam_id in ("interpolation", "symmetric_interpolation"):
         from add_interpolation import interpolation_metrics, memory_budget, space_dimension, Unavailable
         try:
             info = interpolation_metrics(dom, X, memory_budget())
@@ -831,15 +834,21 @@ def _check_rule_data(fam_id, fam_tag, fam_quality, dom, r, fn, require_proof=Tru
                 errs.append("%s: missing interpolation degree and condition" % where)
         except (ValueError, Unavailable, np.linalg.LinAlgError) as exc:
             errs.append("%s: interpolation rank check failed: %s" % (where, exc))
-    if fam_id == "theoretical_weights":
+    if fam_id in ("theoretical_weights", "symmetric_theoretical_weights"):
         dev = theoretical_weight_deviation(dom, X, W)
         if dev is None:
             errs.append("%s: theoretical_weights has no theoretical weights on the domain %s" % (where, dom))
         elif dev > THEO_WEIGHT_TOL:
             errs.append("%s: weights differ from the theoretical weights by %.2e (relative to the largest weight, limit %.0e)" % (where, dev, THEO_WEIGHT_TOL))
-    if fam_id == "equal_weights":
+    if fam_id in ("equal_weights", "symmetric_equal_weights"):
         if float(W.max() - W.min()) > 1e-15 * float(W.max()):
-            errs.append("%s: equal_weights requires exactly equal weights (spread %.1e)" % (where, float(W.max() - W.min())))
+            errs.append("%s: %s requires exactly equal weights (spread %.1e)" % (where, fam_id, float(W.max() - W.min())))
+    if fam_id in ("symmetric_equal_weights", "symmetric_theoretical_weights", "symmetric_embedded", "symmetric_interpolation",
+                  "symmetric_pointcount_for_degree_n_PO", "symmetric_pointcount_for_degree_n_NI", "symmetric_pointcount_for_degree_n_NO"):
+        r.pop("_symkey", None)
+        r.pop("_symorder", None)
+        if not best_symmetric_rule(r):
+            errs.append("%s: %s requires full atlas symmetry" % (where, fam_id))
     if fam_id in ("boundary_collocated", "boundary_collocated_recursive"):
         if marg > INSIDE_TOL:
             errs.append("%s: boundary_collocated requires at least one node on the domain boundary (margin %.2e > %.0e)"

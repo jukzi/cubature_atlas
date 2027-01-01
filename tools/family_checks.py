@@ -80,6 +80,12 @@ def best_symmetric(rule):
     require(atlas.best_symmetric_rule(rule), message)
 
 
+def symmetric_embedded(rule):
+    from symmetric_embedding import symmetric_embedding_errors
+    errors = symmetric_embedding_errors(rule)
+    require(not errors, "; ".join(errors))
+
+
 def equal(rule):
     """Each point carries the same fraction of the volume."""
     weights = np.asarray(rule["weights"])

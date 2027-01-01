@@ -86,10 +86,10 @@ def should_minimize(role, domain, quality, family=None):
     """True if tools/minimize_l2.py should be run on this rule."""
     if role in ("literature", "gauss"):
         return False
-    if family in ("boundary_collocated", "boundary_collocated_recursive", "theoretical_weights", "interpolation", "embedded"):
+    if family in ("boundary_collocated", "boundary_collocated_recursive", "theoretical_weights", "interpolation", "embedded", "symmetric_interpolation", "symmetric_embedded"):
         # Interpolatory cubature preserves its selected unisolvent nodes.
         return False
-    if family == "equal_weights":
+    if family in ("equal_weights", "symmetric_equal_weights", "symmetric_theoretical_weights"):
         return False
     if domain in ("interval", "sphere", "ball", "shell", "disk", "torus", "cylinder", "cone", "tesseract", "pentatope", "hyperball", "sphere3", "line_gauss", "plane_gauss", "space_gauss", "hyperspace_gauss"):
         return False        # the nodes of a sphere rule must stay on the sphere, tools/minimize_l2.py has no such constraint
@@ -269,7 +269,7 @@ def certify_embeddings(paths, metadata_only=()):
         if not isinstance(info, dict) or info.get("status") != "found":
             continue
         claimed = (info.get("certificate") or {}).get("status") == "proven"
-        required = rule.get("family") == "embedded" or claimed
+        required = rule.get("family") in ("embedded", "symmetric_embedded") or claimed
         if path in metadata_only and not required:
             # Backfill reports numerical evidence first. Bulk metadata PRs
             # never start thousands of expensive joint proofs implicitly.
@@ -603,7 +603,7 @@ def main():
                 pending.append(os.path.relpath(f, ROOT))
                 continue
             data = json.loads(Path(f).read_text(encoding="utf8"))
-            if data.get("family") == "embedded" and (data.get("embedding", {}).get("certificate", {}).get("status") != "proven"):
+            if data.get("family") in ("embedded", "symmetric_embedded") and (data.get("embedding", {}).get("certificate", {}).get("status") != "proven"):
                 pending.append(os.path.relpath(f, ROOT))
         if pending:
             for p in pending:

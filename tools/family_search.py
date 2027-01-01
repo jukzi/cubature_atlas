@@ -43,6 +43,12 @@ INTERPOLATORY_DOMAINS = ("torus", "shell", "cylinder", "cone", "sphere3", "hyper
 COLLOCATED_4D_MAX_DEGREE = 11
 COLLOCATED_HYPERBALL_MAX_DEGREE = 7
 SYMMETRIC = ("minimal_fully_symmetric",)
+SYMMETRIC_FIXED = ("symmetric_equal_weights", "symmetric_theoretical_weights")
+FIXED_WEIGHT_FAMILIES = ("equal_weights", "theoretical_weights", *SYMMETRIC_FIXED)
+SYMMETRIC_SIGNED = tuple("symmetric_pointcount_for_degree_n_"+q for q in ("NI", "NO", "PO"))
+SYMMETRIC_VARIANTS = (*SYMMETRIC_FIXED, "symmetric_embedded", "symmetric_interpolation", *SYMMETRIC_SIGNED)
+EMBEDDED_FAMILIES = ("embedded", "symmetric_embedded")
+INTERPOLATION_FAMILIES = ("interpolation", "symmetric_interpolation")
 # Interval formulas remain available as standalone generators; the search
 # dispatcher never visits the interval or calls the retired Polyquad backend.
 FIXED = ()
@@ -53,7 +59,12 @@ DOMAINS = {
     "minimal_fully_symmetric": SOLIDS + ("disk",) + FOUR_D + NEW_DOMAINS + GAUSSIAN_DOMAINS,
     **{f: () for f in DISABLED},
     "equal_weights": ALL + NEW_DOMAINS + FOUR_D + GAUSSIAN_DOMAINS,
+    "symmetric_equal_weights": ALL + NEW_DOMAINS + FOUR_D + GAUSSIAN_DOMAINS,
+    "symmetric_theoretical_weights": ALL + NEW_DOMAINS + FOUR_D,
     "embedded": tuple(d for d in atlas.DOMAINS if d not in ("interval", "line_gauss")),
+    "symmetric_embedded": tuple(d for d in atlas.DOMAINS if d not in ("interval", "line_gauss")),
+    "symmetric_interpolation": ("triangle", "tetra", "pentatope", "pyramid", "prism", "cone"),
+    **{f: BASIC + (("pyramid",) if f.endswith("PO") else ()) for f in SYMMETRIC_SIGNED},
     "interpolation": INTERPOLATORY_DOMAINS,
     "theoretical_weights": ALL + NEW_DOMAINS + FOUR_D,
     PI: ALL + FOUR_D + NEW_DOMAINS + GAUSSIAN_DOMAINS,
@@ -62,6 +73,15 @@ DOMAINS = {
     PI[:-2]+"NO": BASIC + NEW_VOLUMES,
 }
 DOMAINS[BOUNDARY[0]] += ("disk", "ball", "shell", "hyperball")
+
+
+def symmetric_fixed_solver_available(family, domain, degree):
+    if family == "symmetric_equal_weights" or domain in ("sphere", "sphere3", "torus"):
+        return (domain in ("triangle", "square", "ball", "prism", "pyramid", "shell", "torus", *GAUSSIAN_DOMAINS)
+                or (domain == "disk" and (CODE / "disk_mixed_regular_rings.py").is_file())
+                or (domain == "cone" and degree in (5, 6, 7, 8, 9) and (CODE / "cone_equal_rings.py").is_file())
+                or (domain == "cylinder" and degree in (5, 7, 9, 11, 13) and (CODE / "cylinder_equal_rings.py").is_file()))
+    return domain in ("square", "cube", "tetra", "prism", "pyramid")
 
 
 @dataclass(frozen=True)
@@ -518,7 +538,7 @@ def _catalog_estimate(family, dom, n, rows):
         ratios = [r.count/size(dom, r.degree) for r in near]
         return max(lower, round(statistics.median(ratios)*size(dom, n)))
     dof = atlas.DIM[dom] - int(dom in ("sphere","sphere3","torus"))
-    if family not in ("equal_weights", "theoretical_weights"):
+    if family not in FIXED_WEIGHT_FAMILIES:
         dof += 1
     return max(lower, ceil(size(dom, n)/dof))
 
@@ -530,10 +550,10 @@ def estimate(family, dom, n, rows):
     criterion. A larger nearby same-family estimate is retained; smaller
     candidates remain admissible and deletion/cap logic is unchanged.
     """
-    if family == "interpolation":
+    if family in INTERPOLATION_FAMILIES:
         from add_interpolation import space_dimension
         return space_dimension(dom, n)
-    if family == "embedded":
+    if family in EMBEDDED_FAMILIES:
         from embedded_search import expected_counts
         return expected_counts(dom,n)[0]
     nearby = _catalog_estimate(family, dom, n, rows)
@@ -542,9 +562,9 @@ def estimate(family, dom, n, rows):
         return nearby
     if family in BOUNDARY:
         geometry, weights = 5, 1
-    elif family == "equal_weights" or (family == "theoretical_weights" and
+    elif family in ("equal_weights", "symmetric_equal_weights") or (family in ("theoretical_weights", "symmetric_theoretical_weights") and
                                        dom in ("sphere","sphere3","torus")):
-        geometry, weights = 0, 2
+        geometry, weights = (2 if family in SYMMETRIC_FIXED else 0), 2
     else:
         return nearby
     if applicable_factor(dom, n, geometry, weights) is None:
@@ -748,7 +768,7 @@ class Search:
             return
         count = int(m[3])
         lower_count = None
-        if self.family=="embedded":
+        if self.family in EMBEDDED_FAMILIES:
             try:
                 candidate = load_rule(path)
                 info = candidate["embedding"]
@@ -843,7 +863,10 @@ class Search:
         # before the hard subprocess deadline.
         if script == "minimal_sym_elim.py":
             args = (*args, "--time-limit", self.args.timeout*0.8)
-        cmd = [sys.executable, str(CODE/script), *map(str, args), output, str(dest)]
+        cmd = [sys.executable, str(CODE/script), *map(str, args)]
+        if output is not None:
+            cmd.append(output)
+        cmd.append(str(dest))
         try:
             env = dict(os.environ)
             for variable in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
@@ -909,7 +932,28 @@ class Search:
         advanced = advanced or script in ("equal_lm_4d.py", "tw4d_lm.py", "cone_tw_gap.py", "ball_tw_continue.py", "embedded_search.py",
                                 "gaussian_search.py", "gaussian_symmetric_search.py", "gaussian_interpolation_search.py")
         for path in sorted(work.rglob("CA-*.json")):
-            if advanced or script == "pyramid_sbp.py":
+            if self.family in SYMMETRIC_VARIANTS:
+                rule = load_rule(path)
+                if rule.get("domain") != self.dom or rule.get("degree") != self.n:
+                    continue
+                if self.family in SYMMETRIC_FIXED and rule.get("family") not in FIXED_WEIGHT_FAMILIES:
+                    continue
+                if rule.get("quality") != self.quality:
+                    continue
+                rule.pop("_symkey", None)
+                rule.pop("_symorder", None)
+                if not atlas.best_symmetric_rule(rule):
+                    continue
+                rid = f"CA-{atlas.SYM[self.dom]}-{self.n:02d}-{rule['points']}-{self.quality}-{self.meta['tag']}"
+                rule["id"] = rid
+                rule["family"] = self.family
+                rule["status"] = "proposed"
+                rule.pop("_symkey", None)
+                rule.pop("_symorder", None)
+                candidate = work / (rid+".json")
+                write_rule(candidate, rule)
+                self.consider(candidate)
+            elif advanced or script == "pyramid_sbp.py":
                 r = load_rule(path)
                 if r.get("family") == self.family and r.get("domain") == self.dom and r.get("degree") == self.n:
                     # These native specialists already emit canonical family
@@ -1796,7 +1840,7 @@ class Search:
         else:
             self.generic(count, "auto")
 
-    def compatible_symmetric_incumbent(self, *, require_full=True):
+    def compatible_symmetric_incumbent(self, *, require_full=True, fixed=None):
         """Use only already-proven, family-compatible PI sources across the atlas.
 
         Higher exact degree is a point-saving bound and a possible warm start,
@@ -1819,6 +1863,10 @@ class Search:
             # Most rules in the best-PI series are not fully symmetric; avoid
             # expensive proof/symmetry checks on those known mismatches.
             if require_full and self.dom not in ("disk","torus","cylinder","cone","plane_gauss") and source.get("symmetry") != "full":
+                continue
+            if fixed == "EQW" and np.ptp(source["weights"]) > 1e-15 * np.max(source["weights"]):
+                continue
+            if fixed == "TW" and not atlas.theoretical_weight_deviation(self.dom, np.asarray(source["nodes"]), np.asarray(source["weights"])) <= atlas.THEO_WEIGHT_TOL:
                 continue
             if not is_proven_and_ready(row.path):
                 continue
@@ -1849,6 +1897,93 @@ class Search:
                 self.start = min(self.start, row.count-1)
                 print(f"Using proven compatible {source['id']} incumbent; trying further orbit reduction.", flush=True)
                 return
+
+    def symmetric_signed_search(self):
+        """Search full symmetry only; retain the normal quality and savings checks."""
+        if self.dom not in BASIC and not (self.quality == "PO" and self.dom == "pyramid"):
+            print("No dedicated full-symmetry signed/exterior solver for this domain yet.", flush=True)
+            return
+        self.signed_deadline = time.monotonic() + self.args.timeout
+        for count in count_order(self.start, self.lower, self.upper, self.args.tries):
+            if self.count is not None and count >= self.count:
+                continue
+            if time.monotonic() >= self.signed_deadline:
+                break
+            if self.quality == "PO":
+                self.generic(count, "full")
+            else:
+                self.run("neg_weight_search.py", "--domain", self.dom, "--degree", self.n,
+                         "--points", count, "--quality", self.quality, "--symmetry", "full",
+                         "--seed", self.args.seed, "--starts", self.args.tries, "--max-found", 1)
+
+    def symmetric_embedded_search(self):
+        """Symmetry-constrained paired support search, distinct from unrestricted search."""
+        if (CODE / "embedded_symmetric_search.py").is_file():
+            self.run("embedded_symmetric_search.py", "--domain", self.dom, "--degree", self.n,
+                     "--seed", self.args.seed, "--seconds", max(1, self.args.timeout-5))
+        else:
+            print("No dedicated symmetric embedded solver for this domain yet.")
+
+    def symmetric_interpolation_search(self):
+        """Use a complete, unisolvent symmetric node set or report no fit."""
+        if (CODE / "symmetric_interpolation_search.py").is_file() and (self.dom in ("triangle", "tetra", "pentatope") or (self.dom, self.n) in (("cone", 1), ("prism", 2))):
+
+            self.run("symmetric_interpolation_search.py", "--domain", self.dom, "--degree", self.n,
+                     "--seed", self.args.seed, "--seconds", max(1, self.args.timeout-5))
+        else:
+            print("No dedicated symmetric interpolation solver for this domain yet.")
+
+    def symmetric_fixed_search(self):
+        """Only complete symmetry orbits; accept candidates with both fixed-weight and full symmetry checks."""
+        equal = self.family == "symmetric_equal_weights" or self.dom in ("sphere", "sphere3", "torus")
+        mode = "EQW" if equal else "TW"
+        self.compatible_symmetric_incumbent(fixed=mode)
+        cap = min(self.upper, self.count-1 if self.count is not None else self.upper,
+                  self.symmetric_cap if self.symmetric_cap is not None else self.upper)
+        if cap < self.lower:
+            return
+        d, q = self.dom, self.n
+        seconds = max(1, self.args.timeout-5)
+        if equal and d in GAUSSIAN_DOMAINS:
+            self.run("gaussian_equal_orbits.py", "--domain", d, "--degree", q,
+                     "--min-n", self.lower, "--max-n", cap, "--seed", self.args.seed,
+                     "--seconds", int(seconds))
+        elif equal and d == "triangle":
+            self.run("equal_weights_triangle_sym.py", "--degree", q, "--m", ceil(cap**.5), "--reduce")
+        elif equal and d == "square":
+            self.run("equal_weights_square.py", "--degree", q, "--lattice", ceil(cap**.5), "--sym", "d4")
+        elif equal and d == "ball":
+            self.run("ball_equal_orbit_search.py", "--degree", q, "--points", cap,
+                     "--seed", self.args.seed, "--seconds", int(seconds))
+        elif equal and d in ("shell", "torus"):
+            self.round_orbit_cap = cap
+            self.run("orbit_domain_search.py", "--domain", d, "--degrees", q, "--equal",
+                     "--min-group", 48 if d == "shell" else 8, "--min-points", self.lower,
+                     "--max-points", cap, "--seconds", seconds, "--seed", self.args.seed)
+        elif equal and d == "disk" and (CODE / "disk_mixed_regular_rings.py").is_file():
+            self.run("disk_mixed_regular_rings.py", "--degree", q, "--max-points", cap,
+                     "--seed", self.args.seed, "--seconds", seconds)
+        elif equal and d in ("cone", "cylinder") and symmetric_fixed_solver_available(self.family, d, q):
+            self.run(d+"_equal_rings.py", "--degrees", q, "--seconds", seconds, "--seed", self.args.seed)
+        elif d in ("prism", "pyramid"):
+            # Both refitters hold the full orbit structure, with fixed node weights.
+            sources = [p for p in domain_rule_files(RULES, d) if p.with_suffix(".proof").is_file()]
+            for path in sorted(sources, key=lambda p: (abs(int(atlas.ID_RE.fullmatch(p.stem)[2])-q), abs(int(atlas.ID_RE.fullmatch(p.stem)[3])-cap))):
+                rule = load_rule(path)
+                if rule.get("quality") == "PI" and atlas.best_symmetric_rule(rule):
+                    self.run(d+"_fixed_orbit_refit.py", "--from-rule", path.resolve(),
+                             "--degree", q, "--mode", mode, "--seconds", seconds,
+                             "--tries", self.args.tries)
+                    break
+        elif not equal and d == "square":
+            self.run("theoretical_weights_sym.py", "--domain", d, "--degrees", q)
+        elif not equal and d in ("cube", "tetra"):
+            # The legacy orbit fit accepts the output directory positionally.
+            scale = ((q+1)/2)**3 if d == "cube" else ceil(comb(q+3,3)/4)
+            self.run("theoretical_weights_oh.py" if d == "cube" else "theoretical_weights_s4.py",
+                     q, cap/scale, .02, output=None)
+        else:
+            print("No dedicated full-symmetry fixed-weight solver for this domain yet.", flush=True)
 
     def symmetric(self):
         """Remove full orbits, with lower-dimensional specializations on stalled fits."""
@@ -2195,7 +2330,15 @@ class Search:
             return None
         if self.dominance_source is not None:
             print(f"A proven higher-degree sphere rule sets a point-saving cap of {self.dominance_cap} nodes.")
-        if self.family == "embedded":
+        if self.family in SYMMETRIC_FIXED:
+            self.symmetric_fixed_search()
+        elif self.family in SYMMETRIC_SIGNED:
+            self.symmetric_signed_search()
+        elif self.family == "symmetric_embedded":
+            self.symmetric_embedded_search()
+        elif self.family == "symmetric_interpolation":
+            self.symmetric_interpolation_search()
+        elif self.family == "embedded":
             self.run("embedded_search.py", "--domain", self.dom, "--degree", self.n,
                      "--seed", self.args.seed, "--tries", self.args.tries,
                      "--seconds", max(1,self.args.timeout-5), "--estimate", self.start)
@@ -2388,7 +2531,7 @@ def main(folder, argv=None):
     # Give every selected domain/family a turn before revisiting another gap.
     series = [(domain, family) for family in folders
               if not (even and logical_family(family) in FIXED)
-              and not (logical_family(family)=="embedded" and options.degree is not None and options.degree<3)
+              and not (logical_family(family) in EMBEDDED_FAMILIES and options.degree is not None and options.degree<3)
               for domain in DOMAINS[logical_family(family)]
               if (not options.domain or options.domain == domain)
               and not (even and domain in GAUSSIAN_DOMAINS and logical_family(family) in SYMMETRIC)]
@@ -2398,7 +2541,7 @@ def main(folder, argv=None):
     # A restarted signed/exterior search should explore fresh randomized
     # starts. Generate the seed once, lazily at the first actual signed job;
     # never consume the continuous job generator to look for one.
-    signed_families = {PI[:-2]+q for q in ("NI", "NO", "PO")}
+    signed_families = {PI[:-2]+q for q in ("NI", "NO", "PO")} | set(SYMMETRIC_SIGNED)
     signed_seed = None
     continuous_seed = None
     continuous_index = 0
