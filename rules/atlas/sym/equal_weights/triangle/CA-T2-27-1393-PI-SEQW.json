@@ -9,7 +9,7 @@
  "symmetry": "full",
  "origin": "found",
  "author": "Claude (AI-assisted)",
- "status": "proposed",
+ "status": "proven",
  "method": "Exact copy of rules/atlas/asym/equal_weights/triangle/CA-T2-27-1393-PI-EQW.json; nodes and weights unchanged. Equal weights 1/(2N). Start: centroid lattice of the m^2 sub-triangles grouped in C3 orbits, Levenberg-Marquardt on one angle pair per orbit with all Dubiner moments, complex-step Jacobian",
  "reproduce": {"script": "code/equal_weights_triangle_sym.py", "seed": null, "command": "python /home/user/cubature_atlas/code/equal_weights_triangle_sym.py --degree 27 --m 40 --reduce --out /tmp/d3r"},
  "nodes": [
