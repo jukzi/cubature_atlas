@@ -13,6 +13,8 @@ Use the canonical family/domain paths from `tools/rule_paths.py`. Atlas own fami
 4. Open the pull request. In CI, `.github/workflows/rigorous.yml` (`tools/prepare_pr_rules.py`) runs a fast numerical check first. If the proposed rule satisfies the moment equations numerically, CI minimises the rule (`tools/minimize_l2.py`, for atlas rules), computes the interval proof (`tools/verify_rigorous.py --strict`), and pushes a commit on top of the pull request branch updating the rule and adding `<id>.proof` (for branches in this repository; fork pull requests receive the updates as a workflow artifact). Once that commit is pushed, all checks run on the final commit and a live preview is published at `https://jukzi.github.io/cubature_atlas/pr-preview/pr-<number>/`. The link appears as a comment in the pull request; the preview is removed when the pull request is closed or merged.
 5. After the merge, the website updates automatically.
 
+For CI search-request PRs, the `check` status fails while any changed search ledger contains a `requested` row. Require `check` in the main branch ruleset; the separate search signal remains successful so the search starts. Completed searches (including misses) are eligible for the normal checks and auto-merge.
+
 ## Rules for rule files
 
 - One rule per file, in `<family-directory>/<domain>/<id>.json`. See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for the format and the id scheme.

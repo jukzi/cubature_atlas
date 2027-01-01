@@ -56,6 +56,40 @@ class PRStageTests(unittest.TestCase):
         self.row()
         self.assertEqual(self.classify(), "search_pending")
 
+    def require_search_complete(self):
+        self.commit()
+        return subprocess.run(
+            [sys.executable, str(Path(pr_stage.__file__).resolve()), "--base", self.base,
+             "--require-search-complete"],
+            cwd=self.root, capture_output=True, text=True,
+        )
+
+    def test_merge_check_blocks_requested_ledger(self):
+        self.row()
+        result = self.require_search_complete()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(self.ledger + ": degree 5", result.stdout)
+
+    def test_merge_check_blocks_mixed_requested_ledger(self):
+        self.row()
+        self.write("README.md", "changed")
+        result = self.require_search_complete()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("degree 5", result.stdout)
+
+    def test_merge_check_accepts_completed_miss(self):
+        self.row("searched")
+        self.assertEqual(self.require_search_complete().returncode, 0)
+
+    def test_merge_check_accepts_completed_result(self):
+        self.row("searched", [Path(self.rule).name])
+        self.write(self.rule, '{"status":"proposed"}')
+        self.assertEqual(self.require_search_complete().returncode, 0)
+
+    def test_merge_check_accepts_unrelated_change(self):
+        self.write("README.md", "changed")
+        self.assertEqual(self.require_search_complete().returncode, 0)
+
     def test_partial_request_waits_for_terminal_rows(self):
         self.row()
         self.write(self.rule, '{"status":"proposed"}')

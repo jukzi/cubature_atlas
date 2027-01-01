@@ -31,6 +31,22 @@ def exists(commit, path):
     return git("ls-tree", "-z", commit, "--", path).startswith(b"100644 blob ")
 
 
+def pending_searches(base, head="HEAD"):
+    """Read changed canonical ledgers even on mixed or fork PRs."""
+    paths = git("diff", "--name-only", "--no-renames", "--diff-filter=AMT", "-z", base, head)
+    pending = []
+    for raw_path in paths.split(b"\0"):
+        path = raw_path.decode("utf8")
+        if not LEDGER.fullmatch(path):
+            continue
+        if not exists(head, path):
+            raise ValueError("search ledger is not a regular file: " + path)
+        for row in parse_ledger(blob(head, path)):
+            if row["status"] == "requested":
+                pending.append(f"{path}: degree {row['degree']}")
+    return pending
+
+
 def classify(base, head="HEAD"):
     raw = git("diff", "--raw", "--no-renames", "-z", base, head).split(b"\0")
     if raw.pop() != b"":
@@ -90,8 +106,19 @@ def classify(base, head="HEAD"):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", required=True)
+    parser.add_argument("--require-search-complete", action="store_true",
+                        help="fail a PR check while any changed ledger has a requested row")
     args = parser.parse_args()
-    print("stage=" + classify(args.base))
+    if args.require_search_complete:
+        pending = pending_searches(args.base)
+        if pending:
+            print("Requested searches must finish before merging:")
+            for entry in pending:
+                print("  " + entry)
+            raise SystemExit(1)
+        print("No outstanding requested searches in changed ledgers.")
+    else:
+        print("stage=" + classify(args.base))
 
 
 if __name__ == "__main__":
