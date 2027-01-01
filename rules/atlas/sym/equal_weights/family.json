@@ -1,0 +1,69 @@
+{
+  "id": "symmetric_equal_weights",
+  "tag": "SEQW",
+  "role": "own",
+  "tableOrder": 61,
+  "filter": {
+    "geometry": 2,
+    "weights": [
+      "positive",
+      "equal"
+    ],
+    "weightsByDomain": {
+      "sphere": [
+        "positive",
+        "equal",
+        "theoretical"
+      ],
+      "ball": [
+        "positive",
+        "equal"
+      ],
+      "sphere3": [
+        "positive",
+        "equal",
+        "theoretical"
+      ],
+      "hyperball": [
+        "positive",
+        "equal"
+      ],
+      "shell": [
+        "positive",
+        "equal"
+      ],
+      "torus": [
+        "positive",
+        "equal",
+        "theoretical"
+      ],
+      "cylinder": [
+        "positive",
+        "equal"
+      ],
+      "cone": [
+        "positive",
+        "equal"
+      ]
+    }
+  },
+  "equal_weights": true,
+  "name": {
+    "en": "Symmetric equal-weight rules",
+    "de": "Symmetrische Regeln mit gleichen Gewichten",
+    "ru": "Симметричные равновесные формулы",
+    "zh": "对称等权重公式"
+  },
+  "short": {
+    "en": "Symmetric equal weights",
+    "de": "Symmetrische gleiche Gewichte",
+    "ru": "Симметричные равные веса",
+    "zh": "对称等权重"
+  },
+  "description": {
+    "en": "Positive rules with identical weights and the full symmetry convention of the atlas for the domain. Useful for unbiased sampling and preserving geometric symmetry. The separate unrestricted equal-weight family may require fewer nodes.",
+    "de": "Positive Regeln mit identischen Gewichten und der vollen Gebietssymmetrie gemäß der Konvention des Atlas. Nützlich für gleichgewichtete Stichproben und geometrische Symmetrie. Die Familie ohne Symmetrieanforderung kann mit weniger Knoten auskommen."
+  },
+  "references": [],
+  "quality": "PI"
+}

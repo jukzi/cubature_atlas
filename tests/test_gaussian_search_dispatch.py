@@ -23,6 +23,8 @@ NATIVE = {
     "minimal_fully_symmetric": "gaussian_symmetric_search.py",
     "interpolation": "gaussian_interpolation_search.py",
     "embedded": "embedded_search.py",
+    "symmetric_equal_weights": "gaussian_equal_orbits.py",
+    "symmetric_embedded": "embedded_symmetric_search.py",
 }
 
 
@@ -42,9 +44,12 @@ class GaussianDispatchTests(unittest.TestCase):
             jobs = planner.plan(maximum=4, domains=(*search.GAUSSIAN_DOMAINS, "line_gauss"), copies=False)
         self.assertTrue(jobs)
         self.assertTrue(all(j.action == "search" for j in jobs))
-        self.assertEqual({j.family for j in jobs}, {"symmetric", "embedded", "interpolation", "equal_weights"})
-        self.assertFalse(any(j.family == "symmetric" and j.degree % 2 == 0 for j in jobs))
+        self.assertEqual({j.family for j in jobs}, {"symmetric", "embedded", "interpolation", "equal_weights",
+                                                          "symmetric_equal_weights", "symmetric_embedded"})
+        self.assertFalse(any(j.family in ("symmetric", "symmetric_equal_weights", "symmetric_embedded")
+                             and j.degree % 2 == 0 for j in jobs))
         self.assertEqual({j.degree for j in jobs if j.family == "embedded"}, {3, 4})
+        self.assertEqual({j.degree for j in jobs if j.family == "symmetric_embedded"}, {3})
         self.assertEqual({j.estimate for j in jobs if j.family == "interpolation" and j.degree == 2}, {6, 10, 15})
         self.assertEqual(planner.forecast("symmetric", "space_gauss", 3, [])[0], 6)
 
@@ -54,7 +59,8 @@ class GaussianDispatchTests(unittest.TestCase):
             for family, script in NATIVE.items():
                 with self.subTest(domain=domain, family=family), tempfile.TemporaryDirectory() as tmp:
                     folder = self.family(tmp, family)
-                    q = 3 if family in ("embedded", "minimal_fully_symmetric") else 2
+                    q = 3 if family in ("embedded", "minimal_fully_symmetric",
+                                       "symmetric_embedded", "symmetric_equal_weights") else 2
                     job = search.Search(folder, domain, q, opts, Path(tmp))
                     with patch.object(job, "run") as run, patch.object(search, "domain_rule_files", return_value=[]):
                         job.solve()
@@ -64,11 +70,17 @@ class GaussianDispatchTests(unittest.TestCase):
                     self.assertEqual(call[call.index("--domain")+1], domain)
                     self.assertEqual(call[call.index("--seed")+1], 17)
                     self.assertEqual(call[call.index("--seconds")+1], 20)
-                    if family != "embedded":
+                    if family == "symmetric_equal_weights":
+                        self.assertGreater(call[call.index("--min-n")+1], 0)
+                        self.assertGreaterEqual(call[call.index("--max-n")+1], call[call.index("--min-n")+1])
+                    elif family == "symmetric_embedded":
+                        self.assertNotIn("--family", call)
+                        self.assertNotIn("--target", call)
+                    elif family == "embedded":
+                        self.assertIn("--estimate", call)
+                    else:
                         self.assertEqual(call[call.index("--family")+1], family)
                         self.assertGreater(call[call.index("--target")+1], 0)
-                    else:
-                        self.assertIn("--estimate", call)
                     if family == "interpolation":
                         self.assertEqual(call[call.index("--target")+1], search.size(domain, q))
                     if family in (search.PI, search.PI[:-2]+"NI"):

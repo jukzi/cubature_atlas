@@ -301,6 +301,25 @@ class ProvenCatalog:
     def dominates(self, path):
         target = rule_key(path)
         family, domain, degree, count, quality = target
+        if family in ("embedded", "symmetric_embedded"):
+            # A different upper degree is not a substitute for the requested
+            # pair. Compare distinct evaluations including lower-only nodes.
+            try:
+                value = json.loads((Path(self.root) / path).read_text(encoding="utf8"))
+                info = value["embedding"]
+                target_cost = count+len(info.get("extra_nodes", [])), info["points"]
+            except (OSError, ValueError, KeyError, TypeError):
+                return None
+            for key, other in self.rows:
+                f, d, n, N, q = key
+                if (f,d,n,q) != (family,domain,degree,quality) or N > target_cost[0]:
+                    continue
+                rule = self.verified(other, key)
+                if rule and rule.get("embedding", {}).get("status") == "found":
+                    info = rule["embedding"]
+                    if (N+len(info.get("extra_nodes", [])), info["points"]) < target_cost:
+                        return other
+            return None
         for key, other in self.rows:
             f, d, n, N, q = key
             if d != domain or n < degree or N > count:

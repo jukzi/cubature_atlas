@@ -169,7 +169,7 @@ def improvement_problem(old, new):
         return "quality worse: " + str(old.get("quality")) + " -> " + str(new.get("quality"))
     old_n = len(old["nodes"])
     new_n = len(new["nodes"])
-    if old.get("family") == new.get("family") == "embedded":
+    if old.get("family") == new.get("family") and new.get("family") in ("embedded", "symmetric_embedded"):
         def pair_cost(rule):
             info = rule.get("embedding") or {}
             return (len(rule["nodes"]) + len(info.get("extra_nodes", [])),
