@@ -1,0 +1,34 @@
+{
+ "id": "CA-E2-08-16-PI-BBHS",
+ "file": "rules/literature/2d/plane_gauss/asym/bannai_et_al_2010/CA-E2-08-16-PI-BBHS.json",
+ "domain": "plane_gauss",
+ "degree": 8,
+ "points": 16,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "db0ba5aa12689b71",
+ "stored": {
+  "res_bound": 1.1344542373332446e-59,
+  "res_ok": true,
+  "margin_exact": 1.0,
+  "minw_exact": 0.005817764173314432,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "gauss-weight-orbit-group",
+  "inside": true,
+  "outside": false,
+  "dist": 3.168616521858144e-16,
+  "equations": 25,
+  "unknowns": 25,
+  "group": 2,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.24,
+ "ok_stored": true,
+ "ok_exist": true
+}
