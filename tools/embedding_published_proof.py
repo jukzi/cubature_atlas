@@ -212,6 +212,53 @@ def gm78_exact(dim,degree):
 
 
 
+
+def f4_sphere3_witness(dom, n, X, W, ix, w, q, qlow):
+    """Certify a common F4 upper rule and an exact 24-cell subset.
+
+    Work with signed rational squares for the exact points. This independently
+    checks every even moment in both formulas; sign closure cancels all odd
+    moments. A single bijection matches the same exact upper and lower nodes.
+    It does not depend on a source-family label or a prior upper proof.
+    """
+    if dom != 'sphere3' or n != 7 or len(X) != len(W) or len(W) != 48 or len(w) != 24:
+        return None
+    from verify_sphere3 import signed_patterns
+    from verify_4d import radial_moment
+    layers = {k:set(signed_patterns(tuple([F(1,k)]*k+[F(0)]*(4-k))))
+              for k in (1,2,4)}
+    high = sorted(set.union(*layers.values()))
+    exact = [[s*ball(sq).sqrt() if s else arb(0) for s,sq in p] for p in high]
+    values = np.asarray([[float(v.mid()) for v in p] for p in exact])
+    _, mapping = cKDTree(values).query(np.asarray(X,dtype=float),p=np.inf)
+    if len(set(mapping)) != 48:
+        return None
+    low = {high[mapping[i]] for i in ix}
+    if low not in (layers[1] | layers[4], layers[2]):
+        return None
+    def normalized_moment(nodes, e):
+        return sum(math.prod(sq**(a//2) for (_,sq),a in zip(p,e)) for p in nodes)/len(nodes)
+    for degree,nodes in ((7,high),(5,low)):
+        for e in indices(dom,degree):
+            if all(a%2 == 0 for a in e):
+                if normalized_moment(nodes,e) != radial_moment(e,True):
+                    return None
+    if not any(all(a%2 == 0 for a in e) and normalized_moment(low,e) != radial_moment(e,True)
+               for e in indices(dom,6) if sum(e)==6):
+        return None
+    mass = target(dom,(0,0,0,0))
+    wh = mass/48
+    wl = mass/24
+    if not weight_signs(q,[wh]*48) or not weight_signs(qlow,[wl]*24):
+        return None
+    dist = max([upper_float(abs(a-ball(b))) for i,row in zip(mapping,X) for a,b in zip(exact[i],row)]
+               +[upper_float(abs(wh-ball(v))) for v in W]
+               +[upper_float(abs(wl-ball(v))) for v in w])
+    if not dist <= 1e-12 or not support_disjoint(X,F(dist)):
+        return None
+    return dict(mode='joint-f4-sphere3-exact',dist=dist)
+
+
 def published_witness(family, dom,n,X,W,ix,w,q,qlow):
     """Match the supplied data bijectively to an independently checked exact
     formula, including the shared support, signs, and exact lower degree.

@@ -303,6 +303,8 @@ def valid_certificate(rule, path=None):
             return (rule.get('family')=='vanzandt_gaussian_2019' and rule['domain']=='hyperspace_gauss'
                     and (int(rule['degree']),int(rule['points']),int(e['points'])) in ((4,16,6),(5,23,11))
                     and not e.get('extra_nodes') and not p.get('proof_sha'))
+        if p['mode']=='joint-f4-sphere3-exact':
+            return rule['domain']=='sphere3' and (int(rule['degree']),int(rule['points']),int(e['points']))==(7,48,24) and not e.get('extra_nodes') and not p.get('proof_sha')
         if p['mode']=='joint-published-rational-witness':
             return (rule.get('family')=='grundmann_moller_1978' and rule['domain'] in SIMPLEX
                     and not e.get('extra_nodes') and not p.get('proof_sha'))
@@ -1083,6 +1085,9 @@ def certify(rule_path, upper_proof=None, *, joint=None):
             if p is None and dom in GAUSSIAN:
                 from embedding_gaussian_witness import witness
                 p = witness(rule.get('family'),dom,n,X,W,ix,w,q,qlow)
+            if p is None and dom == 'sphere3':
+                from embedding_published_proof import f4_sphere3_witness
+                p = f4_sphere3_witness(dom,n,X,W,ix,w,q,qlow)
             if p is None and good_upper:
                 p = interval_weights(dom,n,X,ix,w,qlow,proof,upper_count=len(W))
             if p is None:
