@@ -8,7 +8,7 @@
  "quality": "PO",
  "symmetry": "c2v",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Orbit elimination with symmetry C2 from CA-P3-13-142-PI-MSYM (142 -> 140 nodes): null-space ranking of orbit deletions and demotions, damped minimum-norm Gauss-Newton with affine scaling.",
  "reproduce": {"script": "code/quality_reduce_asym.py", "seed": [16, 1024, 581714891], "command": "OPENBLAS_NUM_THREADS=1 python code/pyramid_elim.py rules/diallo_worku_2026/pyramid/CA-P3-13-142-PI-DW.json --degree 13 --out results --seed 16 --time-limit 70 --group C4v --jitter 0.1 --tries 20 --kicks 1 && OPENBLAS_NUM_THREADS=1 python code/pyramid_elim.py results/CA-P3-13-142-PI-MSYM.json --degree 13 --group C2 --out results --seed 1024 --time-limit 100 --jitter 0.05 --tries 25 --price 15 --kicks 3 && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\pyramid\\CA-P3-13-140-PI-MPC.json' --degree 13 --seconds 20.0 --seed 581714891 --steps 20 --tries 12 --out results"},
@@ -152,5 +152,7 @@
   [-0.6752031068464778, -0.3947137764219353, 0.015404900398271191, 0.007292446249003566],
   [-0.40937416826698453, 0.7489632123341371, 0.00936891976907267, 0.0038355354574675393],
   [0.40937416826653095, -0.7489632123340583, 0.009368919769125753, 0.0038355354574761396]
- ]
+ ],
+ "embedding": {"degree":11,"status":"no_reduction","points":139,"reason":"numerically full column rank at degree 8"},
+ "interpolation": {"degree": 7, "condition": 99.8273802247766}
 }
