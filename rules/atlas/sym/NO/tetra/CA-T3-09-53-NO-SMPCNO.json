@@ -62,7 +62,7 @@
   [0.1316278092468699, 0.6530796798890753, 0.1316278092468698, 0.03470040588455066],
   [0.08366470161718498, 0.1316278092468699, 0.1316278092468698, 0.03470040588455066]
  ],
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Exact copy of rules/atlas/asym/NO/tetra/CA-T3-09-53-NO-MPCNO.json; nodes and weights unchanged. Unconstrained real-weight variable-projection and joint Levenberg-Marquardt (chiral symmetry) followed by minimum-norm Gauss-Newton polishing (code/neg_weight_search.py)",

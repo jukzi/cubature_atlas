@@ -10,7 +10,7 @@
  "method": "Exact copy of rules/literature/2d/triangle/sym/berntsen_espelid_1990/CA-T2-13-36-NO-BE.json; nodes and weights unchanged. Published rule, standard coordinates as tabulated in Sommariva public university archive; no numerical fitting.",
  "author": "J. Berntsen, T. O. Espelid",
  "source": "J. Berntsen, T.O. Espelid, \"Degree 13 symmetric quadrature rules for the triangle\", Reports in Informatics, Dept. of Informatics, University of Bergen, (1990). Numerical transcription: https://www.math.unipd.it/~alvise/SETS_CUBATURE_TRIANGLE/rules_triangle.html , archive member SETS_CUBATURE_TRIANGLE/berntsen_espelid/III/set_berntsen_espelid_III_standard.m",
- "status": "proposed",
+ "status": "proven",
  "_symkey": "full",
  "_symorder": 6,
  "symmetry": "full",
