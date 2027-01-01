@@ -10,7 +10,7 @@
  "origin": "found",
  "method": "Exact copy of rules/atlas/asym/theoretical_weights/tetra/CA-T3-25-1520-PI-TW.json; nodes and weights unchanged. Weights w_i = (1/6) sqrt(l1 l2 l3 l4)_i / sum_j sqrt(...)_j (not unknowns), full S4 symmetry, orbit parameters solved with Levenberg-Marquardt in the invariant moments (code/theoretical_weights_s4.py)",
  "reproduce": {"script": "code/theoretical_weights_s4.py", "seed": null, "command": "OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python code/theoretical_weights_s4.py 25 1.65 0.03 pilot-results"},
- "status": "proposed",
+ "status": "proven",
  "nodes": [
   [0.153843529809823, 0.235670076524259, 0.374816317141659, 0.0003349660720158608],
   [0.374816317141659, 0.235670076524259, 0.153843529809823, 0.0003349660720158608],

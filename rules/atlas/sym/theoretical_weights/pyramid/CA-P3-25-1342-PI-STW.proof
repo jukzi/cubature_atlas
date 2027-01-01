@@ -1,0 +1,34 @@
+{
+ "id": "CA-P3-25-1342-PI-STW",
+ "file": "rules/atlas/sym/theoretical_weights/pyramid/CA-P3-25-1342-PI-STW.json",
+ "domain": "pyramid",
+ "degree": 25,
+ "points": 1342,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "5b22aa6a6afa5f58",
+ "stored": {
+  "res_bound": 1.2270335133531406e-14,
+  "res_ok": true,
+  "margin_exact": 0.00010604303349276308,
+  "minw_exact": 3.0105591511351866e-06,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 7.308081274743112e-14,
+  "kratio": 0.6666667516195944,
+  "mode": "sym8",
+  "equations": 504,
+  "unknowns": 767,
+  "dist": 4.678504718478714e-12,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "basis": "pyramid-jacobi"
+ },
+ "seconds": 5.95,
+ "ok_stored": true,
+ "ok_exist": true
+}
