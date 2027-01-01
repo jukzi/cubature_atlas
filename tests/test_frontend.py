@@ -1940,6 +1940,44 @@ assert.ok(html.includes("selectViewSource(th.getAttribute('data-src'))"));
 """
         subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
 
+    @unittest.skipUnless(shutil.which("node"), "node not installed")
+    def test_explicit_view_rule_badge_and_filter_change(self):
+        script = r"""
+const assert=require('assert'),fs=require('fs');
+const html=fs.readFileSync('site_template/index.html','utf8');
+const read=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
+const st={dom:'pentatope',n:3,src:'lit',rule:'frontin'};
+const quality={geometry:2,weights:0};
+const GM={id:'gm',n:6,deg:3,q:'NI',sym:['full',120,'S5']};
+const FR={id:'frontin',n:15,deg:3,q:'PI',sym:['full',120,'S5']};
+const other={id:'other',n:15,deg:3,sym:['full',120,'S5']};
+const DOM={pentatope:{dim:4,low:[null,null,5],cols:[{k:'lit',arr:[null,null,6]}]}};
+const D1SRC=[],isF=k=>k.startsWith('f:'),fmt=String,symSup=s=>'['+s[0]+']';
+const ruleCost=r=>r?r.n:null,storedSelection=()=>st.rule?{rule:FR}:null;
+const exactView=k=>k==='lit'?GM:other,litOwnCount=()=>6;
+const trophyOf=()=>({tw:'lit',tv:6}),trHtml=()=> 'TROPHY',optStar=()=>'',t=x=>x;
+const seriesOf=()=>[null,null,15];
+eval(read('function explicitSourceRule(', '/* all numbers of the row'));
+assert.equal(srcCnt('lit'),'15[full]'); // exact Frontin link, no trophy from GM
+assert.equal(srcCnt('f:other'),'15[full]');
+assert.equal(srcSym('lit'),FR.sym);
+// Selecting the family (and therefore clearing the explicit ID) shows GM.
+st.rule=null;
+assert.equal(srcCnt('lit'),'TROPHY6[full]');
+assert.equal(srcSym('lit'),GM.sym);
+// An explicit quality change must unpin the former exact ID before rebuilding.
+st.rule='frontin';
+let rebuilt=false,refreshed=false,workspace='rule';
+const navigate=f=>f(), rebuildQualityModel=()=>{assert.equal(st.rule,null);rebuilt=true;},
+    refresh=()=>{refreshed=true;},renderRuleIndex=()=>{};
+eval(read('function changeQuality(', 'function hydrateMeta('));
+changeQuality('weights',1);
+assert.equal(quality.weights,1);
+assert.equal(st.src,'lit');
+assert.ok(rebuilt&&refreshed);
+"""
+        subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
+
     def test_symmetry_tab_groups_match_symmetry_keys(self):
         node = shutil.which("node")
         if not node:

@@ -5058,7 +5058,13 @@ function trHtml(k,i,tt){var d=DOM[st.dom];if(st.dom==='interval'||tt.tw!==k)retu
   return sm+'<span class="oq trophy" role="button" tabindex="0" aria-haspopup="dialog" aria-label="'+escA(t('trophyBtn'))+'" data-tip="'+escA(t(quality.geometry===3?'embeddedTrophy':'trophy'))+'">🏆</span>';}
 /* the node count of a source button with the symbols of Table 1: in front of the number the smiley, trophy and isolated-solution marker, behind it the symmetry key, the stars and flags */
 /* symmetry [key, order, symbol] of the rule that a source button shows for the selected degree (null if unknown) */
-function srcSym(k){var dom=st.dom,n=st.n,r;
+function explicitSourceRule(k){
+  // normSrc() has already assigned the owning or grouped source.
+  var selected=k===st.src&&storedSelection();
+  return selected?selected.rule:null;
+}
+function srcSym(k){var dom=st.dom,n=st.n,r=explicitSourceRule(k);
+  if(r)return r.sym||null;
   if(DOM[dom].dim===1&&(k==='gauss'||D1SRC.indexOf(k)>=0))return ['full',2,'C2'];
   if(k==='gauss'&&dom==='pyramid')return ['full',8,'C4v'];
   if(k==='gauss'&&dom==='tesseract')return ['full',384,'B4'];
@@ -5070,6 +5076,14 @@ function srcSym(k){var dom=st.dom,n=st.n,r;
 function symLinkClick(e){e.preventDefault();e.stopPropagation();var href=this.getAttribute('href'),id=href.slice(1);
   navigate(function(){showWorkspace('sym');},href);var el=document.getElementById(id);if(el)el.scrollIntoView();}
 function srcCnt(k){var d=DOM[st.dom],i=st.n-1,n=st.n,v=null,c,pre='',post='',tt=trophyOf(i),low=d.low[i];
+  // An exact link can intentionally select a non-best rule of a group.
+  // Show that rule's cost and symmetry, never the badges of the other rule.
+  // Clicking the family again clears the explicit ID and selects its best rule.
+  var explicit=explicitSourceRule(k),best=explicit&&exactView(k,st.dom,n);
+  if(explicit&&(!best||best.id!==explicit.id)){
+    var actual=ruleCost(explicit),sym=explicit.sym;
+    return actual==null?'':fmt(actual)+(sym?symSup(sym):'');
+  }
   /* count of the rule the viewer shows: exactly degree n; the marks of Table 1 only when it is also the count of the table */
   var tab=null;
   if(isF(k)){var fr=exactView(k,st.dom,n);v=ruleCost(fr);tab=v;}
@@ -7975,7 +7989,8 @@ function renderQualityControls(){
 }
 function changeQuality(axis,level){
   if(quality[axis]===level)return;
-  navigate(function(){quality[axis]=level;rebuildQualityModel();refresh();if(workspace==='data')renderRuleIndex();});
+  // A filter change requests the new best eligible rule, not a pinned exact-ID alternative.
+  navigate(function(){quality[axis]=level;st.rule=null;rebuildQualityModel();refresh();if(workspace==='data')renderRuleIndex();});
 }
 function hydrateMeta(meta){
   ATLAS.families=meta.families;
