@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-35-360-PI-STW",
+ "file": "rules/atlas/sym/theoretical_weights/square/CA-C2-35-360-PI-STW.json",
+ "domain": "square",
+ "degree": 35,
+ "points": 360,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "f79d177d113478b4",
+ "stored": {
+  "res_bound": 1.1650600060591878e-14,
+  "res_ok": true,
+  "margin_exact": 0.0013881727242143,
+  "minw_exact": 0.00039207212612664416,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.7073056160123993e-16,
+  "kratio": 0.6666666671734112,
+  "mode": "sym8",
+  "equations": 90,
+  "unknowns": 139,
+  "dist": 2.7244260106554116e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.42,
+ "ok_stored": true,
+ "ok_exist": true
+}

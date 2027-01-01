@@ -10,7 +10,7 @@
  "origin": "found",
  "method": "Weights w_i = 4 rho_i / sum_j rho_j, rho = sqrt((1-x^2)(1-y^2)) (not unknowns), only the nodes solved with Levenberg-Marquardt in the angles x = cos theta with full D4 symmetry (orbit angles are the unknowns); start: even angle lattice (i+1/2) pi/m folded to the fundamental domain with the lowest-rho orbits removed",
  "reproduce": {"script": "rules/atlas/sym/theoretical_weights/square/search.py", "seed": 41339, "command": "python code/theoretical_weights_sym.py --domain square --degrees 39 --out /tmp/atlas-domain-search-7xspytps/1/out && python rules/atlas/sym/theoretical_weights/square/search.py --degree 39 --max-points 520 --seconds 300 --seed 41339 --tries 4 --out results"},
- "status": "proposed",
+ "status": "proven",
  "nodes": [
   [0.9988745426525348, 0.8406200014723816, 0.0005527228475810642],
   [0.9988745426525348, -0.8406200014723816, 0.0005527228475810644],
@@ -456,5 +456,7 @@
   [0.07341366280424187, -0.07341366280424187, 0.021399526376581064],
   [-0.07341366280424187, 0.07341366280424187, 0.021399526376581064],
   [-0.07341366280424187, -0.07341366280424187, 0.021399526376581064]
- ]
+ ],
+ "embedding": {"degree":37,"status":"no_reduction","points":444,"reason":"numerically full column rank at degree 30 in exact reflection character blocks"},
+ "interpolation": {"degree": 27, "condition": 56406.75931869483}
 }
