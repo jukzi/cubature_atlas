@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Cyclic orbit search on the unit disk (code/disk_cyclic.py): group C_2, centre and 17 free orbits, deterministic start, bounded Levenberg-Marquardt on the invariant moment equations",
  "reproduce": {"script": "code/quality_reduce_asym.py", "seed": [1, 3873407142, 2708138616, 4046741670], "command": "python code/disk_cyclic.py --degree 13 --k 2 --orbits 17 --centre && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\disk\\CA-B2-13-35-PI-MPC.json' --degree 12 --seconds 20.0 --seed 3873407142 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\disk\\CA-B2-12-34-PI-MPC.json' --degree 12 --seconds 20.0 --seed 2708138616 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\disk\\CA-B2-12-33-PI-MPC.json' --degree 12 --seconds 20.0 --seed 4046741670 --steps 20 --tries 12 --out results"},
@@ -45,5 +45,7 @@
   [-0.9023606170263868, -0.3079136441070564, 0.0553191769519317],
   [-0.4505395655245022, 0.8329083773156083, 0.060518905237446054],
   [0.666438723652322, -0.6920285311495414, 0.04452796380932892]
- ]
+ ],
+ "embedding": {"degree":10,"status":"no_reduction","points":32,"reason":"numerically full column rank at degree 7"},
+ "interpolation": {"degree": 6, "condition": 2.275360953450138}
 }
