@@ -742,6 +742,12 @@ class Search:
             for path in domain_rule_files(RULES, domain, f"CA-{code}-{degree:02d}-*.json"):
                 m = atlas.ID_RE.fullmatch(path.stem)
                 if m and m[1] == code and int(m[2]) == degree and m[4] in classes:
+                    # Symmetric NO is its own search objective; only an
+                    # equally symmetric positive rule can bound this class.
+                    # PO retains the documented global PI point-saving cap.
+                    if self.quality == "NO" and self.family in SYMMETRIC_SIGNED:
+                        if not atlas.best_symmetric_rule(load_rule(path)):
+                            continue
                     cap = int(m[3])-1
                     saving_cap = cap if saving_cap is None else min(saving_cap,cap)
                     self.upper = min(self.upper,cap)
@@ -2529,12 +2535,45 @@ class Search:
                 break
         self.run(script, *args)
 
+    def quality_reduction_request(self):
+        """Use a free-class warm deletion for a bounded signed CI request.
+
+        The local global/family sweep publishes all classes. A CI domain
+        request keeps other classes as private starts and checkpoints only
+        its requested family, preserving the per-family JSONL contract.
+        """
+        import random
+        from quality_reduction_search import best_source, run_cell
+        mode = "sym" if self.family in SYMMETRIC_SIGNED else "asym"
+        source = best_source(self.dom, self.n, mode, RULES)
+        if source is None:
+            return False
+        remaining = min(self.args.timeout, getattr(self.args, "deadline", float("inf"))-time.monotonic())
+        if remaining <= 5:
+            return False
+        output = self.tmp / "free-quality"
+        candidates = run_cell(self.dom, self.n, mode, source, output,
+                              remaining-4, min(20, remaining-4), random.Random(self.args.seed),
+                              strict_runtime=getattr(self.args, "strict_runtime", False))
+        for candidate in candidates:
+            if candidate.quality != self.quality:
+                continue
+            rule = load_rule(candidate.path)
+            if rule.get("family") == self.family:
+                self.consider(candidate.path)
+        return True
+
     def solve(self):
         if self.skip_reason is not None:
             print(self.skip_reason)
             return None
         if self.dominance_source is not None:
             print(f"A proven higher-degree sphere rule sets a point-saving cap of {self.dominance_cap} nodes.")
+        if (RULES == ROOT / "rules" and self.quality in ("NI", "NO")
+                and (self.family in SYMMETRIC_SIGNED or self.family in (PI[:-2]+"NI", PI[:-2]+"NO"))
+                and getattr(self.args, "solver", "auto") != "legacy"
+                and self.quality_reduction_request()):
+            return self.best
         if self.family in SYMMETRIC_FIXED:
             self.symmetric_fixed_search()
         elif self.family in SYMMETRIC_SIGNED:
@@ -2696,7 +2735,9 @@ def main(folder, argv=None):
     parser = argparse.ArgumentParser(description=__doc__,
         epilog="Without --degree or --max-degree, revisit prioritized degree gaps and probe higher degrees until interrupted.")
     family_id = None if folder is None else logical_family(folder)
-    parser.add_argument("--domain", "--gebiet", choices=tuple(dict.fromkeys(ALL + FOUR_D + NEW_DOMAINS + GAUSSIAN_DOMAINS + INTERPOLATORY_DOMAINS)) if folder is None else DOMAINS[family_id],
+    reduction_ids = {PI[:-2]+q for q in ("NI", "NO")} | {"symmetric_pointcount_for_degree_n_"+q for q in ("NI", "NO")}
+    domain_choices = tuple(d for d in atlas.DOMAINS if d not in ("interval", "line_gauss")) if folder is None or family_id in reduction_ids else DOMAINS[family_id]
+    parser.add_argument("--domain", "--gebiet", choices=domain_choices,
                         type=lambda s: {"tetrahedron":"tetra","hypersphere":"sphere3"}.get(s.lower(),s.lower()))
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--degree", "--grad", type=positive)
@@ -2733,6 +2774,21 @@ def main(folder, argv=None):
             parser.error("these canonical grids have odd exact degree")
         folders = [folder]
 
+    # Local negative-weight searches are quality-independent: both classes
+    # share the same degree reduction and the resulting class can change.
+    # The per-domain CI request path still returns only the requested family.
+    reduction_families = {PI[:-2]+q: ("asym", q) for q in ("NI", "NO")}
+    reduction_families.update({"symmetric_pointcount_for_degree_n_"+q: ("sym", q) for q in ("NI", "NO")})
+    use_reduction = RULES == ROOT / "rules" and options.solver != "legacy"
+    if use_reduction and family_id in reduction_families:
+        from quality_reduction_search import run_missing_family
+        mode, quality = reduction_families[family_id]
+        # The new kernel covers all multidimensional domains, not only those
+        # supported by the legacy sign-constrained solvers.
+        domains = [options.domain] if options.domain else [d for d in atlas.DOMAINS if d not in ("interval", "line_gauss")]
+        return run_missing_family(domains, mode, quality, options)
+    if use_reduction and folder is None:
+        folders = [f for f in folders if logical_family(f) not in reduction_families]
     # Give every selected domain/family a turn before revisiting another gap.
     series = [(domain, family) for family in folders
               if not (even and logical_family(family) in FIXED)
@@ -2781,7 +2837,19 @@ def main(folder, argv=None):
         else:
             jobs = ((*key, None) for key in iter_jobs(
                 series, options.degree, options.max_degree, continuous=continuous, blocked=blocked))
-        for degree, domain, job_folder, planned_estimate in jobs:
+        if use_reduction and folder is None:
+            import random
+            from quality_reduction_search import ReductionJob, missing_quality_jobs, interleave_missing_quality_jobs, run_missing_job
+            reduction_domains = [options.domain] if options.domain else [d for d in atlas.DOMAINS if d not in ("interval", "line_gauss")]
+            reduction_seeds = random.Random(options.seed if options.seed is not None else secrets.randbits(32))
+            jobs = interleave_missing_quality_jobs(jobs, lambda: missing_quality_jobs(
+                reduction_domains, ("asym", "sym"), degree=options.degree, maximum=options.max_degree), continuous)
+        for scheduled in jobs:
+            if use_reduction and folder is None and isinstance(scheduled, ReductionJob):
+                attempted = True
+                run_missing_job(scheduled, options, reduction_seeds)
+                continue
+            degree, domain, job_folder, planned_estimate = scheduled
             try:
                 if not options.dry_run and degree_present(job_folder, domain, degree):
                     # Planning is lazy, but another worker may have finished the grade.
