@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-15-145-PI-SEMB",
+ "file": "rules/atlas/sym/embedded/square/CA-C2-15-145-PI-SEMB.json",
+ "domain": "square",
+ "degree": 15,
+ "points": 145,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "e4bf741afdfb0285",
+ "stored": {
+  "res_bound": 5.925256286035478e-15,
+  "res_ok": true,
+  "margin_exact": 0.0184269392004119,
+  "minw_exact": 0.027586206896551724,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 3.233070557116609e-16,
+  "kratio": 0.6666666666892692,
+  "mode": "full",
+  "equations": 136,
+  "unknowns": 435,
+  "dist": 9.831508022991772e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.47,
+ "ok_stored": true,
+ "ok_exist": true
+}

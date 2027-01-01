@@ -7,7 +7,7 @@
  "points": 212,
  "quality": "PI",
  "symmetry": "full",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Merge 8 disjoint pairs of nearly coincident upper nodes on two complete D4 orbit pairs (weighted centroids; independent lower masses preserved). Fixed upper nodes; positive lower weights on complete symmetry orbits. Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Equal weights 4/N. Symmetry d4; start: cell-centre lattice m x m, Levenberg-Marquardt on the Legendre moments in the orbit coordinates, then orbits are removed while the system stays solvable",
@@ -1647,6 +1647,8 @@
    ]
   ],
   "status": "found",
-  "quality": "PI"
- }
+  "quality": "PI",
+ "certificate": {"status":"proven","proved":true,"sha":"fe65161847b4a88dc6fadabec02e483f5a27e0184fe6cb8af793fefd40111ab1","stored_res_bound":2.0320000000000003e-16,"mode":"joint-central-krawczyk","dist":4.1080960855310886e-09,"equations":145}
+ },
+ "interpolation": {"degree": 17, "condition": 1887992.928967276}
 }
