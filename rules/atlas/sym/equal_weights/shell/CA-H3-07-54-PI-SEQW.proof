@@ -1,0 +1,34 @@
+{
+ "id": "CA-H3-07-54-PI-SEQW",
+ "file": "rules/atlas/sym/equal_weights/shell/CA-H3-07-54-PI-SEQW.json",
+ "domain": "shell",
+ "degree": 7,
+ "points": 54,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "747967cbc0506afa",
+ "stored": {
+  "res_bound": 1.3411025333927814e-16,
+  "res_ok": true,
+  "margin_exact": 0.040125736762039454,
+  "minw_exact": 0.06787391535533503,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "shell-orbit-group",
+  "dist": 5.711357411127288e-15,
+  "equations": 6,
+  "unknowns": 6,
+  "group": 48,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.03,
+ "ok_stored": true,
+ "ok_exist": true
+}
