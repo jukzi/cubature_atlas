@@ -7,7 +7,7 @@
  "points": 32,
  "quality": "PI",
  "symmetry": "full",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Fixed upper nodes; positive lower weights on complete symmetry orbits. Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Fit invariant moments on signed permutation shells of B4.",
@@ -46,5 +46,7 @@
   [0.45180100180492244, 0.45180100180492244, 0.45180100180492244, -0.45180100180492244, 0.15421256876702122],
   [0.45180100180492244, 0.45180100180492244, 0.45180100180492244, 0.45180100180492244, 0.15421256876702122]
  ],
- "embedding": {"degree": 3, "points": 16, "weights": [[0, 0.48801272734989337], [1, 0.48801272734989337], [2, 0.48801272734989337], [3, 0.48801272734989337], [4, 0.48801272734989337], [5, 0.48801272734989337], [6, 0.48801272734989337], [7, 0.48801272734989337], [8, 0.12883754771819161], [9, 0.12883754771819161], [10, 0.12883754771819161], [11, 0.12883754771819161], [12, 0.12883754771819161], [13, 0.12883754771819161], [14, 0.12883754771819161], [15, 0.12883754771819161]], "status": "found", "quality": "PI"}
+ "embedding": {"degree": 3, "points": 16, "weights": [[0, 0.48801272734989337], [1, 0.48801272734989337], [2, 0.48801272734989337], [3, 0.48801272734989337], [4, 0.48801272734989337], [5, 0.48801272734989337], [6, 0.48801272734989337], [7, 0.48801272734989337], [8, 0.12883754771819161], [9, 0.12883754771819161], [10, 0.12883754771819161], [11, 0.12883754771819161], [12, 0.12883754771819161], [13, 0.12883754771819161], [14, 0.12883754771819161], [15, 0.12883754771819161]], "status": "found", "quality": "PI",
+ "certificate": {"status":"proven","proved":true,"sha":"a9b717dd37aa8d0979455f1adec6666ed765eb34f42945f10518e019866a2091","stored_res_bound":1.0751854541231639e-16,"mode":"joint-signed-permutation-krawczyk","equations":6,"unknowns":8,"high_orbits":3,"low_orbits":2,"dist":2.1223310432875732e-15}},
+ "interpolation": {"degree": 2, "condition": 1.0000000000000004}
 }
