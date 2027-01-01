@@ -1,0 +1,28 @@
+{
+ "id": "CA-S3-21-924-PI-MPC",
+ "file": "rules/atlas/asym/PI/hypersphere/CA-S3-21-924-PI-MPC.json",
+ "domain": "sphere3",
+ "degree": 21,
+ "points": 924,
+ "quality": "PI",
+ "status": null,
+ "sha": "e3fc512c826b11d1",
+ "stored": {
+  "res_bound": 1.3211653993039535e-14,
+  "res_ok": true,
+  "margin_exact": -1.9411934191849812e-16,
+  "minw_exact": 0.01779418035103996,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "exact-sphere3-hopf-product",
+  "dist": 2.9416333255040444e-12,
+  "pos": true,
+  "neg": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.52,
+ "ok_stored": true,
+ "ok_exist": true
+}

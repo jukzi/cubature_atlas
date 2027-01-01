@@ -6,6 +6,8 @@
  "degree": 21,
  "points": 1320,
  "quality": "PI",
+ "status": "proven",
+ "symmetry": "g8",
  "origin": "found",
  "author": "ChatGPT",
  "method": "Hopf-circle product (Okuda 2015, arXiv:1506.08414; Lindblad 2025, DOI 10.1007/s00454-025-00805-7), regular polygons of degree+1 vertices on each fiber, using base rules/atlas/asym/equal_weights/sphere/CA-S2-10-60-PI-EQW.json. Exact unchanged literature copy from rules/polyhedra_nonsymmetric/sphere/CA-S2-10-60-PI-PHN.json; every weight is equal; Author point coordinates unchanged; equal weights 4*pi/N. SHA-256 6f6962d1e4e49db1afea36f200d74d2889c8042c9a743f23821e25caccaf1782",
@@ -9256,5 +9258,6 @@
    0.014953946062256602
   ]
  ],
- "source": "Derived from base rule: R. H. Hardin, N. J. A. Sloane, McLaren\u2019s improved snub cube and other new spherical designs in three dimensions, Discrete Comput. Geom. 15 (1996), 429\u2013441, https://doi.org/10.1007/BF02711518; author point file https://neilsloane.com/sphdesigns/dim3/des.3.60.10.txt"
+ "source": "Derived from base rule: R. H. Hardin, N. J. A. Sloane, McLaren\u2019s improved snub cube and other new spherical designs in three dimensions, Discrete Comput. Geom. 15 (1996), 429\u2013441, https://doi.org/10.1007/BF02711518; author point file https://neilsloane.com/sphdesigns/dim3/des.3.60.10.txt",
+ "embedding": {"degree":19,"status":"unavailable","reason":"degree 15: requested work limit exceeded"}
 }

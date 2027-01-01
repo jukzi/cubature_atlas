@@ -6,6 +6,8 @@
  "degree": 16,
  "points": 476,
  "quality": "PI",
+ "status": "proven",
+ "symmetry": "none",
  "origin": "found",
  "author": "ChatGPT",
  "method": "Hopf-circle product (Okuda 2015, arXiv:1506.08414; Lindblad 2025, DOI 10.1007/s00454-025-00805-7), regular polygons of degree+1 vertices on each fiber, using base rules/atlas/asym/PI/sphere/CA-S2-08-28-PI-MPC.json. Exact copy of rules/literature/2d/sphere/asym/tanaka_2023/CA-S2-08-28-PI-TAN23.json; nodes and weights unchanged. Convert the published polar theta and azimuthal phi directly to Cartesian coordinates, and multiply original weights (sum 1) by 4\u03c0 for the unit sphere surface measure; no refitting, rotation or alteration.",
@@ -3348,5 +3350,7 @@
    0.043903223277483125
   ]
  ],
- "source": "Derived from base rule: T. Tanaka (2023), Efficient spherical quadrature rules with positive weights [Dataset], Zenodo DOI 10.5281/zenodo.10042399, CC BY 4.0. Reference to M. Gr\u00e4f (2013) in dataset. Source file 008-00028.mat; published MD5 c7f02594ea8f6b93697501eece0371be; SHA256 8dd06a7f44aad9bf9d0c4b99313f16271f29d9d8d2d4735cd2bafea03391a674."
+ "source": "Derived from base rule: T. Tanaka (2023), Efficient spherical quadrature rules with positive weights [Dataset], Zenodo DOI 10.5281/zenodo.10042399, CC BY 4.0. Reference to M. Gr\u00e4f (2013) in dataset. Source file 008-00028.mat; published MD5 c7f02594ea8f6b93697501eece0371be; SHA256 8dd06a7f44aad9bf9d0c4b99313f16271f29d9d8d2d4735cd2bafea03391a674.",
+ "embedding": {"degree":14,"status":"unavailable","reason":"degree 10: requested work limit exceeded"},
+ "interpolation": {"degree": 8, "condition": 1.0547995395334462}
 }
