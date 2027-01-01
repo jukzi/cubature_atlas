@@ -1383,5 +1383,6 @@
   [0.06632592375415268, 0.06632592375415268, 0.0, 0.0030619811438497005]
  ],
  "embedding": {"degree": 18, "status": "unavailable", "reason": "degree 18: requested work limit exceeded"},
- "copied_from": "rules/atlas/asym/equal_weights/ball/CA-B3-20-1368-PI-EQW.json"
+ "copied_from": "rules/atlas/asym/equal_weights/ball/CA-B3-20-1368-PI-EQW.json",
+ "interpolation": {"degree": 16, "condition": 472.68545563624576}
 }
