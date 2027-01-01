@@ -7,7 +7,7 @@
  "points": 3060,
  "quality": "PI",
  "symmetry": "none",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Positive support reduction from randomly rotated compact exact Gaussian rules and BLAS rank-one simplex pivots. Positive invariant Hermite LP support elimination and nonlinear orbit pruning. Spherical product: fully symmetric unit-sphere rule CA-S3-17-1032-PI-MSYM.json of at least this degree times a generalized Gauss-Laguerre rule with 5 radii in t = r^2 (weight t^(d/2-1) e^(-t)); exact and positive, symmetry inherited (code/gauss_weight_product.py)",
@@ -3074,5 +3074,6 @@
   [1.591727212736193, -2.2080835758067003, -0.7285434309294821, 0.19914659244627733, 3.709820060428055e-05],
   [2.1174863319188613, 1.724541599417284, -0.06664820864636871, -0.2930367989098172, 0.00029452401927430747],
   [0.023195491369601424, 0.2771876751214232, -1.3175062633005994, 2.394767389814634, 0.00017067416680252822]
- ]
+ ],
+ "embedding": {"degree":12,"status":"unavailable","reason":"degree 12: requested work limit exceeded"}
 }
