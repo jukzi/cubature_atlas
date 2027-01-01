@@ -418,9 +418,11 @@
   [0.24661979759659816, 0.24081271350925038, -0.8983556102815224, 0.0024449877750611247],
   [0.07752459364023143, 0.546476533385963, 0.8055906129531021, 0.0024449877750611247]
  ],
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Damped Newton on orthonormal moments in collapsed angle coordinates with prescribed weights.",
- "reproduce": {"script": "rules/atlas/asym/equal_weights/search.py", "seed": 1699658365, "command": "python rules/atlas/asym/equal_weights/search.py --domain prism --degree 12 --seed 1699658365 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto"}
+ "reproduce": {"script": "rules/atlas/asym/equal_weights/search.py", "seed": 1699658365, "command": "python rules/atlas/asym/equal_weights/search.py --domain prism --degree 12 --seed 1699658365 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto"},
+ "embedding": {"degree":10,"status":"unavailable","reason":"degree 10: requested work limit exceeded"},
+ "interpolation": {"degree": 11, "condition": 547965.9214099521}
 }
