@@ -7,7 +7,7 @@
  "points": 56,
  "quality": "PI",
  "symmetry": "d8",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Fixed upper nodes; positive lower weights on complete symmetry orbits. Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Exact copy of rules/atlas/asym/equal_weights/plane_gauss/CA-E2-07-56-PI-EQW.json; nodes and weights unchanged. Three concentric regular polygons with 8, 24 and 24 equally spaced nodes; solve the radial cubature equations by a cubic, exact through degree seven. Stagger the 24-gons to improve separation.",
@@ -70,5 +70,7 @@
   [0.6636898701600932, -0.5092671490220919, 0.05609986881410345],
   [0.7728832234460535, -0.32013871328199045, 0.05609986881410345]
  ],
- "embedding": {"degree": 5, "points": 18, "weights": [[0, 0.0429719516766252], [1, 0.06552679988133082], [2, 0.050373923817127034], [3, 0.06552679988133082], [4, 0.0429719516766252], [5, 0.06552679988133082], [6, 0.050373923817127034], [7, 0.06552679988133082], [8, 0.6731984257692416], [9, 0.6731984257692416], [10, 0.2991103351110548], [11, 0.03748887777356593], [12, 0.03748887777356593], [13, 0.2991103351110548], [14, 0.2991103351110548], [15, 0.03748887777356593], [16, 0.03748887777356593], [17, 0.2991103351110548]], "status": "found", "quality": "PI"}
+ "embedding": {"degree": 5, "points": 18, "weights": [[0, 0.0429719516766252], [1, 0.06552679988133082], [2, 0.050373923817127034], [3, 0.06552679988133082], [4, 0.0429719516766252], [5, 0.06552679988133082], [6, 0.050373923817127034], [7, 0.06552679988133082], [8, 0.6731984257692416], [9, 0.6731984257692416], [10, 0.2991103351110548], [11, 0.03748887777356593], [12, 0.03748887777356593], [13, 0.2991103351110548], [14, 0.2991103351110548], [15, 0.03748887777356593], [16, 0.03748887777356593], [17, 0.2991103351110548]], "status": "found", "quality": "PI",
+ "certificate": {"status":"proven","proved":true,"sha":"d3edf5c05cf10f1b0fe2e217d3d6ad328bc1804832d866334ce190241c508250","stored_res_bound":1.7305251305964646e-16,"mode":"joint-central-krawczyk","dist":1.9635713536591708e-14,"equations":25}},
+ "interpolation": {"degree": 5, "condition": 70.76822251983452}
 }
