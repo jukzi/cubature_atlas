@@ -169,9 +169,11 @@
   [-0.611485638269212, 0.0, 0.0, 0.04467736295067474],
   [0.611485638269212, 0.0, 0.0, 0.04467736295067474]
  ],
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Search with orbit_domain_search.py; complete orbit layouts and smaller point-count trials.",
- "reproduce": {"script": "rules/atlas/sym/PI/search.py", "seed": 1536440430, "command": "python rules/atlas/sym/PI/search.py --domain shell --degree 13 --seed 1536440430 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto"}
+ "reproduce": {"script": "rules/atlas/sym/PI/search.py", "seed": 1536440430, "command": "python rules/atlas/sym/PI/search.py --domain shell --degree 13 --seed 1536440430 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto"},
+ "embedding": {"degree":11,"status":"no_reduction","points":160,"reason":"numerically full column rank at degree 11"},
+ "interpolation": {"degree": 7, "condition": 25.852889044517823}
 }
