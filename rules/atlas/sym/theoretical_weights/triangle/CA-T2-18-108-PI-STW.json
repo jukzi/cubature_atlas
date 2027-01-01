@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "full",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "method": "Full S3 barycentric orbit configurations, prescribed theoretical weights sqrt(lambda1 lambda2 lambda3), symmetrized orthonormal Dubiner moment fit and high-precision Newton polish with exact invariant targets; increasing node counts.",
  "reproduce": {"script": "code/triangle_theoretical_orbits.py", "seed": 37118, "command": "python code/triangle_theoretical_orbits.py --degree 18 --max-n 114 --seed 37118 --seconds 48 --min-n 108 --deficit 0 --mixed-first --out results"},
@@ -121,5 +121,7 @@
   [0.6272361461339913, 0.07982397926241232, 0.006605689116417098],
   [0.07982397926241232, 0.29293987460359644, 0.006605689116417098],
   [0.29293987460359644, 0.07982397926241232, 0.006605689116417098]
- ]
+ ],
+ "embedding": {"degree":16,"status":"no_reduction","points":108,"reason":"numerically full column rank at degree 14"},
+ "interpolation": {"degree": 12, "condition": 17.62756808796837}
 }
