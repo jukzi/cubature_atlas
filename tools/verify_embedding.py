@@ -1101,6 +1101,9 @@ def certify(rule_path, upper_proof=None, *, joint=None):
                 # Try this small system before the potentially dense extension.
                 from embedding_published_proof import joint_signed_permutation
                 p = joint_signed_permutation(dom,n,X,W,ix,w,q,qlow)
+            if p is None and joint and dom in {'pyramid','sphere3'}:
+                from embedding_symmetric_witness import certify as symmetric_witness
+                p = symmetric_witness(dom,n,X,W,ix,w,q,qlow)
             if p is None and good_upper:
                 p = interval_weights(dom,n,X,ix,w,qlow,proof,upper_count=len(W))
             if p is None:
