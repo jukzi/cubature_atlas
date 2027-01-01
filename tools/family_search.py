@@ -688,7 +688,15 @@ class Search:
         self.quality = self.meta.get("quality") or "PI"
         self.lower, self.lower_reason = admissible_lower_bound(self.family, domain, degree, self.quality)
         self.start = max(self.start, self.lower)
-        self.upper = self.start + options.tries
+        # Domain requests supply a real inclusive maximum. The forecast
+        # only chooses an initial count; it must not cap a requested search.
+        self.max_points = getattr(options, "max_points", None)
+        self.deadline = getattr(options, "deadline", float("inf"))
+        self.upper = self.max_points if self.max_points is not None else self.start + options.tries
+        if self.max_points is not None and self.family in INTERPOLATION_FAMILIES:
+            from add_interpolation import space_dimension
+            self.lower = max(self.lower, space_dimension(domain, degree))
+            self.lower_reason = "complete polynomial interpolation dimension"
         self.dominance_cap = None
         self.dominance_source = None
         if domain == "sphere" and self.family in SYMMETRIC:
@@ -725,6 +733,8 @@ class Search:
                     counts.append(int(m[3]))
             if counts:
                 self.upper = max(self.upper, min(counts)+1)
+        if self.max_points is not None:
+            self.upper = min(self.upper, self.max_points)
         self.start = max(self.lower, min(self.start, self.upper)) if self.upper >= self.lower else self.start
         # Save the original high-degree prism growth budget before compatible
         # incumbents can adjust self.start. It also guards exact sibling copies.
@@ -780,6 +790,9 @@ class Search:
                 return
         elif self.count is not None and count >= self.count:
             return
+        if getattr(self,"max_points",None) is not None and count > self.max_points:
+            print(f"Rejected {path.name}: requested maximum is {self.max_points} nodes", flush=True)
+            return
         if self.quality != "PI" and count > self.upper:
             return
         if self.dominance_cap is not None and count > self.dominance_cap:
@@ -809,11 +822,16 @@ class Search:
         cap = getattr(self.args, "max_dense_elements", None)
         if cap is not None:
             command.extend(["--max-dense-elements", str(cap)])
+        if getattr(self.args, "reproduce_command", None) is not None:
+            script = self.args.reproduce_script
+            command = None
         rule = dict(id=rid, family=self.family, domain=self.dom, degree=self.n,
                     dimension=atlas.DIM[self.dom], points=len(w), quality=self.quality,
                     nodes=x.tolist(), weights=w.tolist(), status="proposed", origin="found",
                     author=self.args.author, method=method,
-                    reproduce=reproduce or dict(script=script, seed=self.args.seed, command=shlex.join(command)))
+                    reproduce=reproduce or dict(script=script, seed=self.args.seed, command=(self.args.reproduce_command if command is None else shlex.join(command))))
+        if getattr(self,"max_points",None) is not None and len(w) > self.max_points:
+            return
         if self.count is not None and len(w) >= self.count:
             return
         path = self.tmp/(rid+".json")
@@ -823,7 +841,33 @@ class Search:
     def run(self, script, *args, output="--out", retag=False):
         """Isolate legacy file writers, including Polyquad's secondary results."""
         self.timed_out = False
-        timeout = self.args.timeout
+        timeout = min(self.args.timeout, getattr(self, "deadline", float("inf")) - time.monotonic())
+        if timeout <= 0:
+            self.timed_out = True
+            return
+        # Target count hints are bounded where a specialist exposes one.
+        # Warm-rule paths are left intact; a solver may reduce a larger start.
+        cap = getattr(self, "max_points", None)
+        if cap is not None:
+            bounded = list(args)
+            count_flags = {"--target", "--max-target", "--max-points", "--max-nodes",
+                           "--start-points", "--estimate", "--points"}
+            for i, flag in enumerate(args):
+                if flag not in count_flags:
+                    continue
+                j = i + 1
+                while j < len(args):
+                    try:
+                        value = int(args[j])
+                    except (ValueError, TypeError):
+                        break
+                    bounded[j] = min(value, cap)
+                    j += 1
+                    if flag != "--points":
+                        break
+            if "--min-points" in args and int(args[args.index("--min-points") + 1]) > cap:
+                return
+            args = tuple(bounded)
         if getattr(self, "quality", "PI") in ("NI","NO","PO"):
             timeout = min(timeout,getattr(self,"signed_deadline",float("inf"))-time.monotonic())
             if timeout <= 0:
@@ -902,6 +946,12 @@ class Search:
                 print(f"No fit at {args[args.index('--points')+1]} points.", flush=True)
             elif result.returncode and not success:
                 print((result.stderr or result.stdout)[-400:], file=sys.stderr)
+                if getattr(self.args, "strict_runtime", False):
+                    # An ordinary no-fit exit (1 with no diagnostic error) is
+                    # allowed; a crashed or misconfigured solver is not.
+                    if result.returncode != 1 or result.stderr.strip():
+                        raise RuntimeError(f"{script} failed (exit {result.returncode}): "
+                                           + (result.stderr or result.stdout)[-400:])
         except subprocess.TimeoutExpired:
             self.timed_out = True
             print(f"{script} timed out after {timeout:g}s", file=sys.stderr)
@@ -983,11 +1033,15 @@ class Search:
 
     def fit(self, count, starts=(), *, warm_only=False, source_labels=(), deadline=None, pin_negative=False):
         """Try the retained coordinates before seeded independent restarts."""
+        if getattr(self, "max_points", None) is not None and count > self.max_points:
+            return
+        if time.monotonic() >= getattr(self, "deadline", float("inf")):
+            return
         import gap_search
         tag = self.meta["tag"] if self.family in ("equal_weights", "theoretical_weights") else "MPC"
         result = gap_search.search(self.dom, self.n, tag, [count], self.args.seed+count,
                                    len(starts)+(0 if warm_only else self.args.tries), None, starts=starts, quality=self.quality,
-                                   deadline=min(getattr(self,"signed_deadline",float("inf")), deadline if deadline is not None else float("inf")),
+                                   deadline=min(getattr(self,"signed_deadline",float("inf")), getattr(self,"deadline",float("inf")), deadline if deadline is not None else float("inf")),
                                    pin_negative=pin_negative)
         if result is not None:
             method = ("Neighboring atlas starts and projected Newton fits with normalized weights. "

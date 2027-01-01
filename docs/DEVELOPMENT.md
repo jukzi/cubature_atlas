@@ -6,7 +6,7 @@ Technical reference for adding rules and families, running verification and inte
 
 | Path | Content |
 |---|---|
-| `rules/atlas/{sym,asym}/<family>/` | Atlas-generated rule families (`family.json`, `README.md`, `check.py`, optional `search.py`, `<domain>/<id>.json` + `.proof`) |
+| `rules/atlas/{sym,asym}/<family>/` | Atlas-generated rule families (`family.json`, `README.md`, `check.py`, optional `search.py`, `<domain>/search.py`, `<domain>/search.jsonl`, `<domain>/<id>.json` + `.proof`) |
 | `rules/literature/<dim>/<domain>/<sym\|asym\|interpolation>/<source_year>/` | Published literature rules (read-only copies with original attribution) |
 | `tools/rule_paths.py` | Canonical family and domain directory resolution (`domain_directories`, `rule_destination`) |
 | `tools/build_atlas.py` | Rule verifier and static website generator |
@@ -154,3 +154,24 @@ the last successful main verification, rather than the immediately preceding
 push, so skipped pending runs cannot hide family changes. When the prior
 revision is unavailable or relevant checker files changed, every family is
 checked. Independent full numerical/proof verification remains unchanged.
+
+### Requested CI searches
+
+Every search-capable Atlas family/domain has a `search.py` and a `search.jsonl`. The latter stores exactly the current request per degree, one JSON object per line. Empty files are valid. For example, edit `rules/atlas/sym/equal_weights/disk/search.jsonl` in a data-only PR to `main`:
+
+```jsonl
+{"degree":15,"max_points":90,"seconds":300,"seed":42,"status":"searched","result":[],"run_id":1234}
+{"degree":17,"max_points":150,"seconds":600,"seed":43,"status":"requested"}
+```
+
+`max_points` is inclusive (total distinct evaluations for embedded pairs). `seconds` is the wall-clock search budget and `seed` selects the independent start. Requeue a degree by updating its parameters or simply setting `status` back to `requested` and removing `result` and `run_id`. Do not add a second row for the degree. Several rows/files may be requested together, particularly for quick low-degree fits; searches run sequentially.
+
+The trusted `Requested rule search` workflow accepts only same-repository data-only PRs, runs against the tested merge without write credentials, and stages any strict point-count improvements. Its writer commits the outcome on top of the original PR branch without a forced push, using the existing `AUTO_SEARCH_TOKEN` so the subsequent proof workflows run. It records result filenames relative to the ledger directory (or an empty list for a completed numerical miss); the run ID distinguishes repeated identical requests. Technical failures leave pending requests unchanged. Auto-Merge accepts the search ledgers and their listed new rules/proofs only after every request is completed and all required checks of the latest head pass. No merge to main is performed directly by the search workflow.
+
+To run one bounded domain search locally without modifying the Atlas, use:
+
+```sh
+python rules/atlas/sym/equal_weights/disk/search.py --degree 17 --max-points 150 --seconds 600 --seed 43 --out results
+```
+
+`python tools/init_search_ledgers.py` creates any missing domain wrappers or empty parameter files without overwriting existing files. Unsupported domain/degree combinations report a technical blocker, not a false absence of rules.

@@ -3,7 +3,9 @@ name: Auto-merge rule pull requests
 # Merges a pull request by rebase when it only adds new rule files (rules/<family>/<domain>/*.json with
 # their .proof files) or improves existing ones (fewer nodes, or the same number of nodes and a smaller
 # sum of squared weights than the file on main; deleting superseded rule files is allowed) and the checks
-# build, check and proofs passed. Pull requests that touch anything else (code, tools,
+# build, check and proofs passed. Completed canonical search.jsonl requests may also be merged,
+# including unsuccessful searches with no rule result; pending requests never qualify.
+# Pull requests that touch anything else (code, tools,
 # texts, website, workflows, family.json) are never merged automatically. The full list of conditions is
 # in tools/auto_merge_rules.py. Add the label no-auto-merge to a pull request to keep it open.
 #
@@ -62,6 +64,7 @@ jobs:
           sparse-checkout: |
             /tools/auto_merge_rules.py
             /tools/rule_paths.py
+            /tools/search_request_schema.py
             /rules/**/family.json
       - uses: actions/setup-python@v6
         with:
