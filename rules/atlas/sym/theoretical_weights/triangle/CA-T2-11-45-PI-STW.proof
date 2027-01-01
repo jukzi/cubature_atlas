@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-11-45-PI-STW",
+ "file": "rules/atlas/sym/theoretical_weights/triangle/CA-T2-11-45-PI-STW.json",
+ "domain": "triangle",
+ "degree": 11,
+ "points": 45,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "ddd59e127edafee4",
+ "stored": {
+  "res_bound": 4.5063441656379223e-13,
+  "res_ok": true,
+  "margin_exact": 0.004196229888123856,
+  "minw_exact": 0.002652520502388267,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.0368791001373474e-16,
+  "kratio": 0.6666666667298784,
+  "mode": "sym6",
+  "equations": 26,
+  "unknowns": 35,
+  "dist": 7.367304624809393e-13,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.04,
+ "ok_stored": true,
+ "ok_exist": true
+}

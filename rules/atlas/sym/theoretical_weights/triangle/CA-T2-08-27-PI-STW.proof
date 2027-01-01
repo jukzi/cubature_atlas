@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-08-27-PI-STW",
+ "file": "rules/atlas/sym/theoretical_weights/triangle/CA-T2-08-27-PI-STW.json",
+ "domain": "triangle",
+ "degree": 8,
+ "points": 27,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "d00784ecebf4447b",
+ "stored": {
+  "res_bound": 7.073552927439911e-14,
+  "res_ok": true,
+  "margin_exact": 0.0024384515457982,
+  "minw_exact": 0.0037910414224087436,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.366996072621161e-17,
+  "kratio": 0.6666666666689004,
+  "mode": "sym6",
+  "equations": 17,
+  "unknowns": 23,
+  "dist": 3.796149412651782e-14,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.03,
+ "ok_stored": true,
+ "ok_exist": true
+}
