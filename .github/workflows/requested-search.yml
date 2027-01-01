@@ -1,29 +1,30 @@
 name: Requested rule search
 
-# The workflow definition comes from the protected base branch. The search job
-# checks the test merge but accepts data-only PRs; no PR-provided code runs.
+# A read-only PR signal triggers this trusted main-branch workflow. Public
+# repositories may disable pull_request_target; no policy opt-in is needed.
+# The search job checks the exact test merge before using PR data.
 on:
-  pull_request_target:
-    branches: [main]
-    types: [opened, synchronize, reopened, ready_for_review]
-    paths:
-      - "rules/atlas/**/search.jsonl"
+  workflow_run:
+    workflows: ["Requested search signal"]
+    types: [completed]
 
 permissions:
   contents: read
+  pull-requests: read
 
 # Searches and writebacks are sequential, and at most one run waits per PR.
 concurrency:
-  group: requested-search-${{ github.event.pull_request.number }}
+  group: requested-search-${{ github.event.workflow_run.head_branch }}
   cancel-in-progress: false
 
 jobs:
   search:
-    if: github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft
+    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 360
     permissions:
       contents: read
+      pull-requests: read
     env:
       OPENBLAS_NUM_THREADS: "1"
       OMP_NUM_THREADS: "1"
@@ -33,22 +34,61 @@ jobs:
       NUMBA_DISABLE_JIT: "0"
     outputs:
       has_updates: ${{ steps.package.outputs.has_updates }}
+      pr_number: ${{ steps.resolve.outputs.pr_number }}
+      pr_branch: ${{ steps.resolve.outputs.pr_branch }}
+      head_sha: ${{ steps.resolve.outputs.head_sha }}
+      base_sha: ${{ steps.preflight.outputs.base_sha }}
     steps:
+      - name: Resolve the exact open same-repository request
+        id: resolve
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          PR_BRANCH: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, os, re, subprocess
+
+          repo = os.environ["GITHUB_REPOSITORY"]
+          head = os.environ["HEAD_SHA"]
+          branch = os.environ["PR_BRANCH"]
+          if not re.fullmatch(r"[a-f0-9]{40}", head) or branch == "main":
+              raise SystemExit("Invalid signal head")
+          subprocess.run(["git", "check-ref-format", "refs/heads/" + branch], check=True)
+          owner = repo.split("/", 1)[0]
+          prs = json.loads(subprocess.check_output(["gh", "api", "--method", "GET",
+              "repos/" + repo + "/pulls", "-f", "state=open", "-f", "base=main",
+              "-f", "head=" + owner + ":" + branch], text=True))
+          matches = [p for p in prs if p["state"] == "open" and not p["draft"]
+                     and p["base"]["ref"] == "main" and p["base"]["repo"]["full_name"] == repo
+                     and p["head"]["repo"]["full_name"] == repo
+                     and p["head"]["ref"] == branch and p["head"]["sha"] == head]
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              if len(matches) != 1:
+                  print("Signal no longer identifies exactly one ready, open request; skip.")
+                  output.write("active=false\n")
+              else:
+                  output.write(f"active=true\npr_number={matches[0]['number']}\npr_branch={branch}\nhead_sha={head}\n")
+          PY
       - uses: actions/checkout@v5
+        if: steps.resolve.outputs.active == 'true'
         with:
-          ref: refs/pull/${{ github.event.pull_request.number }}/merge
+          ref: refs/pull/${{ steps.resolve.outputs.pr_number }}/merge
           fetch-depth: 2
           persist-credentials: false
           sparse-checkout: .github/actions/cached-worktree
       - name: Require immutable data-only test merge
         id: preflight
+        if: steps.resolve.outputs.active == 'true'
         env:
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ steps.resolve.outputs.head_sha }}
         run: |
           set -euo pipefail
+          # The test-merge ref is produced by GitHub from main and the PR.
+          # Bind the actual tested base, even if main advances after the signal.
           test "$(git rev-parse HEAD^2)" = "$HEAD_SHA"
-          test "$(git rev-parse HEAD^1)" = "$BASE_SHA"
+          echo "base_sha=$(git rev-parse HEAD^1)" >> "$GITHUB_OUTPUT"
           # Do not execute code from a PR (including setup/action changes).
           # Subsequent proof commits may add .proof files to this data-only PR.
           python - <<'PY'
@@ -145,7 +185,7 @@ jobs:
 
   writeback:
     needs: search
-    if: always() && !cancelled() && needs.search.outputs.has_updates == 'true' && github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft
+    if: always() && !cancelled() && needs.search.outputs.has_updates == 'true' && github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -159,10 +199,10 @@ jobs:
       - name: Validate artifact and build commit using a bare Git index
         id: prepare
         env:
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          PR_BRANCH: ${{ github.event.pull_request.head.ref }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ needs.search.outputs.head_sha }}
+          BASE_SHA: ${{ needs.search.outputs.base_sha }}
+          PR_BRANCH: ${{ needs.search.outputs.pr_branch }}
+          PR_NUMBER: ${{ needs.search.outputs.pr_number }}
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
@@ -293,8 +333,8 @@ jobs:
         env:
           AUTO_SEARCH_TOKEN: ${{ secrets.AUTO_SEARCH_TOKEN }}
           COMMIT_SHA: ${{ steps.prepare.outputs.commit }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          PR_BRANCH: ${{ github.event.pull_request.head.ref }}
+          HEAD_SHA: ${{ needs.search.outputs.head_sha }}
+          PR_BRANCH: ${{ needs.search.outputs.pr_branch }}
         run: |
           set -euo pipefail
           if [[ -z "$AUTO_SEARCH_TOKEN" ]]; then
