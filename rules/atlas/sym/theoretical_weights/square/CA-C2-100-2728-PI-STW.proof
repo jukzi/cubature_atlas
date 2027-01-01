@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-100-2728-PI-STW",
+ "file": "rules/atlas/sym/theoretical_weights/square/CA-C2-100-2728-PI-STW.json",
+ "domain": "square",
+ "degree": 100,
+ "points": 2728,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "0c5a83c9952c6828",
+ "stored": {
+  "res_bound": 7.52290493176485e-14,
+  "res_ok": true,
+  "margin_exact": 9.18265865625e-05,
+  "minw_exact": 1.019889827069391e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 6.00036630638759e-16,
+  "kratio": 0.6666677262759132,
+  "mode": "sym8",
+  "equations": 676,
+  "unknowns": 1035,
+  "dist": 1.9757151610469734e-14,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 4.7,
+ "ok_stored": true,
+ "ok_exist": true
+}
