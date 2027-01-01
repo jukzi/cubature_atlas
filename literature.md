@@ -193,6 +193,12 @@ Lower bounds for the number of nodes; listed in the references of the documentat
 
 Summary in our own words, the publisher's abstract is not reproduced: for double integrals the paper derives a lower bound for the number of nodes of a cubature formula of degree 2s-1. A formula of that degree attaining the bound exists exactly when a certain condition holds, and under this condition all such minimal formulas can be constructed. Examples and a generalisation to n dimensions are given.
 
+### A. Haegemans, R. Piessens: [Construction of cubature formulas of degree seven and nine symmetric planar regions, using orthogonal polynomials](https://doi.org/10.1137/0714029). SIAM J. Numer. Anal. 14 (1977), 492–508.
+
+The 19-node degree-nine Gaussian plane formula reproduced by Wilde et al. (2021), Appendix C, is represented in `haegemans_piessens_1977`.
+
+> Summary: orthogonal polynomials characterize compact formulas of degrees seven and nine for two-dimensional integrals invariant under reflection in both coordinate axes.
+
 ### A. Grundmann, H.-M. Möller: Invariant Integration Formulas for the n-Simplex by Combinatorial Methods. SIAM J. Numer. Anal. 15 (1978), 282–290. <https://doi.org/10.1137/0715019>
 
 Fully symmetric simplex rules with signed weights and successive embedded odd-degree companions are included in the Grundmann–Möller family.
@@ -207,7 +213,7 @@ Summary in our own words, the publisher's abstract is not reproduced: it recalls
 
 ### S. I. Konyaev: Ninth-order quadrature formulas invariant with respect to the icosahedral group. Dokl. Akad. Nauk SSSR 233(5) (1977) 784–787. <https://www.mathnet.ru/eng/dan40411>
 
-The 45-point rule of degree 9 for the unit ball (rule 1 for the weight 3/(4π)) is in the family `konyaev_1977`, made by `code/import_ball_konyaev.py` from its closed formulas; its weight of the 20 face-centre nodes follows from the sum of the weights.
+The 45-point rule of degree 9 for the unit ball (rule 1 for the weight 3/(4π)) is in the family `konyaev_1977`, made by `code/import_ball_konyaev.py` from its closed formulas; its weight of the 20 face-centre nodes follows from the sum of the weights. The 45-node degree-nine Gaussian three-space formula on p. 785 is also credited in N_Lit; a stored rule requires the stock interval proof.
 
 _No abstract available._
 
@@ -245,17 +251,35 @@ The family `wissmann_becker_1986` contains the partially symmetric square rules 
 
 > Summary: Additional symmetry assumptions reduce the moment equations and allow numerical construction of cubature rules of even degree for several planar regions.
 
+### D. A. Dunavant: [Efficient symmetrical cubature rules for complete polynomials of high degree over the unit cube](https://doi.org/10.1002/nme.1620230306). Int. J. Numer. Methods Eng. 23 (1986), 397–407.
+
+The cube counts with exterior nodes and negative weights credited to this work in the [ECF C3 overview](https://nines.cs.kuleuven.be/ecf/c3.html) are listed in N_Lit as reported counts, not verified stored rules.
+
+> Summary: the study develops compact fully symmetric cubature formulas for the cube through degree nineteen.
+
 ### R. Cools, A. Haegemans: Construction of fully symmetric cubature formulae of degree 4k−3 for fully symmetric planar regions. J. Comput. Appl. Math. 17 (1987) 173–180 <https://doi.org/10.1016/0377-0427(87)90045-8>
 
 A 36-point rule of degree 13 for the disk (Table 5), stored in the family `cools_haegemans_disk_1987`, made by `code/import_planar_degree11_literature.py`. Table 6 (whole plane, weight exp(−r²), 36 points, degree 13, 20 digits) is stored in the domain `plane_gauss` (same script); table 7 (weight exp(−r)) is not an atlas domain and is not imported.
 
 Summary in our own words: the paper constructs fully symmetric cubature rules of degree 4k−3 for fully symmetric planar regions and weight functions and lists a 36-point degree-13 rule for the disk and for the whole plane with the weights exp(−r²) and exp(−r).
 
+### R. Cools, A. Haegemans: [Automatic computation of knots and weights of cubature formulae for circular symmetric planar regions](https://doi.org/10.1016/0377-0427(87)90132-4). J. Comput. Appl. Math. 20 (1987), 153–158.
+
+Equations (3), (7)–(8) give the sequential radial construction used in `cools_haegemans_circular_1987`; for k=5,A=3 the degree-nine disk and Gaussian plane rules are obtained by exact algebraic evaluation. Sections 3.3 and 3.5 also give the counts credited in N_Lit; the exceptional value k=18 is excluded from reported PI counts.
+
+> Summary: reflection-invariant polynomials reduce a circular cubature problem to a sequence of smaller radial quadratures. The paper gives the number of nodes as a function of degree and the angular structure and discusses existence of positive interior formulas.
+
 ### R. Cools, A. Haegemans: [Construction of minimal cubature formulae for the square and the triangle using invariant theory](https://lirias.kuleuven.be/retrieve/ef9d0c68-055f-4d2c-a5c7-1243672051e2). TW Report 96, KU Leuven (September 1987).
 
 Tables 5–6 give the degree-eleven and degree-thirteen square rules credited in N_Lit; these are the same rules as the authors' subsequent 1988 paper. Tables 7–8 give the degree-eight and degree-ten rotationally symmetric triangle rules in `cools_haegemans_1987`.
 
 > Summary: the study uses invariant polynomials of rotation groups to reduce moment equations and gives compact cubature formulas for the square and triangle.
+
+### M. D. Skogen: [Fullt symmetriske og gode integrasjonsregler for enhetskulen og kuleskall](https://nines.cs.kuleuven.be/ecf/refs.html#sko87). Master’s thesis, University of Bergen (1987).
+
+The degree-eleven 84-node positive interior ball rule credited to this thesis in the [ECF S3 overview](https://nines.cs.kuleuven.be/ecf/s3.html) is listed in N_Lit as a reported count.
+
+> No abstract available.
 
 ### D. H. Ackley: A Connectionist Machine for Genetic Hillclimbing. Kluwer Academic Publishers (1987). <https://doi.org/10.1007/978-1-4613-1997-9>
 
@@ -750,6 +774,12 @@ Addendum to the previous entry. Its cube rules that could be proven with interva
 Fully symmetric positive interior rules on the tesseract (degrees 3–17) and the pentatope (degrees 2–16), family `frontin_2021`, made by `code/import_frontin_2021.py`; its counts are in the column N_Lit of the domains tesseract and pentatope. The rules for the tetrahedral prism are not used (the atlas has no such domain).
 
 > The main purpose of this article is to facilitate the implementation of space-time finite element methods in four-dimensional space. In order to develop a finite element method in this setting, it is necessary to create a numerical foundation, or equivalently a numerical infrastructure. This foundation should include a collection of suitable elements (usually hypercubes, simplices, or closely related polytopes), numerical interpolation procedures (usually orthonormal polynomial bases), and numerical integration procedures (usually quadrature rules). It is well known that each of these areas has yet to be fully explored, and in the present article, we attempt to directly address this issue. We begin by developing a concrete, sequential procedure for constructing generic four-dimensional elements (4-polytopes). Thereafter, we review the key numerical properties of several canonical elements: the tesseract, tetrahedral prism, and pentatope. Here, we provide explicit expressions for orthonormal polynomial bases on these elements. Next, we construct fully symmetric quadrature rules with positive weights that are capable of exactly integrating high-degree polynomials, e.g. up to degree 17 on the tesseract. Finally, the quadrature rules are successfully tested using a set of canonical numerical experiments on polynomial and transcendental functions.
+
+### D. Wilde, A. Krämer, M. Bedrunka, D. Reith, H. Foysi: [Cubature rules for weakly and fully compressible off-lattice Boltzmann methods](https://doi.org/10.1016/j.jocs.2021.101355). J. Comput. Sci. 51 (2021), 101355.
+
+Appendix C supplies the Haegemans–Piessens Gaussian plane rule; Appendix E corroborates Konyaev’s Gaussian three-space formula. The probability Gaussian convention is analytically converted to the atlas weight exp(−r²).
+
+> Summary: the paper examines how non-product Gaussian cubature velocity sets affect efficiency and accuracy in weakly and fully compressible off-lattice Boltzmann simulations.
 
 ### G. Chuluunbaatar, O. Chuluunbaatar, A. A. Gusev, S. I. Vinitsky: PI-type fully symmetric quadrature rules on the 3-, …, 6-simplexes. Comput. Math. Appl. 124 (2022) 89–97. <https://doi.org/10.1016/j.camwa.2022.08.016>
 
