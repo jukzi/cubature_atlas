@@ -7,7 +7,7 @@
  "points": 20,
  "quality": "PI",
  "symmetry": "full",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Fixed upper nodes; positive lower weights on complete symmetry orbits. Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Full octahedral orbit fit with the normalized physical theoretical density; concentric radial shells with independently varied orbit radii and shapes.",
@@ -34,5 +34,7 @@
   [-0.0, 0.5305068065796951, -0.0, 0.1227908898639105],
   [0.5305068065796951, -0.0, -0.0, 0.1227908898639105]
  ],
- "embedding": {"degree": 3, "points": 14, "weights": [[0, 0.6075594058462387], [1, 0.6075594058462387], [2, 0.6075594058462387], [3, 0.6075594058462387], [4, 0.6075594058462387], [5, 0.6075594058462387], [6, 0.0024793742638324493], [7, 0.0024793742638324493], [8, 0.0024793742638324493], [9, 0.0024793742638324493], [10, 0.0024793742638324493], [11, 0.0024793742638324493], [12, 0.0024793742638324493], [13, 0.0024793742638324493]], "status": "found", "quality": "PI"}
+ "embedding": {"degree": 3, "points": 14, "weights": [[0, 0.6075594058462387], [1, 0.6075594058462387], [2, 0.6075594058462387], [3, 0.6075594058462387], [4, 0.6075594058462387], [5, 0.6075594058462387], [6, 0.0024793742638324493], [7, 0.0024793742638324493], [8, 0.0024793742638324493], [9, 0.0024793742638324493], [10, 0.0024793742638324493], [11, 0.0024793742638324493], [12, 0.0024793742638324493], [13, 0.0024793742638324493]], "status": "found", "quality": "PI",
+ "certificate": {"status":"proven","proved":true,"sha":"b6ce7c13150a9790e717b4737b9d74d20f4106e9cec5735683f576a101f178f2","stored_res_bound":8.652747250477951e-17,"mode":"joint-signed-permutation-krawczyk","equations":6,"unknowns":8,"high_orbits":3,"low_orbits":2,"dist":4.648251306760328e-14}},
+ "interpolation": {"degree": 2, "condition": 1.32391173575102}
 }
