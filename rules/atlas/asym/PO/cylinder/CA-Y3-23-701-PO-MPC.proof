@@ -1,0 +1,36 @@
+{
+ "id": "CA-Y3-23-701-PO-MPC",
+ "file": "rules/atlas/asym/PO/cylinder/CA-Y3-23-701-PO-MPC.json",
+ "domain": "cylinder",
+ "degree": 23,
+ "points": 701,
+ "quality": "PO",
+ "status": "proposed",
+ "sha": "96bff7114888d70c",
+ "stored": {
+  "res_bound": 1.7916582366827758e-16,
+  "res_ok": true,
+  "margin_exact": -0.025279675962213588,
+  "minw_exact": 0.0002972214661431375,
+  "quality_exact": "PO"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "volume-krawczyk-axial",
+  "dist": 4.364307991349206e-12,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "equations": 2600,
+  "unknowns": 2804,
+  "rotation_order": 1,
+  "weights_proved": "P",
+  "quality_proved": "PO",
+  "dx": 4.354307986984897e-12,
+  "dw": 5.740347218949584e-14
+ },
+ "seconds": 802.56,
+ "ok_stored": true,
+ "ok_exist": true
+}

@@ -8,7 +8,7 @@
  "quality": "PO",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Gauss-Jacobi product start from disk rule CA-B2-23-108-PI-MPC, then orbit elimination (C6)",
  "reproduce": {"script": "code/quality_reduce_asym.py", "seed": [1789629295, 2754451285, 2577187138, 1818992265, 4126650996, 3936814803, 436616559], "command": "disk rule x Gauss-Jacobi heights, C6 orbit elimination && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\cylinder\\CA-Y3-23-708-PI-MPC.json' --degree 23 --seconds 20.0 --seed 1789629295 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PO\\cylinder\\CA-Y3-23-707-PO-MPC.json' --degree 23 --seconds 20.0 --seed 2754451285 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PO\\cylinder\\CA-Y3-23-706-PO-MPC.json' --degree 23 --seconds 20.0 --seed 2577187138 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PO\\cylinder\\CA-Y3-23-705-PO-MPC.json' --degree 23 --seconds 20.0 --seed 1818992265 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PO\\cylinder\\CA-Y3-23-704-PO-MPC.json' --degree 23 --seconds 20.0 --seed 4126650996 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PO\\cylinder\\CA-Y3-23-703-PO-MPC.json' --degree 23 --seconds 20.0 --seed 3936814803 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PO\\cylinder\\CA-Y3-23-702-PO-MPC.json' --degree 23 --seconds 20.0 --seed 436616559 --steps 20 --tries 12 --out results"},
@@ -714,5 +714,7 @@
   [-0.8539923187624623, -0.4947744717613963, 0.4521939783785642, 0.004186653124644584],
   [0.010429714368953851, -0.9889138665570467, 0.44499609783303684, 0.0038523162521905702],
   [0.8563642508362245, -0.4925783437775109, 0.4367964178587384, 0.003943674580251313]
- ]
+ ],
+ "embedding": {"degree":21,"status":"unavailable","reason":"degree 15: requested work limit exceeded"},
+ "interpolation": {"degree": 14, "condition": 545.9006269106699}
 }
