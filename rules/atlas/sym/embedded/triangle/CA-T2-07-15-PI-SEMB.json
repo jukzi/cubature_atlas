@@ -7,7 +7,7 @@
  "points": 15,
  "quality": "PI",
  "symmetry": "full",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm independent lower rule: CA-T2-05-7-PI-MPC (rules/atlas/asym/PI/triangle/CA-T2-05-7-PI-MPC.json). Warm high rule: carried over unchanged from CA-T2-07-15-PI-SYM (already minimal; the generic full-symmetry solver finds no smaller fully symmetric rule). Reziproke Momentenleiter. Full symmetry, 5 equally spaced angular layers, normalized squared sines, geodesic LM moment ladder with degree weights 1/max(1,p-k) through degree 7.",
@@ -29,5 +29,7 @@
   [0.5181085545179795, 0.2409457227410102, 0.0642021735779609],
   [0.2409457227410102, 0.5181085545179795, 0.0642021735779609]
  ],
- "embedding": {"degree": 5, "points": 7, "weights": [[0, 0.06619707639425297], [1, 0.06619707639425297], [2, 0.06619707639425297]], "status": "found", "quality": "PI", "extra_nodes": [[0.3333333333333333, 0.3333333333333333, 0.11250000000000007], [0.1012865073234565, 0.797426985353087, 0.06296959027241365], [0.797426985353087, 0.1012865073234565, 0.06296959027241365], [0.10128650732345656, 0.1012865073234565, 0.06296959027241365]]}
+ "embedding": {"degree": 5, "points": 7, "weights": [[0, 0.06619707639425297], [1, 0.06619707639425297], [2, 0.06619707639425297]], "status": "found", "quality": "PI", "extra_nodes": [[0.3333333333333333, 0.3333333333333333, 0.11250000000000007], [0.1012865073234565, 0.797426985353087, 0.06296959027241365], [0.797426985353087, 0.1012865073234565, 0.06296959027241365], [0.10128650732345656, 0.1012865073234565, 0.06296959027241365]],
+ "certificate": {"status":"proven","proved":true,"sha":"c12f43a95d40c1544ee0422579266d6adf8475acb7eafadd2acea87d1b96cfe1","stored_res_bound":1.4000000000000003e-16,"mode":"joint-krawczyk","dist":2.7496612825587924e-13,"equations":57}},
+ "interpolation": {"degree": 4, "condition": 2.5443490645706586}
 }
