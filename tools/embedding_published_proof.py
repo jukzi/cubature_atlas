@@ -64,9 +64,10 @@ def match_orbits(X,W,ix,wl):
 
 def joint_signed_permutation(dom,n,X,W,ix,w,q,qlow):
     partial_ball = dom == 'ball' and len(X) > len(W)
+    partial_square = dom == 'square' and len(X) > len(W)
     partial_gaussian = dom in {'plane_gauss','space_gauss','hyperspace_gauss'} and len(X) > len(W)
     shell = dom == 'shell'
-    if not partial_ball and not partial_gaussian and not shell and (dom not in {'square','cube','tesseract','hyperball','plane_gauss','space_gauss','hyperspace_gauss'} or len(X) != len(W)):
+    if not partial_ball and not partial_square and not partial_gaussian and not shell and (dom not in {'square','cube','tesseract','hyperball','plane_gauss','space_gauss','hyperspace_gauss'} or len(X) != len(W)):
         return None
     # Zero padding is only for orbit matching, not an actual upper rule weight.
     O=match_orbits(X,W+[F(0)]*(len(X)-len(W)),ix,w)
@@ -144,13 +145,20 @@ def joint_signed_permutation(dom,n,X,W,ix,w,q,qlow):
     if any(v is None for v in xp+Wb) or set(Lb)!=set(ix):return None
     if not exact_lower_degree(dom,n-2,[xp[i] for i in ix],[Lb[i] for i in ix]):return None
     if partial_ball and not all(sum(v*v for v in p)<1 for p in xp):return None
+    if partial_square:
+        for members, quality in ((range(len(W)), q), (ix, qlow)):
+            if quality.endswith('I'):
+                if not all(abs(v) < 1 for i in members for v in xp[i]):
+                    return None
+            elif not any(abs(v) > 1 for i in members for v in xp[i]):
+                return None
     if shell and not all(ball(F(1,4))<sum(v*v for v in p)<1 for p in xp):return None
     dx=[upper_float(abs(a-ball(b))) for p,r in zip(xp,X) for a,b in zip(p,r)]
     dw=[upper_float(abs(a-ball(b))) for a,b in zip(Wb,W)]
     dl=[upper_float(abs(Lb[i]-ball(v))) for i,v in zip(ix,w)]
     dist=max(dx+dw+dl)
     if not support_disjoint(X,F(dist)):return None
-    return {'mode':('joint-partial-signed-permutation-krawczyk' if partial_ball or partial_gaussian or (shell and len(X)>len(W)) else 'joint-signed-permutation-krawczyk'),'equations':m,'unknowns':u,'high_orbits':len(H),'low_orbits':len(L),'dist':dist}
+    return {'mode':('joint-partial-signed-permutation-krawczyk' if partial_ball or partial_square or partial_gaussian or (shell and len(X)>len(W)) else 'joint-signed-permutation-krawczyk'),'equations':m,'unknowns':u,'high_orbits':len(H),'low_orbits':len(L),'dist':dist}
 
 
 def comp(total, n):

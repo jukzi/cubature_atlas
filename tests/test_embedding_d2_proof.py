@@ -95,6 +95,18 @@ class PartialD2Test(unittest.TestCase):
             broken[5][0]+=1
             self.assertIsNone(joint_d2(*broken))
 
+    def test_rounded_axis_coordinates_and_weights(self):
+        rule = self.rule()
+        # A floating-point rotation can leave tiny nonzero coordinates on
+        # an exact axis and one-ulp differences in sign-related weights.
+        row = next(r for r in rule['nodes'] if 0 in r[:2])
+        row[row[:2].index(0)] = 1e-16
+        row[-1] += 1e-16
+        self.path.write_text(json.dumps(rule))
+        result = emb.certify(self.path, joint=True)
+        self.assertEqual(result.get('mode'), 'joint-d2-partial-krawczyk', result)
+        self.assertLess(result['dist'], 1e-12)
+
     def test_full_pair_still_certifies(self):
         # A regular four-axis rule of degree 3, with shared origin
         # and a degree-1 lower formula concentrated at that origin.
