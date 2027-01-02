@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Antipodal pair refit in complete even Zernike basis, reflection symmetry released, warm source rules/minimal_pointcount_for_degree_n_PI/disk/CA-B2-27-133-PI-MPC.json. Source construction: D2 orbit exchange and bounded analytic Zernike refit: 135→133 (split F9 then demote F25). Exact copy of rules/takaki_2022/disk/CA-B2-27-135-PI-TFR.json; nodes and weights unchanged. taken from the literature (polar coordinates and weights of the supplement, replicated by the stated symmetry), moment equations re-checked by the build",
  "reproduce": {"script": "code/quality_reduce_asym.py", "seed": [515, 1233345183, 82651010, 284433807, 3712152703], "command": "git checkout 7ea80f409bf8a822ee1ac8220fdeb26092582ed8 -- rules/atlas/asym/PI/disk/CA-B2-27-133-PI-MPC.json rules/atlas/sym/PI/disk/CA-B2-27-135-PI-MSYM.json && python code/disk_orbit_exchange.py --source rules/minimal_fully_symmetric/disk/CA-B2-27-135-PI-MSYM.json --degree 27 --seconds 90 --out results/disk-round5 && python code/disk_cyclic_reduce.py --source rules/minimal_pointcount_for_degree_n_PI/disk/CA-B2-27-133-PI-MPC.json --degree 27 --target 132 --seed 515 --seconds 65 --out results/disk-round5 && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\disk\\CA-B2-27-132-PI-MPC.json' --degree 26 --seconds 20.0 --seed 1233345183 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PO\\disk\\CA-B2-26-131-PO-MPC.json' --degree 26 --seconds 20.0 --seed 82651010 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PO\\disk\\CA-B2-26-130-PO-MPC.json' --degree 26 --seconds 20.0 --seed 284433807 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\disk\\CA-B2-26-129-PI-MPC.json' --degree 26 --seconds 20.0 --seed 3712152703 --steps 20 --tries 12 --out results"},
@@ -141,5 +141,7 @@
   [-0.90846539386526, -0.4026762999636397, 0.004295455356884667],
   [-0.34568189833977503, 0.8941606053871414, 0.011302329087988876],
   [-0.2375105415304011, -0.9614462179909941, 0.006280167435242587]
- ]
+ ],
+ "embedding": {"degree":24,"status":"no_reduction","points":128,"reason":"numerically full column rank at degree 15"},
+ "interpolation": {"degree": 14, "condition": 23.512428441992075}
 }
