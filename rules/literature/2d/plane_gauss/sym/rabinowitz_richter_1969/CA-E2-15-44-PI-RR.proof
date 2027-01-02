@@ -1,0 +1,34 @@
+{
+ "id": "CA-E2-15-44-PI-RR",
+ "file": "rules/literature/2d/plane_gauss/sym/rabinowitz_richter_1969/CA-E2-15-44-PI-RR.json",
+ "domain": "plane_gauss",
+ "degree": 15,
+ "points": 44,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "759bdc1577ffa838",
+ "stored": {
+  "res_bound": 1.0582225050868151e-15,
+  "res_ok": true,
+  "margin_exact": 1.0,
+  "minw_exact": 8.006483569659627e-06,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "gauss-weight-orbit-group",
+  "inside": true,
+  "outside": false,
+  "dist": 2.655209181109653e-15,
+  "equations": 20,
+  "unknowns": 20,
+  "group": 8,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.16,
+ "ok_stored": true,
+ "ok_exist": true
+}
