@@ -8,7 +8,7 @@
  "quality": "PO",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Orbit search under a finite symmetry group of order 1 with Levenberg-Marquardt on the invariant moment equations (code/orbit_domain_search.py).",
  "reproduce": {"script": "code/quality_reduce_asym.py", "seed": [1, 3183265121], "command": "python code/orbit_domain_search.py --domain torus --degrees 6 --seed 1 --min-points 25 --out out && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\torus\\CA-Q3-06-25-PI-MPC.json' --degree 6 --seconds 20.0 --seed 3183265121 --steps 20 --tries 12 --out results"},
@@ -37,5 +37,7 @@
   [2.0555382733468543, 0.4254088008596357, 0.9631977622186504, 4.222549422543685],
   [-0.363938696872341, 0.9003370572485316, 0.696618378554902, 3.838687822123428],
   [0.45647959422902784, 1.7906783712569403, -0.9870747870038122, 3.0765702825866055]
- ]
+ ],
+ "embedding": {"degree":4,"status":"no_reduction","points":24,"reason":"numerically full column rank at degree 4"},
+ "interpolation": {"degree": 3, "condition": 1.4724941449253188}
 }
