@@ -9,6 +9,7 @@ if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[6] / "tools"))
 
 import family_checks as checks
+from spherical_harmonic_gram import harmonic_gram
 
 
 def check(rule):
@@ -28,17 +29,8 @@ def check(rule):
     x = np.asarray(rule["nodes"], dtype=float)
     x = x / np.linalg.norm(x, axis=1)[:, None]
     dots = np.clip(x @ x.T, -1.0, 1.0)
-    # Addition theorem: Gram of the orthonormal harmonic evaluation
-    # matrix, scaled by the surface area. Stream the Legendre recurrence.
-    prev = np.ones_like(dots)
-    gram = prev.copy()
-    if p:
-        current = dots.copy()
-        gram += 3 * current
-        for ell in range(2, p + 1):
-            following = ((2 * ell - 1) * dots * current - (ell - 1) * prev) / ell
-            gram += (2 * ell + 1) * following
-            prev, current = current, following
+    # Complete harmonic evaluation Gram from the addition theorem.
+    gram = harmonic_gram(dots, p)
     eig = eigvalsh(gram, check_finite=False)
     checks.require(eig[0] > 0, "interpolation matrix rank deficient")
     measured = math.sqrt(eig[-1] / eig[0])
