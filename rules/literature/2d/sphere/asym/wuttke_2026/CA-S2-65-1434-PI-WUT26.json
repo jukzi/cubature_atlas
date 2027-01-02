@@ -1,19 +1,19 @@
 {
-  "id": "CA-S2-65-1434-PI-WUT26",
-  "family": "wuttke_2026",
-  "domain": "sphere",
-  "dimension": 3,
-  "degree": 65,
-  "points": 1434,
-  "quality": "PI",
-  "origin": "literature",
-  "author": "J. Wuttke (2026)",
-  "reference": 243,
-  "source": "J. Wuttke, Quadrature rules on the sphere, s2quadrature v2.1.0, DOI 10.5281/zenodo.25495992 (CC BY 4.0); https://jugit.fz-juelich.de/mlz/lib/s2quadrature/-/raw/4c6533ed337746b319b68c9d1769ad878ce1a165/rules/L065_C4h_N01434_r1.qr; SHA256 b55f13db60c151d777609e04bc65ed9870bff5e79088a81eee4ddfba5fb27480. History: Authors: J Wuttke | Release: s2quadrature 1.0.0 | Citation: https://go.fzj.de/s2q (2026); preprint in preparation | Contribution: new rule",
-  "license": "CC BY 4.0",
-  "method": "Unchanged Cartesian coordinates and relative weights from exact release QR file L065_C4h_N01434_r1.qr; weights multiplied by 4*pi to convert normalized spherical mean to surface integral, using 80-digit decimal arithmetic. No fitting. Source declared group C4h, max_abs_err_proven=True.",
-  "status": "proven",
-  "symmetry": "c4h",
+ "id": "CA-S2-65-1434-PI-WUT26",
+ "family": "wuttke_2026",
+ "domain": "sphere",
+ "dimension": 3,
+ "degree": 65,
+ "points": 1434,
+ "quality": "PI",
+ "origin": "literature",
+ "author": "J. Wuttke (2026)",
+ "reference": 243,
+ "source": "J. Wuttke, Quadrature rules on the sphere, s2quadrature v2.1.0, DOI 10.5281/zenodo.25495992 (CC BY 4.0); https://jugit.fz-juelich.de/mlz/lib/s2quadrature/-/raw/4c6533ed337746b319b68c9d1769ad878ce1a165/rules/L065_C4h_N01434_r1.qr; SHA256 b55f13db60c151d777609e04bc65ed9870bff5e79088a81eee4ddfba5fb27480. History: Authors: J Wuttke | Release: s2quadrature 1.0.0 | Citation: https://go.fzj.de/s2q (2026); preprint in preparation | Contribution: new rule",
+ "license": "CC BY 4.0",
+ "method": "Unchanged Cartesian coordinates and relative weights from exact release QR file L065_C4h_N01434_r1.qr; weights multiplied by 4*pi to convert normalized spherical mean to surface integral, using 80-digit decimal arithmetic. No fitting. Source declared group C4h, max_abs_err_proven=True.",
+ "status": "proven",
+ "symmetry": "c4h",
  "nodes": [
   [0, 0, 1, 0.0083737902920504756955396392206381611462750652712245612406808764018569190001774138],
   [0, 0, -1, 0.0083737902920504756955396392206381611462750652712245612406808764018569190001774138],
@@ -1449,5 +1449,6 @@
   [-0.0596767897605173481265889509362061, -0.0698487213987072143670948519759855, -0.9957709761199333091750271770014630, 0.0086752734690796517155687716898380736463787444408020359380159543315507873134373842],
   [-0.0698487213987072143670948519759855, 0.0596767897605173481265889509362061, 0.9957709761199333091750271770014630, 0.0086752734690796517155687716898380736463787444408020359380159543315507873134373842],
   [-0.0698487213987072143670948519759855, 0.0596767897605173481265889509362061, -0.9957709761199333091750271770014630, 0.0086752734690796517155687716898380736463787444408020359380159543315507873134373842]
- ]
+ ],
+ "embedding": {"degree":63,"status":"unavailable","reason":"degree 37: requested work limit exceeded"}
 }

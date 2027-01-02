@@ -1,19 +1,19 @@
 {
-  "id": "CA-S2-64-1410-PI-WUT26",
-  "family": "wuttke_2026",
-  "domain": "sphere",
-  "dimension": 3,
-  "degree": 64,
-  "points": 1410,
-  "quality": "PI",
-  "origin": "literature",
-  "author": "J. Wuttke (2026)",
-  "reference": 243,
-  "source": "J. Wuttke, Quadrature rules on the sphere, s2quadrature v2.1.0, DOI 10.5281/zenodo.25495992 (CC BY 4.0); https://jugit.fz-juelich.de/mlz/lib/s2quadrature/-/raw/4c6533ed337746b319b68c9d1769ad878ce1a165/rules/L064_D4_N01410_r1.qr; SHA256 7e6ba30d8af9f45d2ee700aa533ca72cf6072883b7d949fb3b3af52516b64131. History: Authors: J Wuttke | Release: s2quadrature 1.0.0 | Citation: https://go.fzj.de/s2q (2026); preprint in preparation | Contribution: new rule",
-  "license": "CC BY 4.0",
-  "method": "Unchanged Cartesian coordinates and relative weights from exact release QR file L064_D4_N01410_r1.qr; weights multiplied by 4*pi to convert normalized spherical mean to surface integral, using 80-digit decimal arithmetic. No fitting. Source declared group D4, max_abs_err_proven=True.",
-  "status": "proven",
-  "symmetry": "d4",
+ "id": "CA-S2-64-1410-PI-WUT26",
+ "family": "wuttke_2026",
+ "domain": "sphere",
+ "dimension": 3,
+ "degree": 64,
+ "points": 1410,
+ "quality": "PI",
+ "origin": "literature",
+ "author": "J. Wuttke (2026)",
+ "reference": 243,
+ "source": "J. Wuttke, Quadrature rules on the sphere, s2quadrature v2.1.0, DOI 10.5281/zenodo.25495992 (CC BY 4.0); https://jugit.fz-juelich.de/mlz/lib/s2quadrature/-/raw/4c6533ed337746b319b68c9d1769ad878ce1a165/rules/L064_D4_N01410_r1.qr; SHA256 7e6ba30d8af9f45d2ee700aa533ca72cf6072883b7d949fb3b3af52516b64131. History: Authors: J Wuttke | Release: s2quadrature 1.0.0 | Citation: https://go.fzj.de/s2q (2026); preprint in preparation | Contribution: new rule",
+ "license": "CC BY 4.0",
+ "method": "Unchanged Cartesian coordinates and relative weights from exact release QR file L064_D4_N01410_r1.qr; weights multiplied by 4*pi to convert normalized spherical mean to surface integral, using 80-digit decimal arithmetic. No fitting. Source declared group D4, max_abs_err_proven=True.",
+ "status": "proven",
+ "symmetry": "d4",
  "nodes": [
   [0, 0, 1, 0.0064618446047344084456452386630356306315930339808522099999406366042291760051962139],
   [0, 0, -1, 0.0064618446047344084456452386630356306315930339808522099999406366042291760051962139],
@@ -1425,5 +1425,6 @@
   [-0.0321327075223067765618276259855166, -0.0792947998645330037277672376452191, 0.9963331891599965898579079408849020, 0.0092367477619139427862327744087097828704210088684396638161305033838824173718072533],
   [-0.0792947998645330037277672376452191, 0.0321327075223067765618276259855166, 0.9963331891599965898579079408849020, 0.0092367477619139427862327744087097828704210088684396638161305033838824173718072533],
   [-0.0792947998645330037277672376452191, -0.0321327075223067765618276259855166, -0.9963331891599965898579079408849020, 0.0092367477619139427862327744087097828704210088684396638161305033838824173718072533]
- ]
+ ],
+ "embedding": {"degree":62,"status":"unavailable","reason":"degree 37: requested work limit exceeded"}
 }
