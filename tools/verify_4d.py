@@ -1728,12 +1728,22 @@ def radial_check(dom, n, Xq, Wq, *, projective_witness=_NO_PROJECTIVE_WITNESS):
             from verify_sphere3 import prove_design
             ex = prove_design(n, Xq, Wnorm)
     else:
+        ex = None
+        # Try the small complete cyclic quotient before the unrestricted
+        # system. It proves exact fixed weights, not just numerical balance.
+        if n >= 10 and quality == "PI":
+            try:
+                from hyperball_cyclic_proof import prove as prove_cyclic
+                ex = prove_cyclic(n, Xq, Wnorm, prefer_existing=True)
+            except (ArithmeticError, ValueError, MemoryError, ImportError):
+                pass
         X = np.array(Xq, dtype=float)
         W = np.array(Wnorm, dtype=float)
-        try:
-            ex = prove(dom, n, X, W, Xq, Wnorm)
-        except (ArithmeticError, ValueError) as e:
-            ex = dict(proved=False, mode="hyperball-krawczyk", reason=str(e))
+        if ex is None:
+            try:
+                ex = prove(dom, n, X, W, Xq, Wnorm)
+            except (ArithmeticError, ValueError) as e:
+                ex = dict(proved=False, mode="hyperball-krawczyk", reason=str(e))
 
         if not ex.get("proved"):
             try:
