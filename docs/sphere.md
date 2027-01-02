@@ -1,5 +1,8 @@
 # Sphere search notes
 
+
+- Positive square sphere interpolation (N=(p+1)^2): `tools/sphere_fixed_interpolation_proof.py` fixes the exact normalized stored directions and certifies only the weights, using the full harmonic basis and outward inverse contraction. It proves rank, proximity, positive weights and actual stored residuals without nonlinear coordinate variables. Related [Womersley maximum determinant archive](https://web.maths.unsw.edu.au/~rsw/Sphere/MaxDet/MaxDet1.html#CubW); no numerical source condition number is a certificate. Dynamic memory guard and stock fallback remain.
+
 ## Antipodal PI records
 
 - Warm Lebedev antipodal reduction with analytic harmonic Jacobian, positive log weights and actual pair removal (`code/sphere_grid_search.py --mode central --from-rule ...`) produced q23/186, q29/292, q31/334 and q41/582.
@@ -33,3 +36,5 @@
 - Full octahedral embedded q7/9 K26/H50/U50, independent positive weights on shared axes, cube, edge and generic 24-point orbit; q9/11 K38/H50/S14/U74 jointly shares the axes and cube, with 24 lower-only points. Stock upper/lower residuals ≤2.13e-15, nonzero lower-degree defects. H62 shared-layout attempts failed. `code/surface_embedded_orbits.py`; strict shared-node proofs pending.
 
 - Full O_h equal/theoretical weights from independent signed-permutation strata (axis 6, cube 8, edge 12, zero or repeated coordinate 24, generic 48) and normalized e2/e3 moments: degrees 5/24, 7/48, 9/72, 11/96, 13/144. Seeds 3405/3407/3409/3411/3413, stock residual <=1.70e-15, minimum separation .0855. Last lower admissible counts 20/44/68/92/140 missed respective invariant residuals .4167/.01367/.01821/.00471/.0001824 after mixed-strata fits; code/sphere_equal_full_orbits.py. No global minimality claim.
+
+- Large exact full octahedral rules: `tools/sphere_octahedral_proof.py` proves the complete invariant basis `(3e2)^a(27e3)^b`, `4a+6b <= p`, using exact Dirichlet Gram moments, a graded invertible dyadic Arb basis transform and interval Newton on squared-coordinate charts. The harmonic derivative bound is obtained from the addition theorem and trigonometric Bernstein inequality; a separate exact-witness distance bound certifies the actual stored monomials and normalized harmonics. Related invariant-harmonic interval Newton method: Wuttke, [s2q-explore v1.1.0](https://doi.org/10.5281/zenodo.25519638). Degree 125 has 352 variables/equations; degree 131 has 385. No source rule is modified; failed attempts fall back to the existing generic sphere proof.
