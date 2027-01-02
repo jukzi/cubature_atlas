@@ -1392,5 +1392,6 @@
  ],
  "_symkey": "full",
  "_symorder": 384,
- "embedding": {"degree":13,"status":"unavailable","reason":"degree 12: requested work limit exceeded"}
+ "embedding": {"degree":13,"status":"unavailable","reason":"degree 12: requested work limit exceeded"},
+ "interpolation": {"degree": 8, "condition": 3.2633454648653633}
 }
