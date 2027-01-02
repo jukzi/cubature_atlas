@@ -1,19 +1,19 @@
 {
-  "id": "CA-S2-51-914-PI-WUT26",
-  "family": "wuttke_2026",
-  "domain": "sphere",
-  "dimension": 3,
-  "degree": 51,
-  "points": 914,
-  "quality": "PI",
-  "origin": "literature",
-  "author": "J. Wuttke (2026)",
-  "reference": 243,
-  "source": "J. Wuttke, Quadrature rules on the sphere, s2quadrature v2.1.0, DOI 10.5281/zenodo.25495992 (CC BY 4.0); https://jugit.fz-juelich.de/mlz/lib/s2quadrature/-/raw/4c6533ed337746b319b68c9d1769ad878ce1a165/rules/L051_Oh_N00914_r1.qr; SHA256 de21d343bb97b467dc1ef98837afd70b3f2222c522c336ba7ca1002e0a9d78dd. History: Authors: AS Popov | Title: The search for the best cubature formulae invariant under the octahedral group of rotations with inversion for a sphere | Citation: Sib. Zh. Vychisl. Mat. 8, 143-148 (2005) | URL: https://www.mathnet.ru/eng/sjvm216 | Contribution: without nodes&weights, eps=0.535; Authors: J Wuttke | Release: s2quadrature 1.0.0 | Citation: https://go.fzj.de/s2q (2026); preprint in preparation | Contribution: computed nodes&weights; confirmed eps of Popov 2005",
-  "license": "CC BY 4.0",
-  "method": "Unchanged Cartesian coordinates and relative weights from exact release QR file L051_Oh_N00914_r1.qr; weights multiplied by 4*pi to convert normalized spherical mean to surface integral, using 80-digit decimal arithmetic. No fitting. Source declared group Oh, max_abs_err_proven=True.",
-  "status": "proven",
-  "symmetry": "full",
+ "id": "CA-S2-51-914-PI-WUT26",
+ "family": "wuttke_2026",
+ "domain": "sphere",
+ "dimension": 3,
+ "degree": 51,
+ "points": 914,
+ "quality": "PI",
+ "origin": "literature",
+ "author": "J. Wuttke (2026)",
+ "reference": 243,
+ "source": "J. Wuttke, Quadrature rules on the sphere, s2quadrature v2.1.0, DOI 10.5281/zenodo.25495992 (CC BY 4.0); https://jugit.fz-juelich.de/mlz/lib/s2quadrature/-/raw/4c6533ed337746b319b68c9d1769ad878ce1a165/rules/L051_Oh_N00914_r1.qr; SHA256 de21d343bb97b467dc1ef98837afd70b3f2222c522c336ba7ca1002e0a9d78dd. History: Authors: AS Popov | Title: The search for the best cubature formulae invariant under the octahedral group of rotations with inversion for a sphere | Citation: Sib. Zh. Vychisl. Mat. 8, 143-148 (2005) | URL: https://www.mathnet.ru/eng/sjvm216 | Contribution: without nodes&weights, eps=0.535; Authors: J Wuttke | Release: s2quadrature 1.0.0 | Citation: https://go.fzj.de/s2q (2026); preprint in preparation | Contribution: computed nodes&weights; confirmed eps of Popov 2005",
+ "license": "CC BY 4.0",
+ "method": "Unchanged Cartesian coordinates and relative weights from exact release QR file L051_Oh_N00914_r1.qr; weights multiplied by 4*pi to convert normalized spherical mean to surface integral, using 80-digit decimal arithmetic. No fitting. Source declared group Oh, max_abs_err_proven=True.",
+ "status": "proven",
+ "symmetry": "full",
  "nodes": [
   [1, 0, 0, 0.013688811941257403360566653444617144546302118568936930173764119425915710819181888],
   [0, 1, 0, 0.013688811941257403360566653444617144546302118568936930173764119425915710819181888],
@@ -929,5 +929,7 @@
   [-0.7224877764651730865879364255867937, -0.4000686864852877839499487393642963, -0.5638762798277177023983572950111095, 0.015112150063387622335775330969338394641322126370457150920729223373300999291621521],
   [-0.7224877764651730865879364255867937, -0.5638762798277177023983572950111095, 0.4000686864852877839499487393642963, 0.015112150063387622335775330969338394641322126370457150920729223373300999291621521],
   [-0.7224877764651730865879364255867937, -0.5638762798277177023983572950111095, -0.4000686864852877839499487393642963, 0.015112150063387622335775330969338394641322126370457150920729223373300999291621521]
- ]
+ ],
+ "embedding": {"degree":49,"status":"unavailable","reason":"degree 30: requested work limit exceeded"},
+ "interpolation": {"degree": 28, "condition": 79.26623287545584}
 }

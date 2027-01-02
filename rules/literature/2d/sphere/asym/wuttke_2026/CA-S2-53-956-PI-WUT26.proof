@@ -1,0 +1,34 @@
+{
+ "id": "CA-S2-53-956-PI-WUT26",
+ "file": "rules/literature/2d/sphere/asym/wuttke_2026/CA-S2-53-956-PI-WUT26.json",
+ "domain": "sphere",
+ "degree": 53,
+ "points": 956,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "451e0eadd5852541",
+ "stored": {
+  "res_bound": 1.3128486129218855e-16,
+  "res_ok": true,
+  "margin_exact": -1.4091562204398876e-34,
+  "minw_exact": 0.005762067524054201,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 4.747005702447281e-16,
+  "mode": "sym2",
+  "equations": 1431,
+  "unknowns": 1434,
+  "dist": 5.523082279895084e-12,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 18.32,
+ "ok_stored": true,
+ "ok_exist": true
+}
