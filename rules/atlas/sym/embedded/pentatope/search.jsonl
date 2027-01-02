@@ -1,2 +1,4 @@
-{"degree":9,"max_points":310,"seconds":540,"seed":39839,"status":"searched","result":[],"run_id":53138254908,"result_seconds":2}
+{"degree":7,"max_points":92,"seconds":900,"seed":48507,"status":"requested"}
+{"degree":9,"max_points":212,"seconds":1200,"seed":48509,"status":"requested"}
 {"degree":10,"max_points":400,"seconds":540,"seed":39840,"status":"searched","result":[],"run_id":53138254908,"result_seconds":2}
+{"degree":11,"max_points":420,"seconds":1440,"seed":48511,"status":"requested"}
