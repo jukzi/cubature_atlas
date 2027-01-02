@@ -2018,14 +2018,17 @@ function efficiencyReference(dom,n,selection){
       w=q.weights>=2?q.weights-1:0;
   // Old payloads have no pair-specific estimate, so label that fallback honestly.
   var row=rows?.[3*g+w];
-  if(row)return {value:row[0],count:row[0]==null?null:Math.ceil(row[0]-1e-10),kind:q.geometry===3&&g!==4?'embeddedSingleRef':row[1],
+  if(row&&!(q.geometry===3&&g!==4))return {value:row[0],count:row[0]==null?null:Math.ceil(row[0]-1e-10),kind:row[1],
     baseValue:row[2],baseKind:row[3],factor:row[4]};
   // Older payloads: label the generic fallback honestly, never use the
   // sphere's embedded dimension or silently reuse the old counting value.
   var d=DOM[dom].dim-(dom==='sphere'||dom==='sphere3'?1:0),
-      M=dom==='sphere'||dom==='sphere3'?binom(n+d+1,d+1)-(n>=2?binom(n+d-1,d+1):0):binom(n+d,d),
-      fixed=q.weights>=2,r=Math.max(1,(M-(fixed?1:0))/(d+(fixed?0:1)));
-  return {value:r,count:Math.ceil(r-1e-10),kind:q.geometry===3?'embeddedSingleRef':'fallback'};
+      Mf=function(p){return dom==='sphere'||dom==='sphere3'?binom(p+d+1,d+1)-(p>=2?binom(p+d-1,d+1):0):binom(p+d,d);},
+      fixed=q.weights>=2,r=Math.max(1,(Mf(n)-(fixed?1:0))/(d+(fixed?0:1))),kind='fallback';
+  if(q.geometry===3){/* same joint moment count as tools/efficiency_reference.py for the pair (n, n-2) */
+    if(n<3)return {value:null,count:null,kind:'embedded'};
+    var mo=Mf(n)+Mf(n-2);r=Math.max(r,fixed?(mo-2)/d:(mo+1)/(d+2));kind='embedded';}
+  return {value:r,count:Math.ceil(r-1e-10),kind:kind};
 }
 /* Figure F tooltip: the reference aligned like a rule row ("Estimate (McLaren 1963)  100% - 2926 Nodes", estimate rounded down) */
 function efficiencyTipRows(ref,pct){
