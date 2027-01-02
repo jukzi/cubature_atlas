@@ -23,6 +23,30 @@ class SearchPlanTests(unittest.TestCase):
             self.assertGreaterEqual(estimate, bound)
             self.assertIn("certified Gaussian minimum", label)
 
+    def test_triangle_moeller_floor(self):
+        for family in ("symmetric", "equal_weights", "theoretical_weights", "embedded"):
+            for degree, bound in ((9, 17), (11, 24), (13, 31), (19, 60)):
+                self.assertEqual(planner.lower_bound(family, "triangle", degree), bound)
+
+    def test_spherical_positive_floor(self):
+        for family in ("symmetric", "equal_weights", "symmetric_equal_weights",
+                       "theoretical_weights", "embedded"):
+            self.assertGreaterEqual(planner.lower_bound(family, "sphere", 8), 26)
+            for degree,bound in ((4,15),(5,21),(6,32),(7,41),(8,59),
+                                 (9,73),(10,97),(12,149),(13,178)):
+                self.assertGreaterEqual(planner.lower_bound(family,"sphere3",degree),bound)
+            self.assertEqual(planner.lower_bound(family, "sphere3", 11), 120)
+            self.assertGreaterEqual(planner.lower_bound(family, "sphere", 19), 115)
+            self.assertGreaterEqual(planner.lower_bound(family, "sphere3", 19), 485)
+            self.assertGreaterEqual(planner.forecast(family, "sphere3", 19, [])[0], 485)
+
+    def test_circular_proven_floor(self):
+        for family in ("symmetric", "equal_weights", "symmetric_equal_weights"):
+            for domain in ("disk", "plane_gauss"):
+                self.assertEqual(planner.lower_bound(family, domain, 9), 18)
+                self.assertEqual(planner.lower_bound(family, domain, 13), 32)
+                self.assertGreaterEqual(planner.forecast(family, domain, 9, [])[0], 18)
+
     def test_exact_interpolatory_dimensions(self):
         for dom, q, count in (("triangle", 4, 15), ("tetra", 3, 20),
                               ("sphere", 5, 36), ("sphere3", 3, 30),
