@@ -1,0 +1,38 @@
+{
+ "id": "CA-B3-17-271-PI-SEMB",
+ "file": "rules/atlas/sym/embedded/ball/CA-B3-17-271-PI-SEMB.json",
+ "domain": "ball",
+ "degree": 17,
+ "points": 271,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "2ef5cc2ab44f1ae7",
+ "stored": {
+  "res_bound": 2.0255212614266455e-16,
+  "res_ok": true,
+  "margin_exact": 0.01924729271978054,
+  "minw_exact": 0.006130586604036203,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "ball-octahedral-harmonic",
+  "dist": 9.495655410253275e-13,
+  "r": 5.0643428493143976e-12,
+  "equations": 41,
+  "unknowns": 42,
+  "free": 1,
+  "orbits": 17,
+  "contraction": 7.837499208805691e-09,
+  "ratio": 0.5000000073204527,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.39,
+ "ok_stored": true,
+ "ok_exist": true
+}
