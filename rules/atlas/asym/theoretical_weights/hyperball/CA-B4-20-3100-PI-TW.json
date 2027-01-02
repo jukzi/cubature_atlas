@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "OpenAI (AI-assisted)",
  "method": "Cyclic degree elevation by adding orbits, Cartesian orthogonalized moment continuation and density-constrained orbit deletion. Cyclic complex-plane rotation orbits with prescribed normalized sqrt(1-r^2) masses and analytic Jacobian of Gram-whitened invariant moments. Remove whole orbits.",
  "reproduce": {"script": "code/hyperball_tw_degree_warm.py", "seed": [1901, 2301], "command": "python code/hyperball_cyclic_tw.py --degree 19 --group 25 --frequency 9 --orbits 110 --min-orbits 85 --seed 1901 --seconds 2400 --out results && python code/hyperball_tw_degree_warm.py --source rules/atlas/asym/theoretical_weights/hyperball/CA-B4-19-2275-PI-TW.json --degree 20 --group 25 --frequency 9 --orbits 126 --seed 2301 --seconds 180 --out results"},
@@ -3113,5 +3113,6 @@
   [-0.49448474976213197, 0.2224133177916058, -0.7824299404363737, -0.030271030547398502, 0.0012199661706666894],
   [-0.5342615449600613, 0.0924524378006146, 0.5220638442410206, -0.5835771495851737, 0.00121996617066669],
   [-0.540468722411633, -0.0433175688736714, 0.11687790343706761, 0.7742431805768936, 0.001219966170666691]
- ]
+ ],
+ "embedding": {"degree":18,"status":"unavailable","reason":"degree 15: requested work limit exceeded"}
 }
