@@ -1,4 +1,4 @@
-"""Independent shared-node proof routes for fully nested cubature pairs.
+"""Independent shared-node proof routes for nested and partial cubature pairs.
 
 The signed-permutation route proves both polynomial moment systems together
 on exact common orbits. Published algebraic identities are independently
@@ -64,8 +64,9 @@ def match_orbits(X,W,ix,wl):
 
 def joint_signed_permutation(dom,n,X,W,ix,w,q,qlow):
     partial_ball = dom == 'ball' and len(X) > len(W)
+    partial_gaussian = dom in {'plane_gauss','space_gauss','hyperspace_gauss'} and len(X) > len(W)
     shell = dom == 'shell'
-    if not partial_ball and not shell and (dom not in {'square','cube','tesseract','hyperball','plane_gauss','space_gauss','hyperspace_gauss'} or len(X) != len(W)):
+    if not partial_ball and not partial_gaussian and not shell and (dom not in {'square','cube','tesseract','hyperball','plane_gauss','space_gauss','hyperspace_gauss'} or len(X) != len(W)):
         return None
     # Zero padding is only for orbit matching, not an actual upper rule weight.
     O=match_orbits(X,W+[F(0)]*(len(X)-len(W)),ix,w)
@@ -149,7 +150,7 @@ def joint_signed_permutation(dom,n,X,W,ix,w,q,qlow):
     dl=[upper_float(abs(Lb[i]-ball(v))) for i,v in zip(ix,w)]
     dist=max(dx+dw+dl)
     if not support_disjoint(X,F(dist)):return None
-    return {'mode':('joint-partial-signed-permutation-krawczyk' if partial_ball or (shell and len(X)>len(W)) else 'joint-signed-permutation-krawczyk'),'equations':m,'unknowns':u,'high_orbits':len(H),'low_orbits':len(L),'dist':dist}
+    return {'mode':('joint-partial-signed-permutation-krawczyk' if partial_ball or partial_gaussian or (shell and len(X)>len(W)) else 'joint-signed-permutation-krawczyk'),'equations':m,'unknowns':u,'high_orbits':len(H),'low_orbits':len(L),'dist':dist}
 
 
 def comp(total, n):

@@ -308,7 +308,7 @@ def valid_certificate(rule, path=None):
         if p['mode']=='joint-b4-sphere-krawczyk':
             return rule['domain']=='sphere3' and not e.get('extra_nodes') and not p.get('proof_sha')
         if p['mode']=='joint-partial-signed-permutation-krawczyk':
-            return rule['domain'] in {'ball','shell'} and bool(e.get('extra_nodes')) and not p.get('proof_sha')
+            return rule['domain'] in {'ball','shell','plane_gauss','space_gauss','hyperspace_gauss'} and bool(e.get('extra_nodes')) and not p.get('proof_sha')
         if p['mode']=='joint-gaussian-algebraic-witness':
             return (rule.get('family')=='vanzandt_gaussian_2019' and rule['domain']=='hyperspace_gauss'
                     and (int(rule['degree']),int(rule['points']),int(e['points'])) in ((4,16,6),(5,23,11))
@@ -1104,7 +1104,7 @@ def certify(rule_path, upper_proof=None, *, joint=None):
             if p is None and dom == 'sphere3':
                 from embedding_published_proof import f4_sphere3_witness
                 p = f4_sphere3_witness(dom,n,X,W,ix,w,q,qlow)
-            if p is None and joint and dom in {'hyperball','plane_gauss','space_gauss','hyperspace_gauss'} and len(X)==len(W):
+            if p is None and joint and (dom in {'plane_gauss','space_gauss','hyperspace_gauss'} or (dom=='hyperball' and len(X)==len(W))):
                 # Full signed-permutation orbits need only the invariant moments.
                 # Try this small system before the potentially dense extension.
                 from embedding_published_proof import joint_signed_permutation
