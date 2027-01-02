@@ -8,7 +8,7 @@
  "quality": "PO",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Antipodal pair elimination and analytical Zernike-moment refitting (C2 symmetry) from canonical Atlas source rules/atlas/asym/PI/disk/CA-B2-49-427-PI-MPC.json, with actual node-count sequence 427 -> 426 -> 424.",
  "reproduce": {"script": "code/quality_reduce_asym.py", "seed": [849, 3858003743, 392760725], "command": "git checkout 7ea80f409bf8a822ee1ac8220fdeb26092582ed8 -- rules/atlas/asym/PI/disk/CA-B2-49-427-PI-MPC.json && python code/disk_cyclic_reduce.py --source rules/atlas/asym/PI/disk/CA-B2-49-427-PI-MPC.json --degree 49 --target 426 --seed 849 --seconds 60 --out results/disk-49-426 && python code/disk_cyclic_reduce.py --source results/disk-49-426/CA-B2-49-426-PI-MPC.json --degree 49 --target 424 --seed 8424 --seconds 60 --out results/disk-49-424 && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\disk\\CA-B2-49-424-PI-MPC.json' --degree 48 --seconds 20.0 --seed 3858003743 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PO\\disk\\CA-B2-48-423-PO-MPC.json' --degree 48 --seconds 20.0 --seed 392760725 --steps 20 --tries 12 --out results"},
@@ -435,5 +435,7 @@
   [-0.9545595308861823, 0.29743415943049917, 0.0004963846639101637],
   [-0.9734587186961894, -0.21520041663211206, 0.00083710338895995],
   [-0.9969624042620683, 0.07549614693958688, 0.00045842628244134533]
- ]
+ ],
+ "embedding": {"degree":46,"status":"unavailable","reason":"degree 28: requested work limit exceeded"},
+ "interpolation": {"degree": 27, "condition": 311.5455010874433}
 }
