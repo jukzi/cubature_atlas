@@ -6,7 +6,7 @@
  "degree": 79,
  "points": 3162,
  "quality": "PI",
- "status": "proposed",
+ "status": "proven",
  "origin": "literature",
  "symmetry": "central",
  "author": "R. S. Womersley",
@@ -3175,5 +3175,6 @@
   [-9.8079874823281288e-01, 1.9286079808828444e-01, -2.8957348388576699e-02, 0.003974184255015551],
   [-9.9032773156293818e-01, 1.3696377834635817e-01, -2.2178988220716359e-02, 0.003974184255015551],
   [-9.9698229796508664e-01, 7.4922684691536706e-02, -2.0319666898541196e-02, 0.003974184255015551]
- ]
+ ],
+ "embedding": {"degree":77,"status":"unavailable","reason":"degree 56: requested work limit exceeded"}
 }
