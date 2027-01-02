@@ -1,0 +1,35 @@
+{
+ "id": "CA-K3-05-15-PI-SEMB",
+ "file": "rules/atlas/sym/embedded/cone/CA-K3-05-15-PI-SEMB.json",
+ "domain": "cone",
+ "degree": 5,
+ "points": 15,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "e02a9f3446715d10",
+ "stored": {
+  "res_bound": 1.0709938582752846e-16,
+  "res_ok": true,
+  "margin_exact": 0.005693970276022364,
+  "minw_exact": 0.028513572936952346,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "volume-krawczyk-symmetric",
+  "dist": 1.3226232855451814e-15,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "equations": 14,
+  "unknowns": 15,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dx": 3.2262328422255776e-16,
+  "dw": 5.983866140912781e-17
+ },
+ "seconds": 0.18,
+ "ok_stored": true,
+ "ok_exist": true
+}
