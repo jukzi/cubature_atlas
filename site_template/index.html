@@ -328,6 +328,7 @@ h3{font:600 16px/1.35 var(--f-body);margin:26px 0 8px;scroll-margin-top:12px}
 .fact b{display:block;font:600 18px/1.25 var(--f-body);font-variant-numeric:tabular-nums;color:var(--ink)}
 .fact span{font-size:12px;color:var(--muted)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-bottom:10px}
+.lg-ref{flex:0 0 100%;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:11px var(--f-body);color:var(--muted);padding:0 2px 2px}
 .lg{appearance:none;border:0;background:none;color:var(--ink);font:500 12.5px var(--f-body);display:flex;align-items:center;gap:6px;cursor:pointer;padding:3px 2px}
 .lg svg{width:28px;height:12px;overflow:visible}
 .lg[aria-pressed="false"]{opacity:.38}
@@ -2468,7 +2469,13 @@ function chart(){
   $('#eff-range').hidden=false;
   renderNodeChart(true);
 }
-function renderNodeChart(eff){var svg=$(eff?'#chartF':'#chart'),box=$(eff?'#fbF':'#fbB'),tip=$(eff?'#ctipF':'#ctipB');svg.innerHTML='';if(tip)tip.style.display='none';svg.setAttribute('aria-label',t(eff?'figF':'chartLbl'));var W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;svg.setAttribute('viewBox','0 0 '+W+' '+H);var m={l:48,r:64,t:33,b:20},pw=W-m.l-m.r,ph=H-m.t-m.b,d=DOM[st.dom],rel=!eff&&st.mode==='rel',data=[];
+/* Figure F legend: one line saying what 100% means for the selected degree (full text as title if cut off) */
+function legendRefLine(){var L=$('#legendF');if(!L)return;var ref=efficiencyReference(st.dom,st.n),d=L.querySelector('.lg-ref');
+  if(!ref||ref.value==null){if(d)d.remove();return;}
+  var txt=t('effEstimate')+' (p = '+pairDegree(st.n)+'): 100% = '+fmt(Math.floor(ref.value+1e-9))+' '+t('nodes')+' · '+efficiencyRefText(ref,true);
+  if(!d){d=document.createElement('div');d.className='lg-ref';L.insertBefore(d,L.firstChild);}
+  d.textContent=txt;d.title=txt;}
+function renderNodeChart(eff){if(eff)legendRefLine();var svg=$(eff?'#chartF':'#chart'),box=$(eff?'#fbF':'#fbB'),tip=$(eff?'#ctipF':'#ctipB');svg.innerHTML='';if(tip)tip.style.display='none';svg.setAttribute('aria-label',t(eff?'figF':'chartLbl'));var W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;svg.setAttribute('viewBox','0 0 '+W+' '+H);var m={l:48,r:64,t:33,b:20},pw=W-m.l-m.r,ph=H-m.t-m.b,d=DOM[st.dom],rel=!eff&&st.mode==='rel',data=[];
   var limit=EXMX();
   /* x axis only as far as rules (markers) reach, at most degree 150; the lines Z_F and L alone do not extend it */
   var reach=0;(eff?efficiencyKeys():allKeys(st.dom)).forEach(function(k){if(k==='abz'||k==='low')return;
