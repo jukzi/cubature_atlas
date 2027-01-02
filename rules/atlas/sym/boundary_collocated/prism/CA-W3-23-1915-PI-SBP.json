@@ -11507,5 +11507,6 @@
    0.0011576220355139781
   ]
  ],
- "status": "proposed"
+ "status": "proven",
+ "embedding": {"degree":21,"status":"unavailable","reason":"degree 21: requested work limit exceeded"}
 }
