@@ -1,5 +1,6 @@
 """Regression tests for the Pages size budget."""
 import io
+from contextlib import redirect_stdout
 import os
 from pathlib import Path
 import sys
@@ -65,7 +66,11 @@ class PagesTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"GITHUB_REPOSITORY": "owner/repo"}), patch.object(p, "LIMIT", 100), patch.object(p, "pages", return_value=[pr(1), pr(2)]), patch.object(p, "artifact_for", side_effect=artifact), patch.object(p.subprocess, "run", side_effect=download):
             import json
             manifest = Path(tmp) / "manifest.json"
-            p.assemble(Path(tmp), manifest)
+            # This warning is deliberately induced, not an actual deploy warning.
+            output = io.StringIO()
+            with redirect_stdout(output):
+                p.assemble(Path(tmp), manifest)
+            self.assertIn("::warning::PR 1 preview omitted: insufficient Pages space", output.getvalue())
             result = json.loads(manifest.read_text())
             self.assertEqual(seen, [0, 2, 1])  # legacy oversized zip is downloaded only once
             self.assertFalse(result[0].get("omitted", False))
