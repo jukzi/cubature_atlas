@@ -1566,6 +1566,20 @@ def check(dom, n, Xq, Wq):
     quality = ("P" if minw > 0 else "N") + ("I" if marg >= -INSIDE_TOL else "O")
     base = dict(margin_exact=float(marg), minw_exact=float(minw), quality_exact=quality)
     ex = None
+    if dom == "pentatope" and n >= 12 and minw > 0 and marg > 0 and minw != max(Wq):
+        # Try the complete S5-invariant basis before the much larger cyclic
+        # or unrestricted systems. No symmetry metadata is trusted. Keep the
+        # exact-equal-weight route first when all stored weights are identical.
+        from pentatope_symmetric_proof import prove as prove_symmetric
+        try:
+            orbits, _ = detect_orbits(dom, X, W, Xq)
+            if orbits is not None:
+                cert = prove_symmetric(n, Xq, Wq, orbits)
+                if cert is not None:
+                    residual, ex = cert
+                    return dict(res_bound=residual, res_ok=True, **base), ex
+        except (ArithmeticError, ValueError, MemoryError):
+            pass
     if dom == "pentatope" and n >= 12 and len(Wq) == math.comb(n+4, 4):
         # A square unisolvent system can be certified with fixed nodes.
         # Avoid ill-conditioned nonlinear monomial Newton systems.

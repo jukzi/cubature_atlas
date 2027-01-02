@@ -29,3 +29,5 @@
 - Embedded q7/9 exact symmetric q9/151 and q7/70 first coalescence H151/K70 U220 best1.262e-8; split H158/K72 U229 best5.268e-5, no accepted pair.
 
 - EQW p12/1651 and p13/2281, C5 cycles plus one centroid: generic monomial proof failed at condition 1.7e14; orthogonal invariant Jacobians condition 1.26e3/1.03e4. Contract barycentric representatives by 2e-5 towards the centre and re-fit with fixed equal weights (`pentatope_equal_inward.py`); strict PI residuals 9.74e-17/2.30e-16, interior margins 1.12e-5/1.83e-5, witness distances 7.14e-12/3.66e-10. The C5 verifier now also constrains one matched exact centroid.
+
+- Full S5 PI p27/N6290 (#3518): catching complete orbits before the much larger C5 system and using normalized symmetric homogeneous Bernstein monomials with Arb box Jacobians proves all 480 invariant moments (491 unknowns) in 22.5s, stored residual ≤1.6e-15, witness distance ≤3.3e-16. The exact perturbation bound covers every stored monomial, not just orbit averages; the original JSON is unchanged.
