@@ -8,7 +8,7 @@
  "quality": "PO",
  "symmetry": "central",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Merge the closest pair at its weighted centroid, summing the weights. Average each remaining node with the negative of its nearest antipode and average paired weights.",
  "reproduce": {"script": "code/quality_reduce_asym.py", "seed": [7, 2099783416, 2880235574, 998163282, 4260060041, 1561256676, 3344955132, 4098958340, 2755367089, 1694659002], "command": "python code/orbit_domain_lattice.py --domain shell --degrees 13 --out out && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\shell\\CA-H3-13-144-PI-MPC.json' --degree 13 --seconds 20.0 --seed 2099783416 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PO\\shell\\CA-H3-13-143-PO-MPC.json' --degree 13 --seconds 20.0 --seed 2880235574 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\shell\\CA-H3-13-142-PI-MPC.json' --degree 13 --seconds 20.0 --seed 998163282 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\shell\\CA-H3-13-141-PI-MPC.json' --degree 13 --seconds 20.0 --seed 4260060041 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\shell\\CA-H3-13-140-PI-MPC.json' --degree 13 --seconds 20.0 --seed 1561256676 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PO\\shell\\CA-H3-13-139-PO-MPC.json' --degree 13 --seconds 20.0 --seed 3344955132 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PO\\shell\\CA-H3-13-138-PO-MPC.json' --degree 13 --seconds 20.0 --seed 4098958340 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PO\\shell\\CA-H3-13-137-PO-MPC.json' --degree 13 --seconds 20.0 --seed 2755367089 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PO\\shell\\CA-H3-13-136-PO-MPC.json' --degree 13 --seconds 13.0 --seed 1694659002 --steps 20 --tries 12 --out results", "source_commit": "9352cead443e852820cc94b7ecbce5b3a35aa8d9", "source_file": "rules/atlas/asym/PO/shell/CA-H3-13-135-PO-MPC.json"},
@@ -147,5 +147,7 @@
   [-0.21537836250724085, -0.040129322857305735, -0.933732014404897, 0.019570898169155426],
   [-0.001355372979264636, -0.42205685713843977, -0.8684710928492372, 0.017435225571010956],
   [0.06855066857618859, 0.39866065528247857, -0.8853528392564136, 0.013378156742943305]
- ]
+ ],
+ "embedding": {"degree":11,"status":"no_reduction","points":134,"reason":"numerically full column rank at degree 8"},
+ "interpolation": {"degree": 6, "condition": 3.097819183557774}
 }
