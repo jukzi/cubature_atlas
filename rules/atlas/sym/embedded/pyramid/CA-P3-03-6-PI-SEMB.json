@@ -1,0 +1,24 @@
+{
+ "id": "CA-P3-03-6-PI-SEMB",
+ "family": "symmetric_embedded",
+ "domain": "pyramid",
+ "dimension": 3,
+ "degree": 3,
+ "points": 6,
+ "quality": "PI",
+ "symmetry": "full",
+ "status": "proposed",
+ "origin": "found",
+ "author": "Cubature Atlas numerical search",
+ "method": "Fixed upper nodes; positive lower weights on complete symmetry orbits. Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Exact copy of rules/minimal_fully_symmetric/pyramid/CA-P3-03-6-PI-MSYM.json; nodes and weights unchanged. Orbit elimination with symmetry C4v from CA-P3-05-15-PI-SYM (15 -> 6 nodes): null-space ranking of orbit deletions and demotions, damped minimum-norm Gauss-Newton with affine scaling. C4v orbits cccaad (c centre line, a axis cross, d diagonals). Levenberg-Marquardt solve of the independent monomial moments scaled by their exact integrals from horizontal square slices.; the weights were then minimised in the L2 norm under all moment equations with a penalty for nodes outside the domain and the symmetry kept (tools/minimize_l2.py)",
+ "reproduce": {"script": "code/embedded_symmetric_search.py", "seed": [0, 611188334], "command": "python code/pyramid_symmetric.py --out results && OPENBLAS_NUM_THREADS=1 python code/pyramid_elim.py rules/fully_symmetric/pyramid/CA-P3-05-15-PI-SYM.json --degree 3 --moves axis --out /tmp/py3 --time-limit 12 && python code/embedded_symmetric_search.py --domain pyramid --degree 3 --seed 611188334 --seconds 175 --max-evaluations 7 --out 'C:\\Users\\joerg\\AppData\\Local\\Temp\\atlas-search-i5gci7vf\\1\\out'"},
+ "nodes": [
+  [0.0, 0.0, 0.014747573703528255, 0.17341822854865385],
+  [0.0, 0.0, 0.5686615376374284, 0.3419363305893877],
+  [0.5709700774726686, 0.5709700774726686, 0.16666666666666657, 0.20449469354882258],
+  [-0.5709700774726686, 0.5709700774726686, 0.16666666666666657, 0.20449469354882258],
+  [-0.5709700774726686, -0.5709700774726686, 0.16666666666666657, 0.20449469354882258],
+  [0.5709700774726686, -0.5709700774726686, 0.16666666666666657, 0.20449469354882258]
+ ],
+ "embedding": {"degree": 1, "points": 2, "weights": [[0, 0.767054231970834], [1, 0.5662791013624997]], "status": "found", "quality": "PI"}
+}
