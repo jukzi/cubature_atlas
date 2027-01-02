@@ -1,0 +1,33 @@
+{
+ "id": "CA-T3-24-1303-PI-SBP",
+ "file": "rules/atlas/sym/boundary_collocated/tetra/CA-T3-24-1303-PI-SBP.json",
+ "domain": "tetra",
+ "degree": 24,
+ "points": 1303,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "695d0aea01b44844",
+ "stored": {
+  "res_bound": 1.2160332532699624e-14,
+  "res_ok": true,
+  "margin_exact": -1e-16,
+  "minw_exact": 1.4528522322312514e-07,
+  "quality_exact": "PO"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.9647096809885465e-16,
+  "kratio": 0.666666667523959,
+  "mode": "sym24",
+  "equations": 253,
+  "unknowns": 327,
+  "dist": 6.405606220381273e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 1.68,
+ "ok_stored": true,
+ "ok_exist": true
+}
