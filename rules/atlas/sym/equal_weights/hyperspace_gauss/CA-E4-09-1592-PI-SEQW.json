@@ -1606,5 +1606,6 @@
  "author": "Cubature Atlas numerical search",
  "method": "Full orbit deletion with fixed equal weights and warm invariant Hermite refit. Replicated mixed lower-degree shells with radial splitting. Fixed mass fully signed-permutation invariant Hermite orbit fitting. Exact copy of rules/atlas/asym/equal_weights/hyperspace_gauss/CA-E4-07-232-PI-EQW.json; nodes and weights unchanged. Increased orbit strata separation and attempted whole-orbit deletion; Fully signed-permutation invariant equal-weight fit of distinct concentric shell orbits, with normalized Hermite moments.",
  "reproduce": {"script": "code/gaussian_equal_orbits.py", "seed": [2707, 2782, 45509, 45856], "command": "python code/hyperspace_shell_equal.py --degree 7 --seed 2782 --out results && python code/gaussian_equal_orbits.py --domain hyperspace_gauss --degree 9 --min-n 96 --max-n 1900 --seed 45509 --seconds 30 --out results --warm-rule rules/atlas/sym/equal_weights/hyperspace_gauss/CA-E4-07-232-PI-SEQW.json && python code/gaussian_equal_orbits.py --domain hyperspace_gauss --degree 9 --min-n 1 --max-n 1856 --seconds 35 --seed 45856 --refine-rule results/CA-E4-09-1856-PI-EQW.json --min-separation 1e-6 --out results"},
- "embedding": {"degree":7,"status":"unavailable","reason":"degree 7: requested work limit exceeded"}
+ "embedding": {"degree":7,"status":"unavailable","reason":"degree 7: requested work limit exceeded"},
+ "interpolation": {"degree": 5, "condition": 5.427317941404851}
 }
