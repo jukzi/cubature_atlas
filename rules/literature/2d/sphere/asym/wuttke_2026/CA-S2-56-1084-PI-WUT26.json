@@ -1,19 +1,19 @@
 {
-  "id": "CA-S2-56-1084-PI-WUT26",
-  "family": "wuttke_2026",
-  "domain": "sphere",
-  "dimension": 3,
-  "degree": 56,
-  "points": 1084,
-  "quality": "PI",
-  "origin": "literature",
-  "author": "J. Wuttke (2026)",
-  "reference": 243,
-  "source": "J. Wuttke, Quadrature rules on the sphere, s2quadrature v2.1.0, DOI 10.5281/zenodo.25495992 (CC BY 4.0); https://jugit.fz-juelich.de/mlz/lib/s2quadrature/-/raw/4c6533ed337746b319b68c9d1769ad878ce1a165/rules/L056_T_N01084_r1.qr; SHA256 22ac1acd4a03a26383dbbf6026f5593416ce283860eae5787b5dd22b75dcbfbe. History: Authors: J Wuttke | Release: s2quadrature 1.0.0 | Citation: https://go.fzj.de/s2q (2026); preprint in preparation | Contribution: new rule",
-  "license": "CC BY 4.0",
-  "method": "Unchanged Cartesian coordinates and relative weights from exact release QR file L056_T_N01084_r1.qr; weights multiplied by 4*pi to convert normalized spherical mean to surface integral, using 80-digit decimal arithmetic. No fitting. Source declared group T, max_abs_err_proven=True.",
-  "status": "proven",
-  "symmetry": "t",
+ "id": "CA-S2-56-1084-PI-WUT26",
+ "family": "wuttke_2026",
+ "domain": "sphere",
+ "dimension": 3,
+ "degree": 56,
+ "points": 1084,
+ "quality": "PI",
+ "origin": "literature",
+ "author": "J. Wuttke (2026)",
+ "reference": 243,
+ "source": "J. Wuttke, Quadrature rules on the sphere, s2quadrature v2.1.0, DOI 10.5281/zenodo.25495992 (CC BY 4.0); https://jugit.fz-juelich.de/mlz/lib/s2quadrature/-/raw/4c6533ed337746b319b68c9d1769ad878ce1a165/rules/L056_T_N01084_r1.qr; SHA256 22ac1acd4a03a26383dbbf6026f5593416ce283860eae5787b5dd22b75dcbfbe. History: Authors: J Wuttke | Release: s2quadrature 1.0.0 | Citation: https://go.fzj.de/s2q (2026); preprint in preparation | Contribution: new rule",
+ "license": "CC BY 4.0",
+ "method": "Unchanged Cartesian coordinates and relative weights from exact release QR file L056_T_N01084_r1.qr; weights multiplied by 4*pi to convert normalized spherical mean to surface integral, using 80-digit decimal arithmetic. No fitting. Source declared group T, max_abs_err_proven=True.",
+ "status": "proven",
+ "symmetry": "t",
  "nodes": [
   [0.5773502691896257645091487805019575, 0.5773502691896257645091487805019575, 0.5773502691896257645091487805019575, 0.012212907847672956142735993671632750716168931844737365343863562675743441239908796],
   [0.5773502691896257645091487805019575, -0.5773502691896257645091487805019575, -0.5773502691896257645091487805019575, 0.012212907847672956142735993671632750716168931844737365343863562675743441239908796],
@@ -1099,5 +1099,7 @@
   [-0.5527744497734406392001165936821160, -0.6305484325987286730608198967167455, -0.5448385832748599273188586016564725, 0.011452922775105184756015582609292878662807963904044389956907167224634942812989284],
   [-0.6305484325987286730608198967167455, 0.5448385832748599273188586016564725, 0.5527744497734406392001165936821160, 0.011452922775105184756015582609292878662807963904044389956907167224634942812989284],
   [-0.6305484325987286730608198967167455, -0.5448385832748599273188586016564725, -0.5527744497734406392001165936821160, 0.011452922775105184756015582609292878662807963904044389956907167224634942812989284]
- ]
+ ],
+ "embedding": {"degree":54,"status":"unavailable","reason":"degree 32: requested work limit exceeded"},
+ "interpolation": {"degree": 31, "condition": 12.980292444881465}
 }

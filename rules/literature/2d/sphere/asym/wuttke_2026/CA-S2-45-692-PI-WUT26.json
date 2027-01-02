@@ -1,19 +1,19 @@
 {
-  "id": "CA-S2-45-692-PI-WUT26",
-  "family": "wuttke_2026",
-  "domain": "sphere",
-  "dimension": 3,
-  "degree": 45,
-  "points": 692,
-  "quality": "PI",
-  "origin": "literature",
-  "author": "J. Wuttke (2026)",
-  "reference": 243,
-  "source": "J. Wuttke, Quadrature rules on the sphere, s2quadrature v2.1.0, DOI 10.5281/zenodo.25495992 (CC BY 4.0); https://jugit.fz-juelich.de/mlz/lib/s2quadrature/-/raw/4c6533ed337746b319b68c9d1769ad878ce1a165/rules/L045_S10_N00692_r1.qr; SHA256 d3b70ce3647573c3e4740de1b4aa7ad4998e1c715384cc6bd75e910987a7e340. History: - Authors: J Wuttke    Release: s2quadrature 1.0.0    Citation: https://go.fzj.de/s2q (2026); preprint in preparation    Contribution: new rule",
-  "license": "CC BY 4.0",
-  "method": "Unchanged Cartesian coordinates and relative weights from exact release QR file L045_S10_N00692_r1.qr; weights multiplied by 4*pi to convert normalized spherical mean to surface integral, using 80-digit decimal arithmetic. No fitting. Source declared group S10, max_abs_err_proven=True.",
-  "status": "proven",
-  "symmetry": "central",
+ "id": "CA-S2-45-692-PI-WUT26",
+ "family": "wuttke_2026",
+ "domain": "sphere",
+ "dimension": 3,
+ "degree": 45,
+ "points": 692,
+ "quality": "PI",
+ "origin": "literature",
+ "author": "J. Wuttke (2026)",
+ "reference": 243,
+ "source": "J. Wuttke, Quadrature rules on the sphere, s2quadrature v2.1.0, DOI 10.5281/zenodo.25495992 (CC BY 4.0); https://jugit.fz-juelich.de/mlz/lib/s2quadrature/-/raw/4c6533ed337746b319b68c9d1769ad878ce1a165/rules/L045_S10_N00692_r1.qr; SHA256 d3b70ce3647573c3e4740de1b4aa7ad4998e1c715384cc6bd75e910987a7e340. History: - Authors: J Wuttke    Release: s2quadrature 1.0.0    Citation: https://go.fzj.de/s2q (2026); preprint in preparation    Contribution: new rule",
+ "license": "CC BY 4.0",
+ "method": "Unchanged Cartesian coordinates and relative weights from exact release QR file L045_S10_N00692_r1.qr; weights multiplied by 4*pi to convert normalized spherical mean to surface integral, using 80-digit decimal arithmetic. No fitting. Source declared group S10, max_abs_err_proven=True.",
+ "status": "proven",
+ "symmetry": "central",
  "nodes": [
   [0, 0, 1, 0.015403971005792903679567000486576875111435127160720407156611659134436152345624003],
   [0, 0, -1, 0.015403971005792903679567000486576875111435127160720407156611659134436152345624003],
@@ -707,5 +707,7 @@
   [-0.0808530586148402658823322834170055, -0.1032183497836048899012822729824265, 0.9913671142319451563883642923762133, 0.017350993715242659841871619427504299341002624636954553554377469023043855221075811],
   [-0.1231514533221092739682173700577099, 0.0449996040435662503008271869921554, 0.9913671142319451563883642923762133, 0.017350993715242659841871619427504299341002624636954553554377469023043855221075811],
   [-0.1260817222353684611806097243923819, -0.0359811636497320292057516954584527, -0.9913671142319451563883642923762133, 0.017350993715242659841871619427504299341002624636954553554377469023043855221075811]
- ]
+ ],
+ "embedding": {"degree":43,"status":"unavailable","reason":"degree 26: requested work limit exceeded"},
+ "interpolation": {"degree": 24, "condition": 11.249767650474352}
 }

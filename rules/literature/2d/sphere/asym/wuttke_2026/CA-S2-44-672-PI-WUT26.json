@@ -1,19 +1,19 @@
 {
-  "id": "CA-S2-44-672-PI-WUT26",
-  "family": "wuttke_2026",
-  "domain": "sphere",
-  "dimension": 3,
-  "degree": 44,
-  "points": 672,
-  "quality": "PI",
-  "origin": "literature",
-  "author": "J. Wuttke (2026)",
-  "reference": 243,
-  "source": "J. Wuttke, Quadrature rules on the sphere, s2quadrature v2.1.0, DOI 10.5281/zenodo.25495992 (CC BY 4.0); https://jugit.fz-juelich.de/mlz/lib/s2quadrature/-/raw/4c6533ed337746b319b68c9d1769ad878ce1a165/rules/L044_Y_N00672_r1.qr; SHA256 6219c37d196e16466d9d70230b310ca32e3f8915746cbd1bb0158ad4b6e1f12c. History: - Authors: AS Popov    Title: The search of the best cubature formulas on the sphere that are      invariant under the icosahedral rotation group    Citation: Sib. Zh. Vychisl. Mat. 26, 415-430 (2023)    DOI: 10.15372/SJNM20230406    Contribution: without nodes&weights, eps=0.2250  - Authors: J Wuttke    Release: s2quadrature 1.0.0    Citation: https://go.fzj.de/s2q (2026); preprint in preparation    Contribution: computed nodes&weights; confirmed eps of Popov 2023",
-  "license": "CC BY 4.0",
-  "method": "Unchanged Cartesian coordinates and relative weights from exact release QR file L044_Y_N00672_r1.qr; weights multiplied by 4*pi to convert normalized spherical mean to surface integral, using 80-digit decimal arithmetic. No fitting. Source declared group Y, max_abs_err_proven=True.",
-  "status": "proven",
-  "symmetry": "t",
+ "id": "CA-S2-44-672-PI-WUT26",
+ "family": "wuttke_2026",
+ "domain": "sphere",
+ "dimension": 3,
+ "degree": 44,
+ "points": 672,
+ "quality": "PI",
+ "origin": "literature",
+ "author": "J. Wuttke (2026)",
+ "reference": 243,
+ "source": "J. Wuttke, Quadrature rules on the sphere, s2quadrature v2.1.0, DOI 10.5281/zenodo.25495992 (CC BY 4.0); https://jugit.fz-juelich.de/mlz/lib/s2quadrature/-/raw/4c6533ed337746b319b68c9d1769ad878ce1a165/rules/L044_Y_N00672_r1.qr; SHA256 6219c37d196e16466d9d70230b310ca32e3f8915746cbd1bb0158ad4b6e1f12c. History: - Authors: AS Popov    Title: The search of the best cubature formulas on the sphere that are      invariant under the icosahedral rotation group    Citation: Sib. Zh. Vychisl. Mat. 26, 415-430 (2023)    DOI: 10.15372/SJNM20230406    Contribution: without nodes&weights, eps=0.2250  - Authors: J Wuttke    Release: s2quadrature 1.0.0    Citation: https://go.fzj.de/s2q (2026); preprint in preparation    Contribution: computed nodes&weights; confirmed eps of Popov 2023",
+ "license": "CC BY 4.0",
+ "method": "Unchanged Cartesian coordinates and relative weights from exact release QR file L044_Y_N00672_r1.qr; weights multiplied by 4*pi to convert normalized spherical mean to surface integral, using 80-digit decimal arithmetic. No fitting. Source declared group Y, max_abs_err_proven=True.",
+ "status": "proven",
+ "symmetry": "t",
  "nodes": [
   [0.8506508083520399321815404970630111, 0.5257311121191336060256690848478766, 0, 0.012679089371226249001178537824852839959067982678226785734782818483526085203136105],
   [0.8506508083520399321815404970630111, -0.5257311121191336060256690848478766, 0, 0.012679089371226249001178537824852839959067982678226785734782818483526085203136105],
@@ -687,5 +687,7 @@
   [-0.8759242285299448387953022111525920, -0.4703683087212905729830544711618378, 0.1072865323556207161348710395924087, 0.016309798572913321311096121380186879497446954154919766306749836366396790272845183],
   [-0.9076326538535814861296782242281491, 0.4190629988179085930387895004139304, 0.0242727971286020888562300557689443, 0.016309798572913321311096121380186879497446954154919766306749836366396790272845183],
   [-0.9076326538535814861296782242281491, -0.4190629988179085930387895004139304, -0.0242727971286020888562300557689443, 0.016309798572913321311096121380186879497446954154919766306749836366396790272845183]
- ]
+ ],
+ "embedding": {"degree":42,"status":"no_reduction","points":672,"reason":"numerically full column rank at degree 25 in exact reflection character blocks"},
+ "interpolation": {"degree": 24, "condition": 2.724103765414334}
 }
