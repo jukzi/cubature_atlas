@@ -1,0 +1,32 @@
+{
+ "id": "CA-B3-03-20-PI-GL21",
+ "file": "rules/literature/3d/ball/interpolation/glaubitz_2021/CA-B3-03-20-PI-GL21.json",
+ "domain": "ball",
+ "degree": 3,
+ "points": 20,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "ab66dfd6ad6ed897",
+ "stored": {
+  "res_bound": 3.0933861586977616e-16,
+  "res_ok": true,
+  "margin_exact": 0.0883254444307624,
+  "minw_exact": 0.006736601314846905,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "ball-generic",
+  "dist": 6.927376799816446e-14,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "orbits": 20,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.41,
+ "ok_stored": true,
+ "ok_exist": true
+}
