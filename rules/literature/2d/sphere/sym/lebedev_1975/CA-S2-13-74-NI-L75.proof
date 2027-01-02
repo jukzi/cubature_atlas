@@ -1,0 +1,34 @@
+{
+ "id": "CA-S2-13-74-NI-L75",
+ "file": "rules/literature/2d/sphere/sym/lebedev_1975/CA-S2-13-74-NI-L75.json",
+ "domain": "sphere",
+ "degree": 13,
+ "points": 74,
+ "quality": "NI",
+ "status": "proven",
+ "sha": "9c6200eed04ca1a1",
+ "stored": {
+  "res_bound": 2.531166754628232e-15,
+  "res_ok": true,
+  "margin_exact": -2.2346624648169855e-16,
+  "minw_exact": -0.37178913059528557,
+  "quality_exact": "NI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.2378762678621576e-15,
+  "mode": "sym48",
+  "equations": 7,
+  "unknowns": 7,
+  "dist": 4.737465202477907e-15,
+  "pos": false,
+  "neg": true,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "N",
+  "quality_proved": "NI"
+ },
+ "seconds": 0.12,
+ "ok_stored": true,
+ "ok_exist": true
+}

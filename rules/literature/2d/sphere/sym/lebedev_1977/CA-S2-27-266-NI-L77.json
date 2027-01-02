@@ -283,5 +283,7 @@
   [-0.5244939240922365, -0.8193433888191203, -0.2314790158712601, 0.051163570728433076]
  ],
  "_symkey": "full",
- "_symorder": 48
+ "_symorder": 48,
+ "embedding": {"degree":25,"status":"no_reduction","points":266,"reason":"numerically full column rank at degree 25 in exact reflection character blocks"},
+ "interpolation": {"degree": 13, "condition": 1.6803290355119687}
 }

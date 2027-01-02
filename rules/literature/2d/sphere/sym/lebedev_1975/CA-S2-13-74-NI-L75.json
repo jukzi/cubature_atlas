@@ -91,5 +91,7 @@
   [0.0, -0.9471562213625879, -0.3207726489807764, 0.2076237240608466]
  ],
  "_symkey": "full",
- "_symorder": 48
+ "_symorder": 48,
+ "embedding": {"degree":11,"status":"no_reduction","points":74,"reason":"numerically full column rank at degree 11"},
+ "interpolation": {"degree": 6, "condition": 2.2277136894083087}
 }
