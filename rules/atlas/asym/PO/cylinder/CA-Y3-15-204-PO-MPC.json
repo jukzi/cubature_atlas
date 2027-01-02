@@ -8,7 +8,7 @@
  "quality": "PO",
  "symmetry": "g2",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Remove the node with the smallest weight (below 6e-16). Average each remaining node with the negative of its nearest antipode and average paired weights.",
  "reproduce": {"script": "code/quality_reduce_asym.py", "seed": [20261230, 2278689786, 2866923026, 3049848900, 279366837, 1854069942, 308993670, 2484407423, 2422187377, 2144659536], "command": "python code/cylinder_sym_product.py --disk rules/atlas/sym/PI/disk/CA-B2-15-44-PI-MSYM.json --degree 15 --seconds 150 --out /tmp/round1625-cyl/product && python code/cylinder_sym_refine.py --source /tmp/round1625-cyl/product/CA-Y3-15-240-PI-MSYM.json --seconds 90 --out /tmp/round1625-cyl/refined && python code/cylinder_sym_refine.py --source /tmp/round1625-cyl/refined/CA-Y3-15-218-PI-MSYM.json --k 2 --spread .003 --seconds 30 --out /tmp/round1625-cyl/robust && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\sym\\PI\\cylinder\\CA-Y3-15-214-PI-MSYM.json' --degree 15 --seconds 20.0 --seed 2278689786 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\cylinder\\CA-Y3-15-213-PI-MPC.json' --degree 15 --seconds 20.0 --seed 2866923026 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\cylinder\\CA-Y3-15-212-PI-MPC.json' --degree 15 --seconds 20.0 --seed 3049848900 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\cylinder\\CA-Y3-15-211-PI-MPC.json' --degree 15 --seconds 20.0 --seed 279366837 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\cylinder\\CA-Y3-15-210-PI-MPC.json' --degree 15 --seconds 20.0 --seed 1854069942 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\cylinder\\CA-Y3-15-209-PI-MPC.json' --degree 15 --seconds 20.0 --seed 308993670 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\cylinder\\CA-Y3-15-208-PI-MPC.json' --degree 15 --seconds 20.0 --seed 2484407423 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\cylinder\\CA-Y3-15-207-PI-MPC.json' --degree 15 --seconds 20.0 --seed 2422187377 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\cylinder\\CA-Y3-15-206-PI-MPC.json' --degree 15 --seconds 1.0 --seed 2144659536 --steps 20 --tries 12 --out results", "source_commit": "84d2cc8f96ec390a7594cd914147656b83fc88da", "source_file": "rules/atlas/asym/PO/cylinder/CA-Y3-15-205-PO-MPC.json"},
@@ -217,5 +217,7 @@
   [2.8219885301271977e-05, 0.009071411800635053, -0.39378619274734417, 0.08803799358731701],
   [8.435192211845956e-05, 0.09712001703517306, 0.8307563082602134, 0.027276499468360988],
   [-8.435192211845956e-05, -0.09712001703517306, -0.8307563082602134, 0.027276499468360988]
- ]
+ ],
+ "embedding": {"degree":13,"status":"unavailable","reason":"degree 13: requested work limit exceeded"},
+ "interpolation": {"degree": 8, "condition": 220.27023618033326}
 }
