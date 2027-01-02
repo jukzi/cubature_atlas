@@ -297,6 +297,8 @@ def valid_certificate(rule, path=None):
         if p['mode'] == 'upper-box-lower-weights':
             proof = read_upper_proof(path) if path is not None else None
             return checked_upper(rule, proof) and p.get('proof_sha') == upper_proof_digest(proof)
+        if p['mode']=='joint-axis-signed-permutation-krawczyk':
+            return rule['domain'] in {'cone','cylinder'} and rule['quality'].endswith('I') and e['quality'].endswith('I') and not p.get('proof_sha')
         if p['mode']=='joint-d2-partial-krawczyk':
             return rule['domain']=='disk' and not p.get('proof_sha')
         if p['mode']=='joint-signed-permutation-krawczyk':
@@ -1119,6 +1121,9 @@ def certify(rule_path, upper_proof=None, *, joint=None):
                 p = joint_signed_permutation(dom,n,X,W,ix,w,q,qlow)
             if p is None and joint:
                 p = joint_central(dom,n,X,W,ix,w,q,qlow)
+            if p is None and joint and dom in {'cone','cylinder'}:
+                from embedding_axial_proof import joint_axial
+                p = joint_axial(dom,n,X,W,ix,w,q,qlow)
             if p is None and joint and dom=='disk':
                 from embedding_d2_proof import joint_d2
                 p = joint_d2(dom,n,X,W,ix,w,q,qlow)
