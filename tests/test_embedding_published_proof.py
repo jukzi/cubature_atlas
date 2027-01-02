@@ -33,6 +33,40 @@ class PublishedEmbeddingTest(unittest.TestCase):
     def write(self, rule):
         self.path.write_text(json.dumps(rule),encoding='utf8')
 
+    def test_partial_boxes_and_hyperball(self):
+        # The upper rule puts 4/5 of the volume on a diagonal orbit.
+        # Its second moment fixes the coordinate radius. The lower rule
+        # shares only the origin and uses a separate axial orbit.
+        for domain, d in (('cube', 3), ('tesseract', 4), ('hyperball', 4)):
+            with self.subTest(domain=domain):
+                ball = domain == 'hyperball'
+                volume = math.pi**2 / 2 if ball else 2**d
+                radius = math.sqrt(5 / (24 if ball else 12))
+                zero = (0.,) * d
+                high = {zero: volume / 5}
+                for point in product((-radius, radius), repeat=d):
+                    high[point] = 4 * volume / (5 * 2**d)
+                low = {zero: volume / 2}
+                for axis in range(d):
+                    for x in (-.5, .5):
+                        point = zero[:axis] + (x,) + zero[axis + 1:]
+                        low[point] = volume / (4 * d)
+                rule = self.source_rule(high, low, 'symmetric_embedded', domain, 3, 'PI', 'PI')
+                rule['origin'] = 'found'
+                extra = [[*p, v] for p, v in low.items() if p != zero]
+                rule['embedding']['extra_nodes'] = extra
+                self.write(rule)
+                cert = emb.certify(self.path, joint=True)
+                self.assertEqual(cert.get('mode'), 'joint-partial-signed-permutation-krawczyk', cert)
+                rule['embedding']['certificate'] = cert
+                self.write(rule)
+                self.assertTrue(emb.valid_certificate(rule, self.path))
+                # Moving one lower node breaks both symmetry and linear exactness.
+                extra[0][0] += .01
+                self.write(rule)
+                self.assertFalse(emb.valid_certificate(rule, self.path))
+                self.assertFalse(emb.certify(self.path, joint=True)['proved'])
+
     def test_exact_published_large_rational_denominators(self):
         H,L=pub.gm78_exact(4,7)
         self.assertEqual((len(H),len(L)),(56,21))
