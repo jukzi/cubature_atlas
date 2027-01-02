@@ -927,12 +927,38 @@ def check(n, Xq, Wq):
     dev = max(abs(sum(v * v for v in p) - 1) for p in Xq)       # | |x|^2 - 1 | exactly
     margin = -float(dev) / 1.0
     minw = min(Wq)
-    exist = prove_sphere(n, X, W)
+    # For larger exact O_h rules, keep the decimal center and use the
+    # complete invariant system in Arb. This avoids binary64 interval
+    # overestimation; an unavailable certificate leaves the old path intact.
+    exist = None
+    # A complete square interpolation system needs only weights as
+    # variables: exact normalized decimal directions remain fixed.
+    if minw > 0 and len(Wq) == (n+1)**2:
+        try:
+            from sphere_fixed_interpolation_proof import prove as prove_fixed
+            exist = prove_fixed(n, Xq, Wq, vr, res_tol=RES_TOL, inside_tol=INSIDE_TOL)
+        except ImportError:
+            pass
+    if exist is None and n >= 45 and minw > 0:
+        try:
+            from sphere_octahedral_proof import prove as prove_octahedral
+            exist = prove_octahedral(n, Xq, Wq)
+        except ImportError:
+            pass
+    if exist is None:
+        exist = prove_sphere(n, X, W)
     if not exist.get("proved") and n <= 14 and len(Wq) == 72:
         # A proper icosahedral 12+60 orbit has fewer invariant equations than
         # the signed-permutation subgroup recognized by prove_sphere.
         import sphere_icosahedral_proof
         ico = sphere_icosahedral_proof.prove(n, Xq, Wq)
+        if ico is not None:
+            exist = ico
+    if not exist.get("proved") and minw > 0:
+        # Exact proper-icosahedral orbits need not be signed-permutation
+        # orbits. Independently certify the full invariant system.
+        from sphere_icosahedral_generic_proof import prove as prove_y
+        ico = prove_y(n, Xq, Wq)
         if ico is not None:
             exist = ico
     q = ("P" if minw > 0 else "N") + ("I" if margin >= -INSIDE_TOL else "O")
