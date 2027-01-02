@@ -62,8 +62,10 @@
  "id": "CA-E3-08-52-PI-MSYM",
  "family": "minimal_fully_symmetric",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "method": "Unrestricted real-mass whole-orbit elimination from CA-E3-09-53-PI-MSYM, removed orbit indices [0]; invariant orthogonal moments, geodesic-accelerated LM. Quality classified after convergence. Fully signed-permutation symmetric invariant orthonormal Hermite fit with analytic Jacobian.",
- "reproduce": {"script": "code/quality_reduce_sym.py", "seed": [42, 988727349], "command": "python code/gaussian_symmetric_search.py --domain space_gauss --degree 9 --target 61 --tries 2 --seed 42 --seconds 22.0 --family minimal_fully_symmetric --out results && python code/quality_reduce_sym.py --from-rule 'rules\\atlas\\sym\\PI\\space_gauss\\CA-E3-09-53-PI-MSYM.json' --degree 8 --seconds 20 --seed 988727349 --steps 20 --out results"}
+ "reproduce": {"script": "code/quality_reduce_sym.py", "seed": [42, 988727349], "command": "python code/gaussian_symmetric_search.py --domain space_gauss --degree 9 --target 61 --tries 2 --seed 42 --seconds 22.0 --family minimal_fully_symmetric --out results && python code/quality_reduce_sym.py --from-rule 'rules\\atlas\\sym\\PI\\space_gauss\\CA-E3-09-53-PI-MSYM.json' --degree 8 --seconds 20 --seed 988727349 --steps 20 --out results"},
+ "embedding": {"degree":6,"status":"no_reduction","points":52,"reason":"numerically full column rank at degree 6"},
+ "interpolation": {"degree": 4, "condition": 701.1952078553078}
 }
