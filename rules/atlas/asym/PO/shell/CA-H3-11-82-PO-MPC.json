@@ -8,7 +8,7 @@
  "quality": "PO",
  "symmetry": "central",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Projected moment fit with domain-aware surface/volume constraints and smaller point-count trials.",
  "reproduce": {"script": "code/quality_reduce_asym.py", "seed": [462582729, 2014872559, 3391759070], "command": "python rules/atlas/asym/PO/search.py --domain shell --degree 11 --seed 462582729 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PO\\shell\\CA-H3-11-84-PO-MPC.json' --degree 11 --seconds 20.0 --seed 2014872559 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PO\\shell\\CA-H3-11-83-PO-MPC.json' --degree 11 --seconds 20.0 --seed 3391759070 --steps 20 --tries 12 --out results"},
@@ -95,5 +95,7 @@
   [-0.5158826564480625, -0.1473276951910613, 0.39394901686988265, 0.07072895469885174],
   [-1.561709832040367, 0.37344800895136016, 0.6657793027712793, 4.155214576067191e-06],
   [0.31678429323117463, 0.5404227224862521, -0.45699143482999716, 0.06107640404542835]
- ]
+ ],
+ "embedding": {"degree":9,"status":"no_reduction","points":82,"reason":"numerically full column rank at degree 9"},
+ "interpolation": {"degree": 5, "condition": 136.21854169153565}
 }
