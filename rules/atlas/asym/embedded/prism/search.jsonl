@@ -1,4 +1,4 @@
 {"degree":11,"max_points":175,"seconds":960,"seed":40521,"status":"searched","result":[],"run_id":53143507068,"result_seconds":71}
-{"degree":12,"max_points":187,"seconds":900,"seed":47612,"status":"requested"}
-{"degree":13,"max_points":232,"seconds":1200,"seed":47613,"status":"requested"}
-{"degree":14,"max_points":285,"seconds":1440,"seed":47614,"status":"requested"}
+{"degree":12,"max_points":187,"seconds":900,"seed":47612,"status":"searched","result":[],"run_id":53243815636,"result_seconds":338}
+{"degree":13,"max_points":232,"seconds":1200,"seed":47613,"status":"searched","result":["CA-W3-13-141-PI-EMB.json"],"run_id":53243815636,"result_seconds":1081}
+{"degree":14,"max_points":285,"seconds":1440,"seed":47614,"status":"searched","result":[],"run_id":53243815636,"result_seconds":600}
