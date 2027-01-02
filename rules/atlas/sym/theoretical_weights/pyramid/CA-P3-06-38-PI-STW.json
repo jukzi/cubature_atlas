@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "full",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "OpenAI Codex (AI-assisted)",
  "method": "Fixed TW weights (not variables), complete D4 orthogonal collapsed Legendre/Jacobi moments; genuine refit and orbit deletion 44 to 38. Exact copy of rules/diallo_worku_2026/pyramid/CA-P3-08-44-PI-DW.json; nodes and weights unchanged. Published expanded nodes with z mapped to (1+z)/2 and weights halved before rounding to binary64. Imported by code/import_pyramid_dw.py.",
  "reproduce": {"script": "code/pyramid_fixed_orbit_refit.py", "seed": 42, "command": "python code/pyramid_fixed_orbit_refit.py --from-rule rules/atlas/sym/PI/pyramid/CA-P3-08-44-PI-MSYM.json --degree 6 --mode TW --seconds 80 --tries 12 --out /tmp/r81-pyramid-fixed/out6 --positive-gap --drop-batch 1"},
@@ -51,5 +51,8 @@
   [0.7952788440956561, 0.9468978510324069, 0.0468164721996751, 0.004997727928896784],
   [0.9468978510324069, -0.7952788440956561, 0.0468164721996751, 0.004997727928896784],
   [0.9468978510324069, 0.7952788440956561, 0.0468164721996751, 0.004997727928896784]
- ]
+ ],
+ "embedding": {"degree":4,"status":"found","points":34,"quality":"PI","weights":[[0,0.09879100547140325],[1,0.10939214024566177],[2,0.016454132930104625],[3,0.011952386960604234],[4,0.016454132930104805],[5,0.011952386960604407],[6,0.06484241777097657],[7,0.06157665676507149],[8,0.06484241777097674],[9,0.061576656765071715],[10,0.05258563158493324],[11,0.055153817602237955],[12,0.052585631584933096],[13,0.05515381760223788],[14,0.05244296455575002],[15,0.046975579493252526],[16,0.054032567225039685],[17,0.05244296455574972],[18,0.05157161843148481],[19,0.054898921961016076],[20,0.056798895776820846],[21,0.0515716184314847],[23,0.02648313332469675],[24,0.026003679955738344],[26,0.024604071430036265],[27,0.01949850750036119],[28,0.01810968288577098],[29,0.024604071430036338],[31,0.0049150946633459425],[32,0.010159852646442813],[33,0.004915094663345522],[34,0.0049159644057983525],[36,0.0049159644057979535],[37,0.010159852646442813]],
+ "certificate": {"status":"proven","proved":true,"sha":"1cccf40e195c345d007d9a579c37327b5b8ba380d37a5880af19f89f0cadea7e","stored_res_bound":6.762500000000001e-17,"mode":"joint-krawczyk","dist":1.1146536845656545e-13,"equations":119}},
+ "interpolation": {"degree": 4, "condition": 38.92173553882411}
 }
