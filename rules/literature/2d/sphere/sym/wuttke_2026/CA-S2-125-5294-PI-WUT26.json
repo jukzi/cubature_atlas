@@ -1,18 +1,19 @@
 {
-  "id": "CA-S2-125-5294-PI-WUT26",
-  "family": "wuttke_2026",
-  "domain": "sphere",
-  "dimension": 3,
-  "degree": 125,
-  "points": 5294,
-  "quality": "PI",
-  "origin": "literature",
-  "reference": 243,
-  "author": "V. I. Lebedev, D. N. Laikov; high-precision data J. Wuttke (2026)",
-  "source": "J. Wuttke, Quadrature rules on the sphere, s2quadrature v2.1.0, doi:10.5281/zenodo.25495992 (CC BY 4.0), https://jugit.fz-juelich.de/mlz/lib/s2quadrature/-/raw/4c6533ed337746b319b68c9d1769ad878ce1a165/rules/L125_Oh_N05294_r1.qr; source sha256 d036c566c4a3e50935633a52e70385e12ec9f568056f018aeeb090301e40164b. History: VI Lebedev, DN Laikov Dokl. Akad. Nauk 366, 741-745 (1999) computed, without nodes&weights; DN Laikov, C van Wüllen Lebedev-Laikov grids, Fortran routines, CCL archive (2000) provided machine-readable nodes&weights; J Wuttke  nodes&weights to 34 digits; original paper http://rad.chem.msu.ru/~laikov/ru/DAN_366_741.pdf; machine-readable original archive https://www.ccl.net/cca/software/SOURCES/FORTRAN/Lebedev-Laikov-Grids/",
-  "license": "CC BY 4.0",
-  "method": "Unchanged Cartesian coordinates and relative weights from exact release QR file L125_Oh_N05294_r1.qr; weights multiplied by 4*pi to convert normalized spherical mean to surface integral, using 80-digit decimal arithmetic. No fitting. Source declared group Oh, max_abs_err_proven=true. This is the high-precision published version of the historical Lebedev–Laikov arrangement, not a literal transcription of the 16-digit original table.",
-  "status": "numerical",
+ "id": "CA-S2-125-5294-PI-WUT26",
+ "family": "wuttke_2026",
+ "domain": "sphere",
+ "dimension": 3,
+ "degree": 125,
+ "points": 5294,
+ "quality": "PI",
+ "symmetry": "full",
+ "origin": "literature",
+ "reference": 243,
+ "author": "V. I. Lebedev, D. N. Laikov; high-precision data J. Wuttke (2026)",
+ "source": "J. Wuttke, Quadrature rules on the sphere, s2quadrature v2.1.0, doi:10.5281/zenodo.25495992 (CC BY 4.0), https://jugit.fz-juelich.de/mlz/lib/s2quadrature/-/raw/4c6533ed337746b319b68c9d1769ad878ce1a165/rules/L125_Oh_N05294_r1.qr; source sha256 d036c566c4a3e50935633a52e70385e12ec9f568056f018aeeb090301e40164b. History: VI Lebedev, DN Laikov Dokl. Akad. Nauk 366, 741-745 (1999) computed, without nodes&weights; DN Laikov, C van Wüllen Lebedev-Laikov grids, Fortran routines, CCL archive (2000) provided machine-readable nodes&weights; J Wuttke  nodes&weights to 34 digits; original paper http://rad.chem.msu.ru/~laikov/ru/DAN_366_741.pdf; machine-readable original archive https://www.ccl.net/cca/software/SOURCES/FORTRAN/Lebedev-Laikov-Grids/",
+ "license": "CC BY 4.0",
+ "method": "Unchanged Cartesian coordinates and relative weights from exact release QR file L125_Oh_N05294_r1.qr; weights multiplied by 4*pi to convert normalized spherical mean to surface integral, using 80-digit decimal arithmetic. No fitting. Source declared group Oh, max_abs_err_proven=true. This is the high-precision published version of the historical Lebedev–Laikov arrangement, not a literal transcription of the 16-digit original table.",
+ "status": "proven",
  "nodes": [
   [1, 0, 0, 0.001141090636319742486140696572738599183613517759158294822715908335639387],
   [0, 1, 0, 0.001141090636319742486140696572738599183613517759158294822715908335639387],
@@ -5308,5 +5309,6 @@
   [-0.6416091539999401262460410478813079, -0.5070486445801854697589564698896198, -0.5755339829522474577654865923181617, 0.002617764166791824786246481265445607829507760625818821470321104209493017],
   [-0.6416091539999401262460410478813079, -0.5755339829522474577654865923181617, 0.5070486445801854697589564698896198, 0.002617764166791824786246481265445607829507760625818821470321104209493017],
   [-0.6416091539999401262460410478813079, -0.5755339829522474577654865923181617, -0.5070486445801854697589564698896198, 0.002617764166791824786246481265445607829507760625818821470321104209493017]
- ]
+ ],
+ "embedding": {"degree":123,"status":"unavailable","reason":"degree 72: requested work limit exceeded"}
 }
