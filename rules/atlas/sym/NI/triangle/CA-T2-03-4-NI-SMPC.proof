@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-03-4-NI-SMPC",
+ "file": "rules/atlas/sym/NI/triangle/CA-T2-03-4-NI-SMPC.json",
+ "domain": "triangle",
+ "degree": 3,
+ "points": 4,
+ "quality": "NI",
+ "status": "proposed",
+ "sha": "46d63017974fcebf",
+ "stored": {
+  "res_bound": 8.332467966136861e-15,
+  "res_ok": true,
+  "margin_exact": 0.2,
+  "minw_exact": -0.28125,
+  "quality_exact": "NI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 5.551115123125815e-17,
+  "kratio": 0.6666666666668288,
+  "mode": "sym6",
+  "equations": 5,
+  "unknowns": 5,
+  "dist": 6.106231631441979e-16,
+  "pos": false,
+  "neg": true,
+  "weights_proved": "N",
+  "quality_proved": "NI"
+ },
+ "seconds": 0.02,
+ "ok_stored": true,
+ "ok_exist": true
+}

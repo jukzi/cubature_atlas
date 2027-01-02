@@ -1,0 +1,35 @@
+{
+ "id": "CA-K3-10-113-PI-STW",
+ "file": "rules/atlas/sym/theoretical_weights/cone/CA-K3-10-113-PI-STW.json",
+ "domain": "cone",
+ "degree": 10,
+ "points": 113,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "3ec507a013edc591",
+ "stored": {
+  "res_bound": 1.1325621346593418e-16,
+  "res_ok": true,
+  "margin_exact": 0.0020469374675364943,
+  "minw_exact": 0.0011140668617757694,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "volume-krawczyk",
+  "dist": 2.3164970423947915e-14,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "equations": 286,
+  "unknowns": 452,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dx": 2.316497040078294e-14,
+  "dw": 1.0494685352692972e-16
+ },
+ "seconds": 0.79,
+ "ok_stored": true,
+ "ok_exist": true
+}

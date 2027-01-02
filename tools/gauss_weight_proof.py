@@ -410,7 +410,10 @@ def stored_residual(n, d, Xq, Wq):
     return float(np.nextafter(worst * (1 + 1e-9) + 1e-300, INF))
 
 
-def check(dom, n, Xq, Wq):
+_NO_SIGN_ORBIT_WITNESS = object()
+
+
+def check(dom, n, Xq, Wq, sign_orbit_witness=_NO_SIGN_ORBIT_WITNESS):
     """(stored, exist) in the form of tools/verify_rigorous.py."""
     from flint import ctx
     d = DIM[dom]
@@ -425,6 +428,13 @@ def check(dom, n, Xq, Wq):
     if not res <= RES_TOL:
         return (dict(res_bound=res, res_ok=False, **base),
                 dict(proved=False, mode=mode, reason="the stored numbers fail"))
+    if sign_orbit_witness is not _NO_SIGN_ORBIT_WITNESS:
+        from gaussian_sign_orbit_proof import MODE, prove
+        proof, why = prove(n, d, Xq, Wq, sign_orbit_witness)
+        if proof is not None:
+            return dict(res_bound=res, res_ok=True, **base), proof
+        return (dict(res_bound=res, res_ok=True, **base),
+                dict(proved=False, mode=MODE, reason=why))
     # Complete interpolatory sets have a square linear moment system with
     # fixed nodes. Certify the weight correction before forming a much wider
     # nonlinear Jacobian. Every unsuccessful enclosure retains the old path.

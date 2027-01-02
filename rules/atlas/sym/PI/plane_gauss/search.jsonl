@@ -1,2 +1,4 @@
-{"degree":11,"max_points":24,"seconds":600,"seed":40311,"status":"searched","result":[],"run_id":53140453516,"result_seconds":8}
-{"degree":13,"max_points":35,"seconds":720,"seed":40313,"status":"searched","result":[],"run_id":53140453516,"result_seconds":12}
+{"degree":11,"max_points":35,"seconds":600,"seed":44111,"status":"searched","result":["CA-E2-11-25-PI-MSYM.json"],"run_id":53201459576,"result_seconds":7}
+{"degree":13,"max_points":43,"seconds":600,"seed":44113,"status":"searched","result":["CA-E2-13-36-PI-MSYM.json"],"run_id":53201459576,"result_seconds":12}
+{"degree":17,"max_points":63,"seconds":600,"seed":44217,"status":"searched","result":["CA-E2-17-61-PI-MSYM.json"],"run_id":53205387712,"result_seconds":119}
+{"degree":19,"max_points":68,"seconds":540,"seed":44229,"status":"searched","result":[],"run_id":53205387712,"result_seconds":118}

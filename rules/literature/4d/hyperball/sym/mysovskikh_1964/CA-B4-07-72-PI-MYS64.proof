@@ -1,0 +1,33 @@
+{
+ "id": "CA-B4-07-72-PI-MYS64",
+ "file": "rules/literature/4d/hyperball/sym/mysovskikh_1964/CA-B4-07-72-PI-MYS64.json",
+ "domain": "hyperball",
+ "degree": 7,
+ "points": 72,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "a54a4b0189799cd1",
+ "stored": {
+  "res_bound": 5.077868257260724e-17,
+  "res_ok": true,
+  "margin_exact": -1.0691335120706575e-16,
+  "minw_exact": 0.02056167583560283,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "orbit-krawczyk",
+  "dist": 3.9248702668717285e-16,
+  "pos": true,
+  "neg": false,
+  "equations": 7,
+  "unknowns": 8,
+  "orbits": 4,
+  "dev": 7.953450021640793e-17,
+  "box": 8.806153401959594e-31,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.28,
+ "ok_stored": true,
+ "ok_exist": true
+}

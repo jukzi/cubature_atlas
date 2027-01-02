@@ -1,0 +1,22 @@
+{
+  "id": "cools_haegemans_1986",
+  "tag": "CH86",
+  "role": "literature",
+  "quality": "PI",
+  "name": {
+    "en": "Cools–Haegemans (1986)",
+    "de": "Cools–Haegemans (1986)"
+  },
+  "short": {
+    "en": "Cools–Haegemans",
+    "de": "Cools–Haegemans"
+  },
+  "description": {
+    "en": "Symmetric positive cubature pairs on the disk that reuse selected nodes of the lower-degree formula to estimate integration errors.",
+    "de": "Symmetrische Kubaturpaare mit positiven Gewichten auf der Kreisscheibe, die ausgewählte Knoten der Regel niedrigeren Grades zur Fehlerschätzung wiederverwenden."
+  },
+  "author": "Ronald Cools, Ann Haegemans",
+  "references": [
+    225
+  ]
+}

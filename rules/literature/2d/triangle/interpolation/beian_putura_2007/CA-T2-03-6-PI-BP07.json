@@ -1,0 +1,31 @@
+{
+ "id": "CA-T2-03-6-PI-BP07",
+ "family": "beian_putura_2007",
+ "domain": "triangle",
+ "dimension": 2,
+ "degree": 3,
+ "points": 6,
+ "quality": "PI",
+ "origin": "literature",
+ "method": "Rational coefficients and coordinates of the published degree-3 Biermann interpolatory cubature, §1.5; set a=c=0, b=d=1 on the reference triangle. Interpolates complete P_2 with exactly 6 unisolvent nodes. Literal source formula, no fitting.",
+ "author": "Alina Beian-Puţura",
+ "source": "Alina Beian-Puţura: On certain numerical cubature formulas for a triangular domain. Studia Univ. Babeş–Bolyai Math. 52(4) (2007), 9–19, §1.5 pp.13–14. https://www.cs.ubbcluj.ro/journal/studia-mathematica/archive/2007-4/beian.pdf",
+ "reference": 234,
+ "status": "proven",
+ "symmetry": "mirror",
+ "interpolation": {
+  "degree": 2,
+  "condition": 4.6479708572065945
+ },
+ "license": "Original publication terms retained; direct mathematical evaluation, no source code reused.",
+ "nodes": [
+  [0, 0, 0.0104166666666666666666666666666666666666666666666666666666667],
+  [0, 1, 0.0277777777777777777777777777777777777777777777777777777777778],
+  [1, 0, 0.0277777777777777777777777777777777777777777777777777777777778],
+  [0, 0.4, 0.0868055555555555555555555555555555555555555555555555555555556],
+  [0.4, 0, 0.0868055555555555555555555555555555555555555555555555555555556],
+  [0.4, 0.4, 0.260416666666666666666666666666666666666666666666666666666667]
+ ],
+ "embedding": {"degree":1,"status":"found","points":2,"quality":"PI","weights":[[0,0.08333333333333334],[5,0.4166666666666665]],
+ "certificate": {"status":"proven","proved":true,"sha":"26ee82e762e027f8ca14feb9ce9aab4501d5d9d8c0df825f0a642ee92b318eac","stored_res_bound":3.2000000000000007e-16,"mode":"joint-rational-witness","dist":1.6666666666666668e-16}}
+}

@@ -8,7 +8,7 @@ import tempfile
 from flint import ctx
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
-from embedding_published_proof import orbit_points
+from embedding_published_proof import orbit_points, joint_signed_permutation
 from embedding_symmetric_witness import certify
 import verify_embedding as emb
 
@@ -46,6 +46,48 @@ def fixture(domain):
             if l is not None:ix.append(len(X));wl.append(F(l))
             X.append(p);W.append(F(h))
     return X,W,ix,wl
+
+# Numerical orbit fixtures. Upper-exclusive/shared/lower-exclusive weights
+# are kept separate; no zero weight enters either formula.
+SQUARE_PARTIAL = [
+    ((0,0),('.9396552580968377',),'.030905005160167517','.042731231865775744'),
+    ((-1,0),('.24359233331854901',),'.14980461996708394',None),
+    ((-1,0),('.77892602460435767',),'.24018194435602597',None),
+    ((0,0),('.45302261632341345',),'.27485530513722939',None),
+    ((0,0),('.7607608107306566',),'.1422750415521721',None),
+    ((0,1),('.43043167009398875','.96220563732042796'),'.080989041913660548',None),
+    ((-1,0),('.488926856974369',),None,'.45416396068674908'),
+    ((0,0),('.69088055048634389',),None,'.21420036092686165'),
+    ((0,1),('.34487202536440353','.91862044105672225'),None,'.14445222326030679'),
+]
+SPHERE_PARTIAL = [
+    ((-1,-1,0),('1',),'.055718381511060254','.15957296018233871'),
+    ((0,0,1),('.43948383947129449','.78339511722191557'),'.19567865687865774',None),
+    ((0,1,1),('.12930267526799991','.70117074174859084'),'.12537551702976024',None),
+    ((-1,0,1),('.33370053800545618','.9426791346661223'),'.18861500631211592',None),
+    ((-1,0,0),('.70710678118654757',),None,'.28368526254637988'),
+    ((0,0,0),('.57735026918962573',),None,'.26507188014663868'),
+    ((0,0,1),('.30151134457776363','.90453403373329089'),None,'.25350561089731127'),
+]
+
+
+def partial_rule(domain, degree, data):
+    upper, shared, extra = [], [], []
+    for template, values, h, l in data:
+        points = sorted(p for p, _, _ in orbit_points(template, list(map(F, values))))
+        for p in points:
+            p = list(map(float, p))
+            if h is not None:
+                if l is not None:
+                    shared.append([len(upper), float(l)])
+                upper.append(p+[float(h)])
+            elif l is not None:
+                extra.append(p+[float(l)])
+    return dict(id='test',domain=domain,family='symmetric_embedded',degree=degree,
+                dimension=len(upper[0])-1,points=len(upper),quality='PI',origin='found',
+                nodes=upper,embedding=dict(degree=degree-2,points=len(shared)+len(extra),
+                    status='found',quality='PI',weights=shared,extra_nodes=extra))
+
 
 class SymmetricEmbeddingWitnessTests(unittest.TestCase):
     def test_pyramid_d4(self):
@@ -85,6 +127,37 @@ class SymmetricEmbeddingWitnessTests(unittest.TestCase):
                 rule['embedding']['weights'][0][1] += .001
                 path.write_text(json.dumps(rule))
                 self.assertFalse(emb.valid_certificate(rule,path))
+
+    def test_partial_square_and_b3_sphere_certificates(self):
+        for domain, degree, data, expected, size in (
+            ('square',11,SQUARE_PARTIAL,'joint-partial-signed-permutation-krawczyk',21),
+            ('sphere',13,SPHERE_PARTIAL,'joint-partial-b3-sphere-krawczyk',19),
+        ):
+            with self.subTest(domain=domain), tempfile.TemporaryDirectory() as d:
+                path = Path(d)/'rule.json'
+                rule = partial_rule(domain, degree, data)
+                path.write_text(json.dumps(rule))
+                result = emb.certify(path, joint=True)
+                self.assertEqual(result.get('mode'), expected, result)
+                self.assertEqual((result['equations'], result['unknowns']), (size, size))
+                self.assertLess(result['dist'], 1e-11)
+                rule['embedding']['certificate'] = result
+                path.write_text(json.dumps(rule))
+                self.assertTrue(emb.valid_certificate(rule, path))
+                _, raw = emb.read_input(path)
+                args = list(emb.validate_input(raw))
+                prove = joint_signed_permutation if domain == 'square' else certify
+                with ctx.workprec(128):
+                    wrong = args.copy()
+                    wrong[-1] = 'PO'
+                    self.assertIsNone(prove(*wrong))
+                    wrong = args.copy()
+                    wrong[2] = list(args[2])
+                    wrong[2][-1] = tuple(v+F(1,1000) for v in wrong[2][-1])
+                    self.assertIsNone(prove(*wrong))
+                rule['embedding']['extra_nodes'][-1][-1] += .001
+                path.write_text(json.dumps(rule))
+                self.assertFalse(emb.valid_certificate(rule, path))
 
     def test_reject_incomplete_lower_orbit(self):
         X,W,ix,w=fixture('sphere3')

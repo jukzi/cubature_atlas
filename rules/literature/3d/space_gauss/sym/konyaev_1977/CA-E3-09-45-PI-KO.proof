@@ -1,0 +1,34 @@
+{
+ "id": "CA-E3-09-45-PI-KO",
+ "file": "rules/literature/3d/space_gauss/sym/konyaev_1977/CA-E3-09-45-PI-KO.json",
+ "domain": "space_gauss",
+ "degree": 9,
+ "points": 45,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "dceeb0b2afe4f999",
+ "stored": {
+  "res_bound": 6.499035042291716e-17,
+  "res_ok": true,
+  "margin_exact": 1.0,
+  "minw_exact": 0.002577929628162828,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "gaussian-exact-sign-orbits",
+  "inside": true,
+  "outside": false,
+  "dist": 1.8764463034444944e-16,
+  "equations": 220,
+  "unknowns": 0,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "sign_orbits": 11
+ },
+ "seconds": 0.2,
+ "ok_stored": true,
+ "ok_exist": true
+}

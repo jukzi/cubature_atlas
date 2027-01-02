@@ -1,0 +1,33 @@
+{
+ "id": "CA-T4-09-151-PI-SEMB",
+ "file": "rules/atlas/sym/embedded/pentatope/CA-T4-09-151-PI-SEMB.json",
+ "domain": "pentatope",
+ "degree": 9,
+ "points": 151,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "c09fba7b88c60727",
+ "stored": {
+  "res_bound": 6.095200000000001e-16,
+  "res_ok": true,
+  "margin_exact": 0.00136396891991952,
+  "minw_exact": 1.9752414694227694e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "orbit-krawczyk",
+  "dist": 2.871991305637882e-16,
+  "pos": true,
+  "neg": false,
+  "equations": 23,
+  "unknowns": 24,
+  "orbits": 10,
+  "dev": 2.871991305637882e-16,
+  "box": 8.008282071912679e-39,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.4,
+ "ok_stored": true,
+ "ok_exist": true
+}

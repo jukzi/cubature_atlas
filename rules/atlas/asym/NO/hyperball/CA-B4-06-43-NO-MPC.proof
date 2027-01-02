@@ -1,0 +1,33 @@
+{
+ "id": "CA-B4-06-43-NO-MPC",
+ "file": "rules/atlas/asym/NO/hyperball/CA-B4-06-43-NO-MPC.json",
+ "domain": "hyperball",
+ "degree": 6,
+ "points": 43,
+ "quality": "NO",
+ "status": "proposed",
+ "sha": "86d0520cd54d2121",
+ "stored": {
+  "res_bound": 2.3270974637449178e-32,
+  "res_ok": true,
+  "margin_exact": -1.290437104066254,
+  "minw_exact": -0.0012408970428231044,
+  "quality_exact": "NO"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "orbit-krawczyk",
+  "dist": 2.45281464069382e-30,
+  "pos": false,
+  "neg": true,
+  "equations": 130,
+  "unknowns": 136,
+  "orbits": 31,
+  "dev": 0.0,
+  "box": 9.940883306001585e-32,
+  "quality_proved": "NO"
+ },
+ "seconds": 1.27,
+ "ok_stored": true,
+ "ok_exist": true
+}

@@ -39,6 +39,27 @@ class EmbeddedProofTest(unittest.TestCase):
         self.write(rule)
         self.assertTrue(emb.valid_certificate(unpack_rule(rule),self.path),p)
 
+    def test_symmetric_marginal_degree_gap(self):
+        # The 20-point Gaussian rule misses degree 40, although the raw
+        # monomial error is below tolerance. 21 points integrate it exactly.
+        from scipy.special import roots_jacobi
+        with emb.ctx.workprec(128):
+            tol = emb.ball(emb.RES_TOL)
+            for dom, h in emb.MARGINAL_ORDER.items():
+                alpha = (h-1)/2
+                volume = emb.target(dom, (0,)*emb.DIM[dom])
+                for n in (20, 21):
+                    with self.subTest(domain=dom, nodes=n):
+                        x, w = roots_jacobi(n, alpha, alpha)
+                        # Only test the marginal, replicated on each axis.
+                        points = [[emb.ball(float(t))]*emb.DIM[dom] for t in x]
+                        weights = [emb.ball(float(v))*volume for v in w/w.sum()]
+                        moment = sum(a*p[0]**40 for a, p in zip(weights, points))
+                        expected = emb.target(dom, (40,) + (0,)*(emb.DIM[dom]-1))
+                        self.assertTrue(abs((moment-expected)/volume) < tol)
+                        self.assertEqual(emb.symmetric_marginal_defect(
+                            dom, 40, points, weights, tol), n == 20)
+
     def test_high_degree_triangle_normalized_defect(self):
         # A tensor Radau-Duffy formula of degree 18 has a raw degree-19
         # monomial defect below 1e-11 yet a rigorous normalized Jacobi defect.
@@ -61,6 +82,89 @@ class EmbeddedProofTest(unittest.TestCase):
                 self.assertEqual(emb.exact_lower_degree(
                     "triangle", 18, [[emb.ball(float(t)) for t in p] for p in points],
                     [emb.ball(float(t)) for t in weights], emb.ball(emb.RES_TOL)), distinct)
+
+    def test_high_degree_tetra_normalized_marginal(self):
+        # The x marginal of a uniform tetrahedron is 3*(1-x)^2.
+        # A ten-point Radau rule is exact through p18 but the p19
+        # monomial error is too small to distinguish at the Atlas tolerance.
+        import numpy as np
+        from scipy.special import roots_jacobi, eval_jacobi
+        for n, distinct in ((10, True), (11, False)):
+            x = np.r_[0., (roots_jacobi(n-1, 2, 1)[0]+1)/2]
+            basis = np.array([eval_jacobi(j, 2, 0, 2*x-1) for j in range(n)])
+            w = np.linalg.solve(basis, np.r_[1/6, np.zeros(n-1)])
+            with emb.ctx.workprec(128):
+                # Replicate the marginal on every axis; only the helper is
+                # tested, not a purported full multivariate cubature rule.
+                points = [[emb.ball(float(t))]*3 for t in x]
+                weights = [emb.ball(float(t)) for t in w]
+                self.assertEqual(emb.simplex_marginal_defect(
+                    "tetra", 19, points, weights, emb.ball(emb.RES_TOL)), distinct)
+
+    def test_joint_simplex_centroid(self):
+        # A symmetric degree-3 tetrahedron with three complete orbits:
+        # centroid, 4 permutations of (.7,.1,.1,.1), and 6 permutations
+        # of (.45,.45,.05,.05). Match the mass, x^2 and x^3 invariants.
+        import numpy as np
+        from itertools import permutations
+        def orbit(values):
+            return np.array(sorted(set(permutations(values))))[:, :3]
+        O = [np.array([[.25]*3]), orbit((.7,.1,.1,.1)),
+             orbit((.45,.45,.05,.05))]
+        A = np.array([[len(x) for x in O],
+                      [sum(x[:,0]**2) for x in O],
+                      [sum(x[:,0]**3) for x in O]])
+        W = np.linalg.solve(A, [1/6,1/60,1/120])
+        r = {'id':'test','family':'symmetric_embedded','domain':'tetra',
+             'dimension':3,'degree':3,'points':11,'quality':'PI',
+             'origin':'found','nodes':[list(p)+[float(w)] for x,w in zip(O,W) for p in x],
+             'embedding':{'degree':1,'points':5,'quality':'PI','status':'found',
+                          'weights':[[0,1/30]],
+                          'extra_nodes':[list(x)+[1/30] for x in orbit((.55,.15,.15,.15))]}}
+        self.write(r)
+        proof = vr.check_rule(str(self.path))
+        proof['ok_stored'],proof['ok_exist'] = vr.verdict(proof)
+        self.assertEqual(vr.verdict(proof),(True,True))
+        self.path.with_suffix('.proof').write_text(json.dumps(proof),encoding='utf8')
+        from unittest.mock import patch
+        with patch.object(emb,'rational_witness',return_value=None):
+            result = emb.certify(self.path)
+        self.assertEqual(result.get('mode'),'joint-simplex-centroid',result)
+        self.save_certificate(r,result)
+        # Rebinding the lower to a non-fixed shared node must never validate.
+        _,rule = emb.read_input(self.path)
+        dom,n,X,W,ix,w,q,qlow = emb.validate_input(rule)
+        self.assertIsNone(emb.joint_simplex_centroid(dom,n,X,W,[1]+ix[1:],w,qlow,proof))
+        # A second shared node needs a full joint proof, not this theorem.
+        self.assertIsNone(emb.joint_simplex_centroid(dom,n,X,W,[0,1]+ix[2:],w,qlow,proof))
+
+    def test_joint_torus_frozen_points(self):
+        # Angular 4x8 product with surface measure (2+cos(v)) du dv.
+        # Exact through degree 3; opposite outer axis nodes form a
+        # separate degree-1 rule and are not adjustable angle variables.
+        nodes=[]
+        for j in range(8):
+            v=j*math.pi/4
+            for i in range(4):
+                u=i*math.pi/2
+                a=2+math.cos(v)
+                nodes.append([a*math.cos(u),a*math.sin(u),math.sin(v),a*math.pi**2/8])
+        r={'id':'test','family':'symmetric_embedded','domain':'torus','dimension':3,
+           'degree':3,'points':32,'quality':'PI','origin':'found','nodes':nodes,
+           'embedding':{'degree':1,'points':2,'quality':'PI','status':'found',
+                        'weights':[[0,4*math.pi**2],[2,4*math.pi**2]]}}
+        self.write(r)
+        result=emb.certify(self.path,joint=True)
+        self.assertEqual(result.get('mode'),'joint-torus-frozen-points',result)
+        self.save_certificate(r,result)
+        _,rule=emb.read_input(self.path)
+        dom,n,X,W,ix,w,q,qlow=emb.validate_input(rule)
+        self.assertIsNone(emb.joint_torus_frozen(dom,n,X,W,[0,1],w,q,qlow))
+        self.assertIsNone(emb.joint_torus_frozen(dom,n,X,W,ix,[w[0],w[1]*2],q,qlow))
+        # A non-axis frozen candidate cannot use the exact rational shortcut.
+        for i in (0,2):
+            X[i]=(X[i][0],Fraction(1,100),X[i][2])
+        self.assertIsNone(emb.joint_torus_frozen(dom,n,X,W,ix,w,q,qlow))
 
     def test_f4_shared_exact_24_cell(self):
         from verify_sphere3 import signed_patterns

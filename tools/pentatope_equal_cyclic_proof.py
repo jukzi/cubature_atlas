@@ -170,7 +170,7 @@ class HomogeneousJacobi:
 
 def prove_equal_cyclic(d, X, W):
     N = len(X)
-    if not N or N%5 or d < 1 or len(W)!=N or any(min(p)<=0 or sum(p)>=1 for p in X):
+    if not N or N%5 not in (0,1) or d < 1 or len(W)!=N or any(min(p)<=0 or sum(p)>=1 for p in X):
         return None
     w = Fraction(1,24*N)
     # This route must not be used for arbitrary non-equal-weight rules.
@@ -179,12 +179,32 @@ def prove_equal_cyclic(d, X, W):
         return None
     m = invariant_count(d)
     R = N//5
-    if m == 0 or 4*R<m or not workspace_ok(math.comb(d+4,4),4*R,precision=192):
+    # The full proposal matrix is float64, not an Arb matrix. Bound
+    # actual float workspace separately from the square Arb certificate.
+    from add_interpolation import memory_budget
+    budget = memory_budget()
+    float_bytes = 12*math.comb(d+4,4)*4*R*8
+    if (m == 0 or 4*R<m or not workspace_ok(m,m,precision=192)
+            or (budget is not None and float_bytes>budget)):
         return None
-    match = orbit_centres(X)
+    # A C5 orbit has size five or is the fixed centroid. Match at
+    # most one centroid independently and rigorously enclose its exact
+    # coordinates (duplicate fixed points are not admissible).
+    fixed = None
+    moving = list(range(N))
+    if N % 5 == 1:
+        centroid = [i for i,p in enumerate(X)
+                    if max(abs(x-Fraction(1,5)) for x in p) <= Fraction(1,10**12)
+                    and abs(1-sum(p)-Fraction(1,5)) <= Fraction(1,10**12)]
+        if len(centroid) != 1:
+            return None
+        fixed = centroid[0]
+        moving.remove(fixed)
+    match = orbit_centres([X[i] for i in moving])
     if match is None:
         return None
     centres, matches = match
+    matches = [[moving[j] for j in indices] for indices in matches]
     E, scale, J = propose_rows(centres,d,N,m)
     if not np.all(np.isfinite(J)):
         return None
@@ -194,7 +214,11 @@ def prove_equal_cyclic(d, X, W):
         factors = [arb(float(s))/N for s in scale]
 
         def residual(c):
-            f = [arb(0) for _ in E]
+            if fixed is None:
+                f = [arb(0) for _ in E]
+            else:
+                t = basis.table([ball(Fraction(1,5))]*4)
+                f = [basis.value(t,term) for term in basis.terms]
             for i in range(R):
                 b = list(c[4*i:4*i+4]); b.append(1-sum(b))
                 for p in PERMS:
@@ -225,6 +249,9 @@ def prove_equal_cyclic(d, X, W):
             return None
         dist = max(abs(v-w) for v in W)
         dev = dist
+        if fixed is not None:
+            dev = max(dev,*(abs(x-Fraction(1,5)) for x in X[fixed]))
+            dist = max(dist,dev)
         for i,idx in enumerate(matches):
             b = box[4*i:4*i+4]; b.append(1-sum(b))
             if not all(v>0 for v in b):
@@ -242,4 +269,4 @@ def prove_equal_cyclic(d, X, W):
         return dict(proved=True, mode='fixed-equal-weight-c5-orthogonal-krawczyk',
                     dist=up(dist), dist_exact=dist, equations=m, unknowns=4*R,
                     orbits=R, pos=True, neg=False, dev=up(dev), wsum=sum(W),
-                    exact_weight=str(w))
+                    exact_weight=str(w), fixed_centroid=fixed is not None)

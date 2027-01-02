@@ -1,0 +1,21 @@
+{
+  "id": "wuttke_2026",
+  "tag": "WUT26",
+  "role": "literature",
+  "name": {
+    "en": "Wuttke (2026), spherical quadrature collection",
+    "de": "Wuttke (2026), Kugelquadratur-Sammlung"
+  },
+  "short": {
+    "en": "Wuttke 2026",
+    "de": "Wuttke 2026"
+  },
+  "description": {
+    "en": "Published positive or signed sphere quadratures from the s2quadrature collection, preserving individual original attribution and source version.",
+    "de": "Publizierte positive oder vorzeichenbehaftete Kugelquadraturen aus der s2quadrature-Sammlung mit individueller Quellenangabe und Version."
+  },
+  "references": [
+    243
+  ],
+  "author": "Joachim Wuttke and the authors named in each source file"
+}

@@ -1,0 +1,33 @@
+{
+ "id": "CA-P3-05-25-PI-STW",
+ "file": "rules/atlas/sym/theoretical_weights/pyramid/CA-P3-05-25-PI-STW.json",
+ "domain": "pyramid",
+ "degree": 5,
+ "points": 25,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "dd9af5ae91e572c2",
+ "stored": {
+  "res_bound": 5.086713268664696e-15,
+  "res_ok": true,
+  "margin_exact": 0.02998243372132098,
+  "minw_exact": 0.02374816239389191,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 6.074003979114234e-17,
+  "kratio": 0.666666666681214,
+  "mode": "sym8",
+  "equations": 14,
+  "unknowns": 20,
+  "dist": 9.090946400734783e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.03,
+ "ok_stored": true,
+ "ok_exist": true
+}

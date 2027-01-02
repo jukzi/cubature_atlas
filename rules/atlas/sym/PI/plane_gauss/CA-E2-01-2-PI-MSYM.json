@@ -1,0 +1,21 @@
+{
+ "domain": "plane_gauss",
+ "degree": 1,
+ "dimension": 2,
+ "points": 2,
+ "quality": "PI",
+ "nodes": [
+  [-1.0, 0.0, 1.5707963267948966],
+  [1.0, 0.0, 1.5707963267948966]
+ ],
+ "symmetry": "d2",
+ "id": "CA-E2-01-2-PI-MSYM",
+ "family": "minimal_fully_symmetric",
+ "origin": "found",
+ "status": "proven",
+ "author": "Cubature Atlas numerical search",
+ "method": "Unrestricted real-mass whole-orbit elimination from CA-E2-03-4-PI-EQW, removed orbit indices [1]; invariant orthogonal moments, geodesic-accelerated LM. Quality classified after convergence. Exact copy of rules/literature/2d/plane_gauss/sym/vanzandt_gaussian_2019/CA-E2-03-4-PI-VZG.json; nodes and weights unchanged. Original 32-digit numerical table; all coordinates and weights unchanged.",
+ "reproduce": {"script": "code/quality_reduce_sym.py", "seed": [1417082435], "command": "python code/quality_reduce_sym.py --from-rule 'rules\\atlas\\asym\\equal_weights\\plane_gauss\\CA-E2-03-4-PI-EQW.json' --degree 1 --seconds 20 --seed 1417082435 --steps 20 --out results"},
+ "embedding": {"status":"not_applicable"},
+ "interpolation": {"degree": 0, "condition": 1.0}
+}

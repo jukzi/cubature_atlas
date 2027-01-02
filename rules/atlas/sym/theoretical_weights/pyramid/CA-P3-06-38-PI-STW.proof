@@ -1,0 +1,33 @@
+{
+ "id": "CA-P3-06-38-PI-STW",
+ "file": "rules/atlas/sym/theoretical_weights/pyramid/CA-P3-06-38-PI-STW.json",
+ "domain": "pyramid",
+ "degree": 6,
+ "points": 38,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "94e463ee6182b520",
+ "stored": {
+  "res_bound": 5.766819451476281e-15,
+  "res_ok": true,
+  "margin_exact": 0.006285676767918,
+  "minw_exact": 0.004997727928896784,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 5.649085928288002e-17,
+  "kratio": 0.6666666666965982,
+  "mode": "sym8",
+  "equations": 20,
+  "unknowns": 29,
+  "dist": 5.629492877478585e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.03,
+ "ok_stored": true,
+ "ok_exist": true
+}

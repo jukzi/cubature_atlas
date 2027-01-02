@@ -1,0 +1,35 @@
+{
+ "id": "CA-Y3-11-95-PI-SEMB",
+ "file": "rules/atlas/sym/embedded/cylinder/CA-Y3-11-95-PI-SEMB.json",
+ "domain": "cylinder",
+ "degree": 11,
+ "points": 95,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "be04dc448609f3dc",
+ "stored": {
+  "res_bound": 5.1826707996874275e-17,
+  "res_ok": true,
+  "margin_exact": 1.21995511737083e-05,
+  "minw_exact": 0.0031168859965474893,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "volume-krawczyk-symmetric",
+  "dist": 1.6485420951814548e-15,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "equations": 56,
+  "unknowns": 58,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dx": 6.485420935329123e-16,
+  "dw": 5.62854115211874e-17
+ },
+ "seconds": 0.5,
+ "ok_stored": true,
+ "ok_exist": true
+}

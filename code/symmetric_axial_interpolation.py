@@ -2,6 +2,7 @@
 import argparse
 import sys
 import time
+from fractions import Fraction
 from pathlib import Path
 import numpy as np
 from scipy.optimize import least_squares
@@ -13,6 +14,7 @@ import add_interpolation as interp
 import build_atlas as atlas
 import atlas_symmetry as sym
 from rule_io import write_rule
+from search_memory import dense_element_budget
 
 def shapes(dom):
     return [(t,s) for t in range(3) for s in range(2)] if dom=='prism' else [(t,0) for t in range(4)]
@@ -67,6 +69,26 @@ def chars(dom,q):
     return np.array(F).T,np.array(target)
 def layouts(dom,q):
     F,b=chars(dom,q)
+    if np.any(b < 0):
+        return []
+    if dom == 'prism':
+        # The six prism orbit characters are linearly independent. Solve
+        # their tiny integer system exactly rather than enumerate an
+        # increasingly large Cartesian product at higher degrees.
+        rows = [[Fraction(int(v)) for v in row] for row in np.column_stack((F, b))]
+        for j in range(F.shape[1]):
+            pivot = next(i for i in range(j, len(rows)) if rows[i][j])
+            rows[j], rows[pivot] = rows[pivot], rows[j]
+            scale = rows[j][j]
+            rows[j] = [v / scale for v in rows[j]]
+            for i, row in enumerate(rows):
+                if i != j and row[j]:
+                    rows[i] = [a - row[j]*c for a, c in zip(row, rows[j])]
+        counts = [row[-1] for row in rows[:F.shape[1]]]
+        if any(v < 0 or v.denominator != 1 for v in counts):
+            return []
+        counts = [int(v) for v in counts]
+        return [counts] if np.array_equal(F @ counts, b) else []
     out=[]
     def visit(i,left,counts):
         if i==F.shape[1]:
@@ -82,16 +104,25 @@ def layouts(dom,q):
 def search(dom,q,seed,seconds,out):
     rng=np.random.default_rng(seed)
     end=time.monotonic()+seconds
+    M=interp.space_dimension(dom,q)
+    # Evaluation matrices, finite-difference Jacobian and its factorization
+    # share the dense workspace. Budget for simultaneous temporaries, not
+    # an arbitrary degree limit, and refresh before each fit.
+    if M*M > dense_element_budget(copies=12):
+        print('Axial interpolation exceeds available dense workspace.', flush=True)
+        return
     pats=layouts(dom,q)
     print(dom,q,'layouts',pats,flush=True)
     best=np.inf
     if not pats:return
     types=shapes(dom)
-    M=interp.space_dimension(dom,q)
     vol=atlas.VOL[dom]
     while time.monotonic()<end:
         for pat in pats:
             if time.monotonic()>=end: return
+            if M*M > dense_element_budget(copies=12):
+                print('Axial interpolation exceeds available dense workspace.', flush=True)
+                return
             ts=[t for t,n in zip(types,pat) for _ in range(n)]
             nps=[npar(dom,t) for t in ts]
             offsets=np.r_[0,np.cumsum(nps)]

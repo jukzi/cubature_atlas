@@ -8,4 +8,4 @@ Compact cubature formulas for symmetric planar regions, especially the square.
 
 ## References
 
-- R. Franke: Obtaining cubatures for rectangles and other planar regions by using orthogonal polynomials. Mathematics of Computation 25(116) (1971), 803–813. [Publication](https://doi.org/10.1090/S0025-5718-1971-0300440-5).
+- R. Franke: Obtaining cubatures for rectangles and other planar regions by using orthogonal polynomials. Mathematics of Computation 25(116) (1971), 803–817. [Publication](https://doi.org/10.1090/S0025-5718-1971-0300440-5).

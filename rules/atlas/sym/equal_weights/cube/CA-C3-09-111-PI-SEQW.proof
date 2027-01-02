@@ -1,0 +1,33 @@
+{
+ "id": "CA-C3-09-111-PI-SEQW",
+ "file": "rules/atlas/sym/equal_weights/cube/CA-C3-09-111-PI-SEQW.json",
+ "domain": "cube",
+ "degree": 9,
+ "points": 111,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "e8a0c24136dd632c",
+ "stored": {
+  "res_bound": 6.37721342162393e-15,
+  "res_ok": true,
+  "margin_exact": 0.0398344207306606,
+  "minw_exact": 0.07207207207207207,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.0880856851596646e-16,
+  "kratio": 0.6666666666690998,
+  "mode": "sym48",
+  "equations": 11,
+  "unknowns": 18,
+  "dist": 3.4818741925109276e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.09,
+ "ok_stored": true,
+ "ok_exist": true
+}

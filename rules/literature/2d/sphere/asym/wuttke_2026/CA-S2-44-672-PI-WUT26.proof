@@ -1,0 +1,35 @@
+{
+ "id": "CA-S2-44-672-PI-WUT26",
+ "file": "rules/literature/2d/sphere/asym/wuttke_2026/CA-S2-44-672-PI-WUT26.json",
+ "domain": "sphere",
+ "degree": 44,
+ "points": 672,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "a373f428d1bb3fb3",
+ "stored": {
+  "res_bound": 2.208047841928046e-30,
+  "res_ok": true,
+  "margin_exact": -1.0188313270494622e-34,
+  "minw_exact": 0.012679089371226249,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "sphere-icosahedral-arb",
+  "r": 1.9643734274666553e-34,
+  "equations": 34,
+  "unknowns": 34,
+  "dist": 2.4685044732777437e-33,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "contraction": 1.477985048731167e-27
+ },
+ "seconds": 1.92,
+ "ok_stored": true,
+ "ok_exist": true
+}

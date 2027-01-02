@@ -1,0 +1,38 @@
+{
+ "id": "CA-S2-14-225-PI-CW06",
+ "file": "rules/literature/2d/sphere/interpolation/chen_womersley_2006/CA-S2-14-225-PI-CW06.json",
+ "domain": "sphere",
+ "degree": 14,
+ "points": 225,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "b2adbe382b75fe3e",
+ "stored": {
+  "res_bound": 3.4584369037038925e-13,
+  "res_ok": true,
+  "margin_exact": -3.1224259242151756e-16,
+  "minw_exact": 0.05585053606381855,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "fixed-normalized-sphere-weight-inverse",
+  "equations": 225,
+  "unknowns": 225,
+  "r": 8.30615836968546e-13,
+  "dist": 7.22216202029511e-14,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "rank_sigma_min_lower": 0.0709303737326299,
+  "inverse_contraction": 4.999414950559945e-12,
+  "precision_bits": 128,
+  "min_witness_weight": 0.05585053606374631
+ },
+ "seconds": 0.19,
+ "ok_stored": true,
+ "ok_exist": true
+}

@@ -1,0 +1,36 @@
+{
+ "id": "CA-K3-11-319-PI-SEQW",
+ "file": "rules/atlas/sym/equal_weights/cone/CA-K3-11-319-PI-SEQW.json",
+ "domain": "cone",
+ "degree": 11,
+ "points": 319,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "bb159c511bf631b4",
+ "stored": {
+  "res_bound": 4.357003009435601e-17,
+  "res_ok": true,
+  "margin_exact": 0.009997442963856074,
+  "minw_exact": 0.0032827509441899615,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "volume-krawczyk-axial",
+  "dist": 2.0200126012125427e-14,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "equations": 111,
+  "unknowns": 259,
+  "rotation_order": 2,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dx": 1.0200125991925295e-14,
+  "dw": 4.336808689942018e-19
+ },
+ "seconds": 0.32,
+ "ok_stored": true,
+ "ok_exist": true
+}

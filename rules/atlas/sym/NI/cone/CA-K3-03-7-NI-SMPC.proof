@@ -1,0 +1,35 @@
+{
+ "id": "CA-K3-03-7-NI-SMPC",
+ "file": "rules/atlas/sym/NI/cone/CA-K3-03-7-NI-SMPC.json",
+ "domain": "cone",
+ "degree": 3,
+ "points": 7,
+ "quality": "NI",
+ "status": "proposed",
+ "sha": "0c78c94584ef64c2",
+ "stored": {
+  "res_bound": 1.3815717984016307e-16,
+  "res_ok": true,
+  "margin_exact": 0.12251482265544134,
+  "minw_exact": -0.9047786842338604,
+  "quality_exact": "NI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "volume-krawczyk-symmetric",
+  "dist": 1.0631913442393712e-15,
+  "pos": false,
+  "neg": true,
+  "inside": true,
+  "outside": false,
+  "equations": 6,
+  "unknowns": 9,
+  "weights_proved": "N",
+  "quality_proved": "NI",
+  "dx": 3.979427502337015e-17,
+  "dw": 6.319134317617953e-17
+ },
+ "seconds": 0.02,
+ "ok_stored": true,
+ "ok_exist": true
+}

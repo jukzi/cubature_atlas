@@ -1,0 +1,45 @@
+{
+ "id": "CA-S2-01-1-PO-MPC",
+ "file": "rules/atlas/asym/PO/sphere/CA-S2-01-1-PO-MPC.json",
+ "domain": "sphere",
+ "degree": 1,
+ "points": 1,
+ "quality": "PO",
+ "status": "proposed",
+ "sha": "a9ad32ad1decacf7",
+ "stored": {
+  "res_bound": 7.12524789241999e-16,
+  "res_ok": true,
+  "margin_exact": -1.0,
+  "minw_exact": 12.566370614359164,
+  "quality_exact": "PO"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "sphere-ambient-centroid",
+  "dist": 8.953850573533119e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PO",
+  "inside": false,
+  "outside": true,
+  "equations": 4,
+  "unknowns": 4,
+  "witness": {
+   "nodes": [
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "weights": [
+    "4*pi"
+   ]
+  }
+ },
+ "seconds": 0.23,
+ "ok_stored": true,
+ "ok_exist": true
+}

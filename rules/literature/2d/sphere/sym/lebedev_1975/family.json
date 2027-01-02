@@ -1,0 +1,22 @@
+{
+  "id": "lebedev_1975",
+  "tag": "L75",
+  "role": "literature",
+  "quality": "NI",
+  "name": {
+    "en": "Lebedev (1975), signed weights",
+    "de": "Lebedev (1975), vorzeichenbehaftete Gewichte"
+  },
+  "short": {
+    "en": "Lebedev 1975",
+    "de": "Lebedev 1975"
+  },
+  "description": {
+    "en": "Octahedrally symmetric spherical quadrature with signed weights.",
+    "de": "Oktaedersymmetrische Kugelquadratur mit vorzeichenbehafteten Gewichten."
+  },
+  "references": [
+    219
+  ],
+  "author": "V. I. Lebedev"
+}

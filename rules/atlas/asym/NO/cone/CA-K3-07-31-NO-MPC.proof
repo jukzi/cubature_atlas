@@ -1,0 +1,35 @@
+{
+ "id": "CA-K3-07-31-NO-MPC",
+ "file": "rules/atlas/asym/NO/cone/CA-K3-07-31-NO-MPC.json",
+ "domain": "cone",
+ "degree": 7,
+ "points": 31,
+ "quality": "NO",
+ "status": "proposed",
+ "sha": "9a984b27c2dfc1a1",
+ "stored": {
+  "res_bound": 2.769431750673193e-16,
+  "res_ok": true,
+  "margin_exact": -0.6857005084035277,
+  "minw_exact": -0.08759393698947789,
+  "quality_exact": "NO"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "volume-krawczyk",
+  "dist": 2.1174071370097787e-11,
+  "pos": false,
+  "neg": true,
+  "inside": true,
+  "outside": false,
+  "equations": 120,
+  "unknowns": 124,
+  "weights_proved": "N",
+  "quality_proved": "NO",
+  "dx": 2.117407134892371e-11,
+  "dw": 2.1041121541507677e-12
+ },
+ "seconds": 0.05,
+ "ok_stored": true,
+ "ok_exist": true
+}

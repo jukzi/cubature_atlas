@@ -1550,6 +1550,10 @@ def stored_residual(dom, n, Xq, Wq, *, normalized=False):
 
 def check(dom, n, Xq, Wq):
     """(stored, exist) of a 4D rule from exact decimals Xq (nodes, 4 coordinates) and Wq (weights)."""
+    if dom == "sphere3" and n == 1 and len(Xq) == len(Wq) == 1:
+        from sphere_singleton_proof import check as check_singleton
+        lo, hi = radial_volume_bounds(True)
+        return check_singleton(Xq, Wq, lo, hi, radial_margin(Xq, True), RES_TOL, INSIDE_TOL)
     if dom in ("hyperball", "sphere3"):
         return radial_check(dom, n, Xq, Wq)
     X = np.array([[float(v) for v in p] for p in Xq])
@@ -1562,6 +1566,20 @@ def check(dom, n, Xq, Wq):
     quality = ("P" if minw > 0 else "N") + ("I" if marg >= -INSIDE_TOL else "O")
     base = dict(margin_exact=float(marg), minw_exact=float(minw), quality_exact=quality)
     ex = None
+    if dom == "pentatope" and n >= 12 and minw > 0 and marg > 0 and minw != max(Wq):
+        # Try the complete S5-invariant basis before the much larger cyclic
+        # or unrestricted systems. No symmetry metadata is trusted. Keep the
+        # exact-equal-weight route first when all stored weights are identical.
+        from pentatope_symmetric_proof import prove as prove_symmetric
+        try:
+            orbits, _ = detect_orbits(dom, X, W, Xq)
+            if orbits is not None:
+                cert = prove_symmetric(n, Xq, Wq, orbits)
+                if cert is not None:
+                    residual, ex = cert
+                    return dict(res_bound=residual, res_ok=True, **base), ex
+        except (ArithmeticError, ValueError, MemoryError):
+            pass
     if dom == "pentatope" and n >= 12 and len(Wq) == math.comb(n+4, 4):
         # A square unisolvent system can be certified with fixed nodes.
         # Avoid ill-conditioned nonlinear monomial Newton systems.
@@ -1572,7 +1590,7 @@ def check(dom, n, Xq, Wq):
             # A failed enclosure or resource guard must not remove the
             # existing nonlinear proof route.
             ex = None
-    if ex is None and dom == "pentatope" and len(Wq) % 5 == 0 and minw > 0 and marg > 0:
+    if ex is None and dom == "pentatope" and len(Wq) % 5 in (0,1) and minw > 0 and marg > 0:
         from pentatope_equal_cyclic_proof import prove_equal_cyclic
         try:
             ex = prove_equal_cyclic(n, Xq, Wq)
@@ -1676,7 +1694,9 @@ def radial_volume_scale(surface):
     return lo, hi, V0, max(abs(lo-V0), abs(hi-V0))
 
 
-def radial_check(dom, n, Xq, Wq):
+_NO_PROJECTIVE_WITNESS = object()
+
+def radial_check(dom, n, Xq, Wq, *, projective_witness=_NO_PROJECTIVE_WITNESS):
     surface = dom == "sphere3"
     lo, hi, V0, errV = radial_volume_scale(surface)
     Wnorm = [w/V0 for w in Wq]
@@ -1701,15 +1721,33 @@ def radial_check(dom, n, Xq, Wq):
     if len(set(map(tuple,Xq))) != len(Xq):
         return stored, dict(proved=False, mode="radial", reason="duplicate nodes")
     if surface:
-        from verify_sphere3 import prove_design
-        ex = prove_design(n, Xq, Wnorm)
+        from surface_proof_scope import exterior_surface_reason
+        reason = exterior_surface_reason(dom, n, quality)
+        if reason:
+            return stored, dict(proved=False, mode="sphere3-surface-scope", reason=reason)
+        if projective_witness is not _NO_PROJECTIVE_WITNESS:
+            from projective_sphere_proof import prove as prove_projective
+            ex = prove_projective(n, Xq, Wnorm, projective_witness)
+        else:
+            from verify_sphere3 import prove_design
+            ex = prove_design(n, Xq, Wnorm)
     else:
+        ex = None
+        # Try the small complete cyclic quotient before the unrestricted
+        # system. It proves exact fixed weights, not just numerical balance.
+        if n >= 10 and quality == "PI":
+            try:
+                from hyperball_cyclic_proof import prove as prove_cyclic
+                ex = prove_cyclic(n, Xq, Wnorm, prefer_existing=True)
+            except (ArithmeticError, ValueError, MemoryError, ImportError):
+                pass
         X = np.array(Xq, dtype=float)
         W = np.array(Wnorm, dtype=float)
-        try:
-            ex = prove(dom, n, X, W, Xq, Wnorm)
-        except (ArithmeticError, ValueError) as e:
-            ex = dict(proved=False, mode="hyperball-krawczyk", reason=str(e))
+        if ex is None:
+            try:
+                ex = prove(dom, n, X, W, Xq, Wnorm)
+            except (ArithmeticError, ValueError) as e:
+                ex = dict(proved=False, mode="hyperball-krawczyk", reason=str(e))
 
         if not ex.get("proved"):
             try:

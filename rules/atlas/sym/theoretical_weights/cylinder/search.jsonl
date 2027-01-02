@@ -1,4 +1,7 @@
+{"degree":7,"max_points":43,"seconds":780,"seed":45607,"status":"searched","result":[],"run_id":53235590671,"result_seconds":704}
+{"degree":9,"max_points":89,"seconds":1200,"seed":45609,"status":"searched","result":[],"run_id":53235590671,"result_seconds":1081}
+{"degree":11,"max_points":150,"seconds":1560,"seed":45611,"status":"searched","result":["CA-Y3-11-148-PI-STW.json"],"run_id":53235590671,"result_seconds":1405}
 {"degree":13,"max_points":260,"seconds":840,"seed":36213,"status":"searched","result":[],"run_id":53128992874,"result_seconds":757}
 {"degree":15,"max_points":390,"seconds":1200,"seed":36215,"status":"searched","result":[],"run_id":53128992874,"result_seconds":1081}
 {"degree":17,"max_points":550,"seconds":1500,"seed":36217,"status":"searched","result":[],"run_id":53128992874,"result_seconds":1351}
-{"degree":19,"max_points":1100,"seconds":2340,"seed":42919,"status":"searched","result":[],"run_id":53152029083,"result_seconds":2107}
+{"degree":19,"max_points":1400,"seconds":3540,"seed":44829,"status":"searched","result":[],"run_id":53215193686,"result_seconds":3188}

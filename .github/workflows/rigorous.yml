@@ -127,7 +127,7 @@ jobs:
             echo "has_updates=false" >> "$GITHUB_OUTPUT"
           fi
       - uses: actions/upload-artifact@v6
-        if: always() && needs.plan.outputs.stage != 'search_pending' && needs.plan.outputs.stage != 'ledger_only'
+        if: always() && needs.plan.outputs.stage != 'search_pending' && needs.plan.outputs.stage != 'ledger_only' && hashFiles('interval_proofs.json') != ''
         with:
           name: interval-proofs
           path: interval_proofs.json
@@ -179,7 +179,7 @@ jobs:
             python tools/verify_gauss_rules.py --strict --jobs 0 --exact-copies-base HEAD^1 "${copies[@]}"
           fi
       - uses: actions/upload-artifact@v6
-        if: always()
+        if: always() && hashFiles('interval_proofs.json') != ''
         with:
           name: interval-proofs
           path: interval_proofs.json

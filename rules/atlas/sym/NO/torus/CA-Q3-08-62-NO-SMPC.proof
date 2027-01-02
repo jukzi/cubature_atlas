@@ -1,0 +1,36 @@
+{
+ "id": "CA-Q3-08-62-NO-SMPC",
+ "file": "rules/atlas/sym/NO/torus/CA-Q3-08-62-NO-SMPC.json",
+ "domain": "torus",
+ "degree": 8,
+ "points": 62,
+ "quality": "NO",
+ "status": "proposed",
+ "sha": "c5f15238291cde14",
+ "stored": {
+  "res_bound": 5.148297036545143e-16,
+  "res_ok": true,
+  "margin_exact": -0.15419422259019164,
+  "minw_exact": -0.9179449642999156,
+  "quality_exact": "NO"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "torus-ambient-orbit-arb",
+  "dist": 7.829635844050728e-13,
+  "pos": false,
+  "neg": true,
+  "inside": false,
+  "outside": true,
+  "equations": 35,
+  "unknowns": 39,
+  "group": 8,
+  "weights_proved": "N",
+  "quality_proved": "NO",
+  "dx": 7.829635844050728e-13,
+  "dw": 5.704886265454243e-13
+ },
+ "seconds": 0.21,
+ "ok_stored": true,
+ "ok_exist": true
+}

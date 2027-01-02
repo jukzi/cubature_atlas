@@ -1,9 +1,11 @@
 """Regression tests for the Pages size budget."""
 import io
+from contextlib import redirect_stdout
 import os
 from pathlib import Path
 import sys
 import tempfile
+import time
 import unittest
 from unittest.mock import patch
 import zipfile
@@ -64,7 +66,11 @@ class PagesTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"GITHUB_REPOSITORY": "owner/repo"}), patch.object(p, "LIMIT", 100), patch.object(p, "pages", return_value=[pr(1), pr(2)]), patch.object(p, "artifact_for", side_effect=artifact), patch.object(p.subprocess, "run", side_effect=download):
             import json
             manifest = Path(tmp) / "manifest.json"
-            p.assemble(Path(tmp), manifest)
+            # This warning is deliberately induced, not an actual deploy warning.
+            output = io.StringIO()
+            with redirect_stdout(output):
+                p.assemble(Path(tmp), manifest)
+            self.assertIn("::warning::PR 1 preview omitted: insufficient Pages space", output.getvalue())
             result = json.loads(manifest.read_text())
             self.assertEqual(seen, [0, 2, 1])  # legacy oversized zip is downloaded only once
             self.assertFalse(result[0].get("omitted", False))
@@ -474,3 +480,223 @@ class PagesTests(unittest.TestCase):
         self.assertEqual(len(run_calls), 2)
         self.assertNotIn("status=success", run_calls[0])
         self.assertIn("status=success", run_calls[1])
+
+
+class PreviewPointReuseTests(unittest.TestCase):
+    """Reuse only byte-identical internal point chunks; never trust a name or hint."""
+
+    def make_files(self, folder):
+        import gzip
+        import json
+        self.version = "1234567890abcdef"
+        self.same = "data/pts-cube-low.json.gz"
+        self.changed = "data/pts-square-low.json.gz"
+        self.same_payload = gzip.compress(json.dumps({
+            "version": self.version, "points": {"x": [[1, 2, 3]]}, "embedded": {"x": []}
+        }, separators=(",", ":")).encode(), mtime=0)
+        # Both are genuine gzip payloads with the same filename, version and
+        # byte count, but different contents; a size/version hint is not proof.
+        def pack(value):
+            return gzip.compress(json.dumps({
+                "version": self.version, "points": {"s": [[value, 2, 3]]}
+            }, separators=(",", ":")).encode(), mtime=0)
+        self.old = pack(4)
+        self.new = pack(5)
+        self.assertEqual(len(self.old), len(self.new))
+        for name, content in ((self.same, self.same_payload), (self.changed, self.old)):
+            target = folder / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(content)
+        files = {self.same: self.same_payload, self.changed: self.new,
+                 "data/atlas-meta.json.gz": b"metadata must stay local",
+                 "rules/index.html": b"unchanged static rule index"}
+        for name in p.PREVIEW_PAGES:
+            data = {
+                "lang": "en" if name == "index.html" else name.split("/")[0],
+                "links": {"ptsBase": "data/" if name == "index.html" else "../data/"},
+                "ptsHash": {"cube~low": Path(self.same).name + "?v=" + self.version,
+                            "square~low": Path(self.changed).name + "?v=" + self.version},
+                "metaUrl": "atlas-meta.json.gz?v=abcdef12345678",
+                "notes": "keep UTF-8 and safe </script> text",
+            }
+            js = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+            if name in ("de/index.html", "zh/index.html"):
+                files[name] = ("<html><script>\nvar ATLAS=" + js +
+                               ";\nvar PTS_HASH=ATLAS.ptsHash;</script></html>").encode()
+            else:
+                files[name] = ("<html><script>window.__atlasPageData=" + js +
+                               ";</script><script src='assets/atlas.js'></script></html>").encode()
+        return files
+
+    def zip_bytes(self, files):
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as archive:
+            for name, contents in files.items():
+                archive.writestr(name, contents)
+        return buf.getvalue()
+
+    def read_payload(self, path):
+        import json
+        html = path.read_text(encoding="utf8")
+        marker = p.PAGE_DATA_MARKER if p.PAGE_DATA_MARKER in html else p.INLINE_PAGE_DATA_MARKER
+        return json.JSONDecoder().raw_decode(html.split(marker, 1)[1])[0]
+
+    def test_exact_main_bytes_reused_with_all_language_urls_and_budget(self):
+        import gzip
+        import json
+        from urllib.parse import urljoin, urlsplit
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "site"
+            files = self.make_files(root)
+            # A large valid gzip JSON body with realistic scattered point
+            # coordinates exercises actual bytes and the browser's version.
+            import random
+            rng = random.Random(17)
+            same_points = {"version": self.version, "points": {
+                "cube-test": [[rng.random(), rng.random(), rng.random(), .002]
+                              for _ in range(500)]}, "embedded": {"cube-test": []}}
+            self.same_payload = gzip.compress(json.dumps(same_points, separators=(",", ":")).encode(), mtime=0)
+            (root / self.same).write_bytes(self.same_payload)
+            files[self.same] = self.same_payload
+            total = sum(map(len, files.values()))
+            budget = total - 2000
+            self.assertLess(budget, total)
+            shared = p.MainPointChunks(root)
+            archive = self.zip_bytes(files)
+            def download(*_args, stdout, **_kwargs):
+                stdout.write(archive)
+            dest = root / "pr-preview" / "pr-1"
+            with patch.dict(os.environ, {"GITHUB_REPOSITORY": "owner/repo"}), \
+                 patch.object(p.subprocess, "run", side_effect=download) as mock:
+                count, limited = p.extract_preview(
+                    {"id": 8, "name": f"site-preview-v2-minbytes-{total}-noimages"},
+                    dest, budget, shared)
+                self.assertEqual(mock.call_count, 1)  # hint no longer falsely omits
+            self.assertFalse(limited)
+            self.assertFalse((dest / self.same).exists())
+            self.assertEqual((dest / self.changed).read_bytes(), self.new)
+            self.assertEqual((root / self.changed).read_bytes(), self.old)
+            self.assertEqual((dest / "rules/index.html").read_bytes(), files["rules/index.html"])
+            self.assertEqual(count, sum(x.stat().st_size for x in dest.rglob("*") if x.is_file()))
+            for page in p.PREVIEW_PAGES:
+                data = self.read_payload(dest / page)
+                page_url = "https://example.github.io/atlas/pr-preview/pr-1/" + page
+                points_base = urljoin(page_url, data["links"]["ptsBase"])
+                actual = urlsplit(urljoin(points_base, data["ptsHash"]["cube~low"]))
+                self.assertEqual(actual.path, "/atlas/" + self.same)
+                self.assertEqual(actual.query, "v=" + self.version)
+                actual_path = root / actual.path.removeprefix("/atlas/")
+                self.assertEqual(actual_path.read_bytes(), self.same_payload)
+                self.assertEqual(json.loads(gzip.decompress(actual_path.read_bytes())), same_points)
+                changed = urlsplit(urljoin(points_base, data["ptsHash"]["square~low"]))
+                self.assertEqual(changed.path, "/atlas/pr-preview/pr-1/" + self.changed)
+                self.assertEqual(json.loads(gzip.decompress((root / changed.path.removeprefix("/atlas/")).read_bytes()))["points"]["s"][0][0], 5)
+                self.assertEqual(data["metaUrl"], "atlas-meta.json.gz?v=abcdef12345678")
+                self.assertEqual(data["notes"], "keep UTF-8 and safe </script> text")
+
+    def test_different_bytes_same_size_and_version_never_reused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "site"
+            files = self.make_files(root)
+            # Exclude the truly identical chunk from eligibility.
+            (root / self.same).unlink()
+            shared = p.MainPointChunks(root)
+            dest = root / "pr-preview" / "pr-8"
+            with zipfile.ZipFile(io.BytesIO(self.zip_bytes(files))) as z:
+                count = p.extract_zip(z, {"id": 9}, dest, 100000, True, time.monotonic(), shared)
+            self.assertEqual((dest / self.changed).read_bytes(), self.new)
+            self.assertEqual((dest / self.same).read_bytes(), self.same_payload)
+            self.assertEqual(self.read_payload(dest / "index.html")["ptsHash"]["square~low"],
+                             Path(self.changed).name + "?v=" + self.version)
+            self.assertEqual(count, sum(map(len, files.values())))
+
+    def test_unrecognized_language_page_retains_all_local_chunks(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "site"
+            files = self.make_files(root)
+            files["ru/index.html"] = b"<html>legacy or unrecognized page</html>"
+            shared = p.MainPointChunks(root)
+            dest = root / "pr-preview" / "pr-2"
+            with zipfile.ZipFile(io.BytesIO(self.zip_bytes(files))) as z:
+                count = p.extract_zip(z, {"id": 10}, dest, 100000, True, time.monotonic(), shared)
+            self.assertEqual(count, sum(map(len, files.values())))
+            self.assertEqual((dest / self.same).read_bytes(), self.same_payload)
+            self.assertEqual((dest / "index.html").read_bytes(), files["index.html"])
+
+    def test_size_cap_checked_after_rewriting_no_partial_directory(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "site"
+            files = self.make_files(root)
+            shared = p.MainPointChunks(root)
+            archive = self.zip_bytes(files)
+            with zipfile.ZipFile(io.BytesIO(archive)) as z:
+                first = root / "pr-preview" / "pr-3"
+                count = p.extract_zip(z, {"id": 11}, first, 100000, True, time.monotonic(), shared)
+                self.assertEqual(count, sum(x.stat().st_size for x in first.rglob("*") if x.is_file()))
+                second = root / "pr-preview" / "pr-4"
+                with self.assertRaises(p.SiteSizeLimit):
+                    p.extract_zip(z, {"id": 11}, second, count - 1, True, time.monotonic(), shared)
+                self.assertFalse(second.exists())
+                self.assertEqual(p.extract_zip(z, {"id": 11}, second, count, True, time.monotonic(), shared), count)
+
+    def test_existing_static_chunk_link_keeps_local_copy(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "site"
+            files = self.make_files(root)
+            files["rules/index.html"] = b'<a href="../data/pts-cube-low.json.gz?v=1234567890abcdef">download</a>'
+            shared = p.MainPointChunks(root)
+            dest = root / "pr-preview" / "pr-6"
+            with zipfile.ZipFile(io.BytesIO(self.zip_bytes(files))) as z:
+                count = p.extract_zip(z, {"id": 13}, dest, 100000, True, time.monotonic(), shared)
+            self.assertEqual(count, sum(map(len, files.values())))
+            self.assertEqual((dest / self.same).read_bytes(), self.same_payload)
+            self.assertEqual((dest / "rules/index.html").read_bytes(), files["rules/index.html"])
+
+    def test_multiple_previews_fit_one_real_main_copy(self):
+        import gzip
+        import json
+        import random
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "site"
+            fixture = Path(tmp) / "fixture"
+            preview = self.make_files(fixture)
+            rand = random.Random(21)
+            shared_bytes = gzip.compress(json.dumps({"version": self.version, "points": {
+                "cube-test": [[rand.random(), rand.random(), rand.random(), .004]
+                              for _ in range(250)]}}).encode(), mtime=0)
+            preview[self.same] = shared_bytes
+            main = {self.same: shared_bytes, self.changed: self.old, "index.html": b"main"}
+            before = sum(map(len, main.values())) + 2 * sum(map(len, preview.values()))
+            budget = before - 2 * len(shared_bytes) + 256
+            self.assertLess(budget, before)
+            def pr(n):
+                return {"number": n, "updated_at": str(n), "head": {
+                    "sha": str(n), "ref": str(n), "repo": {"full_name": "owner/repo"}}}
+            def artifact(branch, name, event, sha=None):
+                if name == "site-main" and event != "push":
+                    return None
+                if name == "site-main":
+                    return {"id": 0}, {"created_at": "1", "html_url": "https://example.com/run"}
+                size = sum(map(len, preview.values()))
+                return ({"id": int(branch), "name": f"site-preview-v2-minbytes-{size}-noimages"},
+                        {"created_at": "1", "html_url": "https://example.com/run"})
+            def download(*_args, stdout, **_kwargs):
+                n = int(_args[0][-1].split("/")[-2])
+                stdout.write(self.zip_bytes(main if n == 0 else preview))
+            manifest = Path(tmp) / "manifest.json"
+            with patch.dict(os.environ, {"GITHUB_REPOSITORY": "owner/repo"}), \
+                 patch.object(p, "LIMIT", budget), patch.object(p, "pages", return_value=[pr(1), pr(2)]), \
+                 patch.object(p, "artifact_for", side_effect=artifact), \
+                 patch.object(p.subprocess, "run", side_effect=download):
+                p.assemble(root, manifest)
+            result = json.loads(manifest.read_text())
+            self.assertEqual(len(result), 2)
+            self.assertTrue(all(not r.get("omitted") and not r.get("size_limited") for r in result))
+            self.assertEqual((root / self.same).read_bytes(), shared_bytes)
+            for n in (1, 2):
+                dest = root / "pr-preview" / f"pr-{n}"
+                self.assertFalse((dest / self.same).exists())
+                self.assertEqual((dest / self.changed).read_bytes(), self.new)
+                url = self.read_payload(dest / "index.html")["ptsHash"]["cube~low"]
+                self.assertEqual(url, "../../../" + self.same + "?v=" + self.version)
+            self.assertLessEqual(sum(x.stat().st_size for x in root.rglob("*") if x.is_file()), budget)

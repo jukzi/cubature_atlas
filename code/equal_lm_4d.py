@@ -11,6 +11,8 @@ import time
 from pathlib import Path
 
 import numpy as np
+from four_d_basis import simplex_dubiner_scale, invariant_basis, fixed_workspace_bytes
+from search_memory import workspace_budget_bytes
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -52,30 +54,21 @@ class Model:
         self.group = group_matrices(dom, name)
         self.exps = np.array([a for a in itertools.product(range(q + 1), repeat=4) if sum(a) <= q])
         k = len(self.exps)
-        if dom == 'tesseract':
-            # Products of orthonormal Legendre polynomials.
-            self.ortho = np.eye(k)
-        else:
-            x, w = self.quadrature(q + 1)
-            self.ortho = np.diag(1 / np.sqrt((w / w.sum()) @ self.raw(x)[0] ** 2))
+        self.scale = (np.ones(k) if dom == 'tesseract'
+                      else simplex_dubiner_scale(self.exps))
         rng = np.random.default_rng(1)
-        x = self.random_points(rng, 2 * k + 10)
-        phi = self.raw(x)[0] @ self.ortho
-        if len(self.group) > 1:
-            mean = sum(self.raw(x @ a.T + b)[0] @ self.ortho for a, b in self.group) / len(self.group)
-            c = np.linalg.lstsq(phi, mean, rcond=None)[0]
-            u, s, _ = np.linalg.svd(c)
-            basis = u[:, s > 0.5]
-        else:
-            basis = np.eye(k)
-        # Remove the constant: the first orthonormal function is 1.
-        basis = basis - np.outer(np.eye(k)[0], basis[0])
-        u, s, _ = np.linalg.svd(basis, full_matrices=False)
-        self.basis = u[:, s > 0.5]
-        self.full = self.ortho @ self.basis
+        self.basis = invariant_basis(
+            self.exps, self.group, dom == 'pentatope',
+            lambda points: self.raw(points)[0] * self.scale, rng)
+        self.full = self.scale[:, None] * self.basis
         fixed = np.zeros(4) if dom == 'tesseract' else np.full(4, 0.2)
         self.fixed = fixed
         self.fixed_value = (self.raw(fixed[None])[0] @ self.full)[0]
+
+    @property
+    def ortho(self):
+        """Keep the original diagonal-matrix API for older refit scripts."""
+        return np.diag(self.scale)
 
     def quadrature(self, n):
         """Conical product Gauss rule on the pentatope."""
@@ -339,7 +332,18 @@ def main():
     args.step_back = 1
     first_step = args.step
     started = time.monotonic()
-    model = Model(args.domain, args.degree, args.group)
+    maps = group_matrices(args.domain, args.group)
+    exps = np.array([a for a in itertools.product(range(args.degree + 1), repeat=4)
+                     if sum(a) <= args.degree])
+    reps = (args.start + len(maps) - 1) // len(maps)
+    if fixed_workspace_bytes(exps, maps, args.domain == "pentatope", reps) > workspace_budget_bytes():
+        print("4D fixed-weight system exceeds available workspace.", flush=True)
+        return
+    try:
+        model = Model(args.domain, args.degree, args.group)
+    except MemoryError as exc:
+        print(exc, flush=True)
+        return
     order = len(model.group)
     rng = np.random.default_rng(args.seed)
     neq = model.basis.shape[1]

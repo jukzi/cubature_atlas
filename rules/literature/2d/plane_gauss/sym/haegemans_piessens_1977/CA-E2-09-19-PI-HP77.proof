@@ -1,0 +1,34 @@
+{
+ "id": "CA-E2-09-19-PI-HP77",
+ "file": "rules/literature/2d/plane_gauss/sym/haegemans_piessens_1977/CA-E2-09-19-PI-HP77.json",
+ "domain": "plane_gauss",
+ "degree": 9,
+ "points": 19,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "30dc9c18dba6a215",
+ "stored": {
+  "res_bound": 5.54000030065682e-16,
+  "res_ok": true,
+  "margin_exact": 1.0,
+  "minw_exact": 0.0012375970377531042,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "gauss-weight-orbit-group",
+  "inside": true,
+  "outside": false,
+  "dist": 6.83508321870115e-16,
+  "equations": 15,
+  "unknowns": 15,
+  "group": 4,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.0,
+ "ok_stored": true,
+ "ok_exist": true
+}

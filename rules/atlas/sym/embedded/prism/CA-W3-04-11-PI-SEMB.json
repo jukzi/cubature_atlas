@@ -1,0 +1,31 @@
+{
+ "id": "CA-W3-04-11-PI-SEMB",
+ "family": "symmetric_embedded",
+ "domain": "prism",
+ "dimension": 3,
+ "degree": 4,
+ "points": 11,
+ "quality": "PI",
+ "symmetry": "full",
+ "status": "proven",
+ "origin": "found",
+ "author": "Cubature Atlas numerical search",
+ "method": "Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm independent lower rule: CA-W3-02-5-PI-MSYM (C:\\projekte\\claude\\cubature_atlas\\rules\\atlas\\sym\\PI\\prism\\CA-W3-02-5-PI-MSYM.json). Warm high rule: D3h orbit deletion from CA-T2-04-6-PI-MSYM times Gauss-Legendre, refitting invariant moments. F. D. Witherden, P. E. Vincent: On the identification of symmetric quadrature rules for finite element methods. Comput. Math. Appl. 69 (2015).",
+ "reproduce": {"script": "code/embedded_symmetric_search.py", "seed": 846555655, "command": "OPENBLAS_NUM_THREADS=1 python code/prism_full_reduce.py rules/minimal_fully_symmetric/triangle/CA-T2-04-6-PI-MSYM.json --degree 4 --out /tmp/newpr/minimal_fully_symmetric/prism && python code/embedded_symmetric_search.py --domain prism --degree 4 --seed 846555655 --seconds 175 --max-evaluations 16 --out 'C:\\Users\\joerg\\AppData\\Local\\Temp\\atlas-search-o_t_mbs1\\1\\out'"},
+ "nodes": [
+  [0.3333333333333333, 0.3333333333333333, -0.8668619740086916, 0.10791197481561741],
+  [0.3333333333333333, 0.3333333333333333, 0.8668619740086916, 0.10791197481561741],
+  [0.06268838027601306, 0.4686558098619934, 0.0, 0.13641461260551405],
+  [0.4686558098619934, 0.06268838027601306, 0.0, 0.13641461260551405],
+  [0.4686558098619935, 0.4686558098619934, 0.0, 0.13641461260551405],
+  [0.10074040579895599, 0.10074040579895599, -0.6756398236823293, 0.06248870209204078],
+  [0.10074040579895599, 0.10074040579895599, 0.6756398236823293, 0.06248870209204078],
+  [0.798519188402088, 0.10074040579895599, -0.6756398236823293, 0.06248870209204078],
+  [0.798519188402088, 0.10074040579895599, 0.6756398236823293, 0.06248870209204078],
+  [0.10074040579895599, 0.798519188402088, -0.6756398236823293, 0.06248870209204078],
+  [0.10074040579895599, 0.798519188402088, 0.6756398236823293, 0.06248870209204078]
+ ],
+ "embedding": {"degree": 2, "points": 5, "weights": [[0, 0.22179351547152587], [1, 0.22179351547152587]], "status": "found", "quality": "PI", "extra_nodes": [[0.10989888724929273, 0.10989888724929273, 0.0, 0.18547098968595688], [0.7802022255014145, 0.10989888724929273, 0.0, 0.18547098968595688], [0.10989888724929273, 0.7802022255014145, 0.0, 0.18547098968595688]],
+ "certificate": {"status":"proven","proved":true,"sha":"d188b8b5bd0c842b35fef36c82f6b3e3d11727caedaff2a962801faba171468f","stored_res_bound":9.223800000000002e-13,"mode":"joint-krawczyk","dist":4.5593797509159435e-11,"equations":45}},
+ "interpolation": {"degree": 2, "condition": 1.4775075025706195}
+}

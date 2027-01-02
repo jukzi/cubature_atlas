@@ -269,6 +269,9 @@ def best_by_degree(rows):
 
 @lru_cache(maxsize=None)
 def lower_bound(family, dom, q):
+    # This planner lists only positive families. Its shared proven floor
+    # includes the certified spherical cap bound; the empirical forecast
+    # below remains an independent search-start estimate.
     low = search.admissible_lower_bound(FAMILIES[family], dom, q, "PI")[0]
     if family in ("symmetric", "symmetric_equal_weights", "symmetric_theoretical_weights", "boundary-collocated"):
         # The smallest nonzero orbit of B3/B4 is axial. The centre
@@ -522,7 +525,8 @@ def solver_available(family, dom, q):
     if family == "symmetric_interpolation":
         return ((search.CODE / "symmetric_interpolation_search.py").is_file() and (dom in ("triangle", "tetra", "pentatope") or (dom, q) in (("cone", 1), ("prism", 2)))
                 or (search.CODE / "symmetric_axial_interpolation.py").is_file() and (
-                    dom == "prism" and 3 <= q <= 6 or dom == "pyramid" and q in (4, 6))
+                    dom == "prism" and q >= 3 and q % 6 != 1
+                    or dom == "pyramid" and q in (4, 6))
                 or (search.CODE / "cone_symmetric_interpolation.py").is_file() and dom == "cone" and 2 <= q <= 5)
     return (dom in search.DOMAINS.get(fid, ()) and not (
         family == "boundary-collocated" and (

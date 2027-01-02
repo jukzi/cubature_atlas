@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-33-201-PI-SEMB",
+ "file": "rules/atlas/sym/embedded/square/CA-C2-33-201-PI-SEMB.json",
+ "domain": "square",
+ "degree": 33,
+ "points": 201,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "837b9d1cae08ed6f",
+ "stored": {
+  "res_bound": 8.441616259709777e-15,
+  "res_ok": true,
+  "margin_exact": 0.0055743360923501,
+  "minw_exact": 0.0005090145463264769,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.6285217544897592e-16,
+  "kratio": 0.6666666669693291,
+  "mode": "sym8",
+  "equations": 81,
+  "unknowns": 81,
+  "dist": 1.4138398170766258e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.09,
+ "ok_stored": true,
+ "ok_exist": true
+}

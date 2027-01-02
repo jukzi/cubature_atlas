@@ -1,0 +1,33 @@
+{
+ "id": "CA-C3-06-84-PI-GL21",
+ "file": "rules/literature/3d/cube/interpolation/glaubitz_2021/CA-C3-06-84-PI-GL21.json",
+ "domain": "cube",
+ "degree": 6,
+ "points": 84,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "dbc7b758236f2e9b",
+ "stored": {
+  "res_bound": 1.87663713443603e-13,
+  "res_ok": true,
+  "margin_exact": 0.005354299097039,
+  "minw_exact": 0.005939310543896114,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 5.558385736002676e-16,
+  "kratio": 0.6666666666741348,
+  "mode": "full",
+  "equations": 84,
+  "unknowns": 336,
+  "dist": 1.2346273584452723e-13,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.1,
+ "ok_stored": true,
+ "ok_exist": true
+}

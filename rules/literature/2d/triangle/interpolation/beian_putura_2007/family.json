@@ -1,0 +1,28 @@
+{
+  "id": "beian_putura_2007",
+  "tag": "BP07",
+  "role": "literature",
+  "quality": "PI",
+  "filter": {
+    "geometry": 4,
+    "weights": [
+      "positive"
+    ]
+  },
+  "name": {
+    "en": "Beian–Puţura (2007)",
+    "de": "Beian–Puţura (2007)"
+  },
+  "short": {
+    "en": "Beian–Puţura (2007)",
+    "de": "Beian–Puţura (2007)"
+  },
+  "description": {
+    "en": "Positive triangular cubature based on Biermann cardinal interpolation with rational nodes. Complete polynomial interpolation of degree one less than the cubature degree.",
+    "de": "Positive Dreiecksquadratur aus der Biermann-Kardinalinterpolation mit rationalen Knoten. Vollständige Polynominterpolation eines Grades unter dem Quadraturgrad."
+  },
+  "author": "Alina Beian-Puţura",
+  "references": [
+    234
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "id": "chen_womersley_2006",
+  "tag": "CW06",
+  "role": "literature",
+  "quality": "PI",
+  "name": {
+    "en": "Chen–Womersley interpolation",
+    "de": "Chen–Womersley-Interpolation"
+  },
+  "short": {
+    "en": "Chen–Womersley",
+    "de": "Chen–Womersley"
+  },
+  "description": {
+    "en": "Positive sphere cubature with equal stored weights and exactly one node per spherical polynomial basis dimension. The publication verifies nearby equal-weight designs through degree 10; further examples are from the authors’ archive.",
+    "de": "Positive Kugeloberflächenregeln mit gleichen gespeicherten Gewichten und genau einem Knoten pro Dimension des sphärischen Polynomraums. Die Publikation beweist nahe gelegene Gleichgewichtsdesigns bis Grad 10; weitere Beispiele stammen aus dem Autorenarchiv."
+  },
+  "author": "Xiaojun Chen and Robert S. Womersley",
+  "references": [
+    242
+  ],
+  "filter": {
+    "geometry": 4,
+    "weights": [
+      "positive",
+      "equal",
+      "theoretical"
+    ]
+  }
+}

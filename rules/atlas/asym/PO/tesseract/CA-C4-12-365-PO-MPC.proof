@@ -1,0 +1,33 @@
+{
+ "id": "CA-C4-12-365-PO-MPC",
+ "file": "rules/atlas/asym/PO/tesseract/CA-C4-12-365-PO-MPC.json",
+ "domain": "tesseract",
+ "degree": 12,
+ "points": 365,
+ "quality": "PO",
+ "status": "proposed",
+ "sha": "e7636c35af698cf5",
+ "stored": {
+  "res_bound": 1.0420364231210175e-15,
+  "res_ok": true,
+  "margin_exact": -0.1082466157598871,
+  "minw_exact": 0.0016401721705353422,
+  "quality_exact": "PO"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "singleton-krawczyk",
+  "dist": 3.3473375188068965e-11,
+  "pos": true,
+  "neg": false,
+  "equations": 1820,
+  "unknowns": 1825,
+  "orbits": 365,
+  "dev": 3.3473375188068965e-11,
+  "box": 1.7608110214365837e-37,
+  "quality_proved": "PO"
+ },
+ "seconds": 44.49,
+ "ok_stored": true,
+ "ok_exist": true
+}
