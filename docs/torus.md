@@ -25,3 +25,5 @@
 - D2h fixed-weight mixed generic/plane/axis orbits, area-stratified meridian CDF and analytic orthogonal Fourier Jacobian found EQW q3/12, q5/32, q7/60; q3/10, q5/30, q7/58 missed (best norms .03327/.000983/.001104). Seeds31003/31005/31007; numerical residuals <=2.21e-16; no nonexistence claim.
 
 - High-degree D2h equal-weight fits: prioritize generic orbits and tighter optimizer termination for p>=17; p17/320 (38 generic, 4 plane) and p19/398 (45 generic,9 plane,1 axis), stock residual <=1.08e-15, minsep >=.198. p19/396 missed .002463. No minimality claim.
+
+- Angular surface witnesses cannot certify exterior cubature. For positive weights and degree p≥8, exactness for the square of the defining quartic (x²+y²+z²+3)²−16(x²+y²) forces every node onto the torus. This does not exclude signed ambient rules or positive exterior rules at lower degrees; those need a genuine ambient witness.

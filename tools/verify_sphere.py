@@ -927,6 +927,14 @@ def check(n, Xq, Wq):
     dev = max(abs(sum(v * v for v in p) - 1) for p in Xq)       # | |x|^2 - 1 | exactly
     margin = -float(dev) / 1.0
     minw = min(Wq)
+    q = ("P" if minw > 0 else "N") + ("I" if margin >= -INSIDE_TOL else "O")
+    from surface_proof_scope import exterior_surface_reason
+    reason = exterior_surface_reason("sphere", n, q)
+    if reason:
+        res = exact_stored_residual(n, Xq, Wq)
+        stored = dict(res_bound=float(res), res_ok=bool(res <= RES_TOL),
+                      margin_exact=float(margin), minw_exact=float(minw), quality_exact=q)
+        return stored, dict(proved=False, mode="sphere-surface-scope", reason=reason)
     # For larger exact O_h rules, keep the decimal center and use the
     # complete invariant system in Arb. This avoids binary64 interval
     # overestimation; an unavailable certificate leaves the old path intact.
@@ -961,7 +969,6 @@ def check(n, Xq, Wq):
         ico = prove_y(n, Xq, Wq)
         if ico is not None:
             exist = ico
-    q = ("P" if minw > 0 else "N") + ("I" if margin >= -INSIDE_TOL else "O")
     res = exist.get("res_bound", float("inf"))
     if minw < 0:
         # The signed branch is bounded by the independent stored-decimal

@@ -1721,6 +1721,10 @@ def radial_check(dom, n, Xq, Wq, *, projective_witness=_NO_PROJECTIVE_WITNESS):
     if len(set(map(tuple,Xq))) != len(Xq):
         return stored, dict(proved=False, mode="radial", reason="duplicate nodes")
     if surface:
+        from surface_proof_scope import exterior_surface_reason
+        reason = exterior_surface_reason(dom, n, quality)
+        if reason:
+            return stored, dict(proved=False, mode="sphere3-surface-scope", reason=reason)
         if projective_witness is not _NO_PROJECTIVE_WITNESS:
             from projective_sphere_proof import prove as prove_projective
             ex = prove_projective(n, Xq, Wnorm, projective_witness)
