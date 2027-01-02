@@ -313,6 +313,8 @@ def valid_certificate(rule, path=None):
                         and len(shared) == 1
                         and X[shared[0]] == (Fraction(1,DIM[dom]+1),)*DIM[dom])
             return True
+        if p['mode']=='joint-torus-frozen-points':
+            return rule['domain']=='torus' and rule['quality']==e['quality']=='PI' and not p.get('proof_sha')
         if p['mode']=='joint-axis-signed-permutation-krawczyk':
             return rule['domain'] in {'cone','cylinder'} and rule['quality'].endswith('I') and e['quality'].endswith('I') and not p.get('proof_sha')
         if p['mode']=='joint-d2-partial-krawczyk':
@@ -507,6 +509,80 @@ def joint_simplex_centroid(dom, n, X, W, ix, w, qlow, proof):
     return dict(mode='joint-simplex-centroid', dist=upper_float(ball(radius)),
                 equations=int(low['equations'])+int(proof['exist']['equations']),
                 proof_sha=upper_proof_digest(proof))
+
+
+def torus_frozen_points(X, W, indices):
+    """Recover exact rational axis points from the orbit solver's frozen angles."""
+    import torus_proof as tp
+    xx, ww = np.asarray(X,dtype=float), np.asarray(W,dtype=float)
+    structure = tp.orbit_structure(xx,ww,np.asarray([tp.angles(p) for p in xx]))
+    if structure is None:
+        return None
+    m,reps,owner,frozen = structure
+    points = []
+    for i in indices:
+        r,su,k,sv = owner[i]
+        fu,fv = frozen[r]
+        if fu is None or fv is None:
+            return None
+        # u=(su*fu+2*k)*pi/m, v=sv*fv*pi, exactly, in prove_orbits.
+        # Only the Cartesian axis points are used by this shortcut.
+        quarter, rem = divmod(2*(su*fu+2*k),m)
+        if rem:
+            return None
+        radius = 2+(-1 if (sv*fv)%2 else 1)
+        x,y = ((1,0),(0,1),(-1,0),(0,-1))[quarter%4]
+        points.append((Fraction(radius*x),Fraction(radius*y),Fraction(0)))
+    return points
+
+
+def joint_torus_frozen(dom,n,X,W,ix,w,q,qlow):
+    """Compose independent exact torus orbit proofs at identical frozen axes.
+
+    Both orbit solvers use exact rational multiples of pi for frozen angles.
+    Compare their induced exact Cartesian points, not nearby stored floats.
+    The remaining supports are enclosed in disjoint boxes. Reprove both
+    rules here; the certificate does not depend on a cached upper proof.
+    """
+    if dom != 'torus' or q != 'PI' or qlow != 'PI':
+        return None
+    shared = [(j,i) for j,i in enumerate(ix) if i<len(W)]
+    if not shared:
+        return None
+    lower_X = [X[i] for i in ix]
+    hi_fixed = torus_frozen_points(X[:len(W)],W,[i for j,i in shared])
+    lo_fixed = torus_frozen_points(lower_X,w,[j for j,i in shared])
+    if hi_fixed is None or hi_fixed != lo_fixed:
+        return None
+    import torus_proof as tp
+    try:
+        with ctx.workprec(200):
+            high = tp.prove_orbits(n,X[:len(W)],W)
+            low = tp.prove_orbits(n-2,lower_X,w)
+    except (ArithmeticError,ValueError,TypeError):
+        return None
+    if not all(p.get('proved') and p.get('mode')=='torus-orbit-krawczyk'
+               and p.get('quality_proved')=='PI' and p.get('pos') for p in (high,low)):
+        return None
+    raw = max(float(high['dist']),float(low['dist']))
+    if not math.isfinite(raw) or raw<0:
+        return None
+    scale = max(1,max(abs(v) for p in X for v in p),max(map(abs,W)),max(map(abs,w)))
+    radius = Fraction(float(np.nextafter(raw,np.inf)))*4 + Fraction(1,10**15)*scale
+    if not support_disjoint(X,radius):
+        return None
+    for (_,i),p in zip(shared,hi_fixed):
+        if any(abs(a-b)>radius for a,b in zip(X[i],p)):
+            return None
+    fixed = dict(zip((j for j,i in shared),lo_fixed))
+    def enclosure(v):
+        return ball(v)+arb(0,ball(radius))
+    lower_box = [list(map(ball,fixed[j])) if j in fixed else list(map(enclosure,p))
+                 for j,p in enumerate(lower_X)]
+    if not exact_lower_degree(dom,n-2,lower_box,list(map(enclosure,w))):
+        return None
+    return dict(mode='joint-torus-frozen-points',dist=upper_float(ball(radius)),
+                equations=int(high['equations'])+int(low['equations']))
 
 
 def interval_weights(dom, n, X, ix, w, qlow, proof, upper_count=None):
@@ -1188,6 +1264,8 @@ def certify(rule_path, upper_proof=None, *, joint=None):
             if p is None and joint and dom in {'pyramid','sphere','sphere3'}:
                 from embedding_symmetric_witness import certify as symmetric_witness
                 p = symmetric_witness(dom,n,X,W,ix,w,q,qlow)
+            if p is None and joint and dom=='torus':
+                p = joint_torus_frozen(dom,n,X,W,ix,w,q,qlow)
             if p is None and good_upper and q == 'PI':
                 p = joint_simplex_centroid(dom,n,X,W,ix,w,qlow,proof)
             if p is None and good_upper:
