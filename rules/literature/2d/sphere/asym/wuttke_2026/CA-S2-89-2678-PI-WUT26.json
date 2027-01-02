@@ -1,19 +1,19 @@
 {
-  "id": "CA-S2-89-2678-PI-WUT26",
-  "family": "wuttke_2026",
-  "domain": "sphere",
-  "dimension": 3,
-  "degree": 89,
-  "points": 2678,
-  "quality": "PI",
-  "origin": "literature",
-  "author": "J. Wuttke (2026)",
-  "reference": 243,
-  "source": "J. Wuttke, Quadrature rules on the sphere, s2quadrature v2.1.0, DOI 10.5281/zenodo.25495992 (CC BY 4.0); https://jugit.fz-juelich.de/mlz/lib/s2quadrature/-/raw/4c6533ed337746b319b68c9d1769ad878ce1a165/rules/L089_Th_N02678_r1.qr; SHA256 5b9df66be045a319502b1a54e42b9ab11ca4548ae05d3c8257e6da2ab00ce239. History: Authors: J Wuttke | Release: s2quadrature 1.0.0 | Citation: https://go.fzj.de/s2q (2026); preprint in preparation | Contribution: new rule",
-  "license": "CC BY 4.0",
-  "method": "Unchanged Cartesian coordinates and relative weights from exact release QR file L089_Th_N02678_r1.qr; weights multiplied by 4*pi to convert normalized spherical mean to surface integral, using 80-digit decimal arithmetic. No fitting. Source declared group Th, max_abs_err_proven=True.",
-  "status": "numerical",
-  "symmetry": "th",
+ "id": "CA-S2-89-2678-PI-WUT26",
+ "family": "wuttke_2026",
+ "domain": "sphere",
+ "dimension": 3,
+ "degree": 89,
+ "points": 2678,
+ "quality": "PI",
+ "origin": "literature",
+ "author": "J. Wuttke (2026)",
+ "reference": 243,
+ "source": "J. Wuttke, Quadrature rules on the sphere, s2quadrature v2.1.0, DOI 10.5281/zenodo.25495992 (CC BY 4.0); https://jugit.fz-juelich.de/mlz/lib/s2quadrature/-/raw/4c6533ed337746b319b68c9d1769ad878ce1a165/rules/L089_Th_N02678_r1.qr; SHA256 5b9df66be045a319502b1a54e42b9ab11ca4548ae05d3c8257e6da2ab00ce239. History: Authors: J Wuttke | Release: s2quadrature 1.0.0 | Citation: https://go.fzj.de/s2q (2026); preprint in preparation | Contribution: new rule",
+ "license": "CC BY 4.0",
+ "method": "Unchanged Cartesian coordinates and relative weights from exact release QR file L089_Th_N02678_r1.qr; weights multiplied by 4*pi to convert normalized spherical mean to surface integral, using 80-digit decimal arithmetic. No fitting. Source declared group Th, max_abs_err_proven=True.",
+ "status": "proven",
+ "symmetry": "th",
  "nodes": [
   [1, 0, 0, 0.0010467929876103664218518205914959191193985690338294699327834555162158651255427197],
   [0, 1, 0, 0.0010467929876103664218518205914959191193985690338294699327834555162158651255427197],
@@ -2693,5 +2693,6 @@
   [-0.6279323383709101412673362258388865, 0.6265685659205137553937474350790672, -0.4616414307970544578638925074913463, 0.0052080257410632649220826269943423431965091349428317402849837972404955537339988923],
   [-0.6279323383709101412673362258388865, -0.6265685659205137553937474350790672, 0.4616414307970544578638925074913463, 0.0052080257410632649220826269943423431965091349428317402849837972404955537339988923],
   [-0.6279323383709101412673362258388865, -0.6265685659205137553937474350790672, -0.4616414307970544578638925074913463, 0.0052080257410632649220826269943423431965091349428317402849837972404955537339988923]
- ]
+ ],
+ "embedding": {"degree":87,"status":"unavailable","reason":"degree 51: requested work limit exceeded"}
 }
