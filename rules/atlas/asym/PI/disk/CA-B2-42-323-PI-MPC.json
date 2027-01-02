@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Antipodal pair elimination and analytical Zernike-moment refitting (C2 symmetry) from canonical Atlas source rules/atlas/asym/PI/disk/CA-B2-43-333-PI-MPC.json, with actual node-count sequence 333 -> 332 -> 330 -> 329 -> 328 -> 326.",
  "reproduce": {"script": "code/quality_reduce_asym.py", "seed": [20717, 1016160329, 1970128602, 3064477686], "command": "git checkout 7ea80f409bf8a822ee1ac8220fdeb26092582ed8 -- rules/atlas/asym/PI/disk/CA-B2-43-333-PI-MPC.json && python code/disk_cyclic_reduce.py --source rules/atlas/asym/PI/disk/CA-B2-43-333-PI-MPC.json --degree 43 --target 332 --seed 20717 --seconds 48 --out results/disk-43-332 && python code/disk_cyclic_reduce.py --source results/disk-43-332/CA-B2-43-332-PI-MPC.json --degree 43 --target 330 --seed 20725 --seconds 28 --out results/disk-43-330 && python code/disk_cyclic_reduce.py --source results/disk-43-330/CA-B2-43-330-PI-MPC.json --degree 43 --target 329 --seed 20726 --seconds 25 --out results/disk-43-329 && python code/disk_cyclic_reduce.py --source results/disk-43-329/CA-B2-43-329-PI-MPC.json --degree 43 --target 328 --seed 20727 --seconds 36 --out results/disk-43-328 && python code/disk_cyclic_reduce.py --source results/disk-43-328/CA-B2-43-328-PI-MPC.json --degree 43 --target 326 --seed 20728 --seconds 28 --out results/disk-43-326 && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\disk\\CA-B2-43-326-PI-MPC.json' --degree 42 --seconds 20.0 --seed 1016160329 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\disk\\CA-B2-42-325-PI-MPC.json' --degree 42 --seconds 20.0 --seed 1970128602 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\disk\\CA-B2-42-324-PI-MPC.json' --degree 42 --seconds 20.0 --seed 3064477686 --steps 20 --tries 12 --out results"},
@@ -336,5 +336,7 @@
   [-0.17025063466019277, 0.980023851280621, 0.0020500266598373496],
   [-0.05474252926168381, -0.9777080054832481, 0.003161607110786252],
   [-0.09725425045073109, 0.9673036538787079, 0.004774899982388042]
- ]
+ ],
+ "embedding": {"degree":40,"status":"unavailable","reason":"degree 24: requested work limit exceeded"},
+ "interpolation": {"degree": 23, "condition": 180.16438927079486}
 }
