@@ -1,0 +1,33 @@
+{
+ "id": "CA-W3-05-26-PI-SEMB",
+ "file": "rules/atlas/sym/embedded/prism/CA-W3-05-26-PI-SEMB.json",
+ "domain": "prism",
+ "degree": 5,
+ "points": 26,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "75f260472cd27ddb",
+ "stored": {
+  "res_bound": 5.042427207234981e-15,
+  "res_ok": true,
+  "margin_exact": 6.15695616362e-05,
+  "minw_exact": 0.0015979778525796048,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "prism-d3h-variable",
+  "dist": 3.237563672344522e-14,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "seconds": 0.07,
+  "equations": 9,
+  "unknowns": 18,
+  "orbits": 8,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.35,
+ "ok_stored": true,
+ "ok_exist": true
+}
