@@ -1,0 +1,38 @@
+{
+ "id": "CA-B3-17-454-PI-STW",
+ "file": "rules/atlas/sym/theoretical_weights/ball/CA-B3-17-454-PI-STW.json",
+ "domain": "ball",
+ "degree": 17,
+ "points": 454,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "10ba50232949e5f0",
+ "stored": {
+  "res_bound": 6.239830212138152e-14,
+  "res_ok": true,
+  "margin_exact": 4.9727712908564925e-06,
+  "minw_exact": 6.93460215811636e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "ball-octahedral-harmonic",
+  "dist": 1.8469986681217243e-11,
+  "r": 9.850658873979518e-11,
+  "equations": 41,
+  "unknowns": 68,
+  "free": 27,
+  "orbits": 27,
+  "contraction": 6.214860135987505e-08,
+  "ratio": 0.5000000110296984,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.43,
+ "ok_stored": true,
+ "ok_exist": true
+}
