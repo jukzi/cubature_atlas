@@ -41,8 +41,10 @@
  "id": "CA-K3-07-31-PI-MSYM",
  "family": "minimal_fully_symmetric",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "method": "Unrestricted real-mass whole-orbit elimination from CA-K3-07-32-PI-MPC, removed orbit indices [0]; invariant orthogonal moments, geodesic-accelerated LM. Quality classified after convergence. Bounded rotational D4 orbit search with analytic invariant-moment Jacobian, jacobi orthogonal moment basis, positive orbit masses and interior radii and heights.",
- "reproduce": {"script": "code/quality_reduce_sym.py", "seed": [20261327, 3265378181], "command": "python code/round_volume_search.py --domain cone --degree 7 --min-n 32 --max-n 32 --layout 4,4,3,0 --basis jacobi --starts 8 --max-evals 250 --seconds 40 --seed 20261327 --out cone7j && python code/quality_reduce_sym.py --from-rule rules/atlas/asym/PI/cone/CA-K3-07-32-PI-MPC.json --degree 7 --seconds 5 --seed 3265378181 --steps 20 --out results"}
+ "reproduce": {"script": "code/quality_reduce_sym.py", "seed": [20261327, 3265378181], "command": "python code/round_volume_search.py --domain cone --degree 7 --min-n 32 --max-n 32 --layout 4,4,3,0 --basis jacobi --starts 8 --max-evals 250 --seconds 40 --seed 20261327 --out cone7j && python code/quality_reduce_sym.py --from-rule rules/atlas/asym/PI/cone/CA-K3-07-32-PI-MPC.json --degree 7 --seconds 5 --seed 3265378181 --steps 20 --out results"},
+ "embedding": {"degree":5,"status":"no_reduction","points":31,"reason":"numerically full column rank at degree 4"},
+ "interpolation": {"degree": 3, "condition": 2.043001110214289}
 }

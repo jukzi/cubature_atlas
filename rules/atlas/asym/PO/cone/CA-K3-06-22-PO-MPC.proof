@@ -1,0 +1,35 @@
+{
+ "id": "CA-K3-06-22-PO-MPC",
+ "file": "rules/atlas/asym/PO/cone/CA-K3-06-22-PO-MPC.json",
+ "domain": "cone",
+ "degree": 6,
+ "points": 22,
+ "quality": "PO",
+ "status": "proposed",
+ "sha": "6976dc36cae8e25e",
+ "stored": {
+  "res_bound": 1.6057544675988135e-16,
+  "res_ok": true,
+  "margin_exact": -0.16512926551246032,
+  "minw_exact": 0.001942764201299017,
+  "quality_exact": "PO"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "volume-krawczyk",
+  "dist": 9.836654995994583e-14,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "equations": 84,
+  "unknowns": 88,
+  "weights_proved": "P",
+  "quality_proved": "PO",
+  "dx": 9.836654986157925e-14,
+  "dw": 8.701778274986926e-15
+ },
+ "seconds": 0.02,
+ "ok_stored": true,
+ "ok_exist": true
+}

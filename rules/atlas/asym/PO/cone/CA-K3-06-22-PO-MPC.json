@@ -8,7 +8,7 @@
  "quality": "PO",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Warm start from proven rule in PR #2946 at commit 34ed7ca36fe4180c1ba9af450af00f5ad438b786. Mass-weighted nearest-node/orbit centroid merges from CA-K3-06-26-PI-MPC (symmetry none), positive log masses and bounded disk/height coordinates, analytic Cartesian Zernike and axial Jacobi moment Jacobian. Mass-weighted nearest-node/orbit centroid merges from CA-K3-06-28-PI-MPC (symmetry none), positive log masses and bounded disk/height coordinates, analytic Cartesian Zernike and axial Jacobi moment Jacobian. Levenberg-Marquardt in the orbit parameters of rules invariant under rotations by 2 pi/1, deterministic start.",
  "reproduce": {"script": "code/quality_reduce_asym.py", "seed": 4125420925, "command": "OPENBLAS_NUM_THREADS=1 python code/rotsolve.py cone 6 --out results && git show 34ed7ca36fe4180c1ba9af450af00f5ad438b786:rules/atlas/asym/PI/cone/CA-K3-06-28-PI-MPC.json > CA-K3-06-28-PI-MPC.json && python code/round_volume_warm.py --source CA-K3-06-28-PI-MPC.json --degree 6 --seconds 90 --tries 8 --max-removals 8 --out cone6 && python code/round_volume_warm.py --source cone6/CA-K3-06-26-PI-MPC.json --degree 6 --margin 1e-7 --seconds 90 --tries 12 --iterations 150 --max-removals 7 --out cone6-in && python code/quality_reduce_asym.py --from-rule rules/atlas/asym/PI/cone/CA-K3-06-23-PI-MPC.json --degree 6 --seconds 5 --seed 4125420925 --out results"},
@@ -35,5 +35,7 @@
   [0.8935308159152856, 0.42811721035168177, 1.1651292655124603, 0.001942764201299017],
   [-0.7837166817642572, -0.49290482971941496, 0.9676374871587078, 0.014234591358560582],
   [0.3106346171232884, -0.21712241133865884, 0.9510189852003529, 0.05437537489115797]
- ]
+ ],
+ "embedding": {"degree":4,"status":"no_reduction","points":22,"reason":"numerically full column rank at degree 4"},
+ "interpolation": {"degree": 3, "condition": 7.336389011763842}
 }

@@ -8,7 +8,7 @@
  "quality": "PO",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Mass-weighted nearest-node/orbit centroid merges from CA-K3-09-58-PI-MPC (symmetry none), positive log masses and bounded disk/height coordinates, analytic Cartesian Zernike and axial Jacobi moment Jacobian. Bounded rotational D4 orbit search with analytic invariant-moment Jacobian, jacobi orthogonal moment basis, positive orbit masses and interior radii and heights.",
  "reproduce": {"script": "code/quality_reduce_asym.py", "seed": [20261329, 3477023340, 1058891992], "command": "git checkout 7ea80f409bf8a822ee1ac8220fdeb26092582ed8 -- rules/atlas/asym/PI/cone/CA-K3-09-58-PI-MPC.json && python code/round_volume_search.py --domain cone --degree 9 --min-n 58 --max-n 63 --basis jacobi --starts 3 --max-evals 220 --seconds 70 --seed 20261329 --out cone9j && python code/round_volume_warm.py --source rules/atlas/asym/PI/cone/CA-K3-09-58-PI-MPC.json --degree 8 --margin 1e-7 --seconds 110 --tries 8 --iterations 100 --max-removals 20 --out cone8 && python code/quality_reduce_asym.py --from-rule rules/atlas/asym/PI/cone/CA-K3-08-44-PI-MPC.json --degree 8 --seconds 5.0 --seed 3477023340 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule results/CA-K3-08-43-PO-MPC.json --degree 8 --seconds 3.0 --seed 1058891992 --steps 20 --tries 12 --out results"},
@@ -55,5 +55,7 @@
   [-0.1481688099939788, -0.8792020032437825, 0.9108663982223271, 0.010492376234403045],
   [-0.30964088813696644, 0.8162117711516078, 0.9425305252563656, 0.015756449303788594],
   [0.6670788878629524, 0.53998115633492, 0.9222615000814921, 0.01679744239872853]
- ]
+ ],
+ "embedding": {"degree":6,"status":"no_reduction","points":42,"reason":"numerically full column rank at degree 5"},
+ "interpolation": {"degree": 4, "condition": 12.665272902079261}
 }
