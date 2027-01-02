@@ -1,0 +1,33 @@
+{
+ "id": "CA-P3-05-15-PI-SEMB",
+ "family": "symmetric_embedded",
+ "domain": "pyramid",
+ "dimension": 3,
+ "degree": 5,
+ "points": 15,
+ "quality": "PI",
+ "symmetry": "full",
+ "status": "proposed",
+ "origin": "found",
+ "author": "Cubature Atlas numerical search",
+ "method": "Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm independent lower rule: CA-P3-03-6-PI-MPC (C:\\projekte\\claude\\cubature_atlas\\rules\\atlas\\asym\\PI\\pyramid\\CA-P3-03-6-PI-MPC.json). Warm high rule: Exact copy of rules/minimal_fully_symmetric/pyramid/CA-P3-05-15-PI-MSYM.json; nodes and weights unchanged. Orbit elimination with symmetry C4v from CA-P3-07-35-PI-SYM (35 -> 15 nodes): null-space ranking of orbit deletions and demotions, damped minimum-norm Gauss-Newton with affine scaling. C4v centre, axis, diagonal and general orbit counts 3331. Gram-whitened invariant moments with analytic Jacobian and bound penalties.; the weights were then minimised in the L2 norm under all moment equations with a penalty for nodes outside the domain and the symmetry kept (tools/minimize_l2.py)",
+ "reproduce": {"script": "code/embedded_symmetric_search.py", "seed": [3, 0, 846555657], "command": "OPENBLAS_NUM_THREADS=1 python code/pyramid_orbits.py 7 --out results && OPENBLAS_NUM_THREADS=1 python code/pyramid_elim.py rules/fully_symmetric/pyramid/CA-P3-07-35-PI-SYM.json --degree 5 --moves axis --out /tmp/py5 --time-limit 12 && python code/embedded_symmetric_search.py --domain pyramid --degree 5 --seed 846555657 --seconds 175 --max-evaluations 21 --out 'C:\\Users\\joerg\\AppData\\Local\\Temp\\atlas-search-9hps_j0a\\1\\out'"},
+ "nodes": [
+  [0.0, 0.0, 0.006164933010294098, 0.08621909725244939],
+  [0.0, 0.0, 0.730513941525956, 0.09050088088183575],
+  [0.0, 0.0, 0.27192847171532525, 0.23510433417049664],
+  [0.74777438569574, 0.0, 0.12500000000002096, 0.08122637920467779],
+  [-0.74777438569574, 0.0, 0.12500000000002096, 0.08122637920467779],
+  [0.0, 0.74777438569574, 0.12500000000002096, 0.08122637920467779],
+  [0.0, -0.74777438569574, 0.12500000000002096, 0.08122637920467779],
+  [0.6772718008417977, 0.6772718008417977, 0.06531100305545856, 0.06281682473857998],
+  [0.6772718008417977, -0.6772718008417977, 0.06531100305545856, 0.06281682473857998],
+  [-0.6772718008417977, 0.6772718008417977, 0.06531100305545856, 0.06281682473857998],
+  [-0.6772718008417977, -0.6772718008417977, 0.06531100305545856, 0.06281682473857998],
+  [0.4188111898696232, 0.4188111898696232, 0.4220072200233135, 0.08633405131388495],
+  [0.4188111898696232, -0.4188111898696232, 0.4220072200233135, 0.08633405131388495],
+  [-0.4188111898696232, 0.4188111898696232, 0.4220072200233135, 0.08633405131388495],
+  [-0.4188111898696232, -0.4188111898696232, 0.4220072200233135, 0.08633405131388495]
+ ],
+ "embedding": {"degree": 3, "points": 6, "weights": [[0, 0.1591811260739085]], "status": "found", "quality": "PI", "extra_nodes": [[0.0, 0.0, 0.5702861756606249, 0.3385861058896201], [0.5649291178016259, 0.5649291178016259, 0.16666666666666524, 0.20889152534245284], [0.5649291178016259, -0.5649291178016259, 0.16666666666666524, 0.20889152534245284], [-0.5649291178016259, 0.5649291178016259, 0.16666666666666524, 0.20889152534245284], [-0.5649291178016259, -0.5649291178016259, 0.16666666666666524, 0.20889152534245284]]}
+}
