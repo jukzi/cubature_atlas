@@ -107,6 +107,8 @@ On same-repo PRs, `.github/workflows/rigorous.yml` runs `tools/prepare_pr_rules.
 
 `tools/build_atlas.py` generates `site/`: per-language single-page apps (`index.html`, `{de,ru,zh}/index.html` with only the active language embedded), shared versioned metadata (`data/atlas-meta.json.gz?v=<hash>`), chunked node payloads (`data/pts-<domain>-*.json.gz`), static per-rule pages, downloadable archives under `downloads/`, and `sitemap.xml`. `.github/workflows/atlas.yml` builds main and PR preview artifacts; `.github/workflows/publish-pages.yml` publishes them to GitHub Pages.
 
+The Pages assembler may reuse a main point chunk for a preview only after matching the complete gzip bytes by SHA-256. It rewrites the four recognized language pages’ versioned internal URLs, preserving the original query key. Changed chunks, legacy layouts and direct static links remain local to the preview. The combined size budget accounts for the bytes actually extracted and rewritten; main always has priority.
+
 ## Searching and submitting rules
 
 Install search dependencies with `python -m pip install -r requirements-search.txt`. Always set `OPENBLAS_NUM_THREADS=1` and `OMP_NUM_THREADS=1` before importing NumPy in solver scripts (and run long searches at low priority).
