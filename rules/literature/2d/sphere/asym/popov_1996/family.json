@@ -1,0 +1,21 @@
+{
+  "id": "popov_1996",
+  "tag": "P96",
+  "role": "literature",
+  "name": {
+    "en": "Popov 1996 (literature)",
+    "de": "Popov 1996 (Literatur)"
+  },
+  "short": {
+    "en": "Popov",
+    "de": "Popov"
+  },
+  "description": {
+    "en": "Positive spherical cubature invariant under tetrahedral rotations.",
+    "de": "Positive Kugeloberflächen-Kubatur mit Tetraeder-Drehsymmetrie."
+  },
+  "author": "A. S. Popov",
+  "references": [
+    215
+  ]
+}

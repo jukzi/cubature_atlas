@@ -1,0 +1,22 @@
+{
+  "id": "diaz_de_alba_fermo_rodriguez_2023",
+  "tag": "DFR23",
+  "role": "literature",
+  "quality": "PI",
+  "name": {
+    "en": "Díaz de Alba–Fermo–Rodriguez (2023)",
+    "de": "Díaz de Alba–Fermo–Rodriguez (2023)"
+  },
+  "short": {
+    "en": "Díaz de Alba et al.",
+    "de": "Díaz de Alba et al."
+  },
+  "description": {
+    "en": "Fully symmetric pairs of square cubature rules with positive interior nodes. The higher-degree rule averages Gaussian and anti-Gaussian cubature and contains all nodes of its lower-degree Gaussian companion.",
+    "de": "Vollsymmetrische Kubaturpaare auf dem Quadrat mit positiven Gewichten und inneren Knoten. Die Regel höheren Grades mittelt Gauß- und Anti-Gauß-Kubatur und enthält alle Knoten der Gauß-Regel niedrigeren Grades."
+  },
+  "author": "Patricia Díaz de Alba, Luisa Fermo, Giuseppe Rodriguez",
+  "references": [
+    218
+  ]
+}

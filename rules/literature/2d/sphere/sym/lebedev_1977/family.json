@@ -1,0 +1,22 @@
+{
+  "id": "lebedev_1977",
+  "tag": "L77",
+  "role": "literature",
+  "quality": "NI",
+  "name": {
+    "en": "Lebedev (1977), signed weights",
+    "de": "Lebedev (1977), vorzeichenbehaftete Gewichte"
+  },
+  "short": {
+    "en": "Lebedev 1977",
+    "de": "Lebedev 1977"
+  },
+  "description": {
+    "en": "Octahedrally symmetric spherical quadrature with signed weights.",
+    "de": "Oktaedersymmetrische Kugelquadratur mit vorzeichenbehafteten Gewichten."
+  },
+  "references": [
+    220
+  ],
+  "author": "V. I. Lebedev"
+}

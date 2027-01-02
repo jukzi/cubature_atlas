@@ -49,11 +49,23 @@ Summary in our own words: tables of the zeros and weight factors of the Hermite 
 
 > No abstract available
 
+### D. V. Ionescu: Formule de cubatură în care domeniul de integrare este un triunghi oarecare. Acad. Repub. Pop. Române, Bul. Șt., Secț. Șt. Mat. Fiz. 5 (1953), 423–430. [Original](https://ictp.acad.ro/wp-content/uploads/2025/10/1953-IonescuDVFormule-de-cubatura-in-care-domeniul-de-integrare-este-un-triunghi-oarecare.pdf).
+
+Equations (11″), (14) and (21) give the symmetric triangle formulas of degrees two (3 positive nodes), three (4 nodes, negative centroid weight) and five (7 positive nodes). These agree with later formulas already stored in the atlas. Equation (17), the degree-four formula, contains misprinted weights; its corrected version appears in the distinct 1955 paper. Historical attribution only.
+
+### D. V. Ionescu: Formule de cubatură în care domeniul de integrare este un triunghi oarecare. Acad. Repub. Pop. Române, Fil. Cluj, Studii Cerc. Șt., Ser. I 6(1–2) (1955), 7–49. [Original](https://ictp.acad.ro/scm/journal/article/download/230/230).
+
+Equations (64), (66) give the corrected six-node positive symmetric triangle formula of degree four. Equation (66′) gives a positive exterior alternative of the same count. Equation (75) gives the ten-node degree-five rule with boundary nodes; equation (77) repeats the seven-node rule from 1953. The positive interior degree-four formula and the degree-five ten-node formula agree with stored later formulas. Historical attribution only.
+
 ### V. Tchakaloff: Formules de cubature mécanique à coefficients non négatifs. Bull. Sci. Math. (2) 81 (1957) 123–134. <https://arxiv.org/abs/math/0502473>
 
 Tchakaloff's theorem: a positive rule with at most as many nodes as dim P_k exists; the idea behind the non-negative least squares start in `code/simplex_cubature.py`.
 
 > No abstract available
+
+### G. W. Tyler: Numerical integration of functions of several variables. Canadian J. Math. 5 (1953), 393–412. <https://doi.org/10.4153/CJM-1953-044-1>
+
+The full-symmetry positive 12-node square formula of degree seven, equation (27) on p. 403, agrees with the existing Diallo–Worku rule up to round-off. Earlier credit only; no duplicate rule file.
 
 ### J. Albrecht, L. Collatz: Zur numerischen Auswertung mehrdimensionaler Integrale. ZAMM 38 (1958) 1–15. <https://doi.org/10.1002/zamm.19580380102>
 
@@ -69,7 +81,7 @@ Historical reference for the Clenshaw–Curtis interval family. The Chebyshev gr
 
 ### S. L. Sobolev: The formulas of mechanical cubature on the surface of a sphere. Sibirsk. Mat. Zh. 3 (1962) 769–796. <https://mathnet.ru/eng/smj4866>
 
-Cited in `code/cubature_search.py` for the fact that a rule invariant under a finite group is exact as soon as it is exact for the invariant polynomials.
+Cited in `code/cubature_search.py` for the fact that a rule invariant under a finite group is exact as soon as it is exact for the invariant polynomials. Pages 794–795 give the degree-nine 32-node icosahedral formula, with weights 5π/42 at the 12 vertices and 9π/70 at the 20 face centers, equivalent to the formula later tabulated by McLaren (1963). The stored data retain the McLaren source.
 
 > No abstract available
 
@@ -97,6 +109,10 @@ The spherical shell family uses the radial rule and angular products of Mustard�
 
 > The paper develops integration rules for spherical shells in arbitrary dimension by separating radial and angular polynomial integration.
 
+### I. P. Mysovskikh: On the construction of cubature formulae for very simple domains. Zh. Vychisl. Mat. Mat. Fiz. 4(1) (1964), 3–14; USSR Comput. Math. Math. Phys. 4(1), 1–17. <https://doi.org/10.1016/0041-5553(64)90212-5> ([original article](https://www.mathnet.ru/eng/zvmmf7775)).
+
+Section 4, equations (34)–(40), gives the degree-seven fully symmetric positive 32-node ball and 72-node hyperball formulas, evaluated algebraically without modifying the source. The four-dimensional example includes boundary nodes. Section 2 gives a positive 28-node degree-eleven disk formula that agrees with the existing Rabinowitz–Richter formula; it is credited without duplication. The degree-fifteen disk example, as printed, has inconsistent weights and is not imported.
+
 ### A. H. Stroud: Some fifth degree integration formulas for symmetric regions II. Numerische Mathematik 9 (1967), 460–468. <https://doi.org/10.1007/BF02162160>
 
 The published hyperball cubature formulas are included in a literature family.
@@ -109,15 +125,27 @@ The published hyperball cubature formulas are included in a literature family.
 
 > No abstract available
 
+### I. P. Mysovskikh: Construction of cubature formulas and orthogonal polynomials. Zh. Vychisl. Mat. Mat. Fiz. 7(1) (1967), 185–189; USSR Comput. Math. Math. Phys. 7(1), 252–257. <https://doi.org/10.1016/0041-5553(67)90077-8> ([original article](https://www.mathnet.ru/eng/zvmmf7396)).
+
+Formula (7), the degree-five 13-node ball rule (centre plus a regular icosahedron of radius √(5/7)), agrees with the existing Stroud 1971 formula up to rotation. Mysovskikh expressly attributes it to V. A. Ditkin, Dokl. Akad. Nauk SSSR 62(4) (1948), 445–447. This is a secondary attribution through the verified 1967 article; the original 1948 paper was not independently inspected. No duplicate rule file.
+
+### I. P. Mysovskikh: On the construction of cubature formulas with the smallest number of nodes. Dokl. Akad. Nauk SSSR 178(6) (1968), 1252–1254. <https://www.mathnet.ru/eng/dan33679>
+
+The degree-four rule construction in formulas (8)–(10), specialized to the square and to the unit disk, gives positive six-node formulas. Direct algebraic evaluation agrees with the existing Wissmann–Becker square rule after swapping coordinates and with the existing minimal disk rule after rotation. The source gives the construction, rather than these numerical tables; credit is for the earlier exact specialization.
+
 ### T. N. L. Patterson: The optimum addition of points to quadrature formulae. Math. Comp. 22 (1968) 847–856. <https://doi.org/10.1090/S0025-5718-68-99866-9>
 
 Nested positive interior rules on the interval with 1, 3, 7, 15, 31, 63, 127, 255 and 511 nodes (degrees 1, 5, 11, 23, 47, 95, 191, 383, 767), family `patterson_1968`, recomputed by `code/patterson_rules.py`. The paper tabulates the rules with 7 to 127 nodes; the rules with 255 and 511 nodes continue the same construction.
 
 > Methods are developed for the addition of points in an optimum manner to the Gauss, Lobatto and general quadrature formulae. A new set of n-point formulae are derived of degree (3n - 1)/2.
 
+### L. N. Dobrodeev: Symmetric cubature formulae for the computation of integrals in a hyperball. Zh. Vychisl. Mat. Mat. Fiz. 10(4) (1970), 1029–1031; USSR Comput. Math. Math. Phys. 10(4), 286–289. <https://doi.org/10.1016/0041-5553(70)90024-8> ([original article](https://www.mathnet.ru/eng/zvmmf6980)).
+
+Equations (3) and (4), p. 1030, give two distinct fully symmetric ninth-degree 113-node formulas for the solid four-dimensional unit ball, corresponding to the two explicitly allowed signs of the radical. Both have negative weights and exterior nodes. The original radical branches are evaluated directly and retained in `dobrodeev_1970`.
+
 ### A. H. Stroud: Approximate Calculation of Multiple Integrals. Prentice-Hall, Englewood Cliffs (1971). <https://archive.org/details/approximatecalcu0000stro_b8j7/>
 
-Conical product rule used as the reference quadrature in `code/simplex_cubature.py`; its rules for the low degrees of the square and the cube are credited in the column N_Lit. Its formulas for the disk are in the family `stroud_lether_1971` (made by `code/import_disk_literature.py`). Selected hyperball formulas are included in the Stroud literature family. The same family includes the compact positive Gaussian-weighted full-space formulas of degrees three, five and seven in dimensions three and four.
+Conical product rule used as the reference quadrature in `code/simplex_cubature.py`; its rules for the low degrees of the square and the cube are credited in the column N_Lit. Its formulas for the disk are in the family `stroud_lether_1971` (made by `code/import_disk_literature.py`). Selected hyperball formulas are included in the Stroud literature family, including S_n:5-3 (degree five, 24 nodes) as reproduced by Victoir (2004). The same family includes the compact positive Gaussian-weighted full-space formulas of degrees three, five and seven in dimensions three and four.
 
 _No abstract: it is a book, and the Internet Archive record has no description._
 
@@ -133,7 +161,7 @@ Fully symmetric rules for the square (degree 9 to 15, 20 to 48 points) and the d
 
 Summary in our own words: the paper constructs fully symmetric rules with as few points as possible for several planar regions and weight functions and tabulates generators and weights.
 
-### R. Franke: Obtaining cubatures for rectangles and other planar regions by using orthogonal polynomials. Math. Comp. 25 (1971) 803–813. <https://doi.org/10.1090/S0025-5718-1971-0300440-5>
+### R. Franke: Obtaining cubatures for rectangles and other planar regions by using orthogonal polynomials. Math. Comp. 25 (1971) 803–817. <https://doi.org/10.1090/S0025-5718-1971-0300440-5>
 
 Square rules of degree 7 (14 points) and 9 (20 to 24 points), stored in the family `franke_1971`, made by `code/import_franke_1971.py`.
 
@@ -193,6 +221,10 @@ Lower bounds for the number of nodes; listed in the references of the documentat
 
 Summary in our own words, the publisher's abstract is not reproduced: for double integrals the paper derives a lower bound for the number of nodes of a cubature formula of degree 2s-1. A formula of that degree attaining the bound exists exactly when a certain condition holds, and under this condition all such minimal formulas can be constructed. Examples and a generalisation to n dimensions are given.
 
+### V. I. Lebedev: Values of the nodes and weights of quadrature formulas of Gauss–Markov type for a sphere from the ninth to seventeenth order of accuracy that are invariant with respect to an octahedron group with inversion. Zh. Vychisl. Mat. Mat. Fiz. 15(1) (1975), 48–54. <https://doi.org/10.1016/0041-5553(75)90133-0>
+
+The signed 74-node degree-13 formula (13.1) is represented separately in `lebedev_1975` from the later positive Lebedev rules. The primary table agrees with the historical rule returned by SciPy’s Lebedev implementation.
+
 ### A. Haegemans, R. Piessens: [Construction of cubature formulas of degree seven and nine symmetric planar regions, using orthogonal polynomials](https://doi.org/10.1137/0714029). SIAM J. Numer. Anal. 14 (1977), 492–508.
 
 The 19-node degree-nine Gaussian plane formula reproduced by Wilde et al. (2021), Appendix C, is represented in `haegemans_piessens_1977`.
@@ -205,6 +237,14 @@ Fully symmetric simplex rules with signed weights and successive embedded odd-de
 
 > No abstract available
 
+### V. I. Lebedev: Quadrature formulas for the sphere of 25th to 29th order accuracy. Sibirsk. Mat. Zh. 18(1) (1977), 132–142. <https://doi.org/10.1007/BF00966954>
+
+The negative-weight formulas of degree 25 (230 nodes) and 27 (266 nodes) are represented separately in `lebedev_1977`; both are octahedrally symmetric and checked against the source tables.
+
+### L. N. Dobrodeev: Cubature rules with equal coefficients for the integration of functions over symmetric regions. Zh. Vychisl. Mat. Mat. Fiz. 18(4) (1978), 846–852; USSR Comput. Math. Math. Phys. 18(4), 27–34. <https://doi.org/10.1016/0041-5553(78)90064-2> ([original article](https://www.mathnet.ru/eng/zvmmf5523)).
+
+Table 3 (dimension three, Type II) lists a positive 30-node degree-five ball rule with identical weights and full signed-permutation symmetry. The published 20-digit generator coordinates are expanded unchanged in `dobrodeev_1978`; the exact radical identities confirm its equal coefficients. The 24-node degree-five 3-sphere formula in Table 2 is the 24-cell configuration already represented in the Atlas. Both original and English editions date to 1978.
+
 ### H. M. Möller: Lower bounds for the number of nodes in cubature formulae. In: G. Hämmerlin (ed.), Numerische Integration, ISNM 45, Birkhäuser, Basel (1979) 221–230. <https://doi.org/10.1007/978-3-0348-6288-2_17>
 
 Lower bound for the number of nodes; listed in the references of the documentation (`content/references.json`).
@@ -216,6 +256,10 @@ Summary in our own words, the publisher's abstract is not reproduced: it recalls
 The 45-point rule of degree 9 for the unit ball (rule 1 for the weight 3/(4π)) is in the family `konyaev_1977`, made by `code/import_ball_konyaev.py` from its closed formulas; its weight of the 20 face-centre nodes follows from the sum of the weights. The 45-node degree-nine Gaussian three-space formula on p. 785 is also credited in N_Lit; a stored rule requires the stock interval proof.
 
 _No abstract available._
+
+### F. Sharipkhodzhaeva: Cubature formulas of the ninth and eleventh degrees of accuracy for a sphere of n-dimensional space. Zh. Vychisl. Mat. Mat. Fiz. 19(4) (1979), 1033–1036. <https://www.mathnet.ru/eng/zvmmf5384>
+
+Formula (4) for ambient dimension four gives a signed fully symmetric 104-node hypersphere formula of degree nine, expanded directly from its algebraic orbit generators; family `sharipkhodzhaeva_1979`.
 
 ### A. C. Genz, A. A. Malik: Remarks on algorithm 006: An adaptive algorithm for numerical integration over an N-dimensional rectangular region. J. Comput. Appl. Math. 6(4) (1980), 295–302. <https://doi.org/10.1016/0771-050X(80)90039-X>
 
@@ -257,6 +301,14 @@ The cube counts with exterior nodes and negative weights credited to this work i
 
 > Summary: the study develops compact fully symmetric cubature formulas for the cube through degree nineteen.
 
+### R. Cools, A. Haegemans: Optimal addition of knots to cubature formulae for planar regions. Numerische Mathematik 49 (1986), 269–274. <https://doi.org/10.1007/BF01389629> ([original volume scan](https://gdz.sub.uni-goettingen.de/id/PPN362160546_0049), p. 273).
+
+Table 3 gives an independently sign-symmetric disk pair of degrees seven and nine, with 12 and 21 positive interior nodes. Eight nodes are shared; four belong only to the lower rule, so the pair requires 25 distinct evaluations. The zero upper weights printed in the table are represented by lower-only nodes. The original 20-significant-digit coordinates and nonzero weights are retained in `cools_haegemans_1986`.
+
+### P. Keast: Cubature formulas for the surface of the sphere. J. Comput. Appl. Math. 17 (1987), 151–172. <https://doi.org/10.1016/0377-0427(87)90044-6>.
+
+Appendix A gives the fully symmetric positive 144-node degree-eleven (US4052) and 256-node degree-thirteen (US4061) hypersphere rules, retained as printed in `keast_1987`. The printed degree-fifteen 328-node table does not integrate the constant function correctly (weight sum 56.081 instead of 2π²); it is not imported or counted here. The degree-seventeen 480-node signed rule passes the stored-number residual check but lacks a strict existence certificate, so it remains pending and is not included.
+
 ### R. Cools, A. Haegemans: Construction of fully symmetric cubature formulae of degree 4k−3 for fully symmetric planar regions. J. Comput. Appl. Math. 17 (1987) 173–180 <https://doi.org/10.1016/0377-0427(87)90045-8>
 
 A 36-point rule of degree 13 for the disk (Table 5), stored in the family `cools_haegemans_disk_1987`, made by `code/import_planar_degree11_literature.py`. Table 6 (whole plane, weight exp(−r²), 36 points, degree 13, 20 digits) is stored in the domain `plane_gauss` (same script); table 7 (weight exp(−r)) is not an atlas domain and is not imported.
@@ -265,7 +317,7 @@ Summary in our own words: the paper constructs fully symmetric cubature rules of
 
 ### R. Cools, A. Haegemans: [Automatic computation of knots and weights of cubature formulae for circular symmetric planar regions](https://doi.org/10.1016/0377-0427(87)90132-4). J. Comput. Appl. Math. 20 (1987), 153–158.
 
-Equations (3), (7)–(8) give the sequential radial construction used in `cools_haegemans_circular_1987`; for k=5,A=3 the degree-nine disk and Gaussian plane rules are obtained by exact algebraic evaluation. Sections 3.3 and 3.5 also give the counts credited in N_Lit; the exceptional value k=18 is excluded from reported PI counts.
+Equations (3), (7)–(8) give the sequential radial construction used in `cools_haegemans_circular_1987`; for k=5,A=3 the degree-nine disk and Gaussian plane rules are obtained by exact algebraic evaluation. Shamsiev (2006), formula (2), independently gives the same degree-nine 19-node disk rule up to rotation and attributes it to Mysovskikh (1981), p. 304; the latter volume’s page was not independently checked. Sections 3.3 and 3.5 also give the counts credited in N_Lit; the exceptional value k=18 is excluded from reported PI counts.
 
 > Summary: reflection-invariant polynomials reduce a circular cubature problem to a sequence of smaller radial quadratures. The paper gives the number of nodes as a function of degree and the angular structure and discusses existence of positive interior formulas.
 
@@ -351,6 +403,14 @@ Cited by the non-symmetric polyhedral sphere literature family for the published
 
 > Summary in our own words: The paper presents constructions of spherical designs, including a continuous family of 12-point spherical 4-designs and exact 16-point spherical 5-designs, with algebraic descriptions of their point sets.
 
+### B. Reznick: Sums of Even Powers of Real Linear Forms. Memoirs of the American Mathematical Society 96(463) (1992). <https://doi.org/10.1090/memo/0463> ([author copy](https://reznick.web.illinois.edu/0352_001.pdf)).
+
+Equation 9.27(iii) supplies a positive degree-five formula on the 3-sphere using 11 antipodal pairs (22 nodes). The exact homogeneous identity is evaluated in `reznick_1992`. This is a distinct earlier published rule at the same node count as the current comparator. Its squared-weight sum is higher (17.8837 versus 17.8132), so it is included for distinct primary provenance rather than a numerical efficiency improvement.
+
+### S. B. Stoyanova: Cubature formulas of the seventh precision degree for the hypercube. Zap. Nauchn. Sem. POMI 202 (1992), 110–115; J. Math. Sci. 79(3) (1996), 1101–1104. <https://doi.org/10.1007/BF02366130>
+
+The lower-sign positive solution in equations (7)–(8) of the [Russian original](https://www.mathnet.ru/eng/znsl1726) has 57 nodes at degree seven for the four-dimensional cube. It agrees numerically with the existing Frontin et al. (2021) rule, so this is historical attribution rather than a duplicate rule.
+
 ### S. B. Stoyanova: Cubature formulae of the fifteenth degree of accuracy for a hypersphere. Comput. Math. Math. Phys. 32(12) (1992) 1675–1683. <https://www.mathnet.ru/eng/zvmmf2787>
 
 Equation (9) is evaluated algebraically for S² and S³ by `code/import_stoyanova_1992.py`, yielding signed 15th-degree formulas with exact normalized moment identities. The decimal tables are not transcribed.
@@ -365,7 +425,7 @@ The published DRLTET numerical generators and weights determine the degree-eight
 
 ### R. Cools, A. Haegemans: [An imbedded family of cubature formulae for n-dimensional product regions](https://doi.org/10.1016/0377-0427(92)00007-V). J. Comput. Appl. Math. 51 (1994), 251–262.
 
-Theorem 4 and equation (9) provide the symmetric embedded rules in the family `cools_haegemans_1994`.
+The published parametric construction (equations (2), (4), (9), Theorem 1 and Sections 4.1–4.2) supplies symmetric embedded rules in the family `cools_haegemans_1994` for uniform squares, cubes and tesseracts and for Gaussian-weighted planes and three-dimensional space.
 
 > The authors generalize fully symmetric nested cubature formulas to product measures, including uniform hypercubes and Gaussian weights. Their recursive generators yield rules whose odd exactness degrees increase by two.
 
@@ -387,6 +447,10 @@ Compilation of known rules; cited in the documentation.
 
 Summary in our own words, the publisher's abstract is not reproduced: a bibliography of references to cubature rules that appeared after Stroud's book (1971), for the standard regions n-cube, n-simplex, n-sphere and the whole space.
 
+### R. H. Hardin, N. J. A. Sloane: Expressing (a²+b²+c²+d²)³ as a Sum of 23 Sixth Powers. Journal of Combinatorial Theory Series A 68(2) (1994), 481–485. <https://doi.org/10.1016/0097-3165(94)90118-X>.
+
+Table I(a,b) provides 23 linear forms, whose exact normalized antipodal lift gives a degree-seven positive hypersphere rule with 46 nodes. The distinct formula in `hardin_sloane_1994` has slightly smaller squared-weight sum than the previous same-count comparator (8.50961 versus 8.53231). Its homogeneous identity certifies exactness without numerical refitting.
+
 ### A. S. Popov: Cubature formulae for a sphere invariant under cyclic rotation groups. Russ. J. Numer. Anal. Math. Modelling 9(6) (1994), 535–546. <https://doi.org/10.1515/rnam.1994.9.6.535>
 
 The degree-four and degree-six polar square-antiprism formulas are evaluated from the exact formulas reproduced by Gorbachev (2026, p. 2) in `code/import_popov_1994.py`.
@@ -398,6 +462,12 @@ The degree-four and degree-six polar square-antiprism formulas are evaluated fro
 Cited by the polyhedral sphere literature families for spherical designs derived from snub solids and their compounds.
 
 > Summary in our own words: The paper presents analytically constructed and numerically computed spherical designs in three dimensions. It relates McLaren's 24-node degree-seven construction to a deformation of the snub cube, gives further examples of designs at higher degrees, and discusses conjectures about possible sizes of such designs.
+
+### A. S. Popov: Cubature formulas of higher orders of accuracy for a sphere that are invariant with respect to a tetrahedron group. Zh. Vychisl. Mat. Mat. Fiz. 36(4) (1996), 5–9; Comput. Math. Math. Phys. 36(4) (1996), 417–421. <https://www.mathnet.ru/eng/zvmmf2255>
+
+The 148-point degree-20 rule from Table 3 and Section 3 forms the family `popov_1996`.
+
+> Summary: constructs high-degree spherical cubature formulas invariant under tetrahedral rotations, with numerical parameters for positive formulas.
 
 ### S. B. Stoyanova: A cubature formula of the ninth degree of accuracy for a hypercube. Comput. Math. Math. Phys. 37(9) (1997), 1007–1011. <https://www.mathnet.ru/eng/zvmmf2016>
 
@@ -441,6 +511,18 @@ Source of the family `lebedev_laikov_1999` (domain sphere, i.e. the surface S² 
 
 Summary in our own words: octahedrally symmetric quadrature formulas on the unit sphere with positive weights, tabulated up to algebraic order 131.
 
+### D. De Wit: Gauß Cubature for the Surface of the Unit Sphere. arXiv:math/0003018 (2000). <https://arxiv.org/abs/math/0003018>
+
+Appendix B includes a positive fully octahedral degree-13 78-node formula equivalent to the existing symmetric Atlas formula, with the printed decimal coordinates and weights differing only in rounding. The signed degree-13 74-node construction is also known from Lebedev (1975).
+
+> Summary: Derives equations for fully symmetric sphere cubature, gives computed low-degree examples and associated numerical methods.
+
+### R. Cools, K. J. Kim: Rotation invariant cubature formulas over the n-dimensional unit cube. J. Comput. Appl. Math. 132(1) (2001), 15–32. <https://doi.org/10.1016/S0377-0427(00)00595-1>
+
+Tables 3–5 provide the signed fully symmetric cube formulas in the family `cools_kim_2001`; Table 4 recomputes an earlier Kim–Song construction.
+
+> Summary: constructs invariant cubature formulas for the unit cube using rotation groups and polynomial moments, and tabulates new and recomputed formulas.
+
 ### A. S. Popov: New cubature formulae invariant under the octahedral group of rotations for a sphere. Siberian Journal of Numerical Mathematics 4(3) (2001), 281–284. <https://www.mathnet.ru/eng/sjvm401>
 
 The ten proper-octahedral rules parametrized in the article are the family `popov_2001`.
@@ -483,6 +565,10 @@ Section 5 establishes the degree-five lower bound in four dimensions, used in th
 
 > Relates attainment of the classical minimum for ball integration to the existence of tight spherical five-designs and increases the bound in dimensions where those designs do not exist.
 
+### N. Victoir: Asymmetric cubature formulae with few points in high dimension for symmetric measures. SIAM J. Numer. Anal. 42(1) (2004), 209–227. <https://doi.org/10.1137/S0036142902407952>
+
+Section 5.4 and Table 5.5 reproduce the positive fully symmetric Stroud degree-five rule with 24 nodes on the closed four-dimensional unit ball. It has eight axial nodes and sixteen boundary nodes. The formula is represented in the existing Stroud family, with Victoir as the checked source; the cited Stroud book table was not independently inspected.
+
 ### A. S. Popov: The search for the best cubature formulae invariant under the octahedral group of rotations with inversion for a sphere. Siberian Journal of Numerical Mathematics 8(2) (2005), 143–148. <https://www.mathnet.ru/eng/sjvm216>
 
 The published formulas of degrees 25, 27, 31 and 33 form the family `popov_2005`. The paper also tabulates the degree-21, 170-node formula, identical to the one already represented in the Lebedev family.
@@ -506,6 +592,10 @@ The tables of nodes and weights for the plane with the weight e^(−r²) (degree
 Theorem 1.4 gives the degree-four Gaussian cubature with six nodes on two concentric regular triangles in `bannai_bannai_2005`. The case is also stated in Bannai et al. (2012), pp. 110–111, [DOI](https://doi.org/10.1007/s10801-011-0295-3).
 
 > Summary: characterizes minimum-size Gaussian designs of degree four under weight and concentric-sphere conditions.
+
+### È. A. Shamsiev: Cubature formulas for a disk that are invariant under groups of transformations of regular polygons into themselves. Comput. Math. Math. Phys. 46(7) (2006), 1147–1154. <https://doi.org/10.1134/S0965542506070050>
+
+The degree-nine disk formula (2) is equivalent by rotation to Cools–Haegemans (1987). The author credits Mysovskikh (1981), p. 304, a secondary attribution that does not establish a separately verified earlier count.
 
 ### C. Easwaran, L. Fialkow, S. Petrović: Can a minimal degree 6 cubature rule for the disk have all points inside? J. Comput. Appl. Math. 185 (2006), 144–165. <https://doi.org/10.1016/j.cam.2005.02.001>
 
@@ -542,6 +632,16 @@ Proposition 1.1 and formula (1) specify fundamental systems on latitude circles,
 Table 6, Lemma 9 and §6.4 specify positive weighted lattice-shell formulas on the hypersphere; the family `de_la_harpe_pache_venkov_2006` represents the degree-15 rule.
 
 > Summary: combines normalized lattice shells with weights chosen from harmonic moment identities, using modular forms to derive exact spherical formulas.
+
+### X. Chen, R. S. Womersley: Existence of Solutions to Systems of Underdetermined Equations and Spherical Designs. SIAM J. Numer. Anal. 44(6) (2006), 2326–2341. <https://doi.org/10.1137/050626636>
+
+The positive spherical interpolation family `chen_womersley_2006` reproduces the equal-stored-weight point sets of degrees 2–18. The article establishes existence of nearby equal-weight designs through degree 10; the Atlas interval checks establish positive cubature for the stored tables, not fixed exact equal weights.
+
+> Summary: proves existence of solutions to underdetermined nonlinear equations using an error estimate and applies the method to equal-weight spherical designs with one point per dimension of the spherical polynomial space.
+
+### A. Beian-Puţura: On certain numerical cubature formulas for a triangular domain. Studia Univ. Babeş–Bolyai Math. 52(4) (2007), 9–19. [Original article](https://www.cs.ubbcluj.ro/journal/studia-mathematica/archive/2007-4/beian.pdf).
+
+Section 1.5, pp. 13–14, gives positive rational-node Biermann cardinal interpolation formulas for triangle integration. The degree-three six-node and degree-four ten-node rules yield unisolvent complete-polynomial interpolation of degrees two and three respectively. The exact rational source formulas are retained in `beian_putura_2007`. The higher printed example is not used because its stated nodes are inconsistent.
 
 ### M. A. Taylor: Asymmetric cubature formulas for polynomial integration in the triangle and square. J. Comput. Appl. Math. 218 (2008) 184–191. <https://doi.org/10.1016/j.cam.2007.04.050>
 
@@ -659,9 +759,15 @@ The Hopf-fiber product construction is used for Atlas-derived S³ cubature, with
 
 > Summary: the paper gives a construction of spherical 2t-designs on S³ from t-designs on S² and 2t-designs on S¹ by the Hopf map.
 
+### M. Collowald: Multivariate moment problems: applications of the reconstruction of linear forms on the polynomial ring. PhD thesis, Université de Nice-Sophia Antipolis (18 December 2015), Chapter II with É. Hubert. <https://www-sop.inria.fr/members/Mathieu.Collowald/main.pdf>
+
+Section 11, Table 8 publishes the degree-seven 15-node fully symmetric positive interior triangle rule also tabulated by Chuluunbaatar et al. (2022). The weighted point set is not duplicated; this publication is credited in the literature node-count table.
+
+> Summary: constructs symmetric cubature rules via rank and positive-semidefiniteness conditions on moment matrices, exploiting group-adapted polynomial bases to characterize and compute the nodes and weights.
+
 ### S.-A. Papanicolopulos: New fully symmetric and rotationally symmetric cubature rules on the triangle using minimal orthonormal bases. J. Comput. Appl. Math. 294 (2016) 39–48 (arXiv:1411.5631). <https://doi.org/10.1016/j.cam.2015.08.001>
 
-Fully symmetric PI triangle rules of degrees 21 to 24 and rotationally symmetric PI triangle rules of degrees 17 to 25 are stored in the family `papanicolopulos_2016`, made by `code/import_taylor_papanicolopulos.py`.
+Fully symmetric PI triangle rules of degrees 21 to 24 and rotationally symmetric PI triangle rules of degrees 17 to 25 are stored in the family `papanicolopulos_2016`, made by `code/import_taylor_papanicolopulos.py`. The separately preserved corrected edition `papanicolopulos_corrected_2018` uses Sommariva’s public [corrected triangle tables](https://www.math.unipd.it/~alvise/SETS_CUBATURE_TRIANGLE/rules_triangle.html), including the degree-16 51-node PO and 52-node PI formulas (Table 3 of the original publication). The corrected 51-node table retains threefold rotational symmetry to the atlas tolerance; the corrected 52-node table does not retain exact rotational symmetry. The source correction is kept unchanged. The archive’s 31-node degree-12 and 40-node degree-14 PO rules agree with existing atlas formulas to round-off and are credited in the literature node-count table without duplicating them.
 
 Summary in our own words, the publisher's abstract is not reproduced: the paper uses minimal symmetry-invariant orthonormal polynomial bases with nonlinear least-squares solving to construct new fully symmetric and rotationally symmetric cubature rules on the triangle.
 
@@ -676,6 +782,12 @@ Positive sphere rules with symmetry under coordinate-plane reflections.
 Caratheodory–Tchakaloff subsampling, the idea behind the non-negative least squares start in `code/simplex_cubature.py`.
 
 Summary in our own words, the publisher's abstract is not reproduced: the paper discusses Caratheodory-Tchakaloff subsampling, implemented by linear or quadratic programming, to compress multivariate discrete measures and to compress polynomial least squares problems.
+
+### T. Chen, C.-W. Shu: Entropy stable high order discontinuous Galerkin methods with suitable quadrature rules for hyperbolic conservation laws. J. Comput. Phys. 345 (2017), 427–461. <https://doi.org/10.1016/j.jcp.2017.05.025>
+
+Appendix C, Table C.1, previously published equivalent positive symmetric Legendre–Gauss facet triangle formulas for degrees 1, 3 and 5 (6, 10 and 18 nodes respectively). Their degree-7, 22-node table is near-identical; one printed edge abscissa differs from the exact standard Gauss node. The numeric data in `worku_hicken_zingg_sbp_2024` remain sourced from Worku–Hicken–Zingg (2024).
+
+> Summary: constructs entropy-stable discontinuous Galerkin methods using collocated boundary and volume quadratures for triangular summation-by-parts operators.
 
 ### J. Bremer, V. Rokhlin: On the nonoscillatory phase function for Legendre's differential equation. J. Comput. Phys. 350 (2017) 326–342. <https://doi.org/10.1016/j.jcp.2017.08.041> (arXiv: <https://arxiv.org/abs/1701.03958>).
 
@@ -751,6 +863,10 @@ Equations (2.1) and (2.6) and Section 3 provide independent mathematical formula
 
 > Summary: reviews established Gaussian-weighted multidimensional cubature methods, develops new degree-five rules, and compares their numerical stability and efficiency.
 
+### B. Bauman, A. Sommariva, M. Vianello: Compressed cubature over polygons with applications to optical design. J. Comput. Appl. Math. 370 (2020), 112658. <https://doi.org/10.1016/j.cam.2019.112658>; [December 2018 preprint](https://www.math.unipd.it/~alvise/PAPERS/TEX/_2019/_SV_2018_061218_POLYGONS/LATEX/SV_281118.pdf).
+
+The preprint describes the corrected positive interior triangle tables used for polygon cubature. The archive’s corrected 52-node degree-16 PI formula from Papanicolopulos (2016) is identical digit for digit to the triangle table in TetraFreeQ. The separately published corrected IV_C exterior-node archive table is not attributed to this paper or to a particular correction date; the 2018 edition name refers to the documented related correction series.
+
 ### D. M. Williams, C. V. Frontin, E. A. Miller, D. L. Darmofal: A family of symmetric, optimized quadrature rules for pentatopes. Comput. Math. Appl. 80 (2020) 1405–1420. <https://doi.org/10.1016/j.camwa.2020.07.004>
 
 Fully symmetric positive interior rules on the pentatope with 1, 5, 15, 35, 70 and 126 points (degrees 1, 2, 3, 5, 6, 8), family `williams_2020`, made by `code/import_williams_2020.py` from the orbit parameters of Section 4; its counts are in the column N_Lit of the domain pentatope.
@@ -762,6 +878,16 @@ Summary in our own words, the publisher's abstract is not reproduced: the rules 
 Degree-ten and degree-twelve positive sphere rules, expanded from the published rotation orbits.
 
 > The work describes a search for compact sphere cubature formulas invariant under proper dihedral rotations and tabulates new parameters at selected accuracy orders.
+
+### M. V. Noskov, I. M. Fedotova: On a minimal cubature formula of degree two for a torus in R³. Mat. Tr. 23(1) (2020), 177–186; English translation Siberian Adv. Math. 31(1) (2021), 45–52. <https://doi.org/10.33048/mattrudy.2020.23.109>
+
+Theorem 1 and equations (3)–(5), (11), (13) give a four-node positive degree-two formula at the atlas radius ratio. Exact algebraic evaluation satisfies the kernel conditions and the area normalization; the rounded printed example is inconsistent. The theorem-derived formula agrees with the stored atlas rule up to rotation and rounding. Historical attribution only.
+
+### R. S. Womersley: [Maximum Determinant (Fekete, extremal) points](https://web.maths.unsw.edu.au/~rsw/Sphere/MaxDet/). UNSW numerical archive, updated 3 June 2020.
+
+Used: positive spherical interpolation rules from the 2020 numerical collection, recorded separately from the earlier Sloan–Womersley (2004) tables.
+
+> Numerical point sets obtained by determinant optimization, with associated cubature weights for the complete spherical polynomial space. The author also reports interpolation and geometrical measures.
 
 ### P. D. Brubeck, Y. Nakatsukasa, L. N. Trefethen: Vandermonde with Arnoldi. SIAM Review 63 (2021) 405–415. <https://doi.org/10.1137/19M130100X>
 
@@ -783,7 +909,7 @@ Addendum to the previous entry. Its cube rules that could be proven with interva
 
 ### C. V. Frontin, G. S. Walters, F. D. Witherden, C. W. Lee, D. M. Williams, D. L. Darmofal: Foundations of space-time finite element methods: Polytopes, interpolation, and integration. Appl. Numer. Math. 166 (2021) 92–113. <https://doi.org/10.1016/j.apnum.2021.03.019>
 
-Fully symmetric positive interior rules on the tesseract (degrees 3–17) and the pentatope (degrees 2–16), family `frontin_2021`, made by `code/import_frontin_2021.py`; its counts are in the column N_Lit of the domains tesseract and pentatope. The rules for the tetrahedral prism are not used (the atlas has no such domain).
+Fully symmetric positive interior rules on the tesseract (degrees 3–17) and the pentatope (degrees 2–16), family `frontin_2021`, made by `code/import_frontin_2021.py`; its counts are in the column N_Lit of the domains tesseract and pentatope. The degree-seven 57-node tesseract rule agrees with Stoyanova (1992), equations (7)–(8). The rules for the tetrahedral prism are not used (the atlas has no such domain).
 
 > The main purpose of this article is to facilitate the implementation of space-time finite element methods in four-dimensional space. In order to develop a finite element method in this setting, it is necessary to create a numerical foundation, or equivalently a numerical infrastructure. This foundation should include a collection of suitable elements (usually hypercubes, simplices, or closely related polytopes), numerical interpolation procedures (usually orthonormal polynomial bases), and numerical integration procedures (usually quadrature rules). It is well known that each of these areas has yet to be fully explored, and in the present article, we attempt to directly address this issue. We begin by developing a concrete, sequential procedure for constructing generic four-dimensional elements (4-polytopes). Thereafter, we review the key numerical properties of several canonical elements: the tesseract, tetrahedral prism, and pentatope. Here, we provide explicit expressions for orthonormal polynomial bases on these elements. Next, we construct fully symmetric quadrature rules with positive weights that are capable of exactly integrating high-degree polynomials, e.g. up to degree 17 on the tesseract. Finally, the quadrature rules are successfully tested using a set of canonical numerical experiments on polynomial and transcendental functions.
 
@@ -793,9 +919,15 @@ Appendix C supplies the Haegemans–Piessens Gaussian plane rule; Appendix E cor
 
 > Summary: the paper examines how non-product Gaussian cubature velocity sets affect efficiency and accuracy in weakly and fully compressible off-lattice Boltzmann simulations.
 
+### J. Glaubitz: [Stable high-order cubature formulas for experimental data](https://doi.org/10.1016/j.jcp.2021.110693). J. Comput. Phys. 447 (2021), 110693.
+
+Used: positive interpolatory formulas for the cube and ball from [the published stableCFs dataset](https://doi.org/10.5281/zenodo.5392394). Only zero-weight entries are removed.
+
+> Stable high-order cubature for observations at equidistant or scattered locations is constructed by choosing nonnegative weights in an affine space determined by polynomial exactness. Least-squares and norm-minimization approaches are investigated.
+
 ### G. Chuluunbaatar, O. Chuluunbaatar, A. A. Gusev, S. I. Vinitsky: PI-type fully symmetric quadrature rules on the 3-, …, 6-simplexes. Comput. Math. Appl. 124 (2022) 89–97. <https://doi.org/10.1016/j.camwa.2022.08.016>
 
-Fully symmetric rules of the triangle and the tetrahedron up to degree 20 and of the pentatope (4-simplex) up to degree 16, stored in the family `chuluunbaatar_2022` (`code/import_chuluunbaatar_2022.py` for the pentatope); the tetrahedron counts are tabulated in `code/simplex_cubature.py` and are in the column N_Lit.
+Fully symmetric rules of the triangle and the tetrahedron up to degree 20 and of the pentatope (4-simplex) up to degree 16, stored in the family `chuluunbaatar_2022` (`code/import_chuluunbaatar_2022.py` for the pentatope); the tetrahedron counts are tabulated in `code/simplex_cubature.py` and are in the column N_Lit. The triangle degree-seven 15-node rule is an earlier Collowald–Hubert (2015, Table 8) weighted point set; the later source data and attribution are preserved.
 
 Summary in our own words, the publisher's abstract is not reproduced: the paper gives fully symmetric quadrature rules with positive weights and nodes inside the simplex (PI type): up to order 20 on the tetrahedron, 16 on the 4-simplex and 10 on the 5- and 6-simplexes. The node counts do not exceed the known ones and most rules are new. They were computed with modified Levenberg-Marquardt methods for nonlinear equations with convex constraints, first in FORTRAN to 25 digits and then refined to 50 digits in MAPLE.
 
@@ -822,6 +954,10 @@ The degree-nine 55-node interior signed-weight formula from Table 6 is included 
 Ranking of the nodes by the norm of the minimum-norm linearised correction, used in `code/` and in the GPU search. The published cubature rules are included in the literature family for polytopes.
 
 > Node elimination is a numerical approach to obtain cubature rules for the approximation of multivariate integrals. Beginning with a known cubature rule, nodes are selected for elimination, and a new, more efficient rule is constructed by iteratively solving the moment equations. This paper introduces a new criterion for selecting which nodes to eliminate that is based on a linearization of the moment equation. In addition, a penalized iterative solver is introduced, that ensures that weights are positive and nodes are inside the integration domain. A strategy for constructing an initial quadrature rule for various polytopes in several space dimensions is described. High efficiency rules are presented for two, three and four dimensional polytopes. The new rules are compared with rules that are obtained by combining tensor products of one dimensional quadrature rules and domain transformations, as well as with known analytically constructed cubature rules.
+
+### P. Díaz de Alba, L. Fermo, G. Rodriguez: Anti-Gauss cubature rules with applications to Fredholm integral equations on the square. arXiv:2311.15967 (2023); SIAM J. Sci. Comput. 47(2) (2025), A689–A712. <https://doi.org/10.1137/24M1631432>
+
+The positive symmetric square pairs at degrees 1/3 and 3/5 use 1/5 and 4/13 nodes respectively and are derived exactly from equations (6), (8), (11). The smaller Gaussian rule uses a proper subset of the averaged higher rule’s nodes; family `diaz_de_alba_fermo_rodriguez_2023`.
 
 ### T. Tanaka: Efficient spherical quadrature rules with positive weights. Zenodo dataset (2023), version 1. <https://doi.org/10.5281/zenodo.10042399>
 
@@ -877,6 +1013,12 @@ The two positive spherical cubature formulas invariant under cyclic rotations an
 
 > Summary: Develops a construction of economical sphere cubature with cyclic rotation symmetry and a horizontal mirror, and reports numerical formulas of orders 19 and 31.
 
+### K. Tanino, T. Tamaru, M. Hirao, M. Sawa: More on the corner-vector construction for spherical designs. Algebraic Combinatorics 8(5) (2025), 1387–1414. <https://doi.org/10.5802/alco.441>
+
+The 288-node degree-13 fully signed-permutation-symmetric positive hypersphere count from Section 6 is included in N_Lit as a reported count only; the published rounded parameters do not meet the Atlas residual tolerance.
+
+> Summary: generalizes the corner-vector method for weighted spherical designs, proves bounds on the degree of the resulting designs, and constructs examples using generalized symmetry orbits, some connected to integral lattices.
+
 ### Z. A. Worku, J. E. Hicken, D. W. Zingg: Very high-order symmetric positive-interior quadrature rules on triangles and tetrahedra. J. Comput. Appl. Math. 472 (2026) 116782. <https://doi.org/10.1016/j.cam.2025.116782> (Preprint: <https://arxiv.org/abs/2409.02027>).
 
 Fully symmetric rules up to degree 84 (triangle) and 40 (tetrahedron); comparison counts and elimination idea cited in `code/simplex_cubature.py`; its tetrahedron counts for the degrees 21 to 40 and its triangle counts for the degrees 31 to 50 are in the column N_Lit; its triangle counts for the degrees 51 to 84 (from the published data files) are in the column N_Lit as well; the triangle rules of the degrees 31 to 82 and 84 (without 80) and the tetrahedron rules of the degrees 21 to 40 that could be proven with interval arithmetic are stored in the family `worku_hicken_zingg_2024` (the tetrahedron degrees 21 to 30 and the triangle degrees 51 to 84 made by `code/import_burkardt_rules.py`). The efficiency figure for triangles and tetrahedra uses the node-count estimates and efficiency ratio in Section 2.1.
@@ -891,7 +1033,7 @@ Fully symmetric square, cube and pyramid rules, family `diallo_worku_2026` (squa
 
 ### J. Pinkse: Positive weight Hermite and Legendre quadrature rules. arXiv:2609.26840 (2026). <https://arxiv.org/abs/2609.26840>
 
-Positive-weight cubature for the square, cube and tesseract and Gaussian-weighted plane, space and hyperspace, stored in the family `pinkse_2026`. The analytic standard-normal-to-Gaussian normalization changes coordinates by 1/√2 and weights by π^(d/2). Each published rule retains its documented provenance.
+Positive-weight cubature for the square, cube and tesseract and Gaussian-weighted plane, space and hyperspace, stored in the family `pinkse_2026`. The analytic standard-normal-to-Gaussian normalization changes coordinates by 1/√2 and weights by π^(d/2). Each published rule retains its documented provenance: source IDs 13 and 14 credit Haegemans–Piessens (1977) and Cools–Haegemans (1988), respectively; the 77-node degree-11 Gaussian three-space rule is an independent computation of the Beckers–Haegemans (1986) formula, and the 1505-node degree-19 Gaussian four-space formula is Pinkse’s own (source ID 0).
 
 > This paper contains new 80-digit positive-weight Gauss-Hermite and positive-weight interior-node Gauss-Legendre quadrature rules for up to five dimensions and varying polynomial degree accuracy (depending on quadrature type and dimension). Some of these rules improve on the best available rules in the literature and some offer rules where none (other than the tensor product) existed. The results were produced by combining methodology developed by previous researchers with new approaches. The full precision rules themselves are at https://doi.org/10.5281/zenodo.22881864. Software in Julia, Python, and R providing the rules is available via a package registry and/or GitHub: Quadriceps.jl (both 64-bit and 128-bit; https://github.com/NittanyLion/Quadriceps.jl), quadriceps-py (64-bit only; https://github.com/NittanyLion/quadriceps-py), and quadriceps-r (64-bit only; https://github.com/NittanyLion/quadriceps-r). The software used to create these rules is available via PositiveWeightQuadratureSolvers.jl (https://github.com/NittanyLion/PositiveWeightQuadratureSolvers.jl). The replication package is at QuadricepsReplicationPackage.jl (https://github.com/NittanyLion/QuadricepsReplicationPackage.jl). A snapshot of all five packages is archived at https://doi.org/10.5281/zenodo.22883240.
 
@@ -942,6 +1084,18 @@ Reference for certified fully symmetric square cubature formulas ([data v1.2.0](
 
 > Revisits symmetric square cubature, derives orbit restrictions and counts, and certifies positive closed-domain rules through degree 23.
 
+### D. Schofield: Rigidity and Deformations of a 300-Point Degree-Nine Cubature Rule on SO(3) — Verification Software and Run Logs. Zenodo, version 1 (2026), MIT. <https://doi.org/10.5281/zenodo.25584260>
+
+The degree-19 600-node hypersphere rule with two rational normalized rotation weights is the family `schofield_2026`, obtained by direct antipodal quaternion lift of the 300-rotation formula.
+
+> Summary: gives an exact positive cubature formula on the rotation group assembled from five icosahedral cosets, with algebraic and computational certificates of exactness and a family of deformations.
+
+### C. An and Y. Ge: [Positive Cubature Compression and Optimal Hyperinterpolation Stability on a Conic Surface](https://arxiv.org/abs/2609.36430v2). arXiv:2609.36430v2 (2026).
+
+Used: the authors' degree-13 disk formula with 35 positive interior nodes and two coordinate-axis reflections (D2), Appendix A, Table 5. Their main conic-surface formulas use a different measure and are not solid-cone volume rules.
+
+> A quadratic disk-to-conic-surface mapping transfers centrally symmetric disk cubatures to weighted surface cubatures. The paper studies positive compression and hyperinterpolation stability, with a reconstructed disk formula among its examples.
+
 ### Online collections (no date)
 
 ### Z. Cheng, D. Yu: Positive cubature on S²: low-degree rigidity and uniform bounds. arXiv:2609.40210 (2026). <https://arxiv.org/abs/2609.40210>
@@ -958,6 +1112,12 @@ The paper reproduces Popov's exact formulas and proves the minimum positive node
 The published intermediate tables give the fully embedded positive degree-5/7 and signed upper degree-15/17 rule pairs for the Gaussian-weighted line.
 
 > No abstract available.
+
+### J. Wuttke: Quadrature rules on the sphere. s2quadrature v2.1.0, Zenodo (2026). <https://doi.org/10.5281/zenodo.25495992>
+
+Source of the sphere literature family wuttke_2026, with individual attribution of original contributions and pinned release data.
+
+> Summary: A machine-readable collection of spherical Gauss-type quadrature rules, organized by degree and symmetry group with explicit Cartesian nodes and weights, provenance and certified source error information.
 
 ## 2. Tried, not worthwhile
 
@@ -984,12 +1144,6 @@ The printed uniform-ball degree-five example fails its mass equation; the degree
 The tabulated octahedral rules were expanded without refitting. Six candidates at degrees 17, 19, 21, 23 and 31 have rigorous nearby witnesses, but stored-number residual bounds of 2.28e-11 to 6.54e-11 exceed the required tolerance. No rule was imported.
 
 > Summary: the authors construct sphere quadratures of degrees 13–39 by transferring symmetric formulas for an inverse square-root barycentric weight on a triangle to the unit sphere.
-
-### M. V. Noskov, I. M. Fedotova: On a minimal cubature formula of degree two for a torus in R³. Mat. Tr. 23(1) (2020), 177–186. <https://doi.org/10.33048/mattrudy.2020.23.109>
-
-The four-node degree-two recipe was evaluated at the atlas radius ratio. The published radical values violate the reproducing-kernel cross-node condition and the weights do not sum to one, so no rule was imported.
-
-> Summary: a reproducing-kernel method constructs a family of four-node formulas for a torus for a range of radius ratios.
 
 ### A. Elzenaar, S. Waldron: Putatively Optimal Projective Spherical Designs With Little Apparent Symmetry. J. Combin. Designs 33(6) (2025), 222–234. <https://doi.org/10.1002/jcd.21979>
 
