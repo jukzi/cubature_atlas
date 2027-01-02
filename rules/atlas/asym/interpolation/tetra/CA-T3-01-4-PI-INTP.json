@@ -1,0 +1,25 @@
+{
+ "id": "CA-T3-01-4-PI-INTP",
+ "domain": "tetra",
+ "family": "interpolation",
+ "dimension": 3,
+ "degree": 1,
+ "points": 4,
+ "quality": "PI",
+ "origin": "literature",
+ "status": "proposed",
+ "symmetry": "full",
+ "author": "J. Kozak, V. Vitrih",
+ "source": "J. Kozak, V. Vitrih, Newton-Cotes cubature rules over (d+1)-pencil lattices, J. Comput. Appl. Math. 231 (2009), 392-402, §3 Theorem 1 and Corollary 2. Author manuscript: https://osebje.famnit.upr.si/~vito.vitrih/papers/CubatureRules_rev.pdf",
+ "method": "Exact copy of rules/literature/3d/tetra/interpolation/kozak_vitrih_2009/CA-T3-01-4-PI-KV09.json; nodes and weights unchanged. Published principal-lattice specialization (all xi=1); exact rational integrated Lagrange basis product binomial(p*lambda_i,gamma_i), all barycentric compositions sum p; no fitting or node selection. Interpolation conditioning is the unweighted L2-orthonormal total-degree Dubiner Vandermonde 2-norm.",
+ "interpolation": {"degree": 1, "condition": 2.2360679774997894},
+ "references": [140],
+ "nodes": [
+  [0, 0, 1, 0.041666666666666664],
+  [0, 1, 0, 0.041666666666666664],
+  [1, 0, 0, 0.041666666666666664],
+  [0, 0, 0, 0.041666666666666664]
+ ],
+ "embedding": {"status": "not_applicable"},
+ "copied_from": "rules/literature/3d/tetra/interpolation/kozak_vitrih_2009/CA-T3-01-4-PI-KV09.json"
+}

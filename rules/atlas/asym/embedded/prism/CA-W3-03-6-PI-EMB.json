@@ -6,21 +6,21 @@
  "degree": 3,
  "points": 6,
  "quality": "PI",
- "symmetry": "c2v",
- "status": "proven",
- "origin": "found",
- "author": "Cubature Atlas numerical search",
- "method": "Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Projected damped Newton iteration on Gram-scaled moments with seeded random starts.",
- "reproduce": {"script": "code/embedded_layout_search.py", "seed": [42, 115], "command": "OPENBLAS_NUM_THREADS=1 python code/gap_search.py prism 3 EQW 6 7 8 9 10 --out results --tries 2 && python code/embedded_layout_search.py --domain prism --degree 3 --high 6 --low 1 2 3 --seed 115 --seconds 19 --out results"},
+ "origin": "literature",
+ "author": "Jaśkowiec–Sukumar",
+ "source": "J. Jaśkowiec, N. Sukumar: Addendum to the paper “High-order symmetric cubature rules for tetrahedra and pyramids”. Int. J. Numer. Methods Eng. 122(7) (2021), 1875–1883, doi:10.1002/nme.6600; author supplemental table http://dilbert.engr.ucdavis.edu/~suku/quadrature/supplement_cubatures_symm_nsymm_prismcubepyr.tar.gz; SHA256 b3230ac527e1171567e6fff28af34e5d9d5870c26d98329206aaf6c68bf0cb34; cubatures_nsymm_repository_addendum.tar.gz / cubatures_prism_nsym_repository/cubature_prism_nsym_p3_n6.txt",
+ "method": "Exact copy of rules/literature/3d/prism/asym/jaskowiec_sukumar_2021/CA-W3-03-6-PI-JN21.json; nodes and weights unchanged. 128-digit author data rounded to binary64; original coordinates; normalized weights multiplied by 1 in rational arithmetic before binary64; no fitting or modifications",
+ "status": "proposed",
  "nodes": [
-  [0.4944497452261408, 0.49444974522618246, 8.881784197001252e-16, 0.16145645473731857],
-  [0.13671697932405652, 0.13671697932404622, -1.1102230246251565e-15, 0.22083986632759348],
-  [0.33333333333333276, 0.3333333333333298, 0.9668376840616357, 0.1782960044199301],
-  [0.0005326966191317768, 0.7994673033808534, -1.1102230246251565e-16, 0.13055583504760165],
-  [0.7994673033808466, 0.0005326966191654516, -3.3306690738754696e-16, 0.1305558350476287],
-  [0.33333333333333304, 0.3333333333333303, -0.966837684061636, 0.17829600441993002]
+  [0.10237909929539141, 0.6714211554645091, 0.526032111255571, 0.17030540507994504],
+  [0.2444283534302584, 0.6465730105697367, -0.6166376619685033, 0.16167185485578847],
+  [0.6714211378176309, 0.1023790886126134, -0.5260321478112561, 0.1703053991182369],
+  [0.2262224194282645, 0.1159998951892786, 0.5878695556068516, 0.1680227450655024],
+  [0.11599987492199139, 0.22622238991781424, -0.5878694325119141, 0.1680227461666704],
+  [0.6465730426365263, 0.24442835324283202, 0.6166375767643261, 0.16167184971385679]
  ],
- "embedding": {"degree": 1, "points": 2, "weights": [[0, 0.549617962764652], [1, 0.45038203723534787]], "status": "found", "quality": "PI",
- "certificate": {"status":"proven","proved":true,"sha":"f4a35101e6cd81711298bcaae2a25b4d6abe499b9762c9c8c380e0b2730c0770","stored_res_bound":9.155481202514731e-15,"mode":"joint-krawczyk","dist":4.328000021629024e-13,"equations":24}},
- "interpolation": {"degree": 1, "condition": 1.2706875123909678}
+ "symmetry": "none",
+ "interpolation": {"degree": 1, "condition": 1.0195545683196756},
+ "embedding": {"status": "found", "degree": 1, "points": 4, "quality": "PI", "weights": [[0, 0.37588154718032024], [2, 0.37588154981447797], [3, 0.1241184513732403], [4, 0.12411845163196103]]},
+ "copied_from": "rules/literature/3d/prism/asym/jaskowiec_sukumar_2021/CA-W3-03-6-PI-JN21.json"
 }

@@ -1,0 +1,26 @@
+{
+ "id": "CA-C3-03-6-PI-EMB",
+ "family": "embedded",
+ "domain": "cube",
+ "dimension": 3,
+ "degree": 3,
+ "points": 6,
+ "quality": "PI",
+ "origin": "literature",
+ "method": "Exact copy of rules/literature/3d/cube/sym/witherden_vincent_2015/CA-C3-03-6-PI-WV.json; nodes and weights unchanged. Original published decimal values; only exact affine reference-domain conversion, no fitting.",
+ "author": "F. D. Witherden, P. E. Vincent",
+ "source": "F. D. Witherden, P. E. Vincent (2015), https://doi.org/10.1016/j.camwa.2015.03.017. Original publisher supplement CC BY 4.0, https://ars.els-cdn.com/content/image/1-s2.0-S0898122115001224-mmc1.zip, expanded/hex/3-6.txt; archive SHA-256 92d3035f90eb21b58f6682beae2c6a1f7b304ac225b38b0b692c90a1a7747705, file SHA-256 daad3d0fdd4f6f8eaf24e44f1a2f9cc7f87b91f2d0f9384cfb3e5ace2c497773.",
+ "status": "proposed",
+ "symmetry": "full",
+ "nodes": [
+  [-1, 0, 0, 1.3333333333333333333333333333333333333],
+  [0, 0, 1, 1.3333333333333333333333333333333333333],
+  [0, 1, 0, 1.3333333333333333333333333333333333333],
+  [0, 0, -1, 1.3333333333333333333333333333333333333],
+  [1, 0, 0, 1.3333333333333333333333333333333333333],
+  [0, -1, 0, 1.3333333333333333333333333333333333333]
+ ],
+ "interpolation": {"degree": 1, "condition": 1.0},
+ "embedding": {"status": "found", "degree": 1, "points": 2, "quality": "PI", "weights": [[0, 3.9999999999999987], [4, 3.9999999999999987]]},
+ "copied_from": "rules/literature/3d/cube/sym/witherden_vincent_2015/CA-C3-03-6-PI-WV.json"
+}

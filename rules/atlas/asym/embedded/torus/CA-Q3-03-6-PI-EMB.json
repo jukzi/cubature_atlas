@@ -1,0 +1,26 @@
+{
+ "id": "CA-Q3-03-6-PI-EMB",
+ "family": "embedded",
+ "domain": "torus",
+ "dimension": 3,
+ "degree": 3,
+ "points": 6,
+ "quality": "PI",
+ "origin": "literature",
+ "status": "proposed",
+ "symmetry": "g2",
+ "author": "M. V. Noskov, I. M. Fedotova",
+ "source": "M. V. Noskov, I. M. Fedotova (2015), Mat. Tr. 18(2), 49–60, doi:10.17377/mattrudy.2015.18.204; Theorems 1 and 3, mathematical formulas independently evaluated (original authors' copyright).",
+ "method": "Exact copy of rules/literature/2d/torus/asym/noskov_fedotova_2015/CA-Q3-03-6-PI-NF15.json; nodes and weights unchanged. Theorem 1 equations (3)–(5) and Theorem 3: fix k=0.7, solve the scalar mass relation for b=2.3000691595881193 (root in [2.30006915,2.30006917]); signs (+,-,+) in the published radical expressions. Include each antipodal partner, and multiply the normalized coefficients by 8 pi^2. No adjustment of published tabulated rules.",
+ "nodes": [
+  [0, -2.8976127776653016, 0.4407848697176232, 11.470510171560676],
+  [0, 2.8976127776653016, -0.4407848697176232, 11.470510171560676],
+  [1.3102516928426235, 0.7228252283714104, 0.8639413924981763, 17.11202504005753],
+  [-1.3102516928426235, -0.7228252283714104, -0.8639413924981763, 17.11202504005753],
+  [-2.6958742275670984, 0.5517310235612161, 0.6594447040177138, 10.8958823927392],
+  [2.6958742275670984, -0.5517310235612161, -0.6594447040177138, 10.8958823927392]
+ ],
+ "interpolation": {"degree": 1, "condition": 1.2531974429483987},
+ "embedding": {"status": "found", "degree": 1, "points": 2, "quality": "PI", "weights": [[0, 39.47841760435743], [1, 39.478417604357425]]},
+ "copied_from": "rules/literature/2d/torus/asym/noskov_fedotova_2015/CA-Q3-03-6-PI-NF15.json"
+}

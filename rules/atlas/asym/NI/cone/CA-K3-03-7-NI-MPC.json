@@ -1,0 +1,27 @@
+{
+ "id": "CA-K3-03-7-NI-MPC",
+ "family": "minimal_pointcount_for_degree_n_NI",
+ "domain": "cone",
+ "dimension": 3,
+ "degree": 3,
+ "points": 7,
+ "quality": "NI",
+ "origin": "literature",
+ "symmetry": "g8",
+ "author": "Stroud",
+ "source": "A. H. Stroud, Numerical integration formulas of degree 3 for product regions and cones, Math. Comp. 15 (1961) 143-150, Section 3, formula (5) with n = 3 and p = 4 (p + 3 = 7 points); z = 1 - x1",
+ "method": "Exact copy of rules/literature/3d/cone/sym/stroud_1961/CA-K3-03-7-NI-ST61.json; nodes and weights unchanged. Nodes and weights computed from the construction of the paper (60 digits, rounded to double precision); imported by code/import_stroud_1961.py.",
+ "nodes": [
+  [0.5892556509887896, 0.0, 0.8333333333333334, 0.2261946710584651],
+  [-0.5892556509887896, 0.0, 0.8333333333333334, 0.2261946710584651],
+  [0.0, 0.5892556509887896, 0.8333333333333334, 0.2261946710584651],
+  [0.0, -0.5892556509887896, 0.8333333333333334, 0.2261946710584651],
+  [0.0, 0.0, 0.4558481559887747, 0.3166281867275468],
+  [0.0, 0.0, 0.8774851773445587, 0.730569364469051],
+  [0.0, 0.0, 0.8333333333333334, -0.9047786842338604]
+ ],
+ "status": "proposed",
+ "interpolation": {"degree": 1, "condition": 1.51899359081557},
+ "embedding": {"status": "found", "degree": 1, "points": 2, "quality": "PI", "weights": [[4, 0.31662818672754706], [5, 0.7305693644690505]]},
+ "copied_from": "rules/literature/3d/cone/sym/stroud_1961/CA-K3-03-7-NI-ST61.json"
+}

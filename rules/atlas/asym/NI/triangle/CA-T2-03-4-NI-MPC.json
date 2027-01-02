@@ -1,0 +1,24 @@
+{
+ "id": "CA-T2-03-4-NI-MPC",
+ "family": "minimal_pointcount_for_degree_n_NI",
+ "domain": "triangle",
+ "dimension": 2,
+ "degree": 3,
+ "points": 4,
+ "quality": "NI",
+ "origin": "literature",
+ "method": "Exact copy of rules/literature/2d/triangle/sym/dunavant_1985/CA-T2-03-4-NI-DU.json; nodes and weights unchanged. Published barycentric generators expanded by vertex permutations; no numerical fitting. Weights expressed for the reference simplex.",
+ "author": "David Dunavant",
+ "source": "David Dunavant: High degree efficient symmetrical Gaussian quadrature rules for the triangle. International Journal for Numerical Methods in Engineering 21 (1985), 1129–1148. https://doi.org/10.1002/nme.1620210612 Numerical transcription: John Burkardt, triangle_dunavant_rule, rule 3; GNU LGPL data, https://people.math.sc.edu/Burkardt/cpp_src/triangle_dunavant_rule/triangle_dunavant_rule.html",
+ "status": "proposed",
+ "symmetry": "full",
+ "nodes": [
+  [0.333333333333333, 0.333333333333333, -0.28125],
+  [0.2, 0.2, 0.2604166666666665],
+  [0.2, 0.6, 0.2604166666666665],
+  [0.6, 0.2, 0.2604166666666665]
+ ],
+ "interpolation": {"degree": 1, "condition": 1.4433756729740645},
+ "embedding": {"status": "found", "degree": 1, "points": 1, "quality": "PI", "weights": [[0, 0.4999999999999999]]},
+ "copied_from": "rules/literature/2d/triangle/sym/dunavant_1985/CA-T2-03-4-NI-DU.json"
+}

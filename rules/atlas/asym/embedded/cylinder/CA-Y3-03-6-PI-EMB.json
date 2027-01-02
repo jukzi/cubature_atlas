@@ -1,0 +1,26 @@
+{
+ "id": "CA-Y3-03-6-PI-EMB",
+ "family": "embedded",
+ "domain": "cylinder",
+ "dimension": 3,
+ "degree": 3,
+ "points": 6,
+ "quality": "PI",
+ "origin": "literature",
+ "symmetry": "g16",
+ "author": "Stroud",
+ "source": "A. H. Stroud, Numerical integration formulas of degree 3 for product regions and cones, Math. Comp. 15 (1961) 143-150, Section 2, product rule with 2r + q - 1 = 6 points (disk, Simpson); r = sqrt(3)/2, weights pi/3",
+ "method": "Exact copy of rules/literature/3d/cylinder/sym/stroud_1961/CA-Y3-03-6-PI-ST61.json; nodes and weights unchanged. Nodes and weights computed from the construction of the paper (60 digits, rounded to double precision); imported by code/import_stroud_1961.py.",
+ "nodes": [
+  [0.8660254037844386, 0.0, 0.0, 1.0471975511965979],
+  [-0.8660254037844386, 0.0, 0.0, 1.0471975511965979],
+  [0.0, 0.8660254037844386, 0.0, 1.0471975511965979],
+  [0.0, -0.8660254037844386, 0.0, 1.0471975511965979],
+  [0.0, 0.0, 1.0, 1.0471975511965979],
+  [0.0, 0.0, -1.0, 1.0471975511965979]
+ ],
+ "status": "proposed",
+ "interpolation": {"degree": 1, "condition": 1.0000000000000004},
+ "embedding": {"status": "found", "degree": 1, "points": 2, "quality": "PI", "weights": [[0, 3.141592653589791], [1, 3.1415926535897913]]},
+ "copied_from": "rules/literature/3d/cylinder/sym/stroud_1961/CA-Y3-03-6-PI-ST61.json"
+}

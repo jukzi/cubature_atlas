@@ -1,0 +1,24 @@
+{
+ "id": "CA-C2-01-3-PI-INTP",
+ "family": "interpolation",
+ "domain": "square",
+ "dimension": 2,
+ "degree": 1,
+ "points": 3,
+ "quality": "PI",
+ "origin": "literature",
+ "method": "Exact copy of rules/literature/2d/square/interpolation/padua_2008/CA-C2-01-3-PI-PAD08.json; nodes and weights unchanged. Uniform-measure Padua cubature evaluated directly from published equations (19), (24), (25), (33), (36), using Arb 75-digit arithmetic and exact boundary coordinates. Interpolation condition is the 2-norm condition of the unweighted evaluation matrix of the orthonormal total-degree Legendre basis.",
+ "author": "A. Sommariva, M. Vianello, R. Zanovello",
+ "source": "Nontensorial Clenshaw–Curtis cubature, Numerical Algorithms 49 (2008), 409–427; author preprint https://www.math.unipd.it/~marcov/pdf/hyperquad.pdf, Section 3.2.1, equations (19), (24), (25), (33), (36); exact closed-form construction evaluated, not numerical fitting.",
+ "reference": 133,
+ "status": "proposed",
+ "symmetry": "axis_mirror",
+ "interpolation": {"degree": 1, "condition": 1.9318516525781357},
+ "nodes": [
+  [1.00000000000000000000000000000000000000000000, 0, 2.00000000000000000000000000000000000000000000],
+  [-1.00000000000000000000000000000000000000000000, 1.00000000000000000000000000000000000000000000, 1.00000000000000000000000000000000000000000000],
+  [-1.00000000000000000000000000000000000000000000, -1.00000000000000000000000000000000000000000000, 1.00000000000000000000000000000000000000000000]
+ ],
+ "embedding": {"status": "not_applicable"},
+ "copied_from": "rules/literature/2d/square/interpolation/padua_2008/CA-C2-01-3-PI-PAD08.json"
+}

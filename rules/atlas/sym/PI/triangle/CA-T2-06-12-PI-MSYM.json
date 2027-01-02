@@ -6,79 +6,28 @@
  "degree": 6,
  "points": 12,
  "quality": "PI",
+ "origin": "literature",
+ "method": "Exact copy of rules/literature/2d/triangle/sym/chuluunbaatar_2022/CA-T2-06-12-PI-CH.json; nodes and weights unchanged. taken from the literature, moment equations re-checked by the build",
+ "author": "Chuluunbaatar et al.",
+ "source": "G. Chuluunbaatar, O. Chuluunbaatar, A. A. Gusev, S. I. Vinitsky: PI-type fully symmetric quadrature rules on the 3-, ..., 6-simplexes. Comput. Math. Appl. 124 (2022) 89-97, supplementary material (weights and nodes to 50 digits).",
+ "status": "proposed",
  "symmetry": "full",
- "origin": "found",
- "method": "Generic deterministic equilibrium-start solver (domain=simplex, dim=2, symmetry=full) with fold-free geodesic-accelerated Cholesky LM, smooth boundary hinge pull, and minimum-norm Gauss-Newton end-stage; stage V first: variable projection (weights by linear least squares, LM on the nodes only) Generic solver run with full symmetry for a degree without a minimal fully symmetric rule.",
- "author": "Antigravity (AI-assisted)",
- "reproduce": {
-  "script": "code/cubature_generic.py",
-  "seed": null,
-  "command": "python code/cubature_generic.py --dim 2 --degree 6 --domain simplex --symmetry full --weights varpro"
- },
- "status": "proven",
- "residual_reported": 8.326672684688674e-17,
+ "numerical_check": {"N": 12, "M": 28, "p": 36, "res": 3.3306690738754696e-16, "sigma": 1.2356827733478617, "h": 2.495734903988096e-14, "rad": 2.875463731724353e-16, "cert": true, "inside": true},
  "nodes": [
-  [
-   0.21942998254978294,
-   0.21942998254978294,
-   0.08566656207649052
-  ],
-  [
-   0.5611400349004341,
-   0.21942998254978294,
-   0.08566656207649052
-  ],
-  [
-   0.21942998254978294,
-   0.5611400349004341,
-   0.08566656207649052
-  ],
-  [
-   0.039724071775569886,
-   0.4801379641122149,
-   0.04036554479651547
-  ],
-  [
-   0.4801379641122149,
-   0.039724071775569886,
-   0.04036554479651547
-  ],
-  [
-   0.4801379641122152,
-   0.4801379641122149,
-   0.04036554479651547
-  ],
-  [
-   0.0193717243612408,
-   0.14161901592396822,
-   0.020317279896830333
-  ],
-  [
-   0.14161901592396822,
-   0.0193717243612408,
-   0.020317279896830333
-  ],
-  [
-   0.839009259714791,
-   0.14161901592396822,
-   0.020317279896830333
-  ],
-  [
-   0.839009259714791,
-   0.0193717243612408,
-   0.020317279896830333
-  ],
-  [
-   0.14161901592396822,
-   0.839009259714791,
-   0.020317279896830333
-  ],
-  [
-   0.0193717243612408,
-   0.839009259714791,
-   0.020317279896830333
-  ]
+  [0.06308901449150223, 0.06308901449150223, 0.02542245318510341],
+  [0.06308901449150223, 0.8738219710169955, 0.02542245318510341],
+  [0.8738219710169955, 0.06308901449150223, 0.02542245318510341],
+  [0.24928674517091043, 0.24928674517091043, 0.058393137863189684],
+  [0.24928674517091043, 0.5014265096581791, 0.058393137863189684],
+  [0.5014265096581791, 0.24928674517091043, 0.058393137863189684],
+  [0.053145049844816945, 0.3103524510337844, 0.041425537809186785],
+  [0.053145049844816945, 0.6365024991213987, 0.041425537809186785],
+  [0.3103524510337844, 0.053145049844816945, 0.041425537809186785],
+  [0.3103524510337844, 0.6365024991213987, 0.041425537809186785],
+  [0.6365024991213987, 0.053145049844816945, 0.041425537809186785],
+  [0.6365024991213987, 0.3103524510337844, 0.041425537809186785]
  ],
- "interpolation": {"degree": 3, "condition": 2.0533968307428863},
- "embedding": {"status":"no_reduction","degree":4,"points":12}
+ "interpolation": {"degree": 3, "condition": 1.515556664353745},
+ "embedding": {"status": "no_reduction", "degree": 4, "points": 12},
+ "copied_from": "rules/literature/2d/triangle/sym/chuluunbaatar_2022/CA-T2-06-12-PI-CH.json"
 }

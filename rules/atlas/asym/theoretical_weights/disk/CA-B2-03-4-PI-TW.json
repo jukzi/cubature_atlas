@@ -6,18 +6,19 @@
  "degree": 3,
  "points": 4,
  "quality": "PI",
- "symmetry": "d2",
- "origin": "found",
- "author": "Claude (Anthropic), AI-assisted",
- "status": "proven",
- "method": "Weights proportional to sqrt(1-r^2): damped Newton steps on the Zernike moments with nodes lifted to a hemisphere (odd degrees as antipodal pairs), then node removal and refit.",
- "reproduce": {"script": "code/fixed_weight_design_search.py", "seed": 0, "command": "python code/fixed_weight_design_search.py --domain disk --weights theoretical 3 --out results"},
+ "symmetry": "d4",
+ "origin": "literature",
+ "method": "Exact copy of rules/literature/2d/disk/sym/stroud_lether_1971/CA-B2-03-4-PI-SL.json; nodes and weights unchanged. taken from the literature (nodes unchanged, weights of the table multiplied by pi), moment equations re-checked by the build",
+ "author": "Stroud, Lether",
+ "source": "A. H. Stroud: Approximate Calculation of Multiple Integrals. Prentice-Hall (1971), and F. G. Lether: A generalized product rule for the circle. SIAM J. Numer. Anal. 8 (1971) 249-253, doi:10.1137/0708025 (rules 1 to 12 of the circle_xy table of J. Burkardt's stroud collection, https://people.math.sc.edu/Burkardt/c_src/stroud/stroud.html; the nodes are taken unchanged, the weights of the table, which sum to 1, are multiplied by pi). Retrieved 2026-12-26.",
+ "status": "proposed",
  "nodes": [
-  [-0.41315930293541836, -0.41808000814490714, 1.1366388999494852],
-  [0.6764676631952926, -0.6685057949177211, 0.43415742684541136],
-  [0.41315930293541836, 0.41808000814490714, 1.1366388999494852],
-  [-0.6764676631952926, 0.6685057949177211, 0.43415742684541136]
+  [0.5, 0.5, 0.7853981633974483],
+  [-0.5, 0.5, 0.7853981633974483],
+  [-0.5, -0.5, 0.7853981633974483],
+  [0.5, -0.5, 0.7853981633974483]
  ],
- "interpolation": {"degree": 1, "condition": 1.618033988749895},
- "embedding": {"status":"found","degree":1,"points":2,"quality":"PI","weights":[[0,1.5707963267948963],[2,1.5707963267948963]],"certificate":{"status":"proven","proved":true,"sha":"9b26bb8ab755dacd6b1f951ac89a6bbbba9017346dd04d6a7158514146c1b40f","stored_res_bound":2.0322897134793387e-16,"mode":"joint-central-krawczyk","dist":1.5419083435526315e-15,"equations":5}}
+ "interpolation": {"degree": 1, "condition": 1.0000000000000002},
+ "embedding": {"status": "found", "degree": 1, "points": 2, "quality": "PI", "weights": [[0, 1.5707963267948966], [2, 1.5707963267948963]]},
+ "copied_from": "rules/literature/2d/disk/sym/stroud_lether_1971/CA-B2-03-4-PI-SL.json"
 }

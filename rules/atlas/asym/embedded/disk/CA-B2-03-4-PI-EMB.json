@@ -1,0 +1,24 @@
+{
+ "id": "CA-B2-03-4-PI-EMB",
+ "family": "embedded",
+ "domain": "disk",
+ "dimension": 2,
+ "degree": 3,
+ "points": 4,
+ "quality": "PI",
+ "symmetry": "d4",
+ "origin": "literature",
+ "method": "Exact copy of rules/literature/2d/disk/sym/stroud_lether_1971/CA-B2-03-4-PI-SL.json; nodes and weights unchanged. taken from the literature (nodes unchanged, weights of the table multiplied by pi), moment equations re-checked by the build",
+ "author": "Stroud, Lether",
+ "source": "A. H. Stroud: Approximate Calculation of Multiple Integrals. Prentice-Hall (1971), and F. G. Lether: A generalized product rule for the circle. SIAM J. Numer. Anal. 8 (1971) 249-253, doi:10.1137/0708025 (rules 1 to 12 of the circle_xy table of J. Burkardt's stroud collection, https://people.math.sc.edu/Burkardt/c_src/stroud/stroud.html; the nodes are taken unchanged, the weights of the table, which sum to 1, are multiplied by pi). Retrieved 2026-12-26.",
+ "status": "proposed",
+ "nodes": [
+  [0.5, 0.5, 0.7853981633974483],
+  [-0.5, 0.5, 0.7853981633974483],
+  [-0.5, -0.5, 0.7853981633974483],
+  [0.5, -0.5, 0.7853981633974483]
+ ],
+ "interpolation": {"degree": 1, "condition": 1.0000000000000002},
+ "embedding": {"status": "found", "degree": 1, "points": 2, "quality": "PI", "weights": [[0, 1.5707963267948966], [2, 1.5707963267948963]]},
+ "copied_from": "rules/literature/2d/disk/sym/stroud_lether_1971/CA-B2-03-4-PI-SL.json"
+}
