@@ -26,8 +26,10 @@
  "id": "CA-Q3-05-16-NO-SMPCNO",
  "family": "symmetric_pointcount_for_degree_n_NO",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "method": "Unrestricted real-mass whole-orbit elimination from CA-Q3-05-24-PI-MSYM, removed orbit indices [4, 3]; invariant orthogonal moments, geodesic-accelerated LM. Quality classified after convergence. Exact copy of rules/literature/2d/torus/asym/noskov_fedotova_2003/CA-Q3-05-24-PI-NF03.json; nodes and weights unchanged. Example 1, equations (4)–(6): evaluate the two roots with sum 40/11 and product 131/44, z²=1-(rho-2)². Obtain coefficients from the exact published linear moment equations and expand the square/reflection orbits; multiply normalized coefficients by 8 pi².",
- "reproduce": {"script": "code/quality_reduce_sym.py", "seed": [5355], "command": "python code/quality_reduce_sym.py --from-rule rules/atlas/sym/PI/torus/CA-Q3-05-24-PI-MSYM.json --degree 5 --seconds 12 --seed 5355 --steps 25 --out results"}
+ "reproduce": {"script": "code/quality_reduce_sym.py", "seed": [5355], "command": "python code/quality_reduce_sym.py --from-rule rules/atlas/sym/PI/torus/CA-Q3-05-24-PI-MSYM.json --degree 5 --seconds 12 --seed 5355 --steps 25 --out results"},
+ "embedding": {"degree":3,"status":"unavailable","reason":"upper rule or numerical basis does not reproduce the lower orthogonal moments reliably"},
+ "interpolation": {"degree": 2, "condition": 10.868062178334206}
 }
