@@ -7,7 +7,7 @@
  "points": 14,
  "quality": "PI",
  "symmetry": "g4",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Fixed upper nodes; positive lower weights on complete symmetry orbits. Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: D2 horizontal reflected polygon orbits [2, -4, 2, 2, 2, 2]; analytic collapsed Zernike-Jacobi moments and normalized theoretical-density derivative, orbit deletion and demotion.",
@@ -28,5 +28,7 @@
   [0.37433516197105837, 0.0, 0.5697057725883796, 0.12179199006138973],
   [-0.37433516197105837, 4.5842835791616264e-17, 0.5697057725883796, 0.12179199006138973]
  ],
- "embedding": {"degree": 2, "points": 12, "weights": [[0, 0.08553656956087616], [1, 0.08553656956087616], [2, 0.01997672882012365], [3, 0.01997672882012365], [4, 0.01997672882012365], [5, 0.01997672882012365], [6, 0.1028161758097885], [7, 0.1028161758097885], [8, 0.24140533688694255], [9, 0.24140533688694255], [10, 0.05388723570044429], [11, 0.05388723570044429]], "status": "found", "quality": "PI"}
+ "embedding": {"degree": 2, "points": 12, "weights": [[0, 0.08553656956087616], [1, 0.08553656956087616], [2, 0.01997672882012365], [3, 0.01997672882012365], [4, 0.01997672882012365], [5, 0.01997672882012365], [6, 0.1028161758097885], [7, 0.1028161758097885], [8, 0.24140533688694255], [9, 0.24140533688694255], [10, 0.05388723570044429], [11, 0.05388723570044429]], "status": "found", "quality": "PI",
+ "certificate": {"status":"proven","proved":true,"sha":"ff6ac409cceb3ebc13499c45c4f68411336183b23e019cecb023e3687dca7432","stored_res_bound":1.3956699411117572e-16,"mode":"upper-box-lower-weights","dist":8.984030145695364e-11,"equations":10,"proof_sha":"6883d8b3a2371bb9c5100c3b56fe1031edc6a09941558d705245e80b3a258ba6"}},
+ "interpolation": {"degree": 2, "condition": 1.9033007554370545}
 }
