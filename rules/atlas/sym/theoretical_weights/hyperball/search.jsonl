@@ -1,2 +1,4 @@
+{"degree":9,"max_points":223,"seconds":1740,"seed":45419,"status":"requested"}
+{"degree":11,"max_points":399,"seconds":1800,"seed":45411,"status":"requested"}
 {"degree":13,"max_points":871,"seconds":1740,"seed":44913,"status":"searched","result":["CA-B4-13-752-PI-STW.json"],"run_id":53221643342,"result_seconds":1568}
 {"degree":15,"max_points":1375,"seconds":1800,"seed":44915,"status":"searched","result":[],"run_id":53221643342,"result_seconds":1621}
