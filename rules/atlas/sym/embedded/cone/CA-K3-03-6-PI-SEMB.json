@@ -1,0 +1,24 @@
+{
+ "id": "CA-K3-03-6-PI-SEMB",
+ "family": "symmetric_embedded",
+ "domain": "cone",
+ "dimension": 3,
+ "degree": 3,
+ "points": 6,
+ "quality": "PI",
+ "symmetry": "g8",
+ "status": "proposed",
+ "origin": "found",
+ "author": "Cubature Atlas numerical search",
+ "method": "Fixed upper nodes; positive lower weights on complete symmetry orbits. Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Levenberg-Marquardt in the orbit parameters of rules invariant under rotations by 2 pi/2, vertical mirrors, deterministic start.",
+ "reproduce": {"script": "code/embedded_symmetric_search.py", "seed": 611188332, "command": "OPENBLAS_NUM_THREADS=1 python code/rotsolve.py cone 3 --out results && python code/embedded_symmetric_search.py --domain cone --degree 3 --seed 611188332 --seconds 175 --max-evaluations 7 --out 'C:\\Users\\joerg\\AppData\\Local\\Temp\\atlas-search-v_jsvswx\\1\\out'"},
+ "nodes": [
+  [0.0, 0.0, 0.4317912894934029, 0.2693000893826882],
+  [0.0, 0.0, 0.9828979392033705, 0.13953064346933686],
+  [0.4960492372102427, 0.4960492372102426, 0.8333333333333336, 0.1595917045861431],
+  [-0.49604923721024274, -0.4960492372102426, 0.8333333333333336, 0.1595917045861431],
+  [0.4960492372102427, -0.4960492372102426, 0.8333333333333336, 0.1595917045861431],
+  [-0.4960492372102426, 0.4960492372102427, 0.8333333333333336, 0.1595917045861431]
+ ],
+ "embedding": {"degree": 1, "points": 2, "weights": [[0, 0.44254619635030035], [1, 0.6046513548462967]], "status": "found", "quality": "PI"}
+}
