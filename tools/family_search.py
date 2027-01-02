@@ -2485,32 +2485,39 @@ class Search:
 
     def four_d_fixed(self):
         """Use the native fixed-weight solvers, never the free-weight orbit fit."""
-        from tw4d_lm import group_elements, CUBE_GROUPS, SIMPLEX_GROUPS
+        from tw4d_lm import exponents, group_elements, CUBE_GROUPS, SIMPLEX_GROUPS
+        from four_d_basis import fixed_workspace_bytes
+        from search_memory import workspace_budget_bytes
         if self.n == 1:
             point = .2 if self.dom == "pentatope" else 0.
             self.fitted(np.full((1, 4), point), np.array([atlas.VOL[self.dom]]),
                         "Exact centroid rule with the prescribed weights.")
             return
         count = max(self.start, self.lower)
-        equations = size(self.dom, self.n)
-        if equations**2 + 4*count*equations > dense_element_budget():
+        simplex = self.dom == "pentatope"
+        equal = self.family == "equal_weights"
+        budget = max(1, self.args.timeout-5)
+        if equal:
+            from equal_lm_4d import group_matrices
+            group = "central" if self.dom == "tesseract" and self.n%2 else (
+                "c5" if simplex else "none")
+            maps = group_matrices(self.dom, group)
+        else:
+            group = "s4" if self.dom == "tesseract" and self.n <= 3 else (
+                "c" if self.dom == "tesseract" and self.n%2 else (
+                    "c5" if simplex else "1"))
+            maps = group_elements(simplex, (SIMPLEX_GROUPS if simplex else CUBE_GROUPS)[group])
+        order = len(maps)
+        if fixed_workspace_bytes(exponents(self.n), maps, simplex,
+                                 ceil(count/order) + 1) > workspace_budget_bytes():
             print("4D fixed-weight system exceeds available workspace.")
             return
-        budget = max(1, self.args.timeout-5)
-        if self.family == "equal_weights":
-            group = "central" if self.dom == "tesseract" and self.n%2 else (
-                "c5" if self.dom == "pentatope" else "none")
-            order = {"central": 2, "c5": 5, "none": 1}[group]
+        if equal:
             start = ceil(count/order)*order
             self.run("equal_lm_4d.py", self.dom, self.n, "--group", group,
                      "--start", start, "--stop", self.lower, "--tries", self.args.tries,
                      "--seed", self.args.seed, "--seconds", budget, "--repo", ROOT)
         else:
-            group = "s4" if self.dom == "tesseract" and self.n <= 3 else (
-                "c" if self.dom == "tesseract" and self.n%2 else (
-                    "c5" if self.dom == "pentatope" else "1"))
-            simplex = self.dom == "pentatope"
-            order = len(group_elements(simplex, (SIMPLEX_GROUPS if simplex else CUBE_GROUPS)[group]))
             deadline = time.monotonic()+budget
             # Start at the forecast, then try a smaller orbit if one fits.
             orbits = ceil(count/order)
