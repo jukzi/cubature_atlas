@@ -64,8 +64,9 @@ class SphereAmbientSingletonTests(unittest.TestCase):
         x, w = self.rule(3)
         with patch.object(verify_sphere, "prove_sphere", return_value={"proved":False, "reason":"degree two"}) as proof:
             stored, exist = self.check(3, 2, x, w)
-            proof.assert_called_once()
+            proof.assert_not_called()
             self.assertFalse(exist["proved"])
+            self.assertIn("ambient proof required", exist["reason"])
         x, w = self.rule(4)
         with patch.object(verify_4d, "radial_check", return_value=({}, {"proved":False})) as proof:
             _, exist = self.check(4, 2, x, w)

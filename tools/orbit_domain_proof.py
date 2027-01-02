@@ -825,6 +825,11 @@ def check(dom, n, Xq, Wq):
     res = stored_residual(dom, n, Xq, Wq) if dom == "shell" else stored_residual(dom, n, X, W)
     if not res <= RES_TOL:
         return dict(res_bound=res, res_ok=False, **base), dict(proved=False, mode=mode, reason="the stored numbers fail")
+    if dom == "torus":
+        from surface_proof_scope import exterior_surface_reason
+        scope = exterior_surface_reason(dom, n, quality)
+        if scope:
+            return dict(res_bound=res, res_ok=True, **base), dict(proved=False, mode=mode, reason=scope)
     reason = "no symmetry group fits"
     for m, group in groups:
         if dom == "shell":
