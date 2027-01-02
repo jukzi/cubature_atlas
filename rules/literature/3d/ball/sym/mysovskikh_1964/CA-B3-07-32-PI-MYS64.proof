@@ -1,0 +1,32 @@
+{
+ "id": "CA-B3-07-32-PI-MYS64",
+ "file": "rules/literature/3d/ball/sym/mysovskikh_1964/CA-B3-07-32-PI-MYS64.json",
+ "domain": "ball",
+ "degree": 7,
+ "points": 32,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "219d8eaf78ae668a",
+ "stored": {
+  "res_bound": 1.3221751257058049e-17,
+  "res_ok": true,
+  "margin_exact": 0.03043672491968341,
+  "minw_exact": 0.07304104010472218,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "ball-generic",
+  "dist": 1.9725391171597557e-14,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "orbits": 10,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.23,
+ "ok_stored": true,
+ "ok_exist": true
+}

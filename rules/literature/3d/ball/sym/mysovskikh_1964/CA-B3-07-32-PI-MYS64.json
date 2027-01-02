@@ -207,5 +207,7 @@
    0.9695632750803166,
    0.07304104010472218
   ]
- ]
+ ],
+ "embedding": {"degree":5,"status":"no_reduction","points":32,"reason":"numerically full column rank at degree 5"},
+ "interpolation": {"degree": 3, "condition": 1.9107556740634792}
 }
