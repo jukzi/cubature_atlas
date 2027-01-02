@@ -4076,7 +4076,9 @@ def check_rule(path, proof_cache=None):
     if dom in ("line_gauss", "plane_gauss", "space_gauss", "hyperspace_gauss"):
         # R^d with the weight exp(-|x|^2) has its own proof (tools/gauss_weight_proof.py)
         import gauss_weight_proof
-        out["stored"], out["exist"] = gauss_weight_proof.check(dom, n, Xq, Wq)
+        kwargs = ({"sign_orbit_witness": r["gaussian_sign_orbit_witness"]}
+                  if "gaussian_sign_orbit_witness" in r else {})
+        out["stored"], out["exist"] = gauss_weight_proof.check(dom, n, Xq, Wq, **kwargs)
         out["seconds"] = round(time.time() - t0, 2)
         return out
     if dom == "disk":

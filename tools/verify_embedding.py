@@ -23,7 +23,7 @@ import numpy as np
 from scipy.linalg import qr
 from flint import arb, arb_mat, fmpq, ctx
 
-from rule_io import exact_content_sha, unpack_rule
+from rule_io import _Number, exact_content_sha, unpack_rule
 from add_interpolation import memory_budget
 
 DIM = {
@@ -218,7 +218,7 @@ def exact_lower_degree(dom, degree, X, W, threshold=0):
 def read_input(rule_path):
     raw = Path(rule_path).read_text(encoding='utf8')
     # Number tokens must be read exactly, including the embedded weights.
-    r = unpack_rule(json.loads(raw, parse_float=str, parse_int=str))
+    r = unpack_rule(json.loads(raw, parse_float=_Number, parse_int=_Number))
     return raw, r
 
 

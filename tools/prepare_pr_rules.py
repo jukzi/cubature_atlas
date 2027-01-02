@@ -106,7 +106,7 @@ def read_rule_proof_status(rule_path):
     proof_path = os.path.splitext(rule_path)[0] + ".proof"
     try:
         raw = Path(rule_path).read_text(encoding="utf8")
-        data = unpack_rule(json.loads(raw, parse_float=str, parse_int=str))
+        data = unpack_rule(json.loads(raw, parse_float=_Number, parse_int=_Number))
         metadata = {k: data.get(k) for k in ("family","domain","quality","status","id")}
         if not os.path.exists(proof_path):
             return metadata, False
