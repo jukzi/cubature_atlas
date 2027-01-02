@@ -2029,10 +2029,10 @@ function efficiencyReference(dom,n,selection){
 /* Figure F tooltip: the reference aligned like a rule row ("Estimate (McLaren 1963)  100% - 2926 Nodes", estimate rounded down) */
 function efficiencyTipRows(ref,pct){
   if(!ref)return '';
-  var mcl=ref.kind==='mclaren',rows=mcl?'':'<div class="ctr">'+escA(efficiencyRefText(ref,true))+'</div>';
-  if(ref.value!=null)rows+='<div class="ctr"><span class="ctk">'+escA(t(mcl?'effEstimateMclaren':'effEstimate'))+'</span><span class="ctv">'+
+  if(ref.value==null)return '<div class="ctr">'+escA(efficiencyRefText(ref,true))+'</div>';
+  var short=t('effShort_'+ref.kind),lab=t('effEstimate')+(short&&short.indexOf('effShort_')!==0?' ('+short+')':'');
+  return '<div class="ctr"><span class="ctk">'+escA(lab)+'</span><span class="ctv">'+
     escA(t('effHover').replace('{eff}',pct).replace('{n}',fmt(Math.floor(ref.value+1e-9))))+'</span></div>';
-  return rows;
 }
 function efficiencyRefText(ref,noValue){
   var explanation=t('effMethod_'+ref.kind);
