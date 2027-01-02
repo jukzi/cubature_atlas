@@ -1,19 +1,19 @@
 {
-  "id": "CA-S2-75-1904-PI-WUT26",
-  "family": "wuttke_2026",
-  "domain": "sphere",
-  "dimension": 3,
-  "degree": 75,
-  "points": 1904,
-  "quality": "PI",
-  "origin": "literature",
-  "author": "J. Wuttke (2026)",
-  "reference": 243,
-  "source": "J. Wuttke, Quadrature rules on the sphere, s2quadrature v2.1.0, DOI 10.5281/zenodo.25495992 (CC BY 4.0); https://jugit.fz-juelich.de/mlz/lib/s2quadrature/-/raw/4c6533ed337746b319b68c9d1769ad878ce1a165/rules/L075_C4h_N01904_r1.qr; SHA256 361b9ba64505594acb12f410c7964ecc04289c3c877571235de41309854d0752. History: - Authors: J Wuttke    Release: s2quadrature 1.0.0    Citation: https://go.fzj.de/s2q (2026); preprint in preparation    Contribution: new rule",
-  "license": "CC BY 4.0",
-  "method": "Unchanged Cartesian coordinates and relative weights from exact release QR file L075_C4h_N01904_r1.qr; weights multiplied by 4*pi to convert normalized spherical mean to surface integral, using 80-digit decimal arithmetic. No fitting. Source declared group C4h, max_abs_err_proven=True.",
-  "status": "proven",
-  "symmetry": "c4h",
+ "id": "CA-S2-75-1904-PI-WUT26",
+ "family": "wuttke_2026",
+ "domain": "sphere",
+ "dimension": 3,
+ "degree": 75,
+ "points": 1904,
+ "quality": "PI",
+ "origin": "literature",
+ "author": "J. Wuttke (2026)",
+ "reference": 243,
+ "source": "J. Wuttke, Quadrature rules on the sphere, s2quadrature v2.1.0, DOI 10.5281/zenodo.25495992 (CC BY 4.0); https://jugit.fz-juelich.de/mlz/lib/s2quadrature/-/raw/4c6533ed337746b319b68c9d1769ad878ce1a165/rules/L075_C4h_N01904_r1.qr; SHA256 361b9ba64505594acb12f410c7964ecc04289c3c877571235de41309854d0752. History: - Authors: J Wuttke    Release: s2quadrature 1.0.0    Citation: https://go.fzj.de/s2q (2026); preprint in preparation    Contribution: new rule",
+ "license": "CC BY 4.0",
+ "method": "Unchanged Cartesian coordinates and relative weights from exact release QR file L075_C4h_N01904_r1.qr; weights multiplied by 4*pi to convert normalized spherical mean to surface integral, using 80-digit decimal arithmetic. No fitting. Source declared group C4h, max_abs_err_proven=True.",
+ "status": "proven",
+ "symmetry": "c4h",
  "nodes": [
   [0.9996465058658439655252559897238770, 0.0265869011020311696834954374888979, 0, 0.0073648945799190604201015796564277880224035620792524289197689804055294069874078146],
   [0.0265869011020311696834954374888979, -0.9996465058658439655252559897238770, 0, 0.0073648945799190604201015796564277880224035620792524289197689804055294069874078146],
@@ -1919,5 +1919,6 @@
   [-0.0300890522215569407002131162748359, -0.0464401730425572926929675907470863, -0.9984678058225942390715916761000168, 0.0061307858301256704681472732847919743682184898689578303113840127438866489779755455],
   [-0.0464401730425572926929675907470863, 0.0300890522215569407002131162748359, 0.9984678058225942390715916761000168, 0.0061307858301256704681472732847919743682184898689578303113840127438866489779755455],
   [-0.0464401730425572926929675907470863, 0.0300890522215569407002131162748359, -0.9984678058225942390715916761000168, 0.0061307858301256704681472732847919743682184898689578303113840127438866489779755455]
- ]
+ ],
+ "embedding": {"degree":73,"status":"unavailable","reason":"degree 43: requested work limit exceeded"}
 }
