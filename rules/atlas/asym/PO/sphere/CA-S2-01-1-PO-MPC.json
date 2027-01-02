@@ -8,11 +8,13 @@
  "quality": "PO",
  "symmetry": "full",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Projected damped Newton iteration on Gram-scaled moments with seeded random starts.",
  "reproduce": {"script": "code/quality_reduce_asym.py", "seed": [42, 2717203055], "command": "OPENBLAS_NUM_THREADS=1 python code/gap_search.py sphere 1 MPC 2 --out results --tries 2 && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\sphere\\CA-S2-01-2-PI-MPC.json' --degree 1 --seconds 20.0 --seed 2717203055 --steps 20 --tries 12 --out results"},
  "nodes": [
   [2.1036739472158336e-16, -8.670927154918113e-17, 8.413063729009154e-17, 12.566370614359164]
- ]
+ ],
+ "embedding": {"status":"not_applicable"},
+ "interpolation": {"degree": 0, "condition": 1.0}
 }
