@@ -2626,17 +2626,81 @@ def _residual_from_products(par, u, ru, exact, plo, phi):
 EXACT_PAIRS = int(os.environ.get("VR_EXACT_PAIRS", "4000000"))
 # Box domains: retry a failed Krawczyk test of a symmetric rule with exact summation up to this many pairs.
 BOX_EXACT_RETRY_PAIRS = 50_000_000
-# Triangle and tetrahedron: the pass around a double-word centre sums the residual exactly up to this many pairs
-# (the float pass before it keeps EXACT_PAIRS). Without the exact sum the centre residual of rules of degree 110
-# and more is only enclosed by intervals, and the double-word centre cannot help. The pass only runs after the
-# float pass failed, so the limit costs no time on rules that pass there. Tetrahedron rules of degree 65 to 68
-# (12,700 to 14,900 nodes, 53 to 71 million pairs) fail the float pass and pass this one
-# (degree 65: |K|/r 0.667, 38 min on 4 cores, 1.6 GB).
-# Permit larger exact double-word retries while keeping the cap configurable for resource-constrained runs.
-# This budget changes only whether the existing stronger retry is attempted, never its proof criteria.
-SIMPLEX_DW_PAIRS = int(os.environ.get("VR_SIMPLEX_DW_PAIRS", "150000000"))
-if SIMPLEX_DW_PAIRS < 0:
+# Triangle and tetrahedron: the stronger double-word centre pass uses exact
+# integer sums, but streams point blocks rather than allocating every
+# function/point pair simultaneously. Its previous fixed 150M-pair default
+# unnecessarily excluded large, memory-feasible systems. An explicit pair
+# limit remains an optional work-budget restriction (0 disables the retry).
+_dw_pair_limit = os.environ.get("VR_SIMPLEX_DW_PAIRS")
+SIMPLEX_DW_PAIRS = None if _dw_pair_limit is None else int(_dw_pair_limit)
+if SIMPLEX_DW_PAIRS is not None and SIMPLEX_DW_PAIRS < 0:
     raise ValueError("VR_SIMPLEX_DW_PAIRS must be nonnegative")
+
+
+def simplex_dw_workspace_bytes(par, n, workers):
+    """Conservative estimated peak bytes for the stronger simplex retry.
+
+    The QR/solve and Krawczyk phases hold dense equation/unknown matrices.
+    Enclosures stream PKD point blocks; exact summation streams each worker's
+    integer totals and Jacobi factors, not the entire node-by-basis table.
+    Count simultaneous temporaries, worker transfers and overhead. This is
+    resource planning only: it neither changes the equations nor the proof.
+    """
+    moments = len(par.idx)
+    rows = moments + len(par.cons)
+    cols = len(par.u0)
+    points = len(par.const)
+    dense = 8 * rows * cols
+    square = 8 * rows * rows
+    # QR, selected-column matrices, SVD fallback and solve workspace.
+    linear = max(4 * dense + square, 2 * dense + 3 * square)
+    blocks = (points + POINT_BLOCK - 1) // POINT_BLOCK
+    block_pairs = moments * min(points, POINT_BLOCK)
+    # Match the existing tetra enclosure worker estimates; one active worker
+    # is still needed when the block cannot be parallelised.
+    one_block = (64 << 20) + 1024 * block_pairs + 512 * min(block_pairs, PKD_TILE_PAIRS)
+    block_workers = max(1, min(workers, blocks, (2 << 30) // one_block))
+    if par.dom != "tetra":
+        block_workers = 1
+    enclosure = square + 3 * dense + block_workers * one_block
+    # Worst binary64 dyadic denominator has 1074 bits. Include coordinate
+    # magnitude and generous coefficient growth allowance per polynomial degree.
+    high = max((math.frexp(abs(float(v)))[1] for v in par.u0), default=0)
+    bits = (n + 2) * (1074 + max(0, high) + 16 + 4 * (n + 1).bit_length())
+    integer_bytes = 64 + 4 * ((bits + 29) // 30)
+    # Exact workers retain weighted sums and two Jacobi-factor tables (plus
+    # temporary factors / serialized results), not an M-by-N integer array.
+    per_worker = (64 << 20) + (2 * moments + 3 * (n + 1)**2) * integer_bytes
+    integer_pool = min(points, workers) * per_worker + points * 1024
+    exact = 2 * dense + square + integer_pool
+    peak = max(linear, enclosure, exact)
+    # Extra margin for allocator/native-library temporaries, Python state and
+    # block-local arrays beyond the explicit accounting above.
+    return (5 * peak + 3) // 4 + (128 << 20)
+
+
+def simplex_dw_retry_jobs(par, n):
+    """Return a memory-feasible worker count, or zero to skip the stronger pass."""
+    if par.dom not in ("triangle", "tetra") or par.mode == "stored":
+        return 0
+    pairs = len(par.idx) * len(par.const)
+    if SIMPLEX_DW_PAIRS is not None and pairs > SIMPLEX_DW_PAIRS:
+        return 0
+    code_dir = os.path.join(ROOT, "code")
+    if code_dir not in sys.path:
+        sys.path.insert(0, code_dir)
+    from search_memory import workspace_budget_bytes
+    budget = workspace_budget_bytes()
+    # Resource estimates increase with the worker count. Use fewer workers
+    # rather than discarding an otherwise feasible exact proof.
+    lo, hi = 0, min(JOBS, len(par.const))
+    while lo < hi:
+        mid = (lo + hi + 1) // 2
+        if simplex_dw_workspace_bytes(par, n, mid) <= budget:
+            lo = mid
+        else:
+            hi = mid - 1
+    return lo
 
 
 # ---------------------------------------------------------------- double-word residual at the centre
@@ -3656,6 +3720,7 @@ def stored_check(dom, n, Xq, Wq):
 
 def prove(dom, n, X, W, Xq, zero_tol, *, pyramid_basis=False, equal_pyramid=False):
     """Existence proof: symmetry-reduced if the rule has symmetries, otherwise in all unknowns."""
+    global JOBS
     cands = []
     if equal_pyramid:
         assert dom == "pyramid" and pyramid_basis and len(set(W)) == 1
@@ -3707,7 +3772,7 @@ def prove(dom, n, X, W, Xq, zero_tol, *, pyramid_basis=False, equal_pyramid=Fals
         # On the simplex a failed pass is followed by the pass around a double-word centre below, which takes the
         # Jacobian at the centre as preconditioner; the repetition with that Jacobian around the float centre is
         # then only needed if the double-word pass fails as well.
-        dw_next = dom not in LEGENDRE and par.mode != "stored" and pairs <= SIMPLEX_DW_PAIRS
+        dw_next = simplex_dw_retry_jobs(par, n) > 0
         if retry:
             k = krawczyk(par, n, exact, tries=(1.5,), rerun=False)
         else:
@@ -3721,12 +3786,26 @@ def prove(dom, n, X, W, Xq, zero_tol, *, pyramid_basis=False, equal_pyramid=Fals
             refine(par, n, exact)
             shift = float(up(np.max(np.abs(par.u0 - initial_centre)) * (1 + 1e-6) + 1e-300))
             k = krawczyk(par, n, exact)
-        if not k["proved"] and "kratio" in k and dw_next:
+        # Check available RAM again after the float pass, before allocating
+        # the stronger retry. Other concurrent processes can reduce the budget.
+        dw_jobs = simplex_dw_retry_jobs(par, n) if dw_next and not k["proved"] and "kratio" in k else 0
+        if (not k["proved"] and "kratio" in k and dom in ("triangle", "tetra") and
+                par.mode != "stored" and not dw_jobs):
+            blocked = ("explicit VR_SIMPLEX_DW_PAIRS budget" if
+                       SIMPLEX_DW_PAIRS is not None and pairs > SIMPLEX_DW_PAIRS else
+                       "available-memory budget")
+            k["reason"] += "; exact double-word retry skipped by " + blocked
+        if dw_jobs:
             # retry around a double-word centre (refine_low); the proven rule then lies within |u_lo| + r of u0
             float_centre = (par.u0, par.u_lo, par.centre_enc, shift)
-            par.exact_pair_limit = SIMPLEX_DW_PAIRS
-            shift = float(up(shift + refine_low(par, n)))
-            k = krawczyk(par, n, exact)
+            par.exact_pair_limit = pairs
+            old_jobs = JOBS
+            try:
+                JOBS = dw_jobs
+                shift = float(up(shift + refine_low(par, n)))
+                k = krawczyk(par, n, exact)
+            finally:
+                JOBS = old_jobs
             if k["proved"]:
                 mode = mode + "+dw-centre"
             else:
