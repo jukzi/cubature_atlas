@@ -143,11 +143,51 @@ def axial_moment(dom, t):
     return disk / (a + b + c + 3)       # z^(a+b+c+2) dz over [0, 1]
 
 
+def _round_monomials(dom, p):
+    """Complete lexicographic monomials, including the zero odd moments.
+
+    Generate the rectangular index arrays directly, without millions of
+    temporary Python tuples, and evaluate only even reference moments. The
+    scalar lgamma/exp formulas and operation order are unchanged.
+    """
+    d = DIM[dom]
+    prefixes = [()]
+    for _ in range(d - 1):
+        prefixes = [t + (k,) for t in prefixes for k in range(p - sum(t) + 1)]
+    prefix = np.asarray(prefixes, dtype=int).reshape(-1, d - 1)
+    counts = p + 1 - prefix.sum(axis=1)
+    offsets = np.cumsum(counts)
+    exps = np.empty((int(offsets[-1]), d), dtype=int)
+    for c in range(d - 1):
+        exps[:, c] = np.repeat(prefix[:, c], counts)
+    exps[:, -1] = np.arange(len(exps)) - np.repeat(offsets - counts, counts)
+    vals = np.zeros(len(exps))
+    even = np.flatnonzero(np.bitwise_or.reduce(exps, axis=1) % 2 == 0)
+    lg = [math.lgamma((a + 1) / 2) for a in range(p + 1)]
+    den = [math.lgamma(k / 2 + 2) if dom == "disk" else math.lgamma((k + d) / 2)
+           for k in range(p + 1)]
+    for i, t in zip(even, exps[even].tolist()):
+        k = sum(t)
+        v = math.exp(sum(lg[a] for a in t) - den[k])
+        if dom != "disk":
+            v *= 2.0
+        if dom in ("ball", "hyperball"):
+            v /= k + d
+        elif dom == "shell":
+            v = v * (1 - SHELL_R**(k + 3)) / (k + 3)
+        vals[i] = v
+    return exps, vals
+
+
 def monomials(dom, p):
     """Exponent tuples of total degree <= p and their exact integrals over the reference domain."""
     key = (dom, p)
     if key in _mono_cache:
         return _mono_cache[key]
+    if dom in ("disk", "ball", "shell", "sphere", "hyperball", "sphere3"):
+        out = _round_monomials(dom, p)
+        _mono_cache[key] = out
+        return out
     d = DIM[dom]
     exps = [()]
     for _ in range(d):         # lexicographic order, without visiting the exponents above degree p
@@ -156,46 +196,14 @@ def monomials(dom, p):
     for t in exps:
         if dom == "pyramid":
             v = float(pyramid.moment(*t))
-        elif dom in ("hyperball", "sphere3"):
-            if any(a % 2 for a in t):
-                v = 0.0
-            else:
-                v = 2 * math.exp(sum(math.lgamma((a + 1) / 2) for a in t) - math.lgamma((sum(t) + 4) / 2))
-                if dom == "hyperball":
-                    v /= sum(t) + 4
-        elif dom == "ball":
-            # volume integral of x^a y^b z^c over the unit ball: the surface integral divided by (a + b + c + 3)
-            if any(a % 2 for a in t):
-                v = 0.0
-            else:
-                v = 2.0 * math.exp(sum(math.lgamma((a + 1) / 2) for a in t) - math.lgamma((sum(t) + 3) / 2)) / (sum(t) + 3)
-        elif dom == "shell":
-            # angular integral times the radial integral of r^(k+2) over [SHELL_R, 1]
-            if any(a % 2 for a in t):
-                v = 0.0
-            else:
-                k = sum(t)
-                v = 2.0 * math.exp(sum(math.lgamma((a + 1) / 2) for a in t) - math.lgamma((k + 3) / 2)) * (1 - SHELL_R**(k + 3)) / (k + 3)
         elif dom == "torus":
             v = torus_moment(t)
         elif dom in ("cylinder", "cone"):
             v = axial_moment(dom, t)
-        elif dom == "sphere":
-            # surface integral of x^a y^b z^c over the unit sphere
-            if any(a % 2 for a in t):
-                v = 0.0
-            else:
-                v = 2.0 * math.exp(sum(math.lgamma((a + 1) / 2) for a in t) - math.lgamma((sum(t) + 3) / 2))
         elif dom == "prism":
             # triangle in (x, y), interval [-1,1] in z
             v = 0.0 if t[2] % 2 else 2.0 / (t[2] + 1)
             v *= math.factorial(t[0]) * math.factorial(t[1]) / math.factorial(t[0] + t[1] + 2)
-        elif dom == "disk":
-            # integral of x^a y^b over the unit disk = Gamma((a+1)/2) Gamma((b+1)/2) / Gamma((a+b)/2 + 2) (0 if a or b is odd)
-            if any(a % 2 for a in t):
-                v = 0.0
-            else:
-                v = math.exp(sum(math.lgamma((a + 1) / 2) for a in t) - math.lgamma(sum(t) / 2 + 2))
         elif dom in GAUSSIAN:
             # integral of x^a exp(-x^2) over R is Gamma((a + 1) / 2) for even a and 0 for odd a
             v = 0.0 if any(a % 2 for a in t) else math.exp(sum(math.lgamma((a + 1) / 2) for a in t))
