@@ -7,7 +7,7 @@
  "points": 41,
  "quality": "NO",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "symmetry": "full",
  "author": "Cubature Atlas numerical search",
  "source": "Starting orbit structure and approximate parameters: E. Sainz de la Maza and J. I. Maeztu, 1998, Tabla II, https://www.techscience.com/rimni/v14n1/72573. Printed barycentric values inconsistent; this is a newly fitted Atlas solution, not imported literature data.",
@@ -55,5 +55,7 @@
   [0.3949417860453286, 0.21080858207772293, -0.027367532278497357, 0.21080858207772293, 0.0032134755362773],
   [0.3949417860453286, 0.21080858207772293, 0.21080858207772293, -0.027367532278497357, 0.0032134755362773],
   [0.3949417860453286, 0.21080858207772293, 0.21080858207772293, 0.21080858207772293, 0.0032134755362773]
- ]
+ ],
+ "embedding": {"degree":4,"status":"no_reduction","points":41,"reason":"numerically full column rank at degree 4"},
+ "interpolation": {"degree": 3, "condition": 4.995323268803115}
 }
