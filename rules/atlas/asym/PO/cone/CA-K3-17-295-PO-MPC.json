@@ -8,7 +8,7 @@
  "quality": "PO",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Gauss-Jacobi product start from disk rule CA-B2-17-55-PI-MPC, then orbit elimination (C6)",
  "reproduce": {"script": "code/quality_reduce_asym.py", "seed": [285461700, 3636225588, 2002100266, 527369737, 281991957], "command": "disk rule x Gauss-Jacobi heights, C6 orbit elimination && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\cone\\CA-K3-17-300-PI-MPC.json' --degree 17 --seconds 20.0 --seed 285461700 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PO\\cone\\CA-K3-17-299-PO-MPC.json' --degree 17 --seconds 20.0 --seed 3636225588 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PO\\cone\\CA-K3-17-298-PO-MPC.json' --degree 17 --seconds 20.0 --seed 2002100266 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PO\\cone\\CA-K3-17-297-PO-MPC.json' --degree 17 --seconds 20.0 --seed 527369737 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PO\\cone\\CA-K3-17-296-PO-MPC.json' --degree 17 --seconds 20.0 --seed 281991957 --steps 20 --tries 12 --out results"},
@@ -308,5 +308,7 @@
   [-0.004405424060242171, -0.004006639893902798, 0.8370492369771676, 0.01134339634703585],
   [0.0008099638121649809, 0.0008321972865521621, 0.9416816484145125, 0.008162753794722099],
   [0.000286820854115333, 0.000189687037233777, 0.9915732592813543, 0.002880064266861332]
- ]
+ ],
+ "embedding": {"degree":15,"status":"unavailable","reason":"degree 11: requested work limit exceeded"},
+ "interpolation": {"degree": 10, "condition": 1649.9045824972097}
 }
