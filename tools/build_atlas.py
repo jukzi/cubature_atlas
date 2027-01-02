@@ -2117,6 +2117,10 @@ def main():
     started = time.perf_counter()
     print("Checking rule metadata, proofs and translations...", flush=True)
     check_unique(fams)
+    if args.changed:
+        from embedded_economy import check_changed
+        for message in check_changed(ROOT, args.base, only):
+            err(message)
     if not args.numerical_only:
         attach_interval_proofs(fams, only, for_site=not args.check)
     check_references()
