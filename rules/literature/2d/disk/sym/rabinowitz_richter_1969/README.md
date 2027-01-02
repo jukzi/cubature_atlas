@@ -1,6 +1,6 @@
 # Rabinowitz–Richter rules
 
-Low-node, perfectly symmetric integration formulas on the square and disk.
+Low-node, perfectly symmetric integration formulas on the square, disk and Gaussian plane.
 
 **Requirements:** Weighted node sets have the published planar symmetry and integrate polynomials through the stated degree. Signed weights or exterior nodes are permitted for some formulas.
 
