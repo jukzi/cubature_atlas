@@ -1,0 +1,93 @@
+{
+  "seed": 0,
+  "group": "a4",
+  "degree": 81,
+  "nodes": 24208,
+  "start": "/mnt/project-files/tetra81_1850/out/tetra-d81-n24496-s0-l2.npy",
+  "command": "python code_gpu/tetra_orbit_chain_gpu.py 81 /mnt/project-files/tetra81_1850/out/tetra-d81-n24496-s0-l2.npy --group a4 --seed 0 --out /mnt/project-files/tetra81_1850/out --batch 6 --max-steps 40 --tries 8 --iterations 70 --pull-inside 1e-5 --l2 --l2-iter 25 --write-atlas-json --seconds 3000 --device cpu",
+  "monomial_error": 1.249000902703301e-16,
+  "min_bary": 0.0,
+  "min_w": 8.753530875315246e-09,
+  "steps": [
+    {
+      "step": 1,
+      "attempt": 1,
+      "kind": "batch",
+      "orbit": [
+        761,
+        824,
+        1322,
+        479,
+        1585,
+        1449
+      ],
+      "nodes_saved": 72,
+      "nodes_after": 24424,
+      "cost": 2.9788308704130266e-28,
+      "monomial_error": 3.3306690738754696e-16,
+      "min_bary": 0.0,
+      "min_w": 8.683666476578778e-09,
+      "elapsed": 213.79
+    },
+    {
+      "step": 2,
+      "attempt": 1,
+      "kind": "batch",
+      "orbit": [
+        1446,
+        1692,
+        979,
+        1672,
+        1357,
+        662
+      ],
+      "nodes_saved": 72,
+      "nodes_after": 24352,
+      "cost": 3.6725574874719676e-28,
+      "monomial_error": 6.245004513516506e-17,
+      "min_bary": 0.0,
+      "min_w": 8.800431354490493e-09,
+      "elapsed": 430.04
+    },
+    {
+      "step": 3,
+      "attempt": 1,
+      "kind": "batch",
+      "orbit": [
+        57,
+        917,
+        1534,
+        2046,
+        1535,
+        1893
+      ],
+      "nodes_saved": 72,
+      "nodes_after": 24280,
+      "cost": 3.4841841541624584e-26,
+      "monomial_error": 8.326672684688674e-17,
+      "min_bary": 0.0,
+      "min_w": 8.806867749589865e-09,
+      "elapsed": 2088.53
+    },
+    {
+      "step": 4,
+      "attempt": 1,
+      "kind": "batch",
+      "orbit": [
+        1543,
+        77,
+        706,
+        252,
+        175,
+        1142
+      ],
+      "nodes_saved": 72,
+      "nodes_after": 24208,
+      "cost": 2.0241118211353665e-27,
+      "monomial_error": 1.249000902703301e-16,
+      "min_bary": 0.0,
+      "min_w": 8.753530875315246e-09,
+      "elapsed": 2461.76
+    }
+  ]
+}
