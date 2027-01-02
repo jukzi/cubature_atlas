@@ -4144,5 +4144,6 @@
  "author": "Cubature Atlas numerical search",
  "method": "Replicated mixed lower-degree shells with radial splitting. Fixed mass fully signed-permutation invariant Hermite orbit fitting. Full orbit deletion with fixed equal weights and warm invariant Hermite refit. Fixed mass fully signed-permutation invariant Hermite orbit fitting.",
  "reproduce": {"script": "rules/atlas/sym/equal_weights/space_gauss/search.py", "seed": [45409, 45603, 47911], "command": "python code/gaussian_equal_orbits.py --domain space_gauss --degree 9 --min-n 62 --max-n 1050 --seed 45409 --seconds 30 --out results --warm-rule rules/atlas/sym/equal_weights/space_gauss/CA-E3-07-140-PI-SEQW.json && python code/gaussian_equal_orbits.py --domain space_gauss --degree 9 --min-n 1 --max-n 603 --seconds 35 --seed 45603 --refine-rule results/CA-E3-09-603-PI-EQW.json --min-separation 1e-6 --out results && python code/gaussian_equal_orbits.py --domain space_gauss --degree 11 --min-n 68 --max-n 4200 --seed 47911 --seconds 1735 --out results --warm-rule rules/atlas/sym/equal_weights/space_gauss/CA-E3-09-590-PI-SEQW.json && python rules/atlas/sym/equal_weights/space_gauss/search.py --degree 11 --max-points 4200 --seconds 1740 --seed 47911 --tries 4 --out results"},
- "embedding": {"degree":9,"status":"unavailable","reason":"degree 9: requested work limit exceeded"}
+ "embedding": {"degree":9,"status":"unavailable","reason":"degree 9: requested work limit exceeded"},
+ "interpolation": {"degree": 13, "condition": 263971546503.26416}
 }
