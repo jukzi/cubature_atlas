@@ -1,0 +1,36 @@
+{
+ "id": "CA-Q3-05-13-PO-MPC",
+ "file": "rules/atlas/asym/PO/torus/CA-Q3-05-13-PO-MPC.json",
+ "domain": "torus",
+ "degree": 5,
+ "points": 13,
+ "quality": "PO",
+ "status": "proposed",
+ "sha": "218ac8aac1fe3f44",
+ "stored": {
+  "res_bound": 1.873682946562533e-16,
+  "res_ok": true,
+  "margin_exact": -0.9999999999999992,
+  "minw_exact": 4.9688579811346205,
+  "quality_exact": "PO"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "torus-ambient-orbit-arb",
+  "dist": 6.872441531615478e-15,
+  "pos": true,
+  "neg": false,
+  "inside": false,
+  "outside": true,
+  "equations": 22,
+  "unknowns": 25,
+  "group": 2,
+  "weights_proved": "P",
+  "quality_proved": "PO",
+  "dx": 3.0741187022120648e-15,
+  "dw": 6.872441531615478e-15
+ },
+ "seconds": 0.28,
+ "ok_stored": true,
+ "ok_exist": true
+}
