@@ -72,8 +72,10 @@
  "id": "CA-Q3-09-62-NO-SMPC",
  "family": "symmetric_pointcount_for_degree_n_NO",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "method": "Unrestricted real-mass whole-orbit elimination from CA-Q3-11-86-PI-MSYM, removed orbit indices [2, 4, 1]; invariant orthogonal moments, geodesic-accelerated LM. Quality classified after convergence. D2h Fourier moment fit using 7 generic, 7 plane, and 1 axial orbits, with random stratified initial angles.",
- "reproduce": {"script": "code/quality_reduce_sym.py", "seed": [2011, 54316405], "command": "python code/torus_d2h_gap.py --degree 11 --seed 2011 --seconds 120 --out torus_rules && python code/quality_reduce_sym.py --from-rule 'rules\\atlas\\sym\\PI\\torus\\CA-Q3-11-86-PI-MSYM.json' --degree 9 --seconds 20 --seed 54316405 --steps 20 --out results"}
+ "reproduce": {"script": "code/quality_reduce_sym.py", "seed": [2011, 54316405], "command": "python code/torus_d2h_gap.py --degree 11 --seed 2011 --seconds 120 --out torus_rules && python code/quality_reduce_sym.py --from-rule 'rules\\atlas\\sym\\PI\\torus\\CA-Q3-11-86-PI-MSYM.json' --degree 9 --seconds 20 --seed 54316405 --steps 20 --out results"},
+ "embedding": {"degree":7,"status":"no_reduction","points":62,"reason":"numerically full column rank at degree 6"},
+ "interpolation": {"degree": 5, "condition": 15.795020676802777}
 }
