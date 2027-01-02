@@ -1,4 +1,4 @@
 {"degree":13,"max_points":160,"seconds":360,"seed":39913,"status":"searched","result":[],"run_id":53138685310,"result_seconds":2}
-{"degree":15,"max_points":163,"seconds":900,"seed":48215,"status":"requested"}
-{"degree":17,"max_points":195,"seconds":1200,"seed":48217,"status":"requested"}
-{"degree":19,"max_points":255,"seconds":1440,"seed":48219,"status":"requested"}
+{"degree":15,"max_points":163,"seconds":900,"seed":48215,"status":"searched","result":[],"run_id":53264583819,"result_seconds":21}
+{"degree":17,"max_points":195,"seconds":1200,"seed":48217,"status":"searched","result":[],"run_id":53264583819,"result_seconds":39}
+{"degree":19,"max_points":255,"seconds":1440,"seed":48219,"status":"searched","result":["CA-S2-19-146-PI-SEMB.json"],"run_id":53264583819,"result_seconds":221}
