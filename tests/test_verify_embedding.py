@@ -117,6 +117,34 @@ class EmbeddedProofTest(unittest.TestCase):
         # A second shared node needs a full joint proof, not this theorem.
         self.assertIsNone(emb.joint_simplex_centroid(dom,n,X,W,[0,1]+ix[2:],w,qlow,proof))
 
+    def test_joint_torus_frozen_points(self):
+        # Angular 4x8 product with surface measure (2+cos(v)) du dv.
+        # Exact through degree 3; opposite outer axis nodes form a
+        # separate degree-1 rule and are not adjustable angle variables.
+        nodes=[]
+        for j in range(8):
+            v=j*math.pi/4
+            for i in range(4):
+                u=i*math.pi/2
+                a=2+math.cos(v)
+                nodes.append([a*math.cos(u),a*math.sin(u),math.sin(v),a*math.pi**2/8])
+        r={'id':'test','family':'symmetric_embedded','domain':'torus','dimension':3,
+           'degree':3,'points':32,'quality':'PI','origin':'found','nodes':nodes,
+           'embedding':{'degree':1,'points':2,'quality':'PI','status':'found',
+                        'weights':[[0,4*math.pi**2],[2,4*math.pi**2]]}}
+        self.write(r)
+        result=emb.certify(self.path,joint=True)
+        self.assertEqual(result.get('mode'),'joint-torus-frozen-points',result)
+        self.save_certificate(r,result)
+        _,rule=emb.read_input(self.path)
+        dom,n,X,W,ix,w,q,qlow=emb.validate_input(rule)
+        self.assertIsNone(emb.joint_torus_frozen(dom,n,X,W,[0,1],w,q,qlow))
+        self.assertIsNone(emb.joint_torus_frozen(dom,n,X,W,ix,[w[0],w[1]*2],q,qlow))
+        # A non-axis frozen candidate cannot use the exact rational shortcut.
+        for i in (0,2):
+            X[i]=(X[i][0],Fraction(1,100),X[i][2])
+        self.assertIsNone(emb.joint_torus_frozen(dom,n,X,W,ix,w,q,qlow))
+
     def test_f4_shared_exact_24_cell(self):
         from verify_sphere3 import signed_patterns
         from embedding_published_proof import f4_sphere3_witness
