@@ -7,7 +7,7 @@
  "points": 15,
  "quality": "PI",
  "symmetry": "g8",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm independent lower rule: CA-K3-03-6-PI-MPC (rules/atlas/asym/PI/cone/CA-K3-03-6-PI-MPC.json). Warm high rule: Bounded rotational D4 orbit search with analytic invariant-moment Jacobian, whitened moment basis, positive orbit masses and interior radii and heights.",
@@ -29,5 +29,7 @@
   [0.5981208477858897, -0.5981208477858896, 0.9612049407890224, 0.028513572936952346],
   [0.5981208477858897, 0.5981208477858896, 0.9612049407890224, 0.028513572936952346]
  ],
- "embedding": {"degree": 3, "points": 6, "weights": [[0, 0.12444692533152922]], "status": "found", "quality": "PI", "extra_nodes": [[0.4889768587512278, 0.4889768587512279, 0.8333333333333334, 0.16424164009821002], [0.4889768587512278, -0.4889768587512279, 0.8333333333333334, 0.16424164009821002], [-0.48897685875122787, 0.48897685875122787, 0.8333333333333334, 0.16424164009821002], [-0.48897685875122787, -0.48897685875122787, 0.8333333333333334, 0.16424164009821002], [-6.3696877633523385e-18, 0.0, 0.42962583665848275, 0.2657840654722283]]}
+ "embedding": {"degree": 3, "points": 6, "weights": [[0, 0.12444692533152922]], "status": "found", "quality": "PI", "extra_nodes": [[0.4889768587512278, 0.4889768587512279, 0.8333333333333334, 0.16424164009821002], [0.4889768587512278, -0.4889768587512279, 0.8333333333333334, 0.16424164009821002], [-0.48897685875122787, 0.48897685875122787, 0.8333333333333334, 0.16424164009821002], [-0.48897685875122787, -0.48897685875122787, 0.8333333333333334, 0.16424164009821002], [-6.3696877633523385e-18, 0.0, 0.42962583665848275, 0.2657840654722283]],
+ "certificate": {"status":"proven","proved":true,"sha":"408c21459c7f7b4abe16a273f540325c27fe66b5201469a019840b939499db21","stored_res_bound":1.3956699411117572e-16,"mode":"joint-axis-signed-permutation-krawczyk","dist":5.977144551601535e-15,"equations":20,"unknowns":21,"group_order":8,"high_orbits":6,"lower_orbits":3}},
+ "interpolation": {"degree": 2, "condition": 1.7703766188959027}
 }
