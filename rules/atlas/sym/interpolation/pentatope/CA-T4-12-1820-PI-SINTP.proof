@@ -1,0 +1,30 @@
+{
+ "id": "CA-T4-12-1820-PI-SINTP",
+ "file": "rules/atlas/sym/interpolation/pentatope/CA-T4-12-1820-PI-SINTP.json",
+ "domain": "pentatope",
+ "degree": 12,
+ "points": 1820,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "79ac9f88d8bbc61b",
+ "stored": {
+  "res_bound": 7.117796e-17,
+  "res_ok": true,
+  "margin_exact": 0.00867867347335318,
+  "minw_exact": 2.6994699408824483e-08,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "arb-pentatope-interpolatory",
+  "dist": 1.3337652037525136e-14,
+  "pos": true,
+  "neg": false,
+  "equations": 1820,
+  "unknowns": 1820,
+  "quality_proved": "PI"
+ },
+ "seconds": 84.94,
+ "ok_stored": true,
+ "ok_exist": true
+}
