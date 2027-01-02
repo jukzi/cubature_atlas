@@ -7,7 +7,7 @@
  "points": 16,
  "quality": "PI",
  "symmetry": "full",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm independent lower rule: CA-W3-03-8-PI-MSYM (rules/atlas/sym/PI/prism/CA-W3-03-8-PI-MSYM.json). Warm high rule: D3h orbit deletion from CA-T2-05-7-PI-MSYM times Gauss-Legendre, refitting invariant moments. F. D. Witherden, P. E. Vincent: On the identification of symmetric quadrature rules for finite element methods. Comput. Math. Appl. 69 (2015).",
@@ -30,5 +30,7 @@
   [0.4455981046703773, 0.44559810467037736, -0.8710029348654496, 0.04641535532904558],
   [0.4455981046703773, 0.44559810467037736, 0.8710029348654496, 0.04641535532904558]
  ],
- "embedding": {"degree": 3, "points": 8, "weights": [[0, 0.13493015495241228], [1, 0.13493015495241228], [2, 0.13493015495241228]], "status": "found", "quality": "PI", "extra_nodes": [[0.3333333333333333, 0.3333333333333333, -0.9474921223804847, 0.18565110303749294], [0.3333333333333333, 0.3333333333333333, 0.9474921223804847, 0.18565110303749294], [0.04837208847114974, 0.04837208847114973, 0.0, 0.07463577635593978], [0.9032558230577006, 0.04837208847114973, 0.0, 0.07463577635593978], [0.04837208847114973, 0.9032558230577006, 0.0, 0.07463577635593978]]}
+ "embedding": {"degree": 3, "points": 8, "weights": [[0, 0.13493015495241228], [1, 0.13493015495241228], [2, 0.13493015495241228]], "status": "found", "quality": "PI", "extra_nodes": [[0.3333333333333333, 0.3333333333333333, -0.9474921223804847, 0.18565110303749294], [0.3333333333333333, 0.3333333333333333, 0.9474921223804847, 0.18565110303749294], [0.04837208847114974, 0.04837208847114973, 0.0, 0.07463577635593978], [0.9032558230577006, 0.04837208847114973, 0.0, 0.07463577635593978], [0.04837208847114973, 0.9032558230577006, 0.0, 0.07463577635593978]],
+ "certificate": {"status":"proven","proved":true,"sha":"19aae9a507df9f59af5647e8dcce6a20fba097105f68dc5a5c38d37f8efe124d","stored_res_bound":5.6243254750676285e-14,"mode":"joint-krawczyk","dist":2.2054504327396338e-11,"equations":76}},
+ "interpolation": {"degree": 2, "condition": 1.5215620147818212}
 }
