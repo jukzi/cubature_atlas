@@ -1,0 +1,21 @@
+{
+  "id": "schofield_2026",
+  "tag": "SCH26",
+  "role": "literature",
+  "name": {
+    "en": "Schofield 2026 (literature)",
+    "de": "Schofield 2026 (Literatur)"
+  },
+  "short": {
+    "en": "Schofield",
+    "de": "Schofield"
+  },
+  "description": {
+    "en": "Icosahedral coset cubature on the rotation group, lifted antipodally to the unit hypersphere.",
+    "de": "Ikosaedrische Nebenklassen-Kubatur auf der Drehgruppe, antipodal auf die Einheitshypersphäre gehoben."
+  },
+  "author": "Dylan Schofield",
+  "references": [
+    217
+  ]
+}

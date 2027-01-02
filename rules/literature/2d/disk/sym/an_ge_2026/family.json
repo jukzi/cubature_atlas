@@ -1,0 +1,22 @@
+{
+  "id": "an_ge_2026",
+  "tag": "AG26",
+  "role": "literature",
+  "quality": "PI",
+  "name": {
+    "en": "An–Ge (disk, literature)",
+    "de": "An–Ge (Kreisscheibe, Literatur)"
+  },
+  "short": {
+    "en": "An–Ge",
+    "de": "An–Ge"
+  },
+  "description": {
+    "en": "Positive disk cubature with mirror symmetry in both coordinate axes, used in the authors’ construction of conic surface cubature.",
+    "de": "Positive Kreisscheibenkubatur mit Spiegelsymmetrie an beiden Koordinatenachsen, genutzt in der Konstruktion von Kegelmantelkubaturen."
+  },
+  "author": "Congpei An and Yan Ge",
+  "references": [
+    246
+  ]
+}

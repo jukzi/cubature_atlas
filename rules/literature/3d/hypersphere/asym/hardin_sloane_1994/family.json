@@ -1,0 +1,22 @@
+{
+  "id": "hardin_sloane_1994",
+  "tag": "HS94",
+  "role": "literature",
+  "quality": "PI",
+  "name": {
+    "en": "Hardin–Sloane projective cubature",
+    "de": "Hardin–Sloane-Projektivkubatur"
+  },
+  "short": {
+    "en": "Hardin–Sloane",
+    "de": "Hardin–Sloane"
+  },
+  "description": {
+    "en": "Positive antipodal cubature on the 3-sphere derived from exact homogeneous polynomial identities.",
+    "de": "Positive antipodale Kubatur auf der 3-Sphäre aus exakten homogenen Polynomidentitäten."
+  },
+  "author": "R. H. Hardin, N. J. A. Sloane",
+  "references": [
+    236
+  ]
+}

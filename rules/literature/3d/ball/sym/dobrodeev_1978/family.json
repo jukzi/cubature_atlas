@@ -1,0 +1,22 @@
+{
+  "id": "dobrodeev_1978",
+  "tag": "DO78",
+  "role": "literature",
+  "quality": "PI",
+  "name": {
+    "en": "Dobrodeev 1978 (equal weights, literature)",
+    "de": "Dobrodeev 1978 (gleiche Gewichte, Literatur)"
+  },
+  "short": {
+    "en": "Dobrodeev (1978)",
+    "de": "Dobrodeev (1978)"
+  },
+  "description": {
+    "en": "Fully symmetric rules for integration over symmetric domains with all nodes carrying identical positive weights. The nodes are arranged in signed permutation orbits.",
+    "de": "Vollsymmetrische Regeln zur Integration über symmetrische Gebiete mit identischen positiven Gewichten. Die Knoten bilden Orbits aus Permutationen und Vorzeichenwechseln."
+  },
+  "author": "L. N. Dobrodeev",
+  "references": [
+    238
+  ]
+}

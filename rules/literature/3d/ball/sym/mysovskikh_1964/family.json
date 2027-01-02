@@ -1,0 +1,22 @@
+{
+  "id": "mysovskikh_1964",
+  "tag": "MYS64",
+  "role": "literature",
+  "quality": "PI",
+  "name": {
+    "en": "Mysovskikh 1964 (symmetric balls, literature)",
+    "de": "Mysovskikh 1964 (symmetrische Kugeln, Literatur)"
+  },
+  "short": {
+    "en": "Mysovskikh (1964)",
+    "de": "Mysovskikh (1964)"
+  },
+  "description": {
+    "en": "Fully symmetric positive cubature rules for the unit ball with nodes in the closed ball, exact for polynomials through degree seven. These use a small number of spherical point orbits for integration in three and four dimensions.",
+    "de": "Vollsymmetrische positive Kubaturregeln für die Einheitskugel mit Knoten in der abgeschlossenen Kugel und Polynomexaktheit bis Grad sieben. Wenige kugelsymmetrische Punktorbits dienen der Integration in drei und vier Dimensionen."
+  },
+  "author": "I. P. Mysovskikh",
+  "references": [
+    233
+  ]
+}
