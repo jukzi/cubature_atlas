@@ -7,7 +7,7 @@
  "points": 2916,
  "quality": "PI",
  "origin": "literature",
- "status": "proposed",
+ "status": "proven",
  "author": "Robert S. Womersley",
  "reference": 245,
  "source": "R. S. Womersley, Maximum Determinant (Fekete, extremal) points, author numerical archive, updated 03-Jun-2020, degree 53 dataset dated 22-Apr-2020, https://web.maths.unsw.edu.au/~rsw/Sphere/MaxDet/MaxDet1.html; https://web.maths.unsw.edu.au/~rsw/Sphere/S2Pts/MD/md053.02916; SHA256 a71732e9cdcfa4ddb90a37f68607b35af0d92c6c4e545a64c2dd0f89138d36a2. Earlier method I. H. Sloan and R. S. Womersley, DOI 10.1023/B:ACOM.0000016428.25905.da. No separate data licence stated; numerical facts only.",
@@ -2934,5 +2934,6 @@
   [-4.4123315867247881E-02, 2.7529163068499279E-01, -9.6034767197701731E-01, 4.5053743586330611E-03],
   [6.0085373523359999E-02, -2.4526589242697603E-02, -9.9789187505895560E-01, 4.3685219974367636E-03],
   [9.4321415963763033E-02, -9.0231981454866966E-02, -9.9144422940139154E-01, 4.4193774773399856E-03]
- ]
+ ],
+ "embedding": {"degree":51,"status":"unavailable","reason":"degree 51: requested work limit exceeded"}
 }
