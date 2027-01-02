@@ -8,7 +8,7 @@
  "quality": "PO",
  "symmetry": "g2",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Torus angular parameterization, exact normalized moment Gram whitening, successive warm point merges and positive-weight least squares with analytic Jacobian. Reduced 24 to 16 nodes; 15 attempted without success. Reconstructed exact central inversion pairs by sign copying and equal pair weights.",
  "reproduce": {"script": "code/quality_reduce_asym.py", "seed": [42, 3507072765, 1684084438], "command": "python code/torus_compact_reduce.py --degree 5 --from-rule rules/literature/2d/torus/asym/noskov_fedotova_2003/CA-Q3-05-24-PI-NF03.json --seed 42 --seconds 60 --out nodes.json && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\torus\\CA-Q3-05-16-PI-MPC.json' --degree 5 --seconds 20.0 --seed 3507072765 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PO\\torus\\CA-Q3-05-15-PO-MPC.json' --degree 5 --seconds 20.0 --seed 1684084438 --steps 20 --tries 12 --out results"},
@@ -27,5 +27,7 @@
   [2.0098310608464547, 0.8378535040558359, -0.8750147205951905, 6.796103447743499],
   [0.8962319506083257, 2.885591695207141, -0.13427029244025515, 4.854499027362964],
   [-1.2144005298928593, 1.9727093139529428, -0.9407309146132447, 5.018864233321857]
- ]
+ ],
+ "embedding": {"degree":3,"status":"no_reduction","points":14,"reason":"numerically full column rank at degree 3"},
+ "interpolation": {"degree": 2, "condition": 1.2890296815901992}
 }
