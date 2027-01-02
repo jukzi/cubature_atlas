@@ -42,16 +42,15 @@ class EmbeddedProofTest(unittest.TestCase):
     def test_symmetric_marginal_degree_gap(self):
         # The 20-point Gaussian rule misses degree 40, although the raw
         # monomial error is below tolerance. 21 points integrate it exactly.
-        from scipy.special import roots_legendre, roots_chebyu
+        from scipy.special import roots_jacobi
         with emb.ctx.workprec(128):
             tol = emb.ball(emb.RES_TOL)
-            for dom in ('square', 'cube', 'tesseract', 'sphere', 'sphere3', 'disk'):
-                uniform = dom not in ('disk', 'sphere3')
-                roots = roots_legendre if uniform else roots_chebyu
+            for dom, h in emb.MARGINAL_ORDER.items():
+                alpha = (h-1)/2
                 volume = emb.target(dom, (0,)*emb.DIM[dom])
                 for n in (20, 21):
                     with self.subTest(domain=dom, nodes=n):
-                        x, w = roots(n)
+                        x, w = roots_jacobi(n, alpha, alpha)
                         # Only test the marginal, replicated on each axis.
                         points = [[emb.ball(float(t))]*emb.DIM[dom] for t in x]
                         weights = [emb.ball(float(v))*volume for v in w/w.sum()]
