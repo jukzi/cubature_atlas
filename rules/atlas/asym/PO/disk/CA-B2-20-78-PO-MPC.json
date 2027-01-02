@@ -8,7 +8,7 @@
  "quality": "PO",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. All real Zernike moments, analytic derivatives; warm unrestricted one-node deletion from CA-B2-21-84-PI-MPC (git blob 8da549a1b3cc6bc0522df7b1513b45647e18160d), accepted counts [84, 83, 82, 81, 80, 79]; weighted nearest-neighbor centroid merge, damped Gauss-Newton in logistic radius and positive log-mass variables. Antipodal pair refit in complete even Zernike basis, reflection symmetry released, warm source rules/minimal_pointcount_for_degree_n_PI/disk/CA-B2-21-85-PI-MPC.json. Source construction: Exact copy of rules/takaki_2022/disk/CA-B2-21-85-PI-TFR.json; nodes and weights unchanged. taken from the literature (polar coordinates and weights of the supplement, replicated by the stated symmetry), moment equations re-checked by the build",
  "reproduce": {"script": "code/quality_reduce_asym.py", "seed": [515, 20261250, 4245965938], "command": "git checkout 7ea80f409bf8a822ee1ac8220fdeb26092582ed8 -- rules/atlas/asym/PI/disk/CA-B2-21-85-PI-MPC.json && python code/disk_cyclic_reduce.py --source rules/minimal_pointcount_for_degree_n_PI/disk/CA-B2-21-85-PI-MPC.json --degree 21 --target 84 --seed 515 --seconds 65 --out results/disk-round5 && python code/disk_pi_warm_reduce.py --degree 20 --source rules/atlas/asym/PI/disk/CA-B2-21-84-PI-MPC.json --seed 20261250 --seconds 145.0 --out DIR && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\disk\\CA-B2-20-79-PI-MPC.json' --degree 20 --seconds 20.0 --seed 4245965938 --steps 20 --tries 12 --out results"},
@@ -91,5 +91,7 @@
   [0.9688678870679217, -0.129542947599144, 0.017408813294855045],
   [0.8831685245176847, -0.4176536619059235, 0.017793226596497305],
   [0.715900779725325, -0.6693096994331741, 0.01564617800997462]
- ]
+ ],
+ "embedding": {"degree":18,"status":"no_reduction","points":78,"reason":"numerically full column rank at degree 12"},
+ "interpolation": {"degree": 11, "condition": 59.40607791828791}
 }
