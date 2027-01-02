@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "central",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Projected damped Newton iteration on Gram-scaled moments with seeded random starts.",
  "reproduce": {"script": "code/quality_reduce_asym.py", "seed": [42, 3973469433, 1409473691], "command": "OPENBLAS_NUM_THREADS=1 python code/gap_search.py ball 7 MPC 26 27 28 29 30 31 32 --central --out /tmp/extrares --tries 5 && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\ball\\CA-B3-07-30-PI-MPC.json' --degree 7 --seconds 20.0 --seed 3973469433 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\ball\\CA-B3-07-29-PI-MPC.json' --degree 7 --seconds 20.0 --seed 1409473691 --steps 20 --tries 12 --out results"},
@@ -41,5 +41,7 @@
   [-0.19209964023385565, 0.17839692414107622, -0.4786226544451219, 0.2677671644345462],
   [-0.22756994661565283, 0.19689358033762575, -0.9326565780333411, 0.06525556181510364],
   [-0.8465103012190586, -0.32039258720154357, 0.29711507710528856, 0.07922033102589561]
- ]
+ ],
+ "embedding": {"degree":5,"status":"no_reduction","points":28,"reason":"numerically full column rank at degree 5"},
+ "interpolation": {"degree": 3, "condition": 2.228317325633114}
 }

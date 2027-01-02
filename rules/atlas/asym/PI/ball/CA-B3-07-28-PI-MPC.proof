@@ -1,0 +1,32 @@
+{
+ "id": "CA-B3-07-28-PI-MPC",
+ "file": "rules/atlas/asym/PI/ball/CA-B3-07-28-PI-MPC.json",
+ "domain": "ball",
+ "degree": 7,
+ "points": 28,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "6b4b4c2b89e440b3",
+ "stored": {
+  "res_bound": 1.5158181282124432e-17,
+  "res_ok": true,
+  "margin_exact": 0.0005555556080781843,
+  "minw_exact": 0.051887349835053435,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "ball-generic",
+  "dist": 9.876004302524377e-14,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "orbits": 14,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.86,
+ "ok_stored": true,
+ "ok_exist": true
+}
