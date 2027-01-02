@@ -1,0 +1,33 @@
+{
+ "id": "CA-T3-08-43-NI-BH90",
+ "file": "rules/literature/3d/tetra/sym/beckers_haegemans_1990/CA-T3-08-43-NI-BH90.json",
+ "domain": "tetra",
+ "degree": 8,
+ "points": 43,
+ "quality": "NI",
+ "status": "candidate",
+ "sha": "56487d16ef481c61",
+ "stored": {
+  "res_bound": 7.0460787462451165e-15,
+  "res_ok": true,
+  "margin_exact": 0.005781950505197997,
+  "minw_exact": -0.020500188658639916,
+  "quality_exact": "NI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 3.1012374702325034e-17,
+  "kratio": 0.6666666666671324,
+  "mode": "sym24",
+  "equations": 22,
+  "unknowns": 22,
+  "dist": 1.7304716288946824e-16,
+  "pos": false,
+  "neg": true,
+  "weights_proved": "N",
+  "quality_proved": "NI"
+ },
+ "seconds": 0.08,
+ "ok_stored": true,
+ "ok_exist": true
+}

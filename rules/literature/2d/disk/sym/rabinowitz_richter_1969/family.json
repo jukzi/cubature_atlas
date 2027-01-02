@@ -3,16 +3,16 @@
   "tag": "RR",
   "role": "literature",
   "name": {
-    "en": "Rabinowitz and Richter 1969 (square and disk, literature)",
-    "de": "Rabinowitz und Richter 1969 (Quadrat und Kreisscheibe, Literatur)"
+    "en": "Rabinowitz and Richter 1969 (square, disk and Gaussian plane, literature)",
+    "de": "Rabinowitz und Richter 1969 (Quadrat, Kreisscheibe und Gauß-Ebene, Literatur)"
   },
   "short": {
     "en": "Rabinowitz, Richter",
     "de": "Rabinowitz, Richter"
   },
   "description": {
-    "en": "Rules for the square and the disk from the literature, reproduced for comparison: P. Rabinowitz, N. Richter: Perfectly symmetric two-dimensional integration formulas with minimal numbers of points. Math. Comp. 23 (1969) 765–779, doi:10.1090/S0025-5718-1969-0258281-4. Six square rules (degree 9 to 15, 20 to 48 points, one with a negative weight and points outside) and six disk rules (degree 9 to 15, 20 to 44 points), 16 digits as printed (code/import_rabinowitz_richter_1969.py); the build re-checks the moment equations.",
-    "de": "Regeln für Quadrat und Kreisscheibe aus der Literatur, zum Vergleich übernommen: P. Rabinowitz, N. Richter: Perfectly symmetric two-dimensional integration formulas with minimal numbers of points. Math. Comp. 23 (1969) 765–779, doi:10.1090/S0025-5718-1969-0258281-4. Sechs Quadratregeln (Grad 9 bis 15, 20 bis 48 Punkte, eine mit negativem Gewicht und Punkten außen) und sechs Kreisscheibenregeln (Grad 9 bis 15, 20 bis 44 Punkte), 16 Stellen wie gedruckt (code/import_rabinowitz_richter_1969.py); der Build rechnet die Momentengleichungen nach."
+    "en": "Rules for the square, disk and Gaussian plane from the literature: P. Rabinowitz, N. Richter: Perfectly symmetric two-dimensional integration formulas with minimal numbers of points. Math. Comp. 23 (1969) 765–779, doi:10.1090/S0025-5718-1969-0258281-4. Six square rules (degree 9 to 15, 20 to 48 points, one with a negative weight and points outside) and six disk rules (degree 9 to 15, 20 to 44 points), 16 digits as printed (code/import_rabinowitz_richter_1969.py). For the Gaussian plane (exp(-r^2)), the degree-15 rule with 44 points uses a secondary numerical transcription; the build re-checks all moment equations.",
+    "de": "Regeln für Quadrat, Kreisscheibe und Gauß-Ebene aus der Literatur: P. Rabinowitz, N. Richter: Perfectly symmetric two-dimensional integration formulas with minimal numbers of points. Math. Comp. 23 (1969) 765–779, doi:10.1090/S0025-5718-1969-0258281-4. Sechs Quadratregeln (Grad 9 bis 15, 20 bis 48 Punkte, eine mit negativem Gewicht und Punkten außen) und sechs Kreisscheibenregeln (Grad 9 bis 15, 20 bis 44 Punkte), 16 Stellen wie gedruckt (code/import_rabinowitz_richter_1969.py). Für die Gauß-Ebene (exp(-r^2)) verwendet die Regel vom Grad 15 mit 44 Punkten eine sekundäre Zahlenabschrift; der Build prüft alle Momentengleichungen nach."
   },
   "references": [
     62

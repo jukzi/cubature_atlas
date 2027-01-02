@@ -1,0 +1,34 @@
+{
+ "id": "CA-S2-77-3006-PI-WOM",
+ "file": "rules/literature/2d/sphere/asym/womersley_2018/CA-S2-77-3006-PI-WOM.json",
+ "domain": "sphere",
+ "degree": 77,
+ "points": 3006,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "178a3ef46c20a1f0",
+ "stored": {
+  "res_bound": 7.413976325442639e-16,
+  "res_ok": true,
+  "margin_exact": -2.942260105205795e-16,
+  "minw_exact": 0.004180429346094202,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.6807499012659865e-15,
+  "mode": "sym2",
+  "equations": 3003,
+  "unknowns": 4509,
+  "dist": 3.244193256220458e-13,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 114.91,
+ "ok_stored": true,
+ "ok_exist": true
+}

@@ -1,0 +1,34 @@
+{
+ "id": "CA-B2-13-35-PI-SEMB",
+ "file": "rules/atlas/sym/embedded/disk/CA-B2-13-35-PI-SEMB.json",
+ "domain": "disk",
+ "degree": 13,
+ "points": 35,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "d637874a320ff9ca",
+ "stored": {
+  "res_bound": 2.0591737431939675e-14,
+  "res_ok": true,
+  "margin_exact": 0.04370000056710188,
+  "minw_exact": 0.04562107409186294,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 6.860556622748055e-16,
+  "mode": "d2",
+  "equations": 28,
+  "unknowns": 29,
+  "dist": 4.893309942706988e-15,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.01,
+ "ok_stored": true,
+ "ok_exist": true
+}

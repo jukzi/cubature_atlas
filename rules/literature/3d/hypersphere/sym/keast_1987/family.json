@@ -1,0 +1,22 @@
+{
+  "id": "keast_1987",
+  "tag": "K87",
+  "role": "literature",
+  "quality": "PI",
+  "name": {
+    "en": "Keast 1987 (literature)",
+    "de": "Keast 1987 (Literatur)"
+  },
+  "short": {
+    "en": "Keast",
+    "de": "Keast"
+  },
+  "description": {
+    "en": "Fully symmetric cubature formulas for the surface of the four-dimensional unit ball (the 3-sphere), with explicitly listed numerical per-node weights and orbit generators.",
+    "de": "Vollsymmetrische Kubaturformeln für die Oberfläche der vierdimensionalen Einheitskugel (3-Sphäre), mit explizit tabellierten Knotengewichten und Orbitgeneratoren."
+  },
+  "references": [
+    239
+  ],
+  "author": "Patrick Keast"
+}

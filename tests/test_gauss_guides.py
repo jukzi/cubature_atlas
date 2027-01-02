@@ -14,11 +14,12 @@ class GaussGuideTests(unittest.TestCase):
 const assert=require('assert'),html=require('fs').readFileSync('site_template/index.html','utf8');
 const read=(a,b)=>{let i=html.indexOf(a),j=html.indexOf(b,i);assert.ok(i>=0&&j>i,a);return html.slice(i,j);};
 const extract=read('var URLTOG=', ',URLDEF=')+';'+read('function gaussGuidesAvailable(', 'function shellGuideLevels(')+read('function refresh(', "window.addEventListener('resize'")+
- read('function urlRead(', '// Use real anchors and native browser navigation');
+ read('function compatibleRuleId(', 'function readQuality(')+read('function urlRead(', '// Use real anchors and native browser navigation');
 assert.ok(read('function drawRuleCanvas(', 'function inDomain(').includes('drawRuleGaussGuides(ctx,proj,r,O);'));
 new Function('assert',extract+`
 var DOM={interval:{dim:1},triangle:{dim:2},square:{dim:2},disk:{dim:2},sphere:{dim:3},ball:{dim:3},cube:{dim:3},tetra:{dim:3},prism:{dim:3},pyramid:{dim:3},hyperball:{dim:4},sphere3:{dim:4},tesseract:{dim:4}};
 var st={dom:'triangle',n:5,guides:false,sym:false,mode:'abs',fn:'test',hide:{},src:'found'},workspace='views';
+var ATLAS={families:[]},ALL_FAMILY_RULES=new Map();
 var location={search:''},document={querySelectorAll:()=>[]},comparisonPhase4=0,dataDomain=null;
 var URLDEF={dom:'triangle',n:5,mode:'abs',fn:'test',tog:Object.fromEntries(URLTOG.map(k=>[k,st[k]])),exauto:false,drill:false},LANG='en',URLL={en:'https://example.test/'},quality={geometry:2,weights:1};
 var urlDefSrc=()=> 'found',srcCode=()=> 'npi',isF=()=>false,storedSelection=()=>null,FNL=()=>['test'],ruleAt=()=>true,exV={auto:false},DRILL={on:false};

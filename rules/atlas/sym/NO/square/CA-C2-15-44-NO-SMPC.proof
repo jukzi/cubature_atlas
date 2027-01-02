@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-15-44-NO-SMPC",
+ "file": "rules/atlas/sym/NO/square/CA-C2-15-44-NO-SMPC.json",
+ "domain": "square",
+ "degree": 15,
+ "points": 44,
+ "quality": "NO",
+ "status": "proposed",
+ "sha": "6403a11be0b3306f",
+ "stored": {
+  "res_bound": 4.8457573710487974e-15,
+  "res_ok": true,
+  "margin_exact": -0.315797935069747,
+  "minw_exact": -4.0980941939297e-06,
+  "quality_exact": "NO"
+ },
+ "exist": {
+  "proved": true,
+  "r": 8.124020279041002e-17,
+  "kratio": 0.6666666666674607,
+  "mode": "sym8",
+  "equations": 20,
+  "unknowns": 20,
+  "dist": 8.096529755098911e-15,
+  "pos": false,
+  "neg": true,
+  "weights_proved": "N",
+  "quality_proved": "NO"
+ },
+ "seconds": 0.02,
+ "ok_stored": true,
+ "ok_exist": true
+}

@@ -653,10 +653,10 @@ def check(n, Xq, Wq):
     early = None
     large = n >= ORTHOGONAL_FIRST_DEGREE or len(Wq) >= ORTHOGONAL_FIRST_POINTS
     if (large and pairs is None and Wq and all(w > 0 for w in Wq)
-            and not all(w == Wq[0] for w in Wq)
-            and all(sum(t*t for t in p) < 1 for p in Xq)):
+            and not all(w == Wq[0] for w in Wq)):
         # No antipodal assumption or fixed-weight constraint: use the
         # exact full orthogonal Cartesian moment system before monomials.
+        # The Cartesian polynomials also apply at exterior nodes.
         free_result = ball_cartesian_proof.prove(n,Xq,Wq,central=False)
         if free_result[1].get("proved"):
             return free_result
@@ -664,11 +664,16 @@ def check(n, Xq, Wq):
         # The exact rational tests, not floating-point symmetry labels,
         # decide eligibility. These are the same strict proof routines
         # normally reached only after the general fixed-point proof.
-        if all(sum(t*t for t in p) < 1 for p in Xq):
+        r2 = max(sum(t*t for t in p) for p in Xq)
+        if r2 < 1:
             early = _orthogonal_proofs(n, Xq, Wq, pairs,
                                        prefer_oh=True, skip_oversize=True)
-            if early is not None and early[1].get("proved"):
-                return early
+        elif ball_cartesian_proof.clearly_exterior(r2):
+            # The Oh verifier certifies interior rules; never let it
+            # preempt the Cartesian proof of a genuinely exterior rule.
+            early = ball_cartesian_proof.prove(n, Xq, Wq)
+        if early is not None and early[1].get("proved"):
+            return early
 
     # A failed fast route is not a rejection: keep the original generic
     # monomial and icosahedral fallback, including small-system proofs.

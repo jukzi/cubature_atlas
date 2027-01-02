@@ -1,0 +1,35 @@
+{
+ "id": "CA-Q3-11-112-NI-SMPC",
+ "file": "rules/atlas/sym/NI/torus/CA-Q3-11-112-NI-SMPC.json",
+ "domain": "torus",
+ "degree": 11,
+ "points": 112,
+ "quality": "NI",
+ "status": "proposed",
+ "sha": "39384f0c9da3a15e",
+ "stored": {
+  "res_bound": 1.0445364346203386e-16,
+  "res_ok": true,
+  "margin_exact": -4.440892098500626e-16,
+  "minw_exact": -0.059077403555392226,
+  "quality_exact": "NI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "torus-krawczyk",
+  "dist": 9.189220464065855e-10,
+  "pos": false,
+  "neg": true,
+  "inside": true,
+  "outside": false,
+  "equations": 244,
+  "unknowns": 336,
+  "weights_proved": "N",
+  "quality_proved": "NI",
+  "dx": 9.189220454876633e-10,
+  "dw": 9.762649463219e-11
+ },
+ "seconds": 0.6,
+ "ok_stored": true,
+ "ok_exist": true
+}

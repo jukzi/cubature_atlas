@@ -1,0 +1,33 @@
+{
+ "id": "CA-T3-08-46-PI-SEMB",
+ "file": "rules/atlas/sym/embedded/tetra/CA-T3-08-46-PI-SEMB.json",
+ "domain": "tetra",
+ "degree": 8,
+ "points": 46,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "07d02f794091cb61",
+ "stored": {
+  "res_bound": 5.714798700090364e-15,
+  "res_ok": true,
+  "margin_exact": 0.009579061386294262,
+  "minw_exact": 0.0011339360750603398,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 4.0627983556047e-17,
+  "kratio": 0.6666666666672365,
+  "mode": "sym24",
+  "equations": 22,
+  "unknowns": 23,
+  "dist": 3.0330079408173033e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.1,
+ "ok_stored": true,
+ "ok_exist": true
+}

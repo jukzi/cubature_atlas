@@ -1,1 +1,4 @@
+{"degree":7,"max_points":61,"seconds":780,"seed":47407,"status":"searched","result":[],"run_id":53240360329,"result_seconds":703}
+{"degree":9,"max_points":115,"seconds":1200,"seed":47409,"status":"searched","result":["CA-C3-09-111-PI-SEQW.json"],"run_id":53240360329,"result_seconds":1081}
+{"degree":11,"max_points":237,"seconds":1560,"seed":47411,"status":"searched","result":["CA-C3-11-236-PI-SEQW.json"],"run_id":53240360329,"result_seconds":1405}
 {"degree":13,"max_points":460,"seconds":2640,"seed":41213,"status":"searched","result":["CA-C3-13-419-PI-SEQW.json"],"run_id":53146614722,"result_seconds":2377}

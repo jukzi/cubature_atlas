@@ -21,7 +21,113 @@ def _upper(x):
     return F(int(m)) * F(2) ** int(e)
 
 
+def _project_equal_fibers(n, X):
+    """Propose equal-size Hopf fibers (order independent). No proof here."""
+    norm = np.linalg.norm(X,axis=1)
+    if np.any(norm<=0) or not np.isfinite(norm).all():
+        return None
+    a,b,c,d = (X/norm[:,None]).T
+    H = np.column_stack((2*(a*c+b*d),2*(b*c-a*d),a*a+b*b-c*c-d*d))
+    tree = cKDTree(H)
+    groups = []
+    base = []
+    used = set()
+    m = None
+    for i,x in enumerate(H):
+        if i in used:
+            continue
+        j = sorted(tree.query_ball_point(x,1e-8,p=np.inf))
+        if m is None:
+            m = len(j)
+        if m<=n or len(j)!=m or any(k in used for k in j):
+            return None
+        used.update(j)
+        groups.append(j)
+        # Using a representative only proposes the center. All individual
+        # projected nodes and phases are verified by the final match.
+        base.append(x)
+    if len(used)!=len(X) or not groups or len(base)<(n//4+1)**2:
+        return None
+    return m,groups,np.asarray(base)
+
+
+def prove_equal_hopf_product(n,Xq,Wq):
+    """Strictly uniform exact weights, with an independent fixed-EQW base proof.
+
+    Equal stored weights alone are not a proof of exact equal weights.
+    Recognition is only a proposal; a complete fixed-weight Krawczyk base
+    witness and the rigorously reconstructed regular m-gon in each fiber
+    must match every supplied node. A phase may be chosen independently per
+    fiber; the circle average is independent of it. No source-specific data.
+    """
+    if n<4 or len(Xq)!=len(Wq) or not Wq or min(Wq)<=0 or len(set(Wq))!=1:
+        return None
+    count = len(Xq)
+    X = np.array(Xq,dtype=float)
+    if X.shape!=(count,4) or not np.isfinite(X).all():
+        return None
+    layout = _project_equal_fibers(n,X)
+    if layout is None:
+        return None
+    m,groups,base = layout
+    from sphere2_equal_orbit_proof import prove
+    from flint import arb,ctx
+    try:
+        with ctx.workprec(160):
+            stats,boxes = prove(base,n//2)
+            trig = [(arb(2*j)/m).sin_cos_pi() for j in range(m)]
+            bound = max(abs(w-F(1,count)) for w in Wq)
+            for i,(p,indices) in enumerate(zip(boxes,groups)):
+                x,y,z = p
+                # The gauge is chosen from the proposed base, away from
+                # the singular chart. Arb must certify positive root.
+                seed = [_aq(v) for v in Xq[indices[0]]]
+                if base[i,2]>=0:
+                    ar = ((1+z)/2).sqrt()
+                    ai = arb(0)
+                    if not ar>0:
+                        return None
+                    br = x/(2*ar)
+                    bi = -y/(2*ar)
+                    pr,pi = seed[:2]
+                else:
+                    br = ((1-z)/2).sqrt()
+                    bi = arb(0)
+                    if not br>0:
+                        return None
+                    ar = x/(2*br)
+                    ai = y/(2*br)
+                    pr,pi = seed[2:]
+                phase_norm = (pr*pr+pi*pi).sqrt()
+                if not phase_norm>0:
+                    return None
+                pr,pi = pr/phase_norm,pi/phase_norm
+                points = []
+                for s,c in trig:
+                    co,si = pr*c-pi*s,pr*s+pi*c
+                    points.append((ar*co-ai*si,ar*si+ai*co,br*co-bi*si,br*si+bi*co))
+                mids = np.array([[float(v.mid()) for v in row] for row in points])
+                _,match = cKDTree(mids).query(X[indices],p=np.inf)
+                if len(set(match))!=m:
+                    return None
+                for idx,j in zip(indices,match):
+                    bound = max(bound,*(_upper(_aq(v)-u) for v,u in zip(Xq[idx],points[j])))
+                if bound>F(CLASS_TOL):
+                    return None
+        # The exact base witness proves distinct projected nodes. Each
+        # regular m-gon has unique unit-circle vertices and each Hopf
+        # fiber is injective, so these m*nb exact points are distinct.
+        return dict(proved=True,mode='exact-sphere3-equal-hopf-product',dist_exact=bound,dist=up(bound),pos=True,neg=False,equal_weights_proved=True,base_equations=stats['equations'],base_coordinate_variables=stats['coordinate_variables'],base_frozen_coordinates=stats['coordinate_variables']-stats['equations'],base_basis=stats['basis_kind'],base_group=stats['group'],base_contraction=stats['contraction'],fiber_size=m)
+    except (ArithmeticError,ValueError,np.linalg.LinAlgError,OverflowError):
+        return None
+
 def prove_hopf(n, Xq, Wq):
+    try:
+        equal = prove_equal_hopf_product(n,Xq,Wq)
+    except (ArithmeticError,ValueError,MemoryError,np.linalg.LinAlgError):
+        equal = None
+    if equal is not None:
+        return equal
     m = n + 1
     count = len(Xq)
     if n < 4 or not count or count != len(Wq) or count % m or min(Wq) <= 0:

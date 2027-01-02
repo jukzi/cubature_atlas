@@ -1,5 +1,5 @@
 {
-  "_comment": "Node counts of literature rules without stored points. k=xg: Xiao-Gimbutas, k=sym: smallest fully symmetric rule with degree >= n, k=pk: smallest rule of Pinkse (arXiv:2609.26840, centrally symmetric, positive weights) with degree >= n. refs = reference numbers in content/references.json. arr[n-1] = node count for degree n. k=xg for the square and the cube: Xiao-Gimbutas (2010), Tables 3 and 4 (positive weights, nodes inside or on the boundary, non-symmetric; the cube rule of degree 14 has a negative weight and is left out). Square only, from Tables 1, 2 and 7 of Festa-Sommariva (2012) and Omelyan-Solovyan (2006), positive weights and nodes inside: k=st Stroud (1971), k=mo Moeller (1976), k=ch Cools-Haegemans (1988), k=os Omelyan-Solovyan (2006), k=fs Festa-Sommariva (2012); smallest count of a listed rule with degree >= n, only degrees listed there. Cube: k=xg uses the counts of Xiao-Gimbutas as recorded in Table 2 of Pinkse (degrees 7 to 15: 26, 50, 84, 130, 190) and Table 4 of Xiao-Gimbutas otherwise; k=st Stroud (1971) as recorded there. Triangle: k=du gives Dunavant (1985) node counts for degrees 1 to 20; k=xg is the smallest of the reflectively, rotationally and totally symmetric rules of Table 1 of Xiao-Gimbutas (2010), degrees 1 to 30, positive weights, nodes inside or on the boundary. k=ta: Taylor (2008), triangle degrees 10 to 12 and square degrees 10 and 12 (positive weights, no points outside). Tetrahedron: k=xg degrees 1 to 15 are the sizes of the Xiao-Gimbutas rules (counted in the published code tetrahedron_arbq_rule, MIT); k=cb Chuluunbaatar et al. (2022), degrees 6 to 20, and k=wk Worku-Hicken-Zingg (2024), degrees 21 to 40 (Table 2 of arXiv:2409.02027, which lists the Chuluunbaatar counts); fully symmetric, positive weights, nodes inside. Tetrahedron k=js: Jaskowiec-Sukumar (2020), non-symmetric rules, degrees 1 to 20, numbers n1 of Table 4 of Jaskowiec-Sukumar (2021). Degrees 31 to 50: triangle k=xg holds the fully symmetric rules of Xiao-Gimbutas (column n6 of their Table 1, equal to column [4] of Table 1 of Worku-Hicken-Zingg); their Table 1 lists reflectively and rotationally symmetric rules only up to degree 30. Triangle k=wk: Worku-Hicken-Zingg, Table 1 (below degree 31 the count of the degree-31 rule); degrees 51 to 84 are the node counts of the published data files (pi_quadrature_data of SummationByParts.jl); the file of degree 83 (1323 nodes) integrates only up to degree 82 (orthonormal moment residual 8e-4 at degree 83) and is not counted. Square k=fs: Festa-Sommariva, one rule per degree up to 55 (counts as in square_minimal_rule of J. Burkardt; degrees 51 to 55: 462, 493, 498, 530, 536). Square and cube k=pk: Table 2 of Pinkse, odd degrees up to 77 and 45 (the square counts above degree 51 as in the file index.tsv of the published packages). Tetrahedron k=wk up to degree 40. Counts of the fully symmetric square and cube rules of Diallo-Worku above degree 20 come from the stored rules of the family diallo_worku_2026. Optional group = [group name, order] for every count of a source; optional groups maps individual requested degrees (1-based) to their documented group. Missing symmetry is unknown, not C1. Taylor (2008), section 4 and Figures 1 and 2, describes asymmetric rules. For the triangle, Xiao-Gimbutas (2010), Tables 6 and 7 give C2 at degree 10 and C3 at degree 30, and Table 1 gives S3 for degrees 31 to 50. Other triangle XG counts are not assigned a group without evidence. Stored rules have their symmetry computed from the actual nodes and weights by build_atlas.py.",
+  "_comment": "Node counts of literature rules without stored points. k=xg: Xiao-Gimbutas, k=sym: smallest fully symmetric rule with degree >= n, k=pk: smallest rule of Pinkse (arXiv:2609.26840, centrally symmetric, positive weights) with degree >= n. refs = reference numbers in content/references.json. arr[n-1] = node count for degree n. k=xg for the square and the cube: Xiao-Gimbutas (2010), Tables 3 and 4 (positive weights, nodes inside or on the boundary, non-symmetric; the cube rule of degree 14 has a negative weight and is left out). Square only, from Tables 1, 2 and 7 of Festa-Sommariva (2012) and Omelyan-Solovyan (2006), positive weights and nodes inside: k=st Stroud (1971), k=mo Moeller (1976), k=ch Cools-Haegemans (1987/1988), k=os Omelyan-Solovyan (2006), k=fs Festa-Sommariva (2012); smallest count of a listed rule with degree >= n, only degrees listed there. Cube: k=xg uses the counts of Xiao-Gimbutas as recorded in Table 2 of Pinkse (degrees 7 to 15: 26, 50, 84, 130, 190) and Table 4 of Xiao-Gimbutas otherwise; k=st Stroud (1971) as recorded there. Triangle: k=du gives Dunavant (1985) node counts for degrees 1 to 20; k=xg is the smallest of the reflectively, rotationally and totally symmetric rules of Table 1 of Xiao-Gimbutas (2010), degrees 1 to 30, positive weights, nodes inside or on the boundary. k=ta: Taylor (2008), triangle degrees 10 to 12 and square degrees 10 and 12 (positive weights, no points outside). Tetrahedron: k=xg degrees 1 to 15 are the sizes of the Xiao-Gimbutas rules (counted in the published code tetrahedron_arbq_rule, MIT); k=cb Chuluunbaatar et al. (2022), degrees 6 to 20, and k=wk Worku-Hicken-Zingg (2024), degrees 21 to 40 (Table 2 of arXiv:2409.02027, which lists the Chuluunbaatar counts); fully symmetric, positive weights, nodes inside. Tetrahedron k=js: Jaskowiec-Sukumar (2020), non-symmetric rules, degrees 1 to 20, numbers n1 of Table 4 of Jaskowiec-Sukumar (2021). Degrees 31 to 50: triangle k=xg holds the fully symmetric rules of Xiao-Gimbutas (column n6 of their Table 1, equal to column [4] of Table 1 of Worku-Hicken-Zingg); their Table 1 lists reflectively and rotationally symmetric rules only up to degree 30. Triangle k=wk: Worku-Hicken-Zingg, Table 1 (below degree 31 the count of the degree-31 rule); degrees 51 to 84 are the node counts of the published data files (pi_quadrature_data of SummationByParts.jl); the file of degree 83 (1323 nodes) integrates only up to degree 82 (orthonormal moment residual 8e-4 at degree 83) and is not counted. Square k=fs: Festa-Sommariva, one rule per degree up to 55 (counts as in square_minimal_rule of J. Burkardt; degrees 51 to 55: 462, 493, 498, 530, 536). Square and cube k=pk: Table 2 of Pinkse, odd degrees up to 77 and 45 (the square counts above degree 51 as in the file index.tsv of the published packages). Tetrahedron k=wk up to degree 40. Counts of the fully symmetric square and cube rules of Diallo-Worku above degree 20 come from the stored rules of the family diallo_worku_2026. Optional group = [group name, order] for every count of a source; optional groups maps individual requested degrees (1-based) to their documented group. Missing symmetry is unknown, not C1. Taylor (2008), section 4 and Figures 1 and 2, describes asymmetric rules. For the triangle, Xiao-Gimbutas (2010), Tables 6 and 7 give C2 at degree 10 and C3 at degree 30, and Table 1 gives S3 for degrees 31 to 50. Other triangle XG counts are not assigned a group without evidence. Stored rules have their symmetry computed from the actual nodes and weights by build_atlas.py. Gatermann (1988) reports a degree-7 12-node rotationally symmetric triangle rule. Beckers–Haegemans (1991), Section 7, reports counts without the node coordinates: reported_quality is an attribution note, not a verified quality filter; exterior-82 weight signs are not specified. These counts remain restricted to Any/All until nodes are available. Cools–Haegemans (1987), JCAM 20, Sections 3.3 and 3.5: integer evaluation of K(k,A) for the reported positive interior circular formulas (disk and Gaussian plane); k=18 is omitted because it is explicitly exceptional. Konyaev (1977), p. 785, reports positive Gaussian three-space degree-nine 45-node rule. Dunavant (1986), cube counts from ECF C3 overview, reported NO; Skogen (1987), ball p11/84 PI from ECF S3 overview. The count-only data do not establish independently verified quality. Hypersphere (sphere3): Tanino et al. (2025), final Section 6, 288 nodes at degree 13, positive weights and full signed-permutation symmetry; author-reported count only. Tyler (1953), equation (27), is the verified earlier positive symmetric 12-node degree-7 square rule. Stoyanova (1992), equations (7)–(8), is the verified earlier positive symmetric 57-node degree-7 tesseract rule. Ionescu (1953), equations (11″), (14), (21), and (1955), corrected (64)/(66), give verified earlier triangle counts. Mysovskikh (1968), formulas (8)–(10), gives the degree-four six-node square and disk rules by exact specialization. Noskov–Fedotova (2020), Theorem 1, gives the degree-two four-node torus rule, not the inconsistent rounded example. Papanicolopulos (2016), Table 3, corrected IV_C public archive: degree-12 31-node and degree-14 40-node PO triangle formulas agree with existing atlas weighted point sets; not assigned full symmetry. Mysovskikh (1964), Section 2 equations (9), (18)–(20): degree-eleven 28-node positive fully dihedral disk formula matches the later Rabinowitz–Richter rule. Mysovskikh (1967), formula (7), directly verifies the positive 13-node degree-five ball rule; its attribution to Ditkin (1948) is secondary, with the original 1948 paper not independently examined. Collowald (2015), thesis chapter II (with Hubert), Section 11 Table 8, publishes the degree-seven 15-node fully symmetric positive interior triangle rule subsequently tabulated by Chuluunbaatar et al. (2022).",
   "domains": {
     "interval": [],
     "triangle": [
@@ -230,6 +230,111 @@
           1387,
           1387
         ],
+        "group": "full"
+      },
+      {
+        "k": "gat88",
+        "a": "e-lit",
+        "refs": [
+          206
+        ],
+        "arr": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          12
+        ],
+        "group": "chiral"
+      },
+      {
+        "k": "ionescu53pi",
+        "a": "e-lit",
+        "refs": [
+          226
+        ],
+        "arr": [
+          null,
+          3,
+          null,
+          null,
+          7
+        ],
+        "reported_quality": "PI",
+        "group": "full"
+      },
+      {
+        "k": "ionescu53ni",
+        "a": "e-lit",
+        "refs": [
+          226
+        ],
+        "arr": [
+          null,
+          null,
+          4
+        ],
+        "reported_quality": "NI",
+        "group": "full"
+      },
+      {
+        "k": "ionescu55",
+        "a": "e-lit",
+        "refs": [
+          227
+        ],
+        "arr": [
+          null,
+          null,
+          null,
+          6
+        ],
+        "reported_quality": "PI",
+        "group": "full"
+      },
+      {
+        "k": "pp16po",
+        "a": "e-lit",
+        "refs": [
+          38
+        ],
+        "arr": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          31,
+          null,
+          40
+        ],
+        "reported_quality": "PO",
+        "group": "none"
+      },
+      {
+        "k": "collowald15",
+        "a": "e-lit",
+        "refs": [
+          240
+        ],
+        "arr": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          15
+        ],
+        "reported_quality": "PI",
         "group": "full"
       }
     ],
@@ -487,6 +592,7 @@
         "k": "ch",
         "a": "e-ch",
         "refs": [
+          101,
           8
         ],
         "arr": [
@@ -556,6 +662,39 @@
           31
         ],
         "group": "none"
+      },
+      {
+        "k": "tyler53",
+        "a": "e-lit",
+        "refs": [
+          222
+        ],
+        "arr": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          12
+        ],
+        "reported_quality": "PI",
+        "group": "full"
+      },
+      {
+        "k": "mysovskikh68",
+        "a": "e-lit",
+        "refs": [
+          228
+        ],
+        "arr": [
+          null,
+          null,
+          null,
+          6
+        ],
+        "reported_quality": "PI",
+        "group": "axis_mirror"
       }
     ],
     "tetra": [
@@ -731,6 +870,25 @@
           390,
           448
         ]
+      },
+      {
+        "k": "bh91_ni",
+        "a": "e-lit",
+        "refs": [
+          207
+        ],
+        "arr": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          64
+        ],
+        "reported_quality": "NI"
       }
     ],
     "cube": [
@@ -862,6 +1020,36 @@
           13,
           13
         ]
+      },
+      {
+        "k": "dun86",
+        "a": "e-lit",
+        "refs": [
+          211
+        ],
+        "arr": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          53,
+          null,
+          89,
+          null,
+          151,
+          null,
+          235,
+          null,
+          307,
+          null,
+          435
+        ],
+        "reported_quality": "NO",
+        "group": "full"
       }
     ],
     "pyramid": [
@@ -954,6 +1142,375 @@
           1417
         ],
         "group": "full"
+      }
+    ],
+    "ball": [
+      {
+        "k": "bh91_ext",
+        "a": "e-lit",
+        "refs": [
+          207
+        ],
+        "arr": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          82
+        ],
+        "reported_quality": "exterior; weight signs unspecified"
+      },
+      {
+        "k": "bh91_ni",
+        "a": "e-lit",
+        "refs": [
+          207
+        ],
+        "arr": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          83,
+          null,
+          145
+        ],
+        "reported_quality": "NI"
+      },
+      {
+        "k": "bh91_pi",
+        "a": "e-lit",
+        "refs": [
+          207
+        ],
+        "arr": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          84
+        ],
+        "reported_quality": "PI"
+      },
+      {
+        "k": "sko87",
+        "a": "e-lit",
+        "refs": [
+          212
+        ],
+        "arr": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          84
+        ],
+        "reported_quality": "PI",
+        "group": "full"
+      },
+      {
+        "k": "mysovskikh67_ditkin48",
+        "a": "e-lit",
+        "refs": [
+          235
+        ],
+        "arr": [
+          null,
+          null,
+          null,
+          null,
+          13
+        ],
+        "reported_quality": "PI",
+        "group": "th"
+      }
+    ],
+    "space_gauss": [
+      {
+        "k": "bh91_ni",
+        "a": "e-lit",
+        "refs": [
+          207
+        ],
+        "arr": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          127
+        ],
+        "reported_quality": "NI"
+      },
+      {
+        "k": "ko77",
+        "a": "e-lit",
+        "refs": [
+          46
+        ],
+        "arr": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          45
+        ],
+        "reported_quality": "PI"
+      }
+    ],
+    "disk": [
+      {
+        "k": "cha87",
+        "a": "e-lit",
+        "refs": [
+          208
+        ],
+        "arr": [
+          null,
+          null,
+          4,
+          null,
+          7,
+          null,
+          12,
+          null,
+          19,
+          null,
+          28,
+          null,
+          41,
+          null,
+          44,
+          null,
+          61,
+          null,
+          76,
+          null,
+          99,
+          null,
+          108,
+          null,
+          127,
+          null,
+          140,
+          null,
+          181,
+          null,
+          172,
+          null,
+          217,
+          null,
+          null,
+          null,
+          287,
+          null,
+          300,
+          null,
+          331,
+          null,
+          348,
+          null,
+          417,
+          null,
+          396,
+          null,
+          469
+        ],
+        "reported_quality": "PI"
+      },
+      {
+        "k": "mysovskikh68",
+        "a": "e-lit",
+        "refs": [
+          228
+        ],
+        "arr": [
+          null,
+          null,
+          null,
+          6
+        ],
+        "reported_quality": "PI",
+        "group": "d5"
+      },
+      {
+        "k": "mysovskikh64",
+        "a": "e-lit",
+        "refs": [
+          233
+        ],
+        "arr": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          28
+        ],
+        "reported_quality": "PI",
+        "group": "d4"
+      }
+    ],
+    "plane_gauss": [
+      {
+        "k": "cha87",
+        "a": "e-lit",
+        "refs": [
+          208
+        ],
+        "arr": [
+          null,
+          null,
+          4,
+          null,
+          7,
+          null,
+          12,
+          null,
+          19,
+          null,
+          28,
+          null,
+          41,
+          null,
+          44,
+          null,
+          61,
+          null,
+          76,
+          null,
+          99,
+          null,
+          108,
+          null,
+          127,
+          null,
+          140,
+          null,
+          181,
+          null,
+          172,
+          null,
+          217,
+          null,
+          null,
+          null,
+          287,
+          null,
+          300,
+          null,
+          331,
+          null,
+          348,
+          null,
+          417,
+          null,
+          396,
+          null,
+          469
+        ],
+        "reported_quality": "PI"
+      }
+    ],
+    "sphere3": [
+      {
+        "k": "tanino25",
+        "a": "e-lit",
+        "refs": [
+          216
+        ],
+        "arr": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          288
+        ],
+        "reported_quality": "PI",
+        "group": "full"
+      }
+    ],
+    "tesseract": [
+      {
+        "k": "stoyanova92",
+        "a": "e-lit",
+        "refs": [
+          223
+        ],
+        "arr": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          57
+        ],
+        "reported_quality": "PI",
+        "group": "full"
+      }
+    ],
+    "torus": [
+      {
+        "k": "noskov_fedotova20",
+        "a": "e-lit",
+        "refs": [
+          229
+        ],
+        "arr": [
+          null,
+          4
+        ],
+        "reported_quality": "PI",
+        "group": "g2"
       }
     ]
   }

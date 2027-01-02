@@ -1,0 +1,32 @@
+{
+ "id": "CA-S3-16-459-PI-MPC",
+ "file": "rules/atlas/asym/PI/hypersphere/CA-S3-16-459-PI-MPC.json",
+ "domain": "sphere3",
+ "degree": 16,
+ "points": 459,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "5b7934b6ada7d866",
+ "stored": {
+  "res_bound": 1.1657341758564254e-14,
+  "res_ok": true,
+  "margin_exact": -2.253477244334381e-15,
+  "minw_exact": 0.023518698452947236,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "free-weighted-sphere3-harmonic-krawczyk",
+  "dist": 5.137477389868225e-10,
+  "pos": true,
+  "neg": false,
+  "equations": 1785,
+  "unknowns": 1836,
+  "contraction_bound": 0.0009695964120575917,
+  "box": 1.0772539524759548e-11,
+  "quality_proved": "PI"
+ },
+ "seconds": 22.67,
+ "ok_stored": true,
+ "ok_exist": true
+}

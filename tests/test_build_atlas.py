@@ -13,6 +13,36 @@ import numpy as np
 
 
 class BuildAtlasTests(unittest.TestCase):
+    def test_round_moments_preserve_scalar_reference_and_order(self):
+        import math
+        for dom in ("disk", "sphere", "ball", "shell", "sphere3", "hyperball"):
+            d = build_atlas.DIM[dom]
+            for p in (0, 1, 8, 21):
+                with self.subTest(domain=dom, degree=p):
+                    exps = [()]
+                    for _ in range(d):
+                        exps = [t + (k,) for t in exps for k in range(p - sum(t) + 1)]
+                    values = []
+                    for t in exps:
+                        if any(a % 2 for a in t):
+                            v = 0.0
+                        else:
+                            k = sum(t)
+                            num = sum(math.lgamma((a + 1) / 2) for a in t)
+                            if dom == "disk":
+                                v = math.exp(num - math.lgamma(k / 2 + 2))
+                            else:
+                                v = 2.0 * math.exp(num - math.lgamma((k + d) / 2))
+                                if dom in ("ball", "hyperball"):
+                                    v /= k + d
+                                elif dom == "shell":
+                                    v = v * (1 - build_atlas.SHELL_R**(k + 3)) / (k + 3)
+                        values.append(v)
+                    actual_exps, actual_values = build_atlas.monomials(dom, p)
+                    np.testing.assert_array_equal(actual_exps, np.asarray(exps))
+                    np.testing.assert_array_equal(actual_values.view("uint64"),
+                                                  np.asarray(values).view("uint64"))
+
     def test_four_dimensional_densities(self):
         deviation = build_atlas.theoretical_weight_deviation
         box = np.array([[0., 0., 0., 0.], [0., 0., 0., .8]])

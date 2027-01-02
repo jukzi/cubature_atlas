@@ -56,6 +56,26 @@ class QualityReduceTest(unittest.TestCase):
         self.assertLess(reduce.atlas.moment_residual('square',2,xx,4*w),1e-13)
         self.assertEqual(reduce.atlas.quality(float(w.min()),reduce.atlas.margin('square',xx)),'PI')
 
+    def test_refit_only_preserves_sphere_support_count_and_provenance(self):
+        x=np.array([[1.,1.,1.],[1.,-1.,-1.],[-1.,1.,-1.],[-1.,-1.,1.]])/math.sqrt(3)
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'CA-S2-02-4-PO-MPC.json'
+            out=Path(tmp)/'out'
+            source=dict(id=path.stem,domain='sphere',family='minimal_pointcount_for_degree_n_PO',
+                        dimension=3,degree=2,points=4,quality='PO',origin='found',status='proposed',
+                        method='Original candidate method.',reproduce=dict(script='test.py',command='python test.py',seed=42),
+                        nodes=(1.000001*x).tolist(),weights=[math.pi]*4)
+            reduce.write_rule(path,source)
+            self.assertEqual(reduce.main(['--from-rule',str(path),'--degree','2','--seconds','3',
+                                         '--surface-only','--refit-only','--out',str(out)]),0)
+            rule=reduce.load_rule(out/'CA-S2-02-4-PI-MPC.json')
+            self.assertEqual(rule['points'],4)
+            self.assertEqual(rule['quality'],'PI')
+            self.assertTrue(rule['method'].endswith(source['method']))
+            self.assertTrue(rule['reproduce']['command'].startswith('python test.py && '))
+            self.assertIn('--refit-only',rule['reproduce']['command'])
+            self.assertEqual(rule['reproduce']['seed'][0],42)
+
     def test_dynamic_workspace_limit(self):
         with patch.object(reduce.interp,'memory_budget',return_value=1):
             with self.assertRaises(reduce.WorkspaceError):

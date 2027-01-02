@@ -1,5 +1,5 @@
-# Cools–Haegemans (1994)
+# Cools–Haegemans 1994 (embedded)
 
-Fully symmetric embedded cubature formulas for product regions. The lower degree uses fewer nodes, reusing evaluations at the higher-degree nodes. Useful for comparing two integration degrees with little additional evaluation cost.
+Fully symmetric embedded cubature pairs on product regions. The higher and lower rule share nodes and differ by two in degree.
 
-Reference: [Cools and Haegemans, J. Comput. Appl. Math. 51 (1994), 251–262](https://doi.org/10.1016/0377-0427(92)00007-V).
+R. Cools and A. Haegemans, [An imbedded family of cubature formulae for n-dimensional product regions](https://doi.org/10.1016/0377-0427(92)00007-V), J. Comput. Appl. Math. 51 (1994), 251–262.

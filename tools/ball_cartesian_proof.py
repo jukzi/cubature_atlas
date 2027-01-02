@@ -22,6 +22,11 @@ All values and first derivatives at a dyadic centre are exact integers before
 rounding to binary64 intervals. Independent stored-number monomial bounds use
 exact integers and rational rounding-error bounds. The Jacobian variation
 follows from interval first and second derivatives on the physical box.
+These are Cartesian polynomials, including where the stored nodes are
+outside the unit ball: no square roots of radial factors are evaluated.
+The stored residual uses a cube enclosing the exact dyadic and stored nodes;
+the proof box certifies positive weights and the appropriate inside/outside
+property.
 A pivoted QR chooses a square subsystem of variables, not equations; the
 unselected variables are fixed. The approximate inverse is arbitrary: the
 strict Krawczyk inclusion is checked with outward-rounded matrix products.
@@ -142,8 +147,9 @@ def row_value_gradient(factors, row):
 def stored_residual(n, X, W, sizes, devx, devw, central=True):
     """Rigorously bound normalized residuals of the *stored* exact decimals.
 
-    For any monomial on [-1,1]^3, a coordinatewise perturbation devx
-    changes its value by at most n*devx (mean value on that cube).
+    Let B >= 1 enclose the absolute coordinates of both the stored and
+    dyadic nodes. On this cube, |x^a| <= B^n and the sum of absolute
+    partial derivatives is <= n*B^(n-1), including for exterior nodes.
     Only even-total-degree moments are required for exact antipodal pairs;
     for independent nodes every total degree is checked.
     """
@@ -164,7 +170,9 @@ def stored_residual(n, X, W, sizes, devx, devw, central=True):
         total = sum(wp[r]*v[r] for r in range(R))
         q = Fraction(total, 1 << (EW+EX*l))
         err = max(err, abs(q-target*vol_lo), abs(q-target*vol_hi))
-    variation = Fraction(sum(abs(w) for w in wp), 1 << EW)*n*devx + int(sum(sizes))*devw
+    B = max(Fraction(1), max(Fraction(abs(int(t)),D) for t in X.flat)+devx)
+    variation = (Fraction(sum(abs(w) for w in wp), 1 << EW)*n*B**max(n-1,0)*devx
+                 + int(sum(sizes))*devw*B**n)
     return vr.frac_hi((err+variation)/vol_lo)
 
 
@@ -286,6 +294,11 @@ def sum_upper(x, axis):
     return vr.up(x.sum(axis=axis)*(1+vr.gamma(k+2))+k*vr.TINY)
 
 
+def clearly_exterior(r2):
+    """Use the existing stored-node location tolerance for PO dispatch."""
+    return r2>(1+Fraction(str(vr.INSIDE_TOL)))**2
+
+
 def prove(n, Xq, Wq, *, central=True):
     """Stored-number check and exact-solution enclosure. No stored data is changed."""
     mode = MODE if central else "ball-cartesian-free"
@@ -301,16 +314,15 @@ def prove(n, Xq, Wq, *, central=True):
     orbits = exact_pairs(Xq, Wq) if central else [(list(p),w,1) for p,w in zip(Xq,Wq)]
     if orbits is None:
         return bad("not exact one-to-one antipodal pairs")
-    if minw<=0 or r2>=1:
-        return bad("requires positive interior stored rule")
+    exterior = clearly_exterior(r2)
+    if minw<=0 or (r2>=1 and not exterior):
+        return bad("requires positive strictly interior or clearly exterior stored support")
     X = np.array([[int(round(Fraction(t)*(1 << EX))) for t in p] for p, _, _ in orbits], dtype=object)
     W = np.array([int(round(Fraction(w)*(1 << EW))) for _, w, _ in orbits], dtype=object)
     sizes = np.array([s for _, _, s in orbits], dtype=int)
     devx = max(abs(Fraction(t)-Fraction(int(X[r,a]),1 << EX))
                for r,(p,_,_) in enumerate(orbits) for a,t in enumerate(p))
     devw = max(abs(Fraction(w)-Fraction(int(W[r]),1 << EW)) for r,(_,w,_) in enumerate(orbits))
-    if any(abs(t) > (1 << EX) for t in X.flat):
-        return bad("dyadic centre outside coordinate bounds")
     stored["res_bound"] = stored_residual(n, X, W, sizes, devx, devw, central=central)
     stored["res_ok"] = bool(stored["res_bound"] <= vr.RES_TOL)
     if not stored["res_ok"]:
@@ -391,9 +403,20 @@ def prove(n, Xq, Wq, *, central=True):
             widths[r,t] = vr.up(rho*s)
         dx,dw = widths[:,:3],widths[:,3]
         lo,hi = vr.dn(Xlo-dx),vr.up(Xhi+dx)
+        if not (np.isfinite(lo).all() and np.isfinite(hi).all()):
+            return bad("nonfinite Cartesian box")
         radius2 = sum_upper(vr.up(np.maximum(abs(lo),abs(hi))**2),1)
-        if np.any(radius2>=1) or np.any(vr.dn(Wlo-dw)<=0):
-            return bad("Krawczyk box does not stay strictly positive and interior")
+        if np.any(vr.dn(Wlo-dw)<=0):
+            return bad("Krawczyk box does not stay strictly positive")
+        if exterior:
+            # Exact lower bound for each Cartesian box radius; endpoints are
+            # outward binary64 numbers, hence exact dyadic rationals here.
+            lower_abs = np.maximum(0,np.maximum(lo,-hi))
+            outside = any(sum(Fraction(float(x))**2 for x in row)>1 for row in lower_abs)
+            if not outside:
+                return bad("Krawczyk box does not certify an exterior node")
+        elif np.any(radius2>=1):
+            return bad("Krawczyk box does not stay strictly interior")
         factors = interval_factors(lo,hi,n)
         Vrows = np.zeros(M)
         # A nonnegative row sum bounds |(J(b)-J(0)) diag(c)| in the infinity norm.
@@ -421,8 +444,8 @@ def prove(n, Xq, Wq, *, central=True):
             exist = dict(proved=True, mode=mode, dist=float(dist), r=rho,
                          equations=M, unknowns=U, free=U-M, orbits=R,
                          contraction=float(contraction.max()), ratio=float(vr.up((need/rho).max())),
-                         pos=True, neg=False, inside=True, outside=False,
-                         weights_proved="P", quality_proved="PI")
+                         pos=True, neg=False, inside=not exterior, outside=exterior,
+                         weights_proved="P", quality_proved="PO" if exterior else "PI")
             return stored,exist
         if not np.isfinite(contraction).all() or contraction.max()>=1:
             break

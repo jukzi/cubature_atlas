@@ -1,4 +1,4 @@
-"""Joint interval certificates using exact D4 pyramid and B4 sphere orbits.
+"""Joint interval certificates using exact D4 pyramid and B3/B4 sphere orbits.
 
 The sphere coordinates are signed square roots of orbit variables. One
 normalization equation per orbit enforces unit radius; homogeneous even
@@ -13,7 +13,7 @@ import numpy as np
 from scipy.spatial import cKDTree
 from flint import arb, arb_mat
 from embedding_published_proof import class_template, orbit_points, match_orbits
-from verify_embedding import (target, ball, powers, upper_float, krawczyk_box,
+from verify_embedding import (DIM, target, ball, powers, upper_float, krawczyk_box,
     exact_lower_degree, weight_signs, support_disjoint, workspace_ok)
 
 
@@ -56,10 +56,10 @@ def sphere_partitions(total,dim,minimum=0):
 
 
 def invariant_rows(dom,degree):
-    if dom=='sphere3':
+    if dom in {'sphere','sphere3'}:
         # Every polynomial of degree <= degree reduces to homogeneous even
         # degree 2*floor(degree/2) after odd terms cancel by sign symmetry.
-        yield from (tuple(2*a for a in e) for e in sphere_partitions(degree//2,4))
+        yield from (tuple(2*a for a in e) for e in sphere_partitions(degree//2,DIM[dom]))
     else:
         for a in range(0,degree//2+1,2):
             for b in range(a,degree-a+1,2):
@@ -67,15 +67,25 @@ def invariant_rows(dom,degree):
 
 
 def certify(dom,n,X,W,ix,w,q,qlow):
-    if dom not in {'sphere3','pyramid'} or len(X)!=len(W):return None
-    sphere=dom=='sphere3'
-    O=match_orbits(X,W,ix,w) if sphere else pyramid_orbits(X,W,ix,w)
+    if dom not in {'sphere','sphere3','pyramid'}:return None
+    sphere=dom in {'sphere','sphere3'}
+    if not sphere and len(X)!=len(W):return None
+    # The exact sphere chart cannot certify an exterior point.
+    if sphere and (not q.endswith('I') or not qlow.endswith('I')):return None
+    O=match_orbits(X,W+[F(0)]*(len(X)-len(W)),ix,w) if sphere else pyramid_orbits(X,W,ix,w)
     if not O:return None
-    L=[i for i,r in enumerate(O) if r['lowweight'] is not None];li={o:i for i,o in enumerate(L)}
+    H=[];L=[]
+    for o,r in enumerate(O):
+        high=[i for i in r['ids'] if i<len(W)]
+        if high and len(high)!=len(r['ids']):return None
+        if high:H.append(o)
+        if r['lowweight'] is not None:L.append(o)
+    hi={o:i for i,o in enumerate(H)}
+    li={o:i for i,o in enumerate(L)}
     c=[];ci=[]
     for r in O:
         ci.append(len(c));c.extend([a*a for a in r['v']] if sphere else r['v'])
-    wb=len(c);c.extend(r['weight'] for r in O);lowb=len(c);c.extend(O[o]['lowweight'] for o in L)
+    wb=len(c);c.extend(O[o]['weight'] for o in H);lowb=len(c);c.extend(O[o]['lowweight'] for o in L)
     rows=[(side,e) for side,deg in ((0,n),(1,n-2)) for e in invariant_rows(dom,deg)]
     norm=[Counter(k for k in r['t'] if k>=0) for r in O] if sphere else []
     m=len(rows)+len(norm);u=len(c)
@@ -100,7 +110,7 @@ def certify(dom,n,X,W,ix,w,q,qlow):
     def residual(v):
         vals,_=tabulate(v);out=[]
         for side,e in rows:
-            members=L if side else range(len(O));offset=lowb if side else wb
+            members=L if side else H;offset=lowb if side else wb
             out.append([sum(v[offset+j]*vals[o,e] for j,o in enumerate(members))-target(dom,e)])
         out.extend([[sum(a*v[ci[o]+k] for k,a in counts.items())-1] for o,counts in enumerate(norm)])
         return arb_mat(out)
@@ -111,8 +121,8 @@ def certify(dom,n,X,W,ix,w,q,qlow):
             row=[]
             for k,j in enumerate(sel):
                 if j<wb:
-                    o,b=owner[j];a=(v[lowb+li[o]]*diff[o,e][b] if o in li else 0) if side else v[wb+o]*diff[o,e][b]
-                elif j<lowb:a=0 if side else vals[j-wb,e]
+                    o,b=owner[j];a=(v[lowb+li[o]]*diff[o,e][b] if o in li else 0) if side else (v[wb+hi[o]]*diff[o,e][b] if o in hi else 0)
+                elif j<lowb:a=0 if side else vals[H[j-wb],e]
                 else:a=vals[L[j-lowb],e] if side else 0
                 row.append(a*S[k])
             out.append(row)
@@ -130,11 +140,14 @@ def certify(dom,n,X,W,ix,w,q,qlow):
             v=[a.sqrt() for a in v]
         for (_,sign,cls),i in zip(r['pool'],r['ids']):
             xp[i]=[arb(0) if k<0 else sign[a]*v[k] for a,k in enumerate(cls)]
-            Wb[i]=z[wb+o]
+            if o in hi:Wb[i]=z[wb+hi[o]]
             if o in li:Lb[i]=z[lowb+li[o]]
     if any(v is None for v in xp+Wb) or set(Lb)!=set(ix):return None
     if not sphere and not all(p[2]>0 and abs(p[0])+p[2]<1 and abs(p[1])+p[2]<1 for p in xp):return None
     if not exact_lower_degree(dom,n-2,[xp[i] for i in ix],[Lb[i] for i in ix]):return None
     dist=max([upper_float(abs(a-ball(b))) for p,r in zip(xp,X) for a,b in zip(p,r)]+[upper_float(abs(a-ball(b))) for a,b in zip(Wb,W)]+[upper_float(abs(Lb[i]-ball(v))) for i,v in zip(ix,w)])
     if not support_disjoint(X,F(dist)):return None
-    return dict(mode='joint-b4-sphere-krawczyk' if sphere else 'joint-d4-pyramid-krawczyk',equations=m,unknowns=u,dist=dist)
+    mode = f'joint-b{DIM[dom]}-sphere-krawczyk' if sphere else 'joint-d4-pyramid-krawczyk'
+    if sphere and len(X)>len(W):
+        mode = f'joint-partial-b{DIM[dom]}-sphere-krawczyk'
+    return dict(mode=mode,equations=m,unknowns=u,dist=dist)

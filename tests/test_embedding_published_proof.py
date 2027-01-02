@@ -33,6 +33,40 @@ class PublishedEmbeddingTest(unittest.TestCase):
     def write(self, rule):
         self.path.write_text(json.dumps(rule),encoding='utf8')
 
+    def test_partial_boxes_and_hyperball(self):
+        # The upper rule puts 4/5 of the volume on a diagonal orbit.
+        # Its second moment fixes the coordinate radius. The lower rule
+        # shares only the origin and uses a separate axial orbit.
+        for domain, d in (('cube', 3), ('tesseract', 4), ('hyperball', 4)):
+            with self.subTest(domain=domain):
+                ball = domain == 'hyperball'
+                volume = math.pi**2 / 2 if ball else 2**d
+                radius = math.sqrt(5 / (24 if ball else 12))
+                zero = (0.,) * d
+                high = {zero: volume / 5}
+                for point in product((-radius, radius), repeat=d):
+                    high[point] = 4 * volume / (5 * 2**d)
+                low = {zero: volume / 2}
+                for axis in range(d):
+                    for x in (-.5, .5):
+                        point = zero[:axis] + (x,) + zero[axis + 1:]
+                        low[point] = volume / (4 * d)
+                rule = self.source_rule(high, low, 'symmetric_embedded', domain, 3, 'PI', 'PI')
+                rule['origin'] = 'found'
+                extra = [[*p, v] for p, v in low.items() if p != zero]
+                rule['embedding']['extra_nodes'] = extra
+                self.write(rule)
+                cert = emb.certify(self.path, joint=True)
+                self.assertEqual(cert.get('mode'), 'joint-partial-signed-permutation-krawczyk', cert)
+                rule['embedding']['certificate'] = cert
+                self.write(rule)
+                self.assertTrue(emb.valid_certificate(rule, self.path))
+                # Moving one lower node breaks both symmetry and linear exactness.
+                extra[0][0] += .01
+                self.write(rule)
+                self.assertFalse(emb.valid_certificate(rule, self.path))
+                self.assertFalse(emb.certify(self.path, joint=True)['proved'])
+
     def test_exact_published_large_rational_denominators(self):
         H,L=pub.gm78_exact(4,7)
         self.assertEqual((len(H),len(L)),(56,21))
@@ -186,6 +220,48 @@ class PublishedEmbeddingTest(unittest.TestCase):
                 self.assertFalse(emb.valid_certificate(rule,self.path))
                 self.assertFalse(emb.certify(self.path,joint=True)['proved'])
 
+
+    def test_joint_partial_signed_permutation_gaussian(self):
+        # Two high axial shells plus origin, one distinct lower-only axial
+        # shell plus shared origin. Both measures integrate their complete
+        # p=3/p=1 spaces with positive Gaussian weights.
+        for d,dom in ((2,'plane_gauss'),(3,'space_gauss'),(4,'hyperspace_gauss')):
+            with self.subTest(domain=dom):
+                V=math.pi**(d/2)
+                zero=(0.,)*d
+                wa,wb=V/40,9*V/160
+                wl=V/16
+                H={zero:V-2*d*(wa+wb)}
+                L={zero:V-2*d*wl}
+                for axis in range(d):
+                    for sign in (-1,1):
+                        for radius,mass in ((1.,wa),(2.,wb)):
+                            point=tuple(sign*radius if j==axis else 0. for j in range(d))
+                            H[point]=mass
+                        point=tuple(sign*1.5 if j==axis else 0. for j in range(d))
+                        L[point]=wl
+                rule=self.source_rule(H,L,'embedded',dom,3,'PI','PI')
+                rule['origin']='found'
+                rule['embedding']['extra_nodes']=[[*p,v] for p,v in L.items() if p not in H]
+                self.write(rule)
+                p=emb.certify(self.path,joint=True)
+                self.assertEqual(p.get('mode'),'joint-partial-signed-permutation-krawczyk',p)
+                self.assertLess(p['dist'],1e-12)
+                rule['embedding']['certificate']=p
+                self.write(rule)
+                self.assertTrue(emb.valid_certificate(rule,self.path))
+                _,raw=emb.read_input(self.path)
+                dom,n,X,W,ix,w,q,qlow=emb.validate_input(raw)
+                with ctx.workprec(128):
+                    # An unmatched lower-only node cannot claim a complete
+                    # orbit; zero padding is not a high formula weight.
+                    bad=list(X)
+                    bad[-1]=(F(7,4),)+bad[-1][1:]
+                    self.assertIsNone(pub.joint_signed_permutation(dom,n,bad,W,ix,w,q,qlow))
+                rule['embedding']['extra_nodes'][0][-1]+=.001
+                self.write(rule)
+                self.assertFalse(emb.valid_certificate(rule,self.path))
+                self.assertFalse(emb.certify(self.path,joint=True)['proved'])
 
     def test_joint_signed_permutation_hyperball(self):
         # Degree-five equal-weight rule: two axial shells and one cube shell.

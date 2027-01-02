@@ -1558,6 +1558,17 @@ function filterFamilyRules(f,dom,rules,selection){
   if(f.role==='literature'||selection.geometry===3){var effective=qualityForDomain(selection,dom);return rules.filter(r=>qualityMatches(ruleFilterSpec(r),effective));}
   return familyAllRulesMatch(f,dom,rules,selection)?rules:[];
 }
+// Resolve both old and shortened NI/NO IDs to the rule actually installed.
+function compatibleRuleId(id,dom){
+  if(!id)return id;
+  var m=id.match(/^(CA-[A-Z0-9]+-\d+-\d+)-(NI|NO)-(S?MPC)(NI|NO)?(-[a-z])?$/);
+  if(!m||(m[4]&&m[4]!==m[2]))return id;
+  var short=m[1]+'-'+m[2]+'-'+m[3]+(m[5]||''),old=m[1]+'-'+m[2]+'-'+m[3]+m[2]+(m[5]||'');
+  var family=(m[3]==='SMPC'?'symmetric':'minimal')+'_pointcount_for_degree_n_'+m[2];
+  var f=ATLAS.families.find(f=>f.id===family);
+  var rules=(f&&(ALL_FAMILY_RULES.get(f)||f.rules)[dom])||[];
+  return rules.some(r=>r.id===short)?short:rules.some(r=>r.id===old)?old:id;
+}
 function readQuality(q){
   var result={geometry:filterLevel(q.get('geometry'),2,5),weights:filterLevel(q.get('weights'),1)};
   // Preserve old interpolation and boundary links after inserting Embedded.
@@ -1567,7 +1578,8 @@ function readQuality(q){
   // A legacy direct link to a specific rule or source still opens that rule.
   // Explicit filter settings always take precedence.
   if(!q.has('geometry')&&!q.has('weights')){
-    var id=q.get('rule'),src=q.get('src'),dom=q.get('dom')||'interval';
+    var src=q.get('src'),dom=q.get('dom')||'interval';
+    var id=compatibleRuleId(q.get('rule'),dom);
     var f=ATLAS.families.find(f=>id&&(f.rules[dom]||[]).some(r=>r.id===id));
     var r=f&&(f.rules[dom]||[]).find(r=>r.id===id);
     if(!f&&src)f=ATLAS.families.find(f=>f.id===src.replace(/^f:/,'')||src==='found'&&f.role==='pi'||src==='out'&&f.role==='po'||f.formula===src);
@@ -1576,6 +1588,7 @@ function readQuality(q){
     if(f&&f.role!=='literature'&&r){var fs=familyFilterSpec(f,dom);spec={geometry:Math.min(spec.geometry,fs.geometry),weights:spec.weights.filter(w=>fs.weights.includes(w))};}
     if(spec){result.geometry=Math.min(result.geometry,spec.geometry);if(!spec.weights.includes('positive'))result.weights=0;}
     q.getAll('compare').forEach(function(id){
+      id=compatibleRuleId(id,dom);
       var f=ATLAS.families.find(f=>(f.rules[dom]||[]).some(r=>r.id===id)),r=f&&(f.rules[dom]||[]).find(r=>r.id===id);
       if(r){var x=ruleFilterSpec(r);if(f.role!=='literature'){var g=familyFilterSpec(f,dom);x={geometry:Math.min(x.geometry,g.geometry),weights:x.weights.filter(w=>g.weights.includes(w))};}
         result.geometry=Math.min(result.geometry,x.geometry);if(!x.weights.includes('positive'))result.weights=0;}
@@ -7841,11 +7854,11 @@ function urlRead(){var q;try{q=new URLSearchParams(location.search);}catch(_){re
   var preferred=q.get('preferredSrc')||q.get('src');
   if(preferred==='f:fully_symmetric')preferred='f:minimal_fully_symmetric';
   st.preferredSrc=preferred&&(isF(preferred)?famOf(preferred):['gauss','found','lit','out'].concat(D1SRC).indexOf(preferred)>=0)?preferred:null;
-  st.pair=q.getAll('compare').slice(0,2).map(function(k){return k.replace(/^fully_symmetric(?=@|$)/,'minimal_fully_symmetric');});
+  st.pair=q.getAll('compare').slice(0,2).map(function(k){return compatibleRuleId(k.replace(/^fully_symmetric(?=@|$)/,'minimal_fully_symmetric'),st.dom);});
   st.sharedDegree=q.get('sharedDegree')!=='0';
   st.embeddedLow=q.get('embeddedPart')==='low';
   var cmpPart=q.get('compareParts')||'';st.compareLow=[cmpPart[0]==='l',cmpPart[1]==='l'];
-  st.rule=q.get('rule');
+  st.rule=compatibleRuleId(q.get('rule'),st.dom);
   var selected=storedSelection();
   if(!selected)st.rule=null;
   var n=parseInt(q.get('n'),10);if(oldSym&&st.dom==='ball'&&[2,4,6,8,10].indexOf(n)>=0)n++;if(selected)st.n=selected.rule.deg;else if(n>=1)st.n=Math.min(n,MX());

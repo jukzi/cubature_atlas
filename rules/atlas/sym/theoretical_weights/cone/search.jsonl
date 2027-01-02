@@ -1,6 +1,13 @@
+{"degree":8,"max_points":75,"seconds":900,"seed":47308,"status":"searched","result":["CA-K3-08-62-PI-STW.json"],"run_id":53237716838,"result_seconds":812}
+{"degree":9,"max_points":93,"seconds":1200,"seed":47309,"status":"searched","result":["CA-K3-09-89-PI-STW.json"],"run_id":53237716838,"result_seconds":1081}
+{"degree":10,"max_points":115,"seconds":1440,"seed":47310,"status":"searched","result":["CA-K3-10-113-PI-STW.json"],"run_id":53237716838,"result_seconds":1297}
 {"degree":11,"max_points":220,"seconds":900,"seed":41611,"status":"searched","result":["CA-K3-11-149-PI-STW.json"],"run_id":53149864762,"result_seconds":811}
 {"degree":12,"max_points":290,"seconds":1200,"seed":41612,"status":"searched","result":["CA-K3-12-213-PI-STW.json"],"run_id":53149864762,"result_seconds":1081}
 {"degree":13,"max_points":360,"seconds":1440,"seed":41613,"status":"searched","result":["CA-K3-13-233-PI-STW.json"],"run_id":53149864762,"result_seconds":1297}
-{"degree":14,"max_points":330,"seconds":1100,"seed":43414,"status":"searched","result":[],"run_id":53156862736,"result_seconds":991}
+{"degree":14,"max_points":377,"seconds":1740,"seed":44314,"status":"searched","result":["CA-K3-14-311-PI-STW.json"],"run_id":53207106673,"result_seconds":1568}
 {"degree":15,"max_points":400,"seconds":1180,"seed":43415,"status":"searched","result":["CA-K3-15-378-PI-STW.json"],"run_id":53156862736,"result_seconds":1063}
-{"degree":16,"max_points":480,"seconds":1260,"seed":43416,"status":"searched","result":[],"run_id":53156862736,"result_seconds":1135}
+{"degree":16,"max_points":558,"seconds":1800,"seed":44316,"status":"searched","result":["CA-K3-16-492-PI-STW.json"],"run_id":53207106673,"result_seconds":1621}
+{"degree":17,"max_points":700,"seconds":1740,"seed":44017,"status":"searched","result":["CA-K3-17-559-PI-STW.json"],"run_id":53200032354,"result_seconds":1568}
+{"degree":18,"max_points":760,"seconds":1740,"seed":44818,"status":"searched","result":[],"run_id":53215187025,"result_seconds":1567}
+{"degree":19,"max_points":900,"seconds":1800,"seed":44819,"status":"searched","result":[],"run_id":53215187025,"result_seconds":1621}
+{"degree":20,"max_points":1180,"seconds":1800,"seed":44021,"status":"searched","result":[],"run_id":53200032354,"result_seconds":1621}

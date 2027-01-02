@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-20-79-NO-SMPC",
+ "file": "rules/atlas/sym/NO/triangle/CA-T2-20-79-NO-SMPC.json",
+ "domain": "triangle",
+ "degree": 20,
+ "points": 79,
+ "quality": "NO",
+ "status": "proposed",
+ "sha": "7ade2dba70442764",
+ "stored": {
+  "res_bound": 9.0663543164538e-15,
+  "res_ok": true,
+  "margin_exact": -0.008368153208227,
+  "minw_exact": -0.000316030248744,
+  "quality_exact": "NO"
+ },
+ "exist": {
+  "proved": true,
+  "r": 7.908593678164598e-17,
+  "kratio": 0.6666666666744248,
+  "mode": "sym6",
+  "equations": 63,
+  "unknowns": 64,
+  "dist": 8.393129289408876e-15,
+  "pos": false,
+  "neg": true,
+  "weights_proved": "N",
+  "quality_proved": "NO"
+ },
+ "seconds": 0.27,
+ "ok_stored": true,
+ "ok_exist": true
+}

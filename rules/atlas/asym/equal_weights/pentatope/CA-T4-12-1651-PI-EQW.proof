@@ -1,0 +1,34 @@
+{
+ "id": "CA-T4-12-1651-PI-EQW",
+ "file": "rules/atlas/asym/equal_weights/pentatope/CA-T4-12-1651-PI-EQW.json",
+ "domain": "pentatope",
+ "degree": 12,
+ "points": 1651,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "ec453a00410f2b94",
+ "stored": {
+  "res_bound": 9.7408e-17,
+  "res_ok": true,
+  "margin_exact": 1.117306093022e-05,
+  "minw_exact": 2.5237229961639408e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "fixed-equal-weight-c5-orthogonal-krawczyk",
+  "dist": 7.135317887196295e-12,
+  "equations": 363,
+  "unknowns": 1320,
+  "orbits": 330,
+  "pos": true,
+  "neg": false,
+  "dev": 3.2e-17,
+  "exact_weight": "1/39624",
+  "fixed_centroid": true,
+  "quality_proved": "PI"
+ },
+ "seconds": 4.75,
+ "ok_stored": true,
+ "ok_exist": true
+}

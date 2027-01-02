@@ -1,0 +1,22 @@
+{
+  "id": "sharipkhodzhaeva_1979",
+  "tag": "S79",
+  "role": "literature",
+  "quality": "NI",
+  "name": {
+    "en": "Sharipkhodzhaeva (1979), signed weights",
+    "de": "Sharipkhodzhaeva (1979), vorzeichenbehaftete Gewichte"
+  },
+  "short": {
+    "en": "Sharipkhodzhaeva 1979",
+    "de": "Sharipkhodzhaeva 1979"
+  },
+  "description": {
+    "en": "Hyperoctahedrally symmetric spherical quadrature with signed weights.",
+    "de": "Hyperoktaedersymmetrische Kugelquadratur mit vorzeichenbehafteten Gewichten."
+  },
+  "references": [
+    221
+  ],
+  "author": "F. Sharipkhodzhaeva"
+}

@@ -228,7 +228,7 @@ class NegWeightSearchTests(unittest.TestCase):
                 "--quiet",
             ])
             self.assertEqual(rc1, 0)
-            out_path = Path(tmp1) / "CA-T3-03-5-NI-MPCNI.json"
+            out_path = Path(tmp1) / "CA-T3-03-5-NI-MPC.json"
             self.assertTrue(out_path.exists())
             rule = load_rule(out_path)
             self.assertEqual(rule["quality"], "NI")
@@ -261,7 +261,7 @@ class NegWeightSearchTests(unittest.TestCase):
                 "--quiet",
             ])
             self.assertEqual(rc2, 0)
-            rule2 = load_rule(Path(tmp2) / "CA-T3-03-5-NI-MPCNI.json")
+            rule2 = load_rule(Path(tmp2) / "CA-T3-03-5-NI-MPC.json")
             self.assertEqual(rule["nodes"], rule2["nodes"])
             self.assertEqual(rule["weights"], rule2["weights"])
 
@@ -283,7 +283,7 @@ class NegWeightSearchTests(unittest.TestCase):
                 "--quiet",
             ])
             self.assertEqual(rc, 0)
-            out_path = Path(tmp) / "CA-C2-03-5-NO-MPCNO.json"
+            out_path = Path(tmp) / "CA-C2-03-5-NO-MPC.json"
             self.assertTrue(out_path.exists())
             rule = load_rule(out_path)
             self.assertEqual(rule["quality"], "NO")

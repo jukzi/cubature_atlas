@@ -1,0 +1,22 @@
+{
+  "id": "reznick_1992",
+  "tag": "REZ92",
+  "role": "literature",
+  "quality": "PI",
+  "name": {
+    "en": "Reznick projective cubature",
+    "de": "Reznick-Projektivkubatur"
+  },
+  "short": {
+    "en": "Reznick",
+    "de": "Reznick"
+  },
+  "description": {
+    "en": "Positive antipodal cubature on the 3-sphere derived from exact homogeneous polynomial identities.",
+    "de": "Positive antipodale Kubatur auf der 3-Sphäre aus exakten homogenen Polynomidentitäten."
+  },
+  "author": "Bruce Reznick",
+  "references": [
+    237
+  ]
+}

@@ -1,0 +1,33 @@
+{
+ "id": "CA-C3-05-15-PI-CH94",
+ "file": "rules/literature/3d/cube/sym/cools_haegemans_1994/CA-C3-05-15-PI-CH94.json",
+ "domain": "cube",
+ "degree": 5,
+ "points": 15,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "bfbe263fef80012e",
+ "stored": {
+  "res_bound": 4.870548409030585e-15,
+  "res_ok": true,
+  "margin_exact": 0.03733044440611568,
+  "minw_exact": 0.413998263001112,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 6.209714040162465e-17,
+  "kratio": 0.6666666666666903,
+  "mode": "sym48",
+  "equations": 4,
+  "unknowns": 5,
+  "dist": 7.188219501826337e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.02,
+ "ok_stored": true,
+ "ok_exist": true
+}

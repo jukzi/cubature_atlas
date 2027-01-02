@@ -23,7 +23,7 @@ import numpy as np
 from scipy.linalg import qr
 from flint import arb, arb_mat, fmpq, ctx
 
-from rule_io import exact_content_sha, unpack_rule
+from rule_io import _Number, exact_content_sha, unpack_rule
 from add_interpolation import memory_budget
 
 DIM = {
@@ -193,32 +193,74 @@ def exact_lower_degree(dom, degree, X, W, threshold=0):
                 r /= gaussian_abs(e)
             if r > threshold or r < -threshold:
                 return True
-    if dom == 'triangle' and degree >= 18:
+    if dom in SIMPLEX and degree >= 18:
         # Absolute monomial moments at high degree can be tiny even for a
-        # distinctly inexact next degree. As in the stock numerical
-        # validator, use a normalized orthogonal polynomial as an additional
-        # witness, but enclose it with Arb (not a floating-point basis).
-        # The x/y marginal of uniform triangle probability is 2(1-t)dt.
-        # P_m^(1,0)(2t-1) has mean zero and squared norm 1/(m+1).
-        m = degree + 1
-        coefficients = [math.comb(m+1, k)*math.comb(m, m-k) for k in range(m+1)]
-        scale = arb(m+1).sqrt()/volume
-        for axis in range(2):
-            r = arb(0)
-            for p, w in zip(X, W):
-                t = p[axis]
-                v = sum(c*(t-1)**(m-k)*t**k for k, c in enumerate(coefficients))
-                r += w*v
-            r *= scale
-            if r > threshold or r < -threshold:
-                return True
+        # distinctly inexact next degree. A normalized Jacobi marginal
+        # polynomial gives the same kind of witness as the stock numerical
+        # L2 basis, enclosed here by Arb rather than floating point.
+        # Uniform d-simplex probability has marginal d*(1-t)^(d-1) dt.
+        # P_m^(d-1,0)(2t-1) is orthogonal to lower degrees and has
+        # squared probability norm d/(2*m+d).
+        return simplex_marginal_defect(dom, degree+1, X, W, threshold)
+
+    if degree >= 18 and dom in MARGINAL_ORDER:
+        return symmetric_marginal_defect(dom, degree+1, X, W, threshold)
+    return False
+
+
+# Twice the Gegenbauer parameter for a coordinate marginal. For a solid
+# d-ball this is d, for its surface d-2, and for uniform coordinates 1.
+MARGINAL_ORDER = {
+    'square': 1, 'cube': 1, 'tesseract': 1, 'sphere': 1,
+    'disk': 2, 'sphere3': 2, 'hypersphere': 2, 'ball': 3, 'hyperball': 4,
+}
+
+
+def symmetric_marginal_defect(dom, m, X, W, threshold):
+    """Test a degree-m polynomial of zero mean and unit RMS under the marginal."""
+    # For density proportional to (1-x²)^((h-1)/2), C_m^(h/2) has
+    # mean square binom(m+h-1,m)*h/(2*m+h). This includes Legendre
+    # (h=1) and Chebyshev U (h=2). Keep scale and recurrence in Arb.
+    h = MARGINAL_ORDER[dom]
+    volume = target(dom, (0,)*DIM[dom])
+    norm2 = arb(math.comb(m+h-1, m)*h)/(2*m+h)
+    scale = 1/(norm2.sqrt()*volume)
+    for axis in range(DIM[dom]):
+        residual = arb(0)
+        for point, weight in zip(X, W):
+            x = point[axis]
+            prev = arb(1)
+            cur = h*x
+            for k in range(2, m+1):
+                prev, cur = cur, ((2*k+h-2)*x*cur - (k+h-2)*prev)/k
+            residual += weight*cur
+        residual *= scale
+        if residual > threshold or residual < -threshold:
+            return True
+    return False
+
+
+def simplex_marginal_defect(dom, m, X, W, threshold):
+    d = DIM[dom]
+    volume = target(dom, (0,)*d)
+    coefficients = [math.comb(m+d-1, k)*math.comb(m, m-k) for k in range(m+1)]
+    scale = (arb(2*m+d)/d).sqrt()/volume
+    for axis in range(d):
+        r = arb(0)
+        for p, w in zip(X, W):
+            t = p[axis]
+            v = sum(c*(t-1)**(m-k)*t**k for k, c in enumerate(coefficients))
+            r += w*v
+        r *= scale
+        if r > threshold or r < -threshold:
+            return True
     return False
 
 
 def read_input(rule_path):
     raw = Path(rule_path).read_text(encoding='utf8')
     # Number tokens must be read exactly, including the embedded weights.
-    r = unpack_rule(json.loads(raw, parse_float=str, parse_int=str))
+    r = unpack_rule(json.loads(raw, parse_float=_Number, parse_int=_Number))
     return raw, r
 
 
@@ -294,17 +336,41 @@ def valid_certificate(rule, path=None):
             return False
         if p['mode'] == 'joint-newton-cotes-rational':
             return rule.get('family')=='newton_cotes' and rule['domain']=='interval' and not e.get('extra_nodes') and not p.get('proof_sha')
-        if p['mode'] == 'upper-box-lower-weights':
+        if p['mode'] in ('upper-box-lower-weights', 'joint-simplex-centroid'):
             proof = read_upper_proof(path) if path is not None else None
-            return checked_upper(rule, proof) and p.get('proof_sha') == upper_proof_digest(proof)
+            if not checked_upper(rule, proof) or p.get('proof_sha') != upper_proof_digest(proof):
+                return False
+            if p['mode'] == 'joint-simplex-centroid':
+                dom,n,X,W,ix,w,q,qlow = validate_input(rule)
+                shared = [i for i in ix if i < len(W)]
+                return (dom in {'triangle','tetra'} and q == qlow == 'PI'
+                        and len(shared) == 1
+                        and X[shared[0]] == (Fraction(1,DIM[dom]+1),)*DIM[dom])
+            return True
+        if p['mode']=='joint-torus-frozen-points':
+            return rule['domain']=='torus' and rule['quality']==e['quality']=='PI' and not p.get('proof_sha')
+        if p['mode']=='joint-axis-signed-permutation-krawczyk':
+            return rule['domain'] in {'cone','cylinder'} and rule['quality'].endswith('I') and e['quality'].endswith('I') and not p.get('proof_sha')
+        if p['mode']=='joint-d2-partial-krawczyk':
+            return rule['domain']=='disk' and not p.get('proof_sha')
         if p['mode']=='joint-signed-permutation-krawczyk':
             return rule['domain'] in {'square','cube','tesseract','shell','hyperball','plane_gauss','space_gauss','hyperspace_gauss'} and not e.get('extra_nodes') and not p.get('proof_sha')
         if p['mode']=='joint-d4-pyramid-krawczyk':
             return rule['domain']=='pyramid' and not e.get('extra_nodes') and not p.get('proof_sha')
         if p['mode']=='joint-b4-sphere-krawczyk':
             return rule['domain']=='sphere3' and not e.get('extra_nodes') and not p.get('proof_sha')
+        sphere_modes = {
+            'joint-b3-sphere-krawczyk': ('sphere', False),
+            'joint-partial-b3-sphere-krawczyk': ('sphere', True),
+            'joint-partial-b4-sphere-krawczyk': ('sphere3', True),
+        }
+        if p['mode'] in sphere_modes:
+            domain, partial = sphere_modes[p['mode']]
+            return (rule['domain'] == domain and bool(e.get('extra_nodes')) == partial
+                    and rule['quality'].endswith('I') and e['quality'].endswith('I')
+                    and not p.get('proof_sha'))
         if p['mode']=='joint-partial-signed-permutation-krawczyk':
-            return rule['domain'] in {'ball','shell'} and bool(e.get('extra_nodes')) and not p.get('proof_sha')
+            return rule['domain'] in {'square','cube','tesseract','ball','hyperball','shell','plane_gauss','space_gauss','hyperspace_gauss'} and bool(e.get('extra_nodes')) and not p.get('proof_sha')
         if p['mode']=='joint-gaussian-algebraic-witness':
             return (rule.get('family')=='vanzandt_gaussian_2019' and rule['domain']=='hyperspace_gauss'
                     and (int(rule['degree']),int(rule['points']),int(e['points'])) in ((4,16,6),(5,23,11))
@@ -429,6 +495,128 @@ def workspace_ok(rows, cols, precision=128):
     # Measured: about ten dense Arb matrices of rows x cols entries, each
     # entry a mantissa of precision/8 bytes plus ~48 bytes of header.
     return budget is None or 10*rows*cols*((precision+7)//8+48) <= budget
+
+
+def joint_simplex_centroid(dom, n, X, W, ix, w, qlow, proof):
+    """Combine two fully symmetric exact simplex witnesses sharing only the centroid.
+
+    A full barycentric permutation orbit of a node near the centroid stays
+    within d times the coordinate radius of that centroid. If the stored
+    support is isolated on that scale, the orbit consists of one point,
+    hence that point is the unique fixed point of the full group.
+    """
+    if dom not in {'triangle', 'tetra'} or qlow != 'PI':
+        return None
+    d = DIM[dom]
+    group = 'sym%d' % math.factorial(d+1)
+    if proof['exist']['mode'] not in (group, group+'+dw-centre'):
+        return None
+    shared = [i for i in ix if i < len(W)]
+    centroid = (Fraction(1, d+1),)*d
+    if len(shared) != 1 or tuple(X[shared[0]]) != centroid:
+        return None
+    import verify_rigorous as vr
+    lower_X = [X[i] for i in ix]
+    low = vr.prove(dom, n-2, [[float(v) for v in x] for x in lower_X],
+                   list(map(float, w)), lower_X, 0.0)
+    if (not low.get('proved') or not low.get('pos')
+            or low.get('mode') not in (group, group+'+dw-centre')):
+        return None
+    raw = max(float(low['dist']), float(proof['exist']['dist']))
+    if not math.isfinite(raw) or raw < 0:
+        return None
+    # Match the conservative coordinate/weight enclosure used in
+    # interval_weights, with explicit scale for all stored values.
+    scale = max(1, max(abs(v) for p in X for v in p), max(map(abs, W)), max(map(abs, w)))
+    radius = Fraction(float(np.nextafter(raw, np.inf)))*(d+1)+Fraction(1, 10**15)*scale
+    if not support_disjoint(X, (d+1)*radius):
+        return None
+    # Both isolated centroid orbits are exactly the same fixed point,
+    # and disjoint boxes prevent coincident nodes elsewhere. Check the
+    # lower next-degree defect throughout its certified witness box.
+    def enclosure(v):
+        return ball(v)+arb(0, ball(radius))
+    lower_box = [[enclosure(v) for v in p] if tuple(p) != centroid
+                 else list(map(ball, centroid)) for p in lower_X]
+    if not exact_lower_degree(dom, n-2, lower_box, [enclosure(v) for v in w]):
+        return None
+    return dict(mode='joint-simplex-centroid', dist=upper_float(ball(radius)),
+                equations=int(low['equations'])+int(proof['exist']['equations']),
+                proof_sha=upper_proof_digest(proof))
+
+
+def torus_frozen_points(X, W, indices):
+    """Recover exact rational axis points from the orbit solver's frozen angles."""
+    import torus_proof as tp
+    xx, ww = np.asarray(X,dtype=float), np.asarray(W,dtype=float)
+    structure = tp.orbit_structure(xx,ww,np.asarray([tp.angles(p) for p in xx]))
+    if structure is None:
+        return None
+    m,reps,owner,frozen = structure
+    points = []
+    for i in indices:
+        r,su,k,sv = owner[i]
+        fu,fv = frozen[r]
+        if fu is None or fv is None:
+            return None
+        # u=(su*fu+2*k)*pi/m, v=sv*fv*pi, exactly, in prove_orbits.
+        # Only the Cartesian axis points are used by this shortcut.
+        quarter, rem = divmod(2*(su*fu+2*k),m)
+        if rem:
+            return None
+        radius = 2+(-1 if (sv*fv)%2 else 1)
+        x,y = ((1,0),(0,1),(-1,0),(0,-1))[quarter%4]
+        points.append((Fraction(radius*x),Fraction(radius*y),Fraction(0)))
+    return points
+
+
+def joint_torus_frozen(dom,n,X,W,ix,w,q,qlow):
+    """Compose independent exact torus orbit proofs at identical frozen axes.
+
+    Both orbit solvers use exact rational multiples of pi for frozen angles.
+    Compare their induced exact Cartesian points, not nearby stored floats.
+    The remaining supports are enclosed in disjoint boxes. Reprove both
+    rules here; the certificate does not depend on a cached upper proof.
+    """
+    if dom != 'torus' or q != 'PI' or qlow != 'PI':
+        return None
+    shared = [(j,i) for j,i in enumerate(ix) if i<len(W)]
+    if not shared:
+        return None
+    lower_X = [X[i] for i in ix]
+    hi_fixed = torus_frozen_points(X[:len(W)],W,[i for j,i in shared])
+    lo_fixed = torus_frozen_points(lower_X,w,[j for j,i in shared])
+    if hi_fixed is None or hi_fixed != lo_fixed:
+        return None
+    import torus_proof as tp
+    try:
+        with ctx.workprec(200):
+            high = tp.prove_orbits(n,X[:len(W)],W)
+            low = tp.prove_orbits(n-2,lower_X,w)
+    except (ArithmeticError,ValueError,TypeError):
+        return None
+    if not all(p.get('proved') and p.get('mode')=='torus-orbit-krawczyk'
+               and p.get('quality_proved')=='PI' and p.get('pos') for p in (high,low)):
+        return None
+    raw = max(float(high['dist']),float(low['dist']))
+    if not math.isfinite(raw) or raw<0:
+        return None
+    scale = max(1,max(abs(v) for p in X for v in p),max(map(abs,W)),max(map(abs,w)))
+    radius = Fraction(float(np.nextafter(raw,np.inf)))*4 + Fraction(1,10**15)*scale
+    if not support_disjoint(X,radius):
+        return None
+    for (_,i),p in zip(shared,hi_fixed):
+        if any(abs(a-b)>radius for a,b in zip(X[i],p)):
+            return None
+    fixed = dict(zip((j for j,i in shared),lo_fixed))
+    def enclosure(v):
+        return ball(v)+arb(0,ball(radius))
+    lower_box = [list(map(ball,fixed[j])) if j in fixed else list(map(enclosure,p))
+                 for j,p in enumerate(lower_X)]
+    if not exact_lower_degree(dom,n-2,lower_box,list(map(enclosure,w))):
+        return None
+    return dict(mode='joint-torus-frozen-points',dist=upper_float(ball(radius)),
+                equations=int(high['equations'])+int(low['equations']))
 
 
 def interval_weights(dom, n, X, ix, w, qlow, proof, upper_count=None):
@@ -1100,14 +1288,20 @@ def certify(rule_path, upper_proof=None, *, joint=None):
             if p is None and dom == 'sphere3':
                 from embedding_published_proof import f4_sphere3_witness
                 p = f4_sphere3_witness(dom,n,X,W,ix,w,q,qlow)
-            if p is None and joint and dom in {'hyperball','plane_gauss','space_gauss','hyperspace_gauss'} and len(X)==len(W):
+            if p is None and joint and (dom in {'plane_gauss','space_gauss','hyperspace_gauss'}
+                    or dom=='hyperball'
+                    or (dom in {'square','cube','tesseract'} and len(X)>len(W))):
                 # Full signed-permutation orbits need only the invariant moments.
                 # Try this small system before the potentially dense extension.
                 from embedding_published_proof import joint_signed_permutation
                 p = joint_signed_permutation(dom,n,X,W,ix,w,q,qlow)
-            if p is None and joint and dom in {'pyramid','sphere3'}:
+            if p is None and joint and dom in {'pyramid','sphere','sphere3'}:
                 from embedding_symmetric_witness import certify as symmetric_witness
                 p = symmetric_witness(dom,n,X,W,ix,w,q,qlow)
+            if p is None and joint and dom=='torus':
+                p = joint_torus_frozen(dom,n,X,W,ix,w,q,qlow)
+            if p is None and good_upper and q == 'PI':
+                p = joint_simplex_centroid(dom,n,X,W,ix,w,qlow,proof)
             if p is None and good_upper:
                 p = interval_weights(dom,n,X,ix,w,qlow,proof,upper_count=len(W))
             if p is None:
@@ -1117,6 +1311,12 @@ def certify(rule_path, upper_proof=None, *, joint=None):
                 p = joint_signed_permutation(dom,n,X,W,ix,w,q,qlow)
             if p is None and joint:
                 p = joint_central(dom,n,X,W,ix,w,q,qlow)
+            if p is None and joint and dom in {'cone','cylinder'}:
+                from embedding_axial_proof import joint_axial
+                p = joint_axial(dom,n,X,W,ix,w,q,qlow)
+            if p is None and joint and dom=='disk':
+                from embedding_d2_proof import joint_d2
+                p = joint_d2(dom,n,X,W,ix,w,q,qlow)
             if p is None and joint:
                 p = joint_surface(dom,n,X,W,ix,w,q,qlow)
             if p is None and joint:

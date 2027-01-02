@@ -1,0 +1,33 @@
+{
+ "id": "CA-B4-11-417-NO-SMPC",
+ "file": "rules/atlas/sym/NO/hyperball/CA-B4-11-417-NO-SMPC.json",
+ "domain": "hyperball",
+ "degree": 11,
+ "points": 417,
+ "quality": "NO",
+ "status": "proposed",
+ "sha": "cdf8b33e09d95098",
+ "stored": {
+  "res_bound": 8.597989656154175e-14,
+  "res_ok": true,
+  "margin_exact": -0.689501207036908,
+  "minw_exact": -83.335596632916,
+  "quality_exact": "NO"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "orbit-krawczyk",
+  "dist": 1.9597445777034668e-13,
+  "pos": false,
+  "neg": true,
+  "equations": 18,
+  "unknowns": 32,
+  "orbits": 15,
+  "dev": 3.971272804991373e-14,
+  "box": 7.899899188547794e-39,
+  "quality_proved": "NO"
+ },
+ "seconds": 0.91,
+ "ok_stored": true,
+ "ok_exist": true
+}

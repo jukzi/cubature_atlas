@@ -1,0 +1,29 @@
+{
+ "id": "CA-T2-04-9-PI-SEMB",
+ "family": "symmetric_embedded",
+ "domain": "triangle",
+ "dimension": 2,
+ "degree": 4,
+ "points": 9,
+ "quality": "PI",
+ "symmetry": "full",
+ "status": "proven",
+ "origin": "found",
+ "author": "Cubature Atlas numerical search",
+ "method": "Fixed upper nodes; positive lower weights on complete symmetry orbits. Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Published rule, standard coordinates as tabulated in Sommariva public university archive; no numerical fitting.",
+ "reproduce": {"script": "code/embedded_symmetric_search.py", "seed": 611188335, "command": "python code/embedded_symmetric_search.py --domain triangle --degree 4 --seed 611188335 --seconds 175 --max-evaluations 9 --out 'C:\\Users\\joerg\\AppData\\Local\\Temp\\atlas-search-43qy1cpl\\1\\out'"},
+ "nodes": [
+  [0.5, 0.5, 0.030987749434133575],
+  [0.5, 0.0, 0.030987749434133575],
+  [0.0, 0.5, 0.030987749434133575],
+  [0.0, 0.0, 0.010270067672966681],
+  [0.0, 1.0, 0.010270067672966681],
+  [1.0, 0.0, 0.010270067672966681],
+  [0.18858048469644506, 0.18858048469644506, 0.1254088495595664],
+  [0.18858048469644506, 0.6228390306071099, 0.1254088495595664],
+  [0.6228390306071099, 0.18858048469644506, 0.1254088495595664]
+ ],
+ "embedding": {"degree": 2, "points": 3, "weights": [[0, 0.16666666666666663], [1, 0.16666666666666663], [2, 0.16666666666666663]], "status": "found", "quality": "PI",
+ "certificate": {"status":"proven","proved":true,"sha":"0cf0b7bb8f5c11566352382af3bee6c3a6de7c0ae4800733ad4efe4d82f8b7df","stored_res_bound":2.2000000000000002e-16,"mode":"joint-krawczyk","dist":2.8160000072504073e-14,"equations":21}},
+ "interpolation": {"degree": 2, "condition": 2.811710760452068}
+}

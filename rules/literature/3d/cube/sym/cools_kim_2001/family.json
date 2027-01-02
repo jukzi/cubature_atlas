@@ -1,0 +1,21 @@
+{
+  "id": "cools_kim_2001",
+  "tag": "CK01",
+  "role": "literature",
+  "name": {
+    "en": "Cools–Kim 2001",
+    "de": "Cools–Kim 2001"
+  },
+  "short": {
+    "en": "Cools–Kim 2001",
+    "de": "Cools–Kim 2001"
+  },
+  "description": {
+    "en": "Rotation-invariant cubature formulas for the cube, including fully symmetric special cases. Some rules allow negative weights and exterior nodes to reduce the node count.",
+    "de": "Rotationsinvariante Kubaturformeln für den Würfel, darunter vollsymmetrische Spezialfälle. Einige Regeln erlauben negative Gewichte und äußere Knoten zur Verringerung der Knotenzahl."
+  },
+  "references": [
+    241
+  ],
+  "author": "Ronald Cools and K. J. Kim"
+}

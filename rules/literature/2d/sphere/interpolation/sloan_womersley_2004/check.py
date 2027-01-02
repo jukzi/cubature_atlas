@@ -3,13 +3,13 @@ import math
 from pathlib import Path
 import sys
 import numpy as np
-from scipy.special import eval_legendre
 from scipy.linalg import eigvalsh
 
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[6] / "tools"))
 
 import family_checks as checks
+from spherical_harmonic_gram import harmonic_gram
 
 
 def check(rule):
@@ -29,9 +29,7 @@ def check(rule):
     # The addition theorem gives the Gram matrix of an L²-orthonormal
     # spherical harmonic evaluation matrix up to a common factor 4π.
     dots = np.clip(x @ x.T, -1.0, 1.0)
-    gram = np.zeros_like(dots)
-    for l in range(q + 1):
-        gram += (2*l + 1) * eval_legendre(l, dots)
+    gram = harmonic_gram(dots, q)
     eig = eigvalsh(gram, check_finite=False)
     checks.require(eig[0] > 0, "interpolation matrix rank deficient")
     measured = math.sqrt(eig[-1] / eig[0])

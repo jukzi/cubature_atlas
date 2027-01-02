@@ -53,7 +53,7 @@ import boundary_check
 import pyramid
 from rule_io import unpack_rule, content_sha
 from domain_order import DOMAINS, DOMAIN_ORDER
-from rule_paths import (INTERVAL_FOLDERS, domain_directory, domain_directories,
+from rule_paths import (negative_name_variants, compatible_family_tag, share_family_tag, INTERVAL_FOLDERS, domain_directory, domain_directories,
                         family_directory, family_directories, rule_files, rule_file, relocated_rule_path, legacy_redirect_folders, LITERATURE_HOMES, INTRINSIC_DIMENSION, ATLAS_FOLDERS)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -143,11 +143,51 @@ def axial_moment(dom, t):
     return disk / (a + b + c + 3)       # z^(a+b+c+2) dz over [0, 1]
 
 
+def _round_monomials(dom, p):
+    """Complete lexicographic monomials, including the zero odd moments.
+
+    Generate the rectangular index arrays directly, without millions of
+    temporary Python tuples, and evaluate only even reference moments. The
+    scalar lgamma/exp formulas and operation order are unchanged.
+    """
+    d = DIM[dom]
+    prefixes = [()]
+    for _ in range(d - 1):
+        prefixes = [t + (k,) for t in prefixes for k in range(p - sum(t) + 1)]
+    prefix = np.asarray(prefixes, dtype=int).reshape(-1, d - 1)
+    counts = p + 1 - prefix.sum(axis=1)
+    offsets = np.cumsum(counts)
+    exps = np.empty((int(offsets[-1]), d), dtype=int)
+    for c in range(d - 1):
+        exps[:, c] = np.repeat(prefix[:, c], counts)
+    exps[:, -1] = np.arange(len(exps)) - np.repeat(offsets - counts, counts)
+    vals = np.zeros(len(exps))
+    even = np.flatnonzero(np.bitwise_or.reduce(exps, axis=1) % 2 == 0)
+    lg = [math.lgamma((a + 1) / 2) for a in range(p + 1)]
+    den = [math.lgamma(k / 2 + 2) if dom == "disk" else math.lgamma((k + d) / 2)
+           for k in range(p + 1)]
+    for i, t in zip(even, exps[even].tolist()):
+        k = sum(t)
+        v = math.exp(sum(lg[a] for a in t) - den[k])
+        if dom != "disk":
+            v *= 2.0
+        if dom in ("ball", "hyperball"):
+            v /= k + d
+        elif dom == "shell":
+            v = v * (1 - SHELL_R**(k + 3)) / (k + 3)
+        vals[i] = v
+    return exps, vals
+
+
 def monomials(dom, p):
     """Exponent tuples of total degree <= p and their exact integrals over the reference domain."""
     key = (dom, p)
     if key in _mono_cache:
         return _mono_cache[key]
+    if dom in ("disk", "ball", "shell", "sphere", "hyperball", "sphere3"):
+        out = _round_monomials(dom, p)
+        _mono_cache[key] = out
+        return out
     d = DIM[dom]
     exps = [()]
     for _ in range(d):         # lexicographic order, without visiting the exponents above degree p
@@ -156,46 +196,14 @@ def monomials(dom, p):
     for t in exps:
         if dom == "pyramid":
             v = float(pyramid.moment(*t))
-        elif dom in ("hyperball", "sphere3"):
-            if any(a % 2 for a in t):
-                v = 0.0
-            else:
-                v = 2 * math.exp(sum(math.lgamma((a + 1) / 2) for a in t) - math.lgamma((sum(t) + 4) / 2))
-                if dom == "hyperball":
-                    v /= sum(t) + 4
-        elif dom == "ball":
-            # volume integral of x^a y^b z^c over the unit ball: the surface integral divided by (a + b + c + 3)
-            if any(a % 2 for a in t):
-                v = 0.0
-            else:
-                v = 2.0 * math.exp(sum(math.lgamma((a + 1) / 2) for a in t) - math.lgamma((sum(t) + 3) / 2)) / (sum(t) + 3)
-        elif dom == "shell":
-            # angular integral times the radial integral of r^(k+2) over [SHELL_R, 1]
-            if any(a % 2 for a in t):
-                v = 0.0
-            else:
-                k = sum(t)
-                v = 2.0 * math.exp(sum(math.lgamma((a + 1) / 2) for a in t) - math.lgamma((k + 3) / 2)) * (1 - SHELL_R**(k + 3)) / (k + 3)
         elif dom == "torus":
             v = torus_moment(t)
         elif dom in ("cylinder", "cone"):
             v = axial_moment(dom, t)
-        elif dom == "sphere":
-            # surface integral of x^a y^b z^c over the unit sphere
-            if any(a % 2 for a in t):
-                v = 0.0
-            else:
-                v = 2.0 * math.exp(sum(math.lgamma((a + 1) / 2) for a in t) - math.lgamma((sum(t) + 3) / 2))
         elif dom == "prism":
             # triangle in (x, y), interval [-1,1] in z
             v = 0.0 if t[2] % 2 else 2.0 / (t[2] + 1)
             v *= math.factorial(t[0]) * math.factorial(t[1]) / math.factorial(t[0] + t[1] + 2)
-        elif dom == "disk":
-            # integral of x^a y^b over the unit disk = Gamma((a+1)/2) Gamma((b+1)/2) / Gamma((a+b)/2 + 2) (0 if a or b is odd)
-            if any(a % 2 for a in t):
-                v = 0.0
-            else:
-                v = math.exp(sum(math.lgamma((a + 1) / 2) for a in t) - math.lgamma(sum(t) / 2 + 2))
         elif dom in GAUSSIAN:
             # integral of x^a exp(-x^2) over R is Gamma((a + 1) / 2) for even a and 0 for odd a
             v = 0.0 if any(a % 2 for a in t) else math.exp(sum(math.lgamma((a + 1) / 2) for a in t))
@@ -557,7 +565,7 @@ def load_families():
         tag = f.get("tag", "")
         if not re.match(r"^[A-Za-z0-9]+$", tag):
             err("rules/%s/family.json: tag must be alphanumeric" % fid)
-        if tag in tags and not {f["role"], tags[tag][1]} <= {"pi", "po"}:
+        if tag in tags and not share_family_tag(tag, fid, tags[tag][0]):
             err("rules/%s/family.json: tag %s already used by %s" % (fid, tag, tags[tag][0]))
         tags[tag] = (fid, role)
         q = f.get("quality")
@@ -789,7 +797,7 @@ def _check_rule_data(fam_id, fam_tag, fam_quality, dom, r, fn, require_proof=Tru
         return errs
     if r.get("points") != len(W):
         errs.append("%s: points=%s but %d nodes stored" % (where, r.get("points"), len(W)))
-    if m.group(1) != SYM[dom] or int(m.group(2)) != n or int(m.group(3)) != len(W) or m.group(5) != fam_tag:
+    if m.group(1) != SYM[dom] or int(m.group(2)) != n or int(m.group(3)) != len(W) or not compatible_family_tag(fam_id, m.group(4), m.group(5), fam_tag):
         errs.append("%s: id does not agree with domain/degree/points/family tag" % where)
     res = r["_decimal_res"] if fam_id in ("newton_cotes", "gauss_legendre") else moment_residual(dom, n, X, W)
     marg = margin(dom, X)
@@ -990,9 +998,10 @@ def check_unique(fams):
     seen = {}
     for f in fams:
         for r in f["rules"]:
-            if r["id"] in seen:
-                err("%s: id %s also used in %s" % (rel(r["_path"]), r["id"], seen[r["id"]]))
-            seen[r["id"]] = rel(r["_path"])
+            identity = negative_name_variants(r["id"], f.get("id"))[0]
+            if identity in seen:
+                err("%s: id %s also used in %s" % (rel(r["_path"]), r["id"], seen[identity]))
+            seen[identity] = rel(r["_path"])
 
 
 def changed_rule_paths(base):
@@ -1793,8 +1802,10 @@ def index_page(fams, lang, t, *, _metadata=None):
             if info and info["certified"]:
                 label += " · %s %d/%d (%d + %d %s)" % (t.get("qualityEmbedded", "Embedded"),
                     info["degree"], r["degree"], r["points"], info["extra"], t["nodes"])
-            parts.append('<li id="%s"><a target="_blank" rel="noopener" href="%s">%s</a> <small>(%s)</small></li>' % (
-                html.escape(r["id"], quote=True), html.escape(rule_url(r, lang), quote=True),
+            aliases = "".join('<span id="%s"></span>' % html.escape(alias, quote=True)
+                              for alias in negative_name_variants(r["id"], f["id"]) if alias != r["id"])
+            parts.append('<li id="%s">%s<a target="_blank" rel="noopener" href="%s">%s</a> <small>(%s)</small></li>' % (
+                html.escape(r["id"], quote=True), aliases, html.escape(rule_url(r, lang), quote=True),
                 html.escape(label), html.escape(r["id"])))
         parts.append("</ul>")
     return """<!doctype html><html lang="%s"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#FAF9F6">
@@ -1826,7 +1837,8 @@ def render_404(fams):
             if "id" not in r:
                 continue
             path = r.get("_path") or rule_file(RULES, family["id"], r["domain"], r["id"] + ".json")
-            by_id[r["id"]] = rel(path).removeprefix("rules/")
+            for alias in negative_name_variants(r["id"], family["id"]):
+                by_id[alias] = rel(path).removeprefix("rules/")
     for family in set(INTERVAL_FOLDERS) | set(LITERATURE_HOMES) | set(ATLAS_FOLDERS):
         folders.setdefault(family, {})
     for family, domain, folder in legacy_redirect_folders():
@@ -2113,6 +2125,10 @@ def main():
     started = time.perf_counter()
     print("Checking rule metadata, proofs and translations...", flush=True)
     check_unique(fams)
+    if args.changed:
+        from embedded_economy import check_changed
+        for message in check_changed(ROOT, args.base, only):
+            err(message)
     if not args.numerical_only:
         attach_interval_proofs(fams, only, for_site=not args.check)
     check_references()

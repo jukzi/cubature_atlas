@@ -170,10 +170,16 @@ def main():
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--tries", type=int, default=8)
     parser.add_argument("--estimate", type=int)
+    parser.add_argument("--max-evaluations", type=int)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--from-rule", type=Path)
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
+    from embedded_economy import working_limit
+    limit = working_limit(ROOT/"rules", args.domain, args.degree, symmetric=True)
+    cap = args.max_evaluations
+    if limit is not None:
+        cap = min(cap, limit[0]) if cap is not None else limit[0]
     end = time.monotonic() + args.seconds
     if args.from_rule:
         paths = [args.from_rule]
@@ -184,12 +190,33 @@ def main():
                        key=lambda p: (int(p.stem.split("-")[3]), str(p)))
     best = None
     cmd = "python code/embedded_symmetric_search.py " + shlex.join(sys.argv[1:])
+    # Preserve complete physical symmetry orbits while jointly reducing
+    # the independently proved high/low union. Fixed-node LP remains a
+    # fallback for a domain where this nonlinear warm fit stalls.
+    if not args.from_rule:
+        from embedded_union_warm import search_catalog
+        def save_union(result,source):
+            nonlocal best
+            key=es.pair_cost(result)
+            if best is not None and key>=best:
+                return
+            rec=es.candidate_record(args.domain,args.degree,result,source,cmd,args.seed)
+            rec["family"]="symmetric_embedded"
+            rec["id"]=rec["id"].replace("-EMB","-SEMB")
+            rec["reproduce"]["script"]="code/embedded_symmetric_search.py"
+            write_rule(args.out/(rec["id"]+".json"),rec)
+            best=key
+            print("FOUND",rec["id"],"K/U",key[1],key[0],flush=True)
+        search_catalog(ROOT/"rules",args.domain,args.degree,max(0.,end-time.monotonic())*.55,
+                       args.seed,cap,symmetric=True,on_result=save_union)
     for path in paths:
         left = end-time.monotonic()
         if left <= 0:
             break
         up = load_rule(path)
         if up["domain"] != args.domain or up["degree"] != args.degree:
+            continue
+        if cap is not None and up["points"] > cap:
             continue
         if best and up["points"] > best[0]:
             break

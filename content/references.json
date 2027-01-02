@@ -12,6 +12,24 @@
     "n": 175
   },
   {
+    "n": 222,
+    "y": "1953",
+    "t": "G. W. Tyler: Numerical integration of functions of several variables. Canadian Journal of Mathematics 5 (1953), 393–412, equation (27), p. 403.",
+    "u": "https://doi.org/10.4153/CJM-1953-044-1"
+  },
+  {
+    "n": 226,
+    "y": "1953",
+    "t": "D. V. Ionescu: Formule de cubatură în care domeniul de integrare este un triunghi oarecare. Acad. Repub. Pop. Române, Bul. Șt., Secț. Șt. Mat. Fiz. 5 (1953), 423–430. Equations (11″), (14), (21).",
+    "u": "https://ictp.acad.ro/wp-content/uploads/2025/10/1953-IonescuDVFormule-de-cubatura-in-care-domeniul-de-integrare-este-un-triunghi-oarecare.pdf"
+  },
+  {
+    "n": 227,
+    "y": "1955",
+    "t": "D. V. Ionescu: Formule de cubatură în care domeniul de integrare este un triunghi oarecare. Acad. Repub. Pop. Române, Fil. Cluj, Studii Cerc. Șt., Ser. I 6(1–2) (1955), 7–49. Equations (64), (66), (75), (77).",
+    "u": "https://ictp.acad.ro/scm/journal/article/download/230/230"
+  },
+  {
     "n": 1,
     "y": "1958",
     "t": "J. Albrecht, L. Collatz: Zur numerischen Auswertung mehrdimensionaler Integrale. ZAMM 38 (1958), 1–15.",
@@ -48,6 +66,12 @@
     "u": "https://doi.org/10.1090/S0025-5718-1964-0170474-9"
   },
   {
+    "n": 233,
+    "y": "1964",
+    "t": "I. P. Mysovskikh: On the construction of cubature formulae for very simple domains. Zh. Vychisl. Mat. Mat. Fiz. 4(1) (1964), 3–14; USSR Comput. Math. Math. Phys. 4(1), 1–17. Section 2, equations (9), (18)–(20), and Section 4, equations (34)–(40).",
+    "u": "https://doi.org/10.1016/0041-5553(64)90212-5"
+  },
+  {
     "n": 78,
     "y": "1967",
     "t": "A. H. Stroud: Some fifth degree integration formulas for symmetric regions II. Numerische Mathematik 9 (1967), 460–468.",
@@ -60,21 +84,39 @@
     "u": "https://doi.org/10.1137/0704004"
   },
   {
+    "n": 235,
+    "y": "1967",
+    "t": "I. P. Mysovskikh: Construction of cubature formulas and orthogonal polynomials. Zh. Vychisl. Mat. Mat. Fiz. 7(1) (1967), 185–189; USSR Comput. Math. Math. Phys. 7(1), 252–257. Formula (7) attributes the 13-node degree-five ball formula to V. A. Ditkin, Dokl. Akad. Nauk SSSR 62(4) (1948), 445–447 (secondary attribution; original not independently inspected).",
+    "u": "https://doi.org/10.1016/0041-5553(67)90077-8"
+  },
+  {
     "n": 34,
     "y": "1968",
     "t": "T. N. L. Patterson: The optimum addition of points to quadrature formulae. Math. Comp. 22 (1968), 847–856.",
     "u": "https://doi.org/10.1090/S0025-5718-68-99866-9"
   },
   {
+    "n": 228,
+    "y": "1968",
+    "t": "I. P. Mysovskikh: On the construction of cubature formulas with the smallest number of nodes. Dokl. Akad. Nauk SSSR 178(6) (1968), 1252–1254, formulas (8)–(10).",
+    "u": "https://www.mathnet.ru/eng/dan33679"
+  },
+  {
     "y": "1969",
-    "t": "P. Rabinowitz, N. Richter: Perfectly symmetric two-dimensional integration formulas with minimal numbers of points. Mathematics of Computation 23(108) (1969), 765–779. Fully symmetric rules for the square and the disk of degree 9 to 15.",
+    "t": "P. Rabinowitz, N. Richter: Perfectly symmetric two-dimensional integration formulas with minimal numbers of points. Mathematics of Computation 23(108) (1969), 765–779. Fully symmetric rules for the square, disk and Gaussian plane, degrees 9 to 15 (including the Gaussian degree-15 rule with 44 nodes).",
     "u": "https://doi.org/10.1090/S0025-5718-1969-0258281-4",
     "n": 62
   },
   {
+    "n": 232,
+    "y": "1970",
+    "t": "L. N. Dobrodeev: Symmetric cubature formulae for the computation of integrals in a hyperball. Zh. Vychisl. Mat. Mat. Fiz. 10(4) (1970), 1029–1031; USSR Comput. Math. Math. Phys. 10(4), 286–289. Equations (3), (4) and the two radical signs on p. 1030.",
+    "u": "https://doi.org/10.1016/0041-5553(70)90024-8"
+  },
+  {
     "n": 2,
     "y": "1971",
-    "t": "A. H. Stroud: Approximate Calculation of Multiple Integrals. Prentice-Hall, Englewood Cliffs (1971). Positive interior rules for the square with 4, 7 and 12 points for the degrees 3, 5 and 7, as listed in Table 1 of [16]; for the cube 6 and 13 points for the degrees 3 and 5, as listed in Table 2 of [31].",
+    "t": "A. H. Stroud: Approximate Calculation of Multiple Integrals. Prentice-Hall, Englewood Cliffs (1971). Positive interior rules for the square with 4, 7 and 12 points for the degrees 3, 5 and 7, as listed in Table 1 of [16]; for the cube 6 and 13 points for the degrees 3 and 5, as listed in Table 2 of [31]. On the solid unit ball, the 13-node degree-five formula S3:5-1 is credited to Stroud by Noskov–Schmid (2004), Theorems 2–3 and Table 1, doi:10.1016/j.cam.2003.12.024. The 24-node degree-five four-dimensional unit-ball rule S_n:5-3 is independently reproduced by Victoir [230], Section 5.4 and Table 5.5; its original book table was not independently inspected. Mysovskikh [235], formula (7), independently gives the same 13-node degree-five three-dimensional ball rule and credits Ditkin (1948) (secondary attribution).",
     "u": "https://archive.org/details/approximatecalcu0000stro_b8j7/"
   },
   {
@@ -85,7 +127,7 @@
   },
   {
     "y": "1971",
-    "t": "R. Franke: Obtaining cubatures for rectangles and other planar regions by using orthogonal polynomials. Mathematics of Computation 25(116) (1971), 803–813. Square rules of degree 7 and 9 with fewer than m^2 points.",
+    "t": "R. Franke: Obtaining cubatures for rectangles and other planar regions by using orthogonal polynomials. Mathematics of Computation 25(116) (1971), 803–817. Square rules of degree 7 and 9 with fewer than m^2 points.",
     "u": "https://doi.org/10.1090/S0025-5718-1971-0300440-5",
     "n": 61
   },
@@ -132,6 +174,12 @@
     "n": 71
   },
   {
+    "n": 219,
+    "y": "1975",
+    "t": "V. I. Lebedev: Values of the nodes and weights of quadrature formulas of Gauss–Markov type for a sphere from the ninth to seventeenth order of accuracy that are invariant with respect to an octahedron group with inversion. Zh. Vychisl. Mat. Mat. Fiz. 15(1) (1975), 48–54. Formula 13.1 (p. 51).",
+    "u": "https://doi.org/10.1016/0041-5553(75)90133-0"
+  },
+  {
     "n": 3,
     "y": "1976",
     "t": "H. M. Möller: Kubaturformeln mit minimaler Knotenzahl. Numerische Mathematik 25 (1976), 185–200.",
@@ -145,7 +193,7 @@
   },
   {
     "y": "1977",
-    "t": "S. I. Konyaev: Ninth-order quadrature formulas invariant with respect to the icosahedral group. Dokl. Akad. Nauk SSSR 233(5) (1977) 784–787.",
+    "t": "S. I. Konyaev: Ninth-order quadrature formulas invariant with respect to the icosahedral group. Dokl. Akad. Nauk SSSR 233(5) (1977) 784–787. Theorem on p. 785 gives a degree-nine Gaussian three-space formula with 45 positive weights, also reproduced in Wilde et al. (2021), Appendix E; reported count pending inclusion of stock-proven data.",
     "u": "https://www.mathnet.ru/eng/dan40411",
     "n": 46
   },
@@ -154,6 +202,18 @@
     "y": "1977",
     "t": "P. Hillion, \"Numerical Integration on a Triangle\", International Journal for Numerical Methods in Engineering, Vol. 11, (1977),  pp.797-815.",
     "u": "https://www.math.unipd.it/~alvise/SETS_CUBATURE_TRIANGLE/rules_triangle.html"
+  },
+  {
+    "y": "1977",
+    "t": "A. Haegemans, R. Piessens: Construction of cubature formulas of degree seven and nine symmetric planar regions, using orthogonal polynomials. SIAM Journal on Numerical Analysis 14(3) (1977), 492–508. The 19-node degree-nine Gaussian plane formula is also tabulated in Wilde et al. (2021).",
+    "u": "https://doi.org/10.1137/0714029",
+    "n": 209
+  },
+  {
+    "n": 220,
+    "y": "1977",
+    "t": "V. I. Lebedev: Quadrature formulas for the sphere of 25th to 29th order accuracy. Sibirsk. Mat. Zh. 18(1) (1977), 132–142, §3.",
+    "u": "https://doi.org/10.1007/BF00966954"
   },
   {
     "n": 72,
@@ -168,10 +228,22 @@
     "u": "https://www.math.unipd.it/~alvise/SETS_CUBATURE_TRIANGLE/rules_triangle.html"
   },
   {
+    "n": 238,
+    "y": "1978",
+    "t": "L. N. Dobrodeev: Cubature rules with equal coefficients for the integration of functions over symmetric regions. Zh. Vychisl. Mat. Mat. Fiz. 18(4) (1978), 846–852; USSR Comput. Math. Math. Phys. 18(4), 27–34 (1978). Table 3, n=3, Type II.",
+    "u": "https://doi.org/10.1016/0041-5553(78)90064-2"
+  },
+  {
     "n": 4,
     "y": "1979",
     "t": "H. M. Möller: Lower bounds for the number of nodes in cubature formulae. In: G. Hämmerlin (ed.), Numerische Integration, ISNM 45, Birkhäuser, Basel (1979) 221–230.",
     "u": "https://doi.org/10.1007/978-3-0348-6288-2_17"
+  },
+  {
+    "n": 221,
+    "y": "1979",
+    "t": "F. Sharipkhodzhaeva: Cubature formulas of the ninth and eleventh degrees of accuracy for a sphere of n-dimensional space. Zh. Vychisl. Mat. Mat. Fiz. 19(4) (1979), 1033–1036, formula (4). The Russian original specifies degree nine (English metadata has a conflicting title).",
+    "u": "https://www.mathnet.ru/eng/zvmmf5384"
   },
   {
     "n": 152,
@@ -222,6 +294,18 @@
     "u": "https://doi.org/10.1137/0723043"
   },
   {
+    "y": "1986",
+    "t": "D. A. Dunavant: Efficient symmetrical cubature rules for complete polynomials of high degree over the unit cube. International Journal for Numerical Methods in Engineering 23 (1986), 397–407. The C3 overview of the Encyclopaedia of Cubature Formulas credits degree 9, 11, 13, 15, 17 and 19 exterior rules with negative weights to this work (reported counts only).",
+    "u": "https://doi.org/10.1002/nme.1620230306",
+    "n": 211
+  },
+  {
+    "n": 225,
+    "y": "1986",
+    "t": "R. Cools, A. Haegemans: Optimal addition of knots to cubature formulae for planar regions. Numerische Mathematik 49 (1986), 269–274. Table 3, p. 273.",
+    "u": "https://doi.org/10.1007/BF01389629"
+  },
+  {
     "n": 7,
     "y": "1987",
     "t": "D. H. Ackley: A Connectionist Machine for Genetic Hillclimbing. Kluwer Academic Publishers (1987).",
@@ -230,8 +314,8 @@
   {
     "n": 101,
     "y": "1987",
-    "t": "R. Cools, A. Haegemans, Construction of minimal cubature formulae for the square and the triangle using invariant theory, Department of Computer Science, K.U.Leuven, TW Reports vol.TW96, Sept. 1987.",
-    "u": "https://www.cs.kuleuven.be/publicaties/lirias/TEST2/numapub.php?year=1987"
+    "t": "R. Cools, A. Haegemans: Construction of minimal cubature formulae for the square and the triangle using invariant theory. TW Report 96, KU Leuven, September 1987. Tables 5–8: square degree 11 (24 nodes) and degree 13 (33 nodes), triangle degree 8 (15 nodes) and degree 10 (22 nodes). The square rules precede their 1988 paper [8].",
+    "u": "https://lirias.kuleuven.be/retrieve/ef9d0c68-055f-4d2c-a5c7-1243672051e2"
   },
   {
     "y": "1987",
@@ -240,9 +324,27 @@
     "n": 82
   },
   {
+    "y": "1987",
+    "t": "R. Cools, A. Haegemans: Automatic computation of knots and weights of cubature formulae for circular symmetric planar regions. Journal of Computational and Applied Mathematics 20 (1987), 153–158. Equations (3), (7)–(8), Sections 3.3 and 3.5: circular rules, including the 19-node degree-nine disk and Gaussian plane constructions. The degree-9 disk rule agrees up to rotation with Shamsiev [224], who attributes it to Mysovskikh’s 1981 monograph, p. 304 (secondary attribution).",
+    "u": "https://doi.org/10.1016/0377-0427(87)90132-4",
+    "n": 208
+  },
+  {
+    "y": "1987",
+    "t": "M. D. Skogen: Fullt symmetriske og gode integrasjonsregler for enhetskulen og kuleskall. Master’s thesis, University of Bergen (1987). The S3 overview of the Encyclopaedia of Cubature Formulas credits a degree-eleven 84-node PI ball rule to this thesis (reported count only).",
+    "u": "https://nines.cs.kuleuven.be/ecf/refs.html#sko87",
+    "n": 212
+  },
+  {
+    "n": 239,
+    "y": "1987",
+    "t": "P. Keast: Cubature formulas for the surface of the sphere. J. Comput. Appl. Math. 17 (1987), 151–172. Table 3 and Appendix A, US4052 and US4061.",
+    "u": "https://doi.org/10.1016/0377-0427(87)90044-6"
+  },
+  {
     "n": 8,
     "y": "1988",
-    "t": "R. Cools, A. Haegemans: Another step forward in searching for cubature formulae with a minimal number of knots for the square. Computing 40 (1988) 139–146. Positive interior rules with 24 and 33 points for the degrees 11 and 13, as listed in Table 1 of [16].",
+    "t": "R. Cools, A. Haegemans: Another step forward in searching for cubature formulae with a minimal number of knots for the square. Computing 40 (1988) 139–146. Positive interior rules with 24 and 33 points for the degrees 11 and 13, as listed in Table 1 of [16]. Tables 3 and 4 coincide up to square symmetries with the 24- and 33-node formulas also tabulated by Xiao–Gimbutas (2010). These same decimal tables appeared in TW96 (September 1987) [101].",
     "u": "https://doi.org/10.1007/bf02247942"
   },
   {
@@ -258,6 +360,12 @@
     "n": 171
   },
   {
+    "n": 206,
+    "y": "1988",
+    "t": "K. Gatermann: The construction of symmetric cubature formulas for the square and the triangle. Computing 40 (1988), 229–240. Degree 7, 12-node rotationally symmetric triangle rule, also tabulated in the University of Padova collection [32].",
+    "u": "https://doi.org/10.1007/BF02251251"
+  },
+  {
     "y": "1989",
     "t": "R. Cools, A. Haegemans: On the construction of multi-dimensional embedded cubature formulae. Numer. Math. 55 (1989), 735–745.",
     "u": "https://doi.org/10.1007/BF01389339",
@@ -270,10 +378,28 @@
     "u": "https://www.math.unipd.it/~alvise/SETS_CUBATURE_TRIANGLE/rules_triangle.html"
   },
   {
+    "y": "1990",
+    "t": "M. Beckers, A. Haegemans: The construction of cubature formulae for the tetrahedron. Report TW128, Department of Computer Science, K.U. Leuven (January 1990), 30 pp. Degree-eight 43-node fully symmetric signed-weight formula; reproduced by Berntsen, Cools and Espelid (1993), Algorithm 720.",
+    "u": "https://lirias.kuleuven.be/1946039",
+    "n": 213
+  },
+  {
     "n": 9,
     "y": "1991",
     "t": "M. Dubiner: Spectral methods on triangles and other domains. Journal of Scientific Computing 6(4) (1991), 345–390.",
     "u": "https://doi.org/10.1007/BF01060030"
+  },
+  {
+    "y": "1991",
+    "t": "P. Verlinden, R. Cools: A cubature formula of degree 19 with 68 nodes for integration over the square. TW Report 149, Department of Computer Science, K.U. Leuven (April 1991), p. 4.",
+    "u": "https://lirias.kuleuven.be/1945685",
+    "n": 202
+  },
+  {
+    "n": 207,
+    "y": "1991",
+    "t": "M. Beckers, A. Haegemans: The construction of three-dimensional invariant cubature formulae. Journal of Computational and Applied Mathematics 35 (1991), 109–118. Section 7 reports tetrahedron degree 9, 64 nodes (NI); ball degree 11, 82 nodes (exterior, weight signs not specified), 83 nodes (NI), 84 nodes (PI), and degree 13, 145 nodes (NI); Gaussian three-space degree 13, 127 nodes (NI). Reported counts only.",
+    "u": "https://doi.org/10.1016/0377-0427(91)90200-4"
   },
   {
     "n": 67,
@@ -288,10 +414,28 @@
     "u": "https://www.mathnet.ru/eng/zvmmf2787"
   },
   {
+    "n": 223,
+    "y": "1992",
+    "t": "S. B. Stoyanova: Cubature formulas of the seventh precision degree for the hypercube. Zap. Nauchn. Sem. POMI 202 (1992), 110–115; J. Math. Sci. 79(3) (1996), 1101–1104. Equations (7)–(8).",
+    "u": "https://doi.org/10.1007/BF02366130"
+  },
+  {
+    "n": 237,
+    "y": "1992",
+    "t": "B. Reznick: Sums of Even Powers of Real Linear Forms. Memoirs of the American Mathematical Society 96(463) (1992), equation 9.27(iii).",
+    "u": "https://doi.org/10.1090/memo/0463"
+  },
+  {
     "n": 10,
     "y": "1993",
     "t": "R. Cools, P. Rabinowitz: Monomial cubature rules since “Stroud”: a compilation. Journal of Computational and Applied Mathematics 48(3) (1993), 309–326.",
     "u": "https://doi.org/10.1016/0377-0427(93)90027-9"
+  },
+  {
+    "y": "1993",
+    "t": "J. Berntsen, R. Cools, T. O. Espelid: Algorithm 720: An algorithm for adaptive cubature over a collection of 3-dimensional simplices. ACM Transactions on Mathematical Software 19(3) (1993), 320–332. DRLTET generator and weight tables for the 43-point degree-eight formula.",
+    "u": "https://doi.org/10.1145/155743.155785",
+    "n": 214
   },
   {
     "n": 162,
@@ -304,6 +448,12 @@
     "y": "1994",
     "t": "R. Cools, A. Haegemans: An imbedded family of cubature formulae for n-dimensional product regions. J. Comput. Appl. Math. 51 (1994), 251–262. Theorem 4 and Eq. (9).",
     "u": "https://doi.org/10.1016/0377-0427(92)00007-V"
+  },
+  {
+    "n": 236,
+    "y": "1994",
+    "t": "R. H. Hardin, N. J. A. Sloane: Expressing (a²+b²+c²+d²)³ as a Sum of 23 Sixth Powers. Journal of Combinatorial Theory Series A 68(2) (1994), 481–485. Table I(a,b).",
+    "u": "https://doi.org/10.1016/0097-3165(94)90118-X"
   },
   {
     "n": 195,
@@ -322,6 +472,12 @@
     "y": "1996",
     "t": "A. Genz, B. Keister: Fully symmetric interpolatory rules for multiple integrals over infinite regions with Gaussian weight. J. Comput. Appl. Math. 71 (1996) 299–309.",
     "u": "https://doi.org/10.1016/0377-0427(95)00232-4"
+  },
+  {
+    "y": "1996",
+    "t": "A. S. Popov: Cubature formulas of higher orders of accuracy for a sphere that are invariant with respect to a tetrahedron group. Zh. Vychisl. Mat. Mat. Fiz. 36(4) (1996), 5–9; Comput. Math. Math. Phys. 36(4) (1996), 417–421. Table 3 gives the degree-20, 148-node rule.",
+    "u": "https://www.mathnet.ru/eng/zvmmf2255",
+    "n": 215
   },
   {
     "n": 11,
@@ -390,6 +546,12 @@
     "u": "https://www.mathnet.ru/eng/sjvm401"
   },
   {
+    "n": 241,
+    "y": "2001",
+    "t": "R. Cools, K. J. Kim: Rotation invariant cubature formulas over the n-dimensional unit cube. Journal of Computational and Applied Mathematics 132(1) (2001), 15–32. Tables 3–5; Table 4 recomputes Kim–Song (1998).",
+    "u": "https://doi.org/10.1016/S0377-0427(00)00595-1"
+  },
+  {
     "n": 193,
     "y": "2002",
     "t": "A. S. Popov: The search for the sphere of the best cubature formulae invariant under octahedral group of rotations. Siberian Journal of Numerical Mathematics 5(4) (2002), 367–372.",
@@ -432,6 +594,12 @@
     "u": "https://pages.uoregon.edu/yuan/paper/ball-inter.pdf"
   },
   {
+    "n": 230,
+    "y": "2004",
+    "t": "N. Victoir: Asymmetric cubature formulae with few points in high dimension for symmetric measures. SIAM J. Numer. Anal. 42(1) (2004), 209–227, Section 5.4 and Table 5.5 reproduce Stroud’s formula for the four-dimensional unit ball.",
+    "u": "https://doi.org/10.1137/S0036142902407952"
+  },
+  {
     "n": 15,
     "y": "2005",
     "t": "A. Hinrichs, E. Novak: Cubature formulas for symmetric measures in higher dimensions with few points. arXiv:math/0509101 (2005). Section 2 gives Möller's bound for centrally symmetric weights in explicit form.",
@@ -448,6 +616,12 @@
     "y": "2005",
     "t": "A. S. Popov: The search for the best cubature formulae invariant under the octahedral group of rotations with inversion for a sphere. Siberian Journal of Numerical Mathematics 8(2) (2005), 143–148.",
     "u": "https://www.mathnet.ru/eng/sjvm216"
+  },
+  {
+    "n": 205,
+    "y": "2005",
+    "t": "E. Bannai, E. Bannai: Tight Gaussian 4-Designs. Journal of Algebraic Combinatorics 22 (2005), 39–63. Theorem 1.4; see also E. Bannai, E. Bannai, M. Hirao, M. Sawa (2012), pp. 110–111, doi:10.1007/s10801-011-0295-3.",
+    "u": "https://doi.org/10.1007/s10801-005-2505-3"
   },
   {
     "n": 16,
@@ -492,6 +666,18 @@
     "n": 199
   },
   {
+    "n": 224,
+    "y": "2006",
+    "t": "È. A. Shamsiev: Cubature formulas for a disk that are invariant under groups of transformations of regular polygons into themselves. Comput. Math. Math. Phys. 46(7) (2006), 1147–1154, formula (2), original p. 1214.",
+    "u": "https://doi.org/10.1134/S0965542506070050"
+  },
+  {
+    "n": 242,
+    "y": "2006",
+    "t": "X. Chen, R. S. Womersley: Existence of Solutions to Systems of Underdetermined Equations and Spherical Designs. SIAM Journal on Numerical Analysis 44(6) (2006), 2326–2341.",
+    "u": "https://doi.org/10.1137/050626636"
+  },
+  {
     "n": 103,
     "y": "2007",
     "t": "D.M. Day and M.A. Taylor, \"A new 11 point degree 6 formula for the triangle\", PAMM Proc. Appl. Math. Mech. 7 1022501-1022502 (2007).",
@@ -502,6 +688,12 @@
     "y": "2007",
     "t": "M. A. Taylor, B. A. Wingate, L. P. Bos: Several new quadrature formulas for polynomial integration in the triangle. arXiv:math/0501496v2 (2007); four of the formulas also published in SIAM Journal on Numerical Analysis, doi:10.1137/050625801.",
     "u": "https://arxiv.org/abs/math/0501496"
+  },
+  {
+    "n": 234,
+    "y": "2007",
+    "t": "A. Beian-Puţura: On certain numerical cubature formulas for a triangular domain. Studia Univ. Babeş–Bolyai Math. 52(4) (2007), 9–19, Section 1.5, pp. 13–14.",
+    "u": "https://www.cs.ubbcluj.ro/journal/studia-mathematica/archive/2007-4/beian.pdf"
   },
   {
     "n": 17,
@@ -550,6 +742,12 @@
     "y": "2010",
     "t": "J. Burkardt: Hermite Genz–Keister 16 quadrature, intermediate tables (2010).",
     "u": "https://people.math.sc.edu/Burkardt/m_src/quadrule/hermite_gk16_set.m"
+  },
+  {
+    "y": "2010",
+    "t": "E. Bannai, E. Bannai, M. Hirao, M. Sawa: Cubature formulas in numerical analysis and Euclidean tight designs. European Journal of Combinatorics 31 (2010), 423–441, §3.2; also M. Hirao, doctoral thesis, Nagoya University (2010), Appendix A.1 and Figure A.4.",
+    "u": "https://doi.org/10.1016/j.ejc.2009.03.035",
+    "n": 204
   },
   {
     "n": 19,
@@ -654,9 +852,15 @@
     "u": "https://doi.org/10.17377/semi.2015.12.039"
   },
   {
+    "y": "2015",
+    "t": "M. Collowald: Multivariate moment problems: applications of the reconstruction of linear forms on the polynomial ring. PhD thesis, Université de Nice-Sophia Antipolis, 18 December 2015. Chapter II (with É. Hubert), Section 11, Table 8; degree-seven 15-node fully symmetric triangle rule.",
+    "u": "https://www-sop.inria.fr/members/Mathieu.Collowald/main.pdf",
+    "n": 240
+  },
+  {
     "n": 38,
     "y": "2016",
-    "t": "S.-A. Papanicolopulos: New fully symmetric and rotationally symmetric cubature rules on the triangle using minimal orthonormal bases. Journal of Computational and Applied Mathematics 294 (2016), 39–48 (arXiv:1411.5631).",
+    "t": "S.-A. Papanicolopulos: New fully symmetric and rotationally symmetric cubature rules on the triangle using minimal orthonormal bases. Journal of Computational and Applied Mathematics 294 (2016), 39–48 (arXiv:1411.5631). Table 3 gives the degree-16 node counts; the corrected numerical tables in the Sommariva archive are used in a separate family. The 52-node PI correction is described by Bauman–Sommariva–Vianello [231]; the 51-node PO archive correction is not individually dated or attributed to that work.",
     "u": "https://doi.org/10.1016/j.cam.2015.08.001"
   },
   {
@@ -702,6 +906,12 @@
     "u": "https://doi.org/10.17377/semi.2018.15.035"
   },
   {
+    "y": "2018",
+    "t": "Y. Xu: Optimal Points for Cubature Rules and Polynomial Interpolation on a Square. In Contemporary Computational Mathematics, Springer (2018), 1287–1305, §5.1.",
+    "u": "https://doi.org/10.1007/978-3-319-72456-0_58",
+    "n": 201
+  },
+  {
     "n": 68,
     "y": "2019",
     "t": "J. R. Van Zandt: Efficient Cubature Rules. Electronic Transactions on Numerical Analysis 51 (2019), 219–239.",
@@ -738,6 +948,24 @@
     "u": "https://doi.org/10.33048/semi.2020.17.071"
   },
   {
+    "n": 229,
+    "y": "2020",
+    "t": "M. V. Noskov, I. M. Fedotova: On a minimal cubature formula of degree two for a torus in R³. Mat. Tr. 23(1) (2020), 177–186; English translation Siberian Adv. Math. 31(1) (2021), 45–52. Theorem 1 and equations (3)–(5), (11), (13).",
+    "u": "https://doi.org/10.33048/mattrudy.2020.23.109"
+  },
+  {
+    "n": 231,
+    "y": "2020",
+    "t": "B. Bauman, A. Sommariva, M. Vianello: Compressed cubature over polygons with applications to optical design. J. Comput. Appl. Math. 370 (2020), 112658. The December 2018 preprint describes corrections to positive interior triangle tables.",
+    "u": "https://doi.org/10.1016/j.cam.2019.112658"
+  },
+  {
+    "y": "2020",
+    "t": "R. S. Womersley: Maximum Determinant (Fekete, extremal) points. UNSW author numerical data archive, updated 3 June 2020.",
+    "u": "https://web.maths.unsw.edu.au/~rsw/Sphere/MaxDet/",
+    "n": 245
+  },
+  {
     "n": 23,
     "y": "2021",
     "t": "J. Jaśkowiec, N. Sukumar: High-order symmetric cubature rules for tetrahedra and pyramids. International Journal for Numerical Methods in Engineering 122(1) (2021), 148–171.",
@@ -751,9 +979,21 @@
   },
   {
     "y": "2021",
-    "t": "C. V. Frontin, G. S. Walters, F. D. Witherden, C. W. Lee, D. M. Williams, D. L. Darmofal: Foundations of space-time finite element methods: Polytopes, interpolation, and integration. Applied Numerical Mathematics 166 (2021), 92–113.",
+    "t": "C. V. Frontin, G. S. Walters, F. D. Witherden, C. W. Lee, D. M. Williams, D. L. Darmofal: Foundations of space-time finite element methods: Polytopes, interpolation, and integration. Applied Numerical Mathematics 166 (2021), 92–113. The degree-7, 57-node tesseract rule agrees with Stoyanova’s earlier formula [223], equations (7)–(8), lower-sign solution.",
     "u": "https://doi.org/10.1016/j.apnum.2021.03.019",
     "n": 43
+  },
+  {
+    "y": "2021",
+    "t": "D. Wilde, A. Krämer, M. Bedrunka, D. Reith, H. Foysi: Cubature rules for weakly and fully compressible off-lattice Boltzmann methods. Journal of Computational Science 51 (2021), 101355, Appendix C (Haegemans–Piessens) and Appendix E (Konyaev); CC BY 4.0.",
+    "u": "https://doi.org/10.1016/j.jocs.2021.101355",
+    "n": 210
+  },
+  {
+    "y": "2021",
+    "t": "J. Glaubitz: Stable high-order cubature formulas for experimental data. Journal of Computational Physics 447 (2021), 110693.",
+    "u": "https://doi.org/10.1016/j.jcp.2021.110693",
+    "n": 244
   },
   {
     "n": 25,
@@ -796,6 +1036,18 @@
     "y": "2023",
     "t": "A. S. Popov: The search of the best cubature formulas on the sphere that are invariant under the icosahedral rotation group. Sib. J. Num. Math. 26(4) (2023), 415–430.",
     "u": "https://doi.org/10.15372/SJNM20230406"
+  },
+  {
+    "y": "2023",
+    "t": "W. Wang, S.-A. Papanicolopulos: Explicit consistency conditions for fully symmetric cubature on the tetrahedron. Engineering with Computers 39 (2023), 4013–4024, Table 6, CC BY 4.0.",
+    "u": "https://doi.org/10.1007/s00366-023-01845-4",
+    "n": 200
+  },
+  {
+    "n": 218,
+    "y": "2023",
+    "t": "P. Díaz de Alba, L. Fermo, G. Rodriguez: Anti-Gauss cubature rules with applications to Fredholm integral equations on the square. arXiv:2311.15967 (2023); SIAM J. Sci. Comput. 47(2) (2025), A689–A712. Section 2, equations (6), (8), (11).",
+    "u": "https://doi.org/10.1137/24M1631432"
   },
   {
     "n": 27,
@@ -870,6 +1122,12 @@
     "u": "https://doi.org/10.33048/semi.2025.22.026"
   },
   {
+    "y": "2025",
+    "t": "K. Tanino, T. Tamaru, M. Hirao, M. Sawa: More on the corner-vector construction for spherical designs. Algebraic Combinatorics 8(5) (2025), 1387–1414. Section 6 gives two B4-invariant positive degree-thirteen designs with 288 and 312 nodes (reported counts only).",
+    "u": "https://doi.org/10.5802/alco.441",
+    "n": 216
+  },
+  {
     "n": 30,
     "y": "2026",
     "t": "M. Diallo, Z. A. Worku: High-order symmetric positive interior quadrature rules on two and three dimensional domains. arXiv:2601.14488 (2026).",
@@ -878,7 +1136,7 @@
   {
     "n": 31,
     "y": "2026",
-    "t": "J. Pinkse: Positive weight Hermite and Legendre quadrature rules. arXiv:2609.26840 (2026). Rules for the uniform weight on the cube up to five dimensions; the data (80 digits, CC BY 4.0) are on Zenodo, doi:10.5281/zenodo.22881864.",
+    "t": "J. Pinkse: Positive weight Hermite and Legendre quadrature rules. arXiv:2609.26840 (2026). Rules for uniform weights on cubes and Gaussian weights in up to five dimensions; 80-digit and binary320 data, CC BY 4.0, Zenodo doi:10.5281/zenodo.22881864. Replication-package source ledger attributes the degree-nine 18-node Gaussian plane formula to Haegemans–Piessens (1977), degree-thirteen 34-node plane formula to Cools–Haegemans (1988), and degree-eleven 77-node Gaussian three-space formula to Beckers–Haegemans (1986), independently recomputed by Pinkse; the degree-nineteen 1505-node Gaussian four-space formula is Pinkse’s own.",
     "u": "https://arxiv.org/abs/2609.26840"
   },
   {
@@ -896,7 +1154,7 @@
   {
     "n": 117,
     "y": "2026",
-    "t": "A. T. Zaidi: Mineur's method revisited: exact cubature formulas on the square and certified formulas through degree 23. Preprint (2026). Author data v1.2.0 at Zenodo, doi:10.5281/zenodo.24595689 (CC BY 4.0).",
+    "t": "A. T. Zaidi: Mineur's method revisited: exact cubature formulas on the square and certified formulas through degree 23. Preprint (2026). Author data v1.2.0 at Zenodo, doi:10.5281/zenodo.25524547 (CC BY 4.0).",
     "u": "https://www.preprints.org/manuscript/202612.0607"
   },
   {
@@ -928,6 +1186,30 @@
     "y": "2026",
     "t": "I. Pihlajamaa and contributors: CubatureRules.jl. Julia package, MIT licence, Copyright (c) 2026. Seed tables src/data/triangle_s3_seeds.toml, square_d4_seeds.toml, disk_d4_seeds.toml and ball_oh_seeds.toml.",
     "u": "https://github.com/IlianPihlajamaa/CubatureRules.jl"
+  },
+  {
+    "y": "2026",
+    "t": "M. Cannon: Minimal fully symmetric degree-five cubature on the square pyramid. Version 1.0.0 (28 November 2026), Section 4, CC BY 4.0.",
+    "u": "https://doi.org/10.5281/zenodo.24633293",
+    "n": 203
+  },
+  {
+    "y": "2026",
+    "t": "D. Schofield: Rigidity and Deformations of a 300-Point Degree-Nine Cubature Rule on SO(3) — Verification Software and Run Logs. Zenodo, version 1 (24 December 2026), MIT, DOI 10.5281/zenodo.25584260. Exact 300-rotation construction and published scalar-first Hamilton quaternion table; antipodal lift gives a degree-nineteen, 600-node positive hypersphere rule.",
+    "u": "https://doi.org/10.5281/zenodo.25584260",
+    "n": 217
+  },
+  {
+    "n": 243,
+    "y": "2026",
+    "t": "J. Wuttke: Quadrature rules on the sphere. s2quadrature v2.1.0, Zenodo dataset (2026), doi:10.5281/zenodo.25495992 (CC BY 4.0). Each rule identifies previous contributions and the source version.",
+    "u": "https://doi.org/10.5281/zenodo.25495992"
+  },
+  {
+    "y": "2026",
+    "t": "C. An and Y. Ge: Positive Cubature Compression and Optimal Hyperinterpolation Stability on a Conic Surface. arXiv:2609.36430v2 (2026), Appendix A, Table 5: uniform unit-disk cubature of degree 13 with 35 positive nodes and D2 symmetry.",
+    "u": "https://arxiv.org/abs/2609.36430v2",
+    "n": 246
   },
   {
     "n": 32,

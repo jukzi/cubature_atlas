@@ -1,0 +1,38 @@
+{
+ "id": "CA-B3-16-245-PO-MPC",
+ "file": "rules/atlas/asym/PO/ball/CA-B3-16-245-PO-MPC.json",
+ "domain": "ball",
+ "degree": 16,
+ "points": 245,
+ "quality": "PO",
+ "status": "proposed",
+ "sha": "edcfd6759042ee17",
+ "stored": {
+  "res_bound": 1.437327759263636e-16,
+  "res_ok": true,
+  "margin_exact": -0.05681444480206643,
+  "minw_exact": 0.0004929133295954215,
+  "quality_exact": "PO"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "ball-cartesian-free",
+  "dist": 6.2521124486317196e-12,
+  "r": 1.302523156207257e-13,
+  "equations": 969,
+  "unknowns": 980,
+  "free": 11,
+  "orbits": 245,
+  "contraction": 1.0582196796528026e-06,
+  "ratio": 0.5000006719498988,
+  "pos": true,
+  "neg": false,
+  "inside": false,
+  "outside": true,
+  "weights_proved": "P",
+  "quality_proved": "PO"
+ },
+ "seconds": 6.12,
+ "ok_stored": true,
+ "ok_exist": true
+}

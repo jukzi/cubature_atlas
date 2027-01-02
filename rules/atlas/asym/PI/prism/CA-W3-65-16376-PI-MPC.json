@@ -16392,5 +16392,6 @@
  ],
  "source": "M. Diallo and Z. A. Worku, arXiv:2601.14488. https://github.com/mdiallo-fula/SymmetricPositiveInteriorCubatures.jl/blob/354d5f2152d7bdd2680c16bd127d7091796c1a97/data/published-results/pri/expanded_hp/(degree,nodes)=(27,1080).csv",
  "copied_from": "rules/atlas/sym/PI/prism/CA-W3-65-16376-PI-MSYM.json",
- "embedding": {"status":"unavailable","degree":63}
+ "embedding": {"status":"unavailable","degree":63},
+ "interpolation": {"degree": 42, "condition": 1703.3984790421669}
 }

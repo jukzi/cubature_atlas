@@ -94,7 +94,9 @@ class GaussianDispatchTests(unittest.TestCase):
         family = search.PI[:-2]+"NI"
         for domain in search.GAUSSIAN_DOMAINS:
             with self.subTest(domain=domain), tempfile.TemporaryDirectory() as tmp:
-                folder = self.family(tmp, family)
+                # The default cross-family path is a canonical Atlas
+                # dispatch; all writes are mocked and the work dir isolated.
+                folder = search.family_directory(search.RULES, family)
                 job = search.Search(folder, domain, 3, opts, Path(tmp))
                 source = reduction.Source(Path(tmp)/"start.json", 3, 8, "PI")
                 result = SimpleNamespace(path=Path(tmp)/"result.json", quality="NI")

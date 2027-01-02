@@ -1,0 +1,33 @@
+{
+ "id": "CA-T3-81-24208-PI-MPC",
+ "file": "rules/atlas/asym/PI/tetra/CA-T3-81-24208-PI-MPC.json",
+ "domain": "tetra",
+ "degree": 81,
+ "points": 24208,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "036d5b1827de947b",
+ "stored": {
+  "res_bound": 5.100787240161174e-14,
+  "res_ok": true,
+  "margin_exact": -5e-17,
+  "minw_exact": 8.753530875315246e-09,
+  "quality_exact": "PO"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.0188787478124503e-29,
+  "kratio": 0.6667306562684775,
+  "mode": "sym12+dw-centre",
+  "equations": 9996,
+  "unknowns": 10121,
+  "dist": 6.245008852782903e-14,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 3524.74,
+ "ok_stored": true,
+ "ok_exist": true
+}

@@ -1,0 +1,34 @@
+{
+ "id": "CA-H3-05-20-PI-SEMB",
+ "file": "rules/atlas/sym/embedded/shell/CA-H3-05-20-PI-SEMB.json",
+ "domain": "shell",
+ "degree": 5,
+ "points": 20,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "0aae69a5c99b3a89",
+ "stored": {
+  "res_bound": 2.140132932552458e-16,
+  "res_ok": true,
+  "margin_exact": 0.030506806579695067,
+  "minw_exact": 0.1227908898639105,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "shell-compact-oh",
+  "dist": 2.6119044012886224e-14,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "orbits": 3,
+  "equations": 4,
+  "unknowns": 6,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.23,
+ "ok_stored": true,
+ "ok_exist": true
+}

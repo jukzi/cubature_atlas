@@ -1,0 +1,35 @@
+{
+ "id": "CA-Y3-16-244-PO-MPC",
+ "file": "rules/atlas/asym/PO/cylinder/CA-Y3-16-244-PO-MPC.json",
+ "domain": "cylinder",
+ "degree": 16,
+ "points": 244,
+ "quality": "PO",
+ "status": "proposed",
+ "sha": "427cb5003508e5b2",
+ "stored": {
+  "res_bound": 2.7584818905775206e-16,
+  "res_ok": true,
+  "margin_exact": -0.11662203387881953,
+  "minw_exact": 0.00013757496902059432,
+  "quality_exact": "PO"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "volume-krawczyk",
+  "dist": 1.9827705839316018e-12,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "equations": 969,
+  "unknowns": 976,
+  "weights_proved": "P",
+  "quality_proved": "PO",
+  "dx": 1.9827705819488305e-12,
+  "dw": 1.0586564804927771e-13
+ },
+ "seconds": 4.68,
+ "ok_stored": true,
+ "ok_exist": true
+}

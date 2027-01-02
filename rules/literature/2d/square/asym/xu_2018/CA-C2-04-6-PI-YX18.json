@@ -1,0 +1,26 @@
+{
+ "id": "CA-C2-04-6-PI-YX18",
+ "family": "xu_2018",
+ "domain": "square",
+ "dimension": 2,
+ "degree": 4,
+ "points": 6,
+ "quality": "PI",
+ "origin": "literature",
+ "method": "Independent numerical evaluation of the explicit H3 Hankel matrix construction in section 5.1, with the two commuting truncated Legendre Jacobi matrices simultaneously diagonalised. Weights are scaled to the square area 4; nodes and weights are not fitted or altered.",
+ "author": "Yuan Xu",
+ "source": "Y. Xu: Optimal points for cubature rules and polynomial interpolation on a square, Contemporary Computational Mathematics, Springer (2018), pp. 1287–1305. DOI 10.1007/978-3-319-72456-0_58; author preprint arXiv:1709.00651v1, https://arxiv.org/abs/1709.00651, §5.1 explicit H3 after equations (19)–(21), theorem 2. License: arXiv nonexclusive distribution only; independent evaluation of a mathematical formula, no text, code or published table redistributed.",
+ "reference": 201,
+ "status": "proven",
+ "nodes": [
+  [-0.8819171036881966, -0.8819171036881968, 0.25714285714285684],
+  [0.37796447300922714, -0.7237468644557455, 0.8909090909090887],
+  [-0.46800023475473806, -6.8538657014860254e-31, 1.3097269842014727],
+  [-0.8819171036881972, 0.8819171036881972, 0.2571428571428583],
+  [0.9971504969676556, 8.737367971603198e-31, 0.39416911969463464],
+  [0.37796447300922714, 0.7237468644557454, 0.8909090909090891]
+ ],
+ "symmetry": "axis_mirror",
+ "embedding": {"degree":2,"status":"no_reduction","points":6,"reason":"numerically full column rank at degree 2"},
+ "interpolation": {"degree": 2, "condition": 2.2568523913493}
+}

@@ -1,0 +1,32 @@
+{
+ "id": "CA-Q3-05-13-PO-MPC",
+ "domain": "torus",
+ "family": "minimal_pointcount_for_degree_n_PO",
+ "dimension": 3,
+ "degree": 5,
+ "points": 13,
+ "quality": "PO",
+ "symmetry": "g2",
+ "origin": "found",
+ "status": "proven",
+ "author": "ChatGPT (AI-assisted)",
+ "method": "Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Torus angular parameterization, exact normalized moment Gram whitening, successive warm point merges and positive-weight least squares with analytic Jacobian. Reduced 24 to 16 nodes; 15 attempted without success. Reconstructed exact central inversion pairs by sign copying and equal pair weights.",
+ "reproduce": {"script": "code/quality_reduce_asym.py", "seed": [42, 3507072765, 1684084438, 2945374112], "command": "python code/torus_compact_reduce.py --degree 5 --from-rule rules/literature/2d/torus/asym/noskov_fedotova_2003/CA-Q3-05-24-PI-NF03.json --seed 42 --seconds 60 --out nodes.json && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\torus\\CA-Q3-05-16-PI-MPC.json' --degree 5 --seconds 20.0 --seed 3507072765 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PO\\torus\\CA-Q3-05-15-PO-MPC.json' --degree 5 --seconds 20.0 --seed 1684084438 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PO\\torus\\CA-Q3-05-14-PO-MPC.json' --degree 5 --seconds 20.0 --seed 2945374112 --steps 20 --tries 12 --out results"},
+ "nodes": [
+  [2.8823269153067885, 0.6771355700089939, 0.3896466706036108, 4.992184091065447],
+  [-2.1365639528232596, 1.285964853220369, 0.7288831751596349, 6.653451785372315],
+  [-2.8823269153067885, -0.6771355700089933, -0.3896466706036105, 4.992184091065451],
+  [2.136563952823259, -1.285964853220369, -0.7288831751596346, 6.653451785372317],
+  [1.5129520857975585, -1.9734771700314848, 0.7324477603638854, 6.668492813604669],
+  [0.8967042049921691, 1.0238054470745115, 1.0870045491794396, 5.532356320239204],
+  [-1.5401701092040085, -1.716738461013365, 0.815603100678941, 6.916947395009443],
+  [-5.875215010412414e-16, 7.187692914542507e-16, -2.0940403960974092e-16, 7.492254435863452],
+  [-0.8967042049921697, -1.023805447074511, -1.0870045491794391, 5.532356320239213],
+  [-0.34706378036294966, -2.9457905394225445, -0.3835182542040141, 4.968857981134623],
+  [1.5401701092040074, 1.7167384610133654, -0.815603100678941, 6.91694739500944],
+  [0.3470637803629491, 2.945790539422545, 0.38351825420401436, 4.9688579811346205],
+  [-1.5129520857975594, 1.973477170031486, -0.7324477603638851, 6.668492813604666]
+ ],
+ "embedding": {"degree":3,"status":"no_reduction","points":13,"reason":"numerically full column rank at degree 3"},
+ "interpolation": {"degree": 2, "condition": 2.0740410886310667}
+}

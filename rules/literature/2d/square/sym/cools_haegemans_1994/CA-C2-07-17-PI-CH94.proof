@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-07-17-PI-CH94",
+ "file": "rules/literature/2d/square/sym/cools_haegemans_1994/CA-C2-07-17-PI-CH94.json",
+ "domain": "square",
+ "degree": 7,
+ "points": 17,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "c79b783b503c0fb9",
+ "stored": {
+  "res_bound": 4.042795832607566e-15,
+  "res_ok": true,
+  "margin_exact": 0.015916135366716346,
+  "minw_exact": 0.03262372568179259,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 7.138171845174442e-17,
+  "kratio": 0.6666666666667245,
+  "mode": "sym8",
+  "equations": 6,
+  "unknowns": 9,
+  "dist": 1.4970233774629004e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.02,
+ "ok_stored": true,
+ "ok_exist": true
+}

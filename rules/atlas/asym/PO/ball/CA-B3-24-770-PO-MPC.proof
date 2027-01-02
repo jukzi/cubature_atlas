@@ -1,0 +1,38 @@
+{
+ "id": "CA-B3-24-770-PO-MPC",
+ "file": "rules/atlas/asym/PO/ball/CA-B3-24-770-PO-MPC.json",
+ "domain": "ball",
+ "degree": 24,
+ "points": 770,
+ "quality": "PO",
+ "status": "proposed",
+ "sha": "e16f8720d2b4d0f9",
+ "stored": {
+  "res_bound": 1.0645023787023533e-16,
+  "res_ok": true,
+  "margin_exact": -0.005662453829745839,
+  "minw_exact": 0.0003006961417979645,
+  "quality_exact": "PO"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "ball-cartesian-free",
+  "dist": 9.139524561446976e-12,
+  "r": 3.80813469192158e-13,
+  "equations": 2925,
+  "unknowns": 3080,
+  "free": 155,
+  "orbits": 770,
+  "contraction": 4.650232565514607e-06,
+  "ratio": 0.5000046502325656,
+  "pos": true,
+  "neg": false,
+  "inside": false,
+  "outside": true,
+  "weights_proved": "P",
+  "quality_proved": "PO"
+ },
+ "seconds": 92.99,
+ "ok_stored": true,
+ "ok_exist": true
+}

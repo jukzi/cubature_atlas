@@ -21,6 +21,7 @@ import numpy as np
 from scipy.spatial import cKDTree
 
 import build_atlas as atlas
+import boundary_check
 import family_checks
 from rule_io import load_rule, write_rule
 from rule_paths import family_directory, family_directories, domain_directory, domain_directories, domain_rule_files, path_identity, INTERVAL_IDS, ATLAS_IDS, ATLAS_FOLDERS
@@ -490,6 +491,18 @@ def admissible_lower_bound(family, dom, n, quality):
         # origin, so the possible one-row rank loss cannot occur.
         origin_possible = dom != "shell" or quality in ("PO", "NO")
         strengthen(2*m-int(s%2==0 and origin_possible), "central parity evaluation rank (Möller)")
+    if dom in ("disk", "plane_gauss") and n >= 9:
+        # Verlinden and Cools (1992), Theorems 1 and 4, Section 5,
+        # doi:10.1007/BF01385517. For degree 4k+1, equality in the
+        # Möller bound requires origin plus k regular (2k+4)-gons.
+        # Their exact radial polynomial test excludes equality for
+        # k=2..20 on the uniform disk and k=2..25 on the Gaussian plane.
+        # The theorem starts with arbitrary real nodes and weights;
+        # therefore it also excludes signed and exterior formulas.
+        # Degree monotonicity permits applying any proven lower degree,
+        # without extrapolating beyond the published range.
+        k = min((n-1)//4, 20 if dom == "disk" else 25)
+        strengthen(k*(2*k+4)+2, "Verlinden–Cools circular Möller gap")
     if dom == "hyperball" and n >= 5 and quality == "PI":
         # Noskov and Schmid (2004), §5 and Table 1,
         # doi:10.1016/j.cam.2003.12.024. A 21-node degree-five
@@ -529,6 +542,45 @@ def admissible_lower_bound(family, dom, n, quality):
             strengthen(fisher+2, "positive sphere Fisher gap (Cheng--Yu)")
             rational = (160*m*m+400*m+220)//147+1
             strengthen(rational, "positive sphere rational cap bound (Cheng--Yu)")
+    if dom in ("sphere", "sphere3") and quality == "PI":
+        # Exact positive unit-sphere rules only, never signed or outside.
+        # DGS and Yudin (1997) apply also to arbitrary positive weights;
+        # the latter uses a certified root bracket and cap integral.
+        from spherical_lower_bound import dgs_bound, certified_bound
+        ambient = atlas.DIM[dom]
+        strengthen(dgs_bound(n, ambient), "positive spherical Fisher bound")
+        strengthen(certified_bound(n, ambient), "positive spherical cap bound (Yudin)")
+        # Andreev (2000), Theorem 1 and (3)--(5), explicitly applies
+        # to positively weighted designs; exact rational certificate in
+        # docs/hypersphere.md and the regression test. Higher p inherits.
+        if dom == "sphere3" and n >= 11:
+            strengthen(120, "positive S3 degree-11 bound (Andreev)")
+        # Bannai--Damerell (1979), Theorem 1,
+        # doi:10.2969/JMSJ/03110199: no tight spherical 2s-design
+        # for s>=3 in ambient d>=3. For n>=2s, equality N=dim P_s
+        # would give a square invertible evaluation matrix V satisfying
+        # V.T W V=I in an orthonormal basis for normalized measure.
+        # Hence W^{-1}=VV.T; its diagonal is the constant Christoffel
+        # kernel dim P_s by rotational invariance. Thus all weights
+        # are positive and equal to 1/N, forcing the forbidden design.
+        # Signed rules already start at rank+1; exclude exterior scope.
+        if n >= 6:
+            strengthen(rank+1, "no tight even spherical design (Bannai--Damerell)")
+        if dom == "sphere3":
+            # At the odd Fisher bound N=2m, every open generic hemisphere
+            # must contain m nodes: the signed linear-form Gram identity
+            # forces both hemispheres to span the parity space. Hence nodes
+            # are antipodally paired, and square parity evaluation forces
+            # equal pair masses; odd exactness splits them equally. The
+            # tight 5/7-design contradictions in docs/hypersphere.md then
+            # apply also to arbitrary positive weights, without assuming
+            # equal weights or symmetry. Higher degrees inherit the bounds.
+            if n >= 5:
+                strengthen(21, "no tight positive S3 degree-five formula")
+            if n >= 7:
+                strengthen(41, "no tight positive S3 degree-seven formula")
+            from spherical_lower_bound import s3_polynomial_bound
+            strengthen(s3_polynomial_bound(n), "positive S3 polynomial LP bound (Boyvalenkov–Nikova)")
     if n == 3 and dom == "tetra" and quality in ("PI","PO","NO"):
         # The tetrahedron's homogeneous barycentric cubic moment tensor
         # has an exact 5-term Hammer decomposition: barycentric columns
@@ -546,6 +598,14 @@ def admissible_lower_bound(family, dom, n, quality):
         # fixes the original weights. Thus every such rule is NI, never
         # exterior. This certificate allows a quality-specific lower bound.
         strengthen(6,"unique five-node tetrahedral cubic decomposition is NI")
+    if dom == "triangle" and n >= 3 and n % 2:
+        # For degree 2s+1 the uniform triangle's compressed multiplication
+        # commutator has maximal skew rank 2*floor((s+1)/2), by the Jacobi
+        # three-term recurrence (Rasputin 1983; Berens–Schmid 1992,
+        # doi:10.1007/978-94-011-2646-5_3). See docs/triangle.md for the
+        # explicit norm argument and the signed/exterior scope.
+        s = (n-1)//2
+        strengthen(comb(s+2, 2)+(s+1)//2, "triangle Möller commutator rank")
     if n in (3,5,7) and dom in ("triangle", "square", "tetra", "cube"):
         strengthen(_commutator_bound(dom,n), "exact multiplication commutator rank")
     if dom == "triangle" and family in SYMMETRIC and n >= 3 and quality == "PI":
@@ -556,6 +616,23 @@ def admissible_lower_bound(family, dom, n, quality):
         # m*d^3=-1/270, hence d=-2/15 and m=25/16>1, incompatible
         # with positive centroid weight (or no centroid).
         strengthen(6, "positive S3 cubic invariant bound")
+    if dom == "triangle" and family in BOUNDARY and quality == "PI" and n >= 1:
+        m = (n + 1) // 2
+        if boundary_check.facet_degree(dom, n) == 2*m:
+            # Xu (2011), Theorem 2.1, doi:10.1137/100792263:
+            # restricting to bubble-weighted polynomials gives the interior
+            # lower bound for the Jacobi weight xyz. The restriction also
+            # holds when there are no vertices. Each edge must integrate
+            # degree 2m. An edge with j nodes, k endpoints cannot exceed
+            # degree 2j-k-1 (a nonnegative polynomial vanishing at every
+            # node proves this). Full D3 symmetry has either all vertices
+            # or none; counting shared vertices once gives >=3(m+1)
+            # distinct boundary nodes in both cases. This is a necessary
+            # bound, not an empirical expected count or existence claim.
+            interior = m*(m-1)//2
+            if n % 2 == 0:
+                interior += (m-1)//2
+            strengthen(interior + 3*(m+1), "Xu triangle boundary node lower bound")
     if dom == "sphere" and family in SYMMETRIC:
         # A nonzero vector has at least six images under the full signed
         # permutation group; the only smaller orbit, the origin, is not
@@ -752,6 +829,15 @@ class Search:
             from add_interpolation import space_dimension
             self.lower = max(self.lower, space_dimension(domain, degree))
             self.lower_reason = "complete polynomial interpolation dimension"
+        self.embedding_limit = None
+        self.embedding_max = self.max_points
+        if self.family in EMBEDDED_FAMILIES:
+            from embedded_economy import working_limit
+            self.embedding_limit = working_limit(RULES, domain, degree, self.family == "symmetric_embedded")
+            if self.embedding_limit is not None:
+                self.embedding_max = min(self.embedding_max, self.embedding_limit[0]) if self.embedding_max is not None else self.embedding_limit[0]
+                self.upper = min(self.upper, self.embedding_limit[0])
+                print(f"Embedded evaluation cap {self.embedding_limit[0]} from {self.embedding_limit[1]} + {self.embedding_limit[2]}.", flush=True)
         self.dominance_cap = None
         self.dominance_source = None
         if domain == "sphere" and self.family in SYMMETRIC:
@@ -846,6 +932,9 @@ class Search:
                 count += len(info.get("extra_nodes",[]))
                 lower_count = info["points"]
             except (OSError,ValueError,KeyError,TypeError):
+                return
+            if getattr(self, "embedding_limit", None) is not None and count > self.embedding_limit[0]:
+                print(f"Rejected {path.name}: {count} distinct evaluations exceed independent cap {self.embedding_limit[0]}", flush=True)
                 return
             if self.count is not None and (count,lower_count) >= (self.count,getattr(self,"embedded_lower_count",float("inf"))):
                 return
@@ -1202,7 +1291,25 @@ class Search:
         return False
 
     def facet_equal_search(self):
-        """Expand by 10% on failure, then halve the deletion stride down to one."""
+        """Warm-thin higher-degree prism supports; otherwise use the cold ladder."""
+        if self.dom == "prism" and self.n >= 14 and (CODE / "prism_equal_thin.py").is_file():
+            from prepare_pr_rules import is_proven_and_ready
+            sources = [r for r in catalog(self.folder, self.dom)
+                       if r.degree >= self.n and r.quality == "PI"
+                       and is_proven_and_ready(r.path)]
+            if sources:
+                source = min(sources, key=lambda r: (r.degree-self.n,r.count))
+                target = max(self.lower, min(self.start, self.upper, source.count-1))
+                if target < source.count:
+                    stride = max(1,min(100,(source.count-target)//4))
+                    self.run("prism_equal_thin.py", "--source", source.path.resolve(),
+                             "--degree", self.n, "--target", target, "--stride", stride,
+                             "--seconds", max(1,int(self.args.timeout-5)), "--seed", self.args.seed,
+                             "--nearest", "--separation", .0005,
+                             "--stage-seconds", 45 if self.n >= 18 else 30)
+                    if self.best is not None or self.timed_out:
+                        return
+
         def attempt(count, *extra):
             print(f"{self.dom} {self.n} EQW trying {count} nodes", flush=True)
             self.run("facet_weight_search.py", self.dom, self.n, "EQW", count,
@@ -2059,7 +2166,8 @@ class Search:
             return
         if (CODE / "embedded_symmetric_search.py").is_file():
             self.run("embedded_symmetric_search.py", "--domain", self.dom, "--degree", self.n,
-                     "--seed", self.args.seed, "--seconds", max(1, self.args.timeout-5))
+                     "--seed", self.args.seed, "--seconds", max(1, self.args.timeout-5),
+                     *(["--max-evaluations", self.embedding_max] if self.embedding_max is not None else []))
         else:
             print("No dedicated symmetric embedded solver for this domain yet.")
 
@@ -2070,7 +2178,8 @@ class Search:
             self.run("symmetric_interpolation_search.py", "--domain", self.dom, "--degree", self.n,
                      "--seed", self.args.seed, "--seconds", max(1, self.args.timeout-5))
         elif (CODE / "symmetric_axial_interpolation.py").is_file() and (
-                self.dom == "prism" and 3 <= self.n <= 6 or self.dom == "pyramid" and self.n in (4, 6)):
+                self.dom == "prism" and self.n >= 3 and self.n % 6 != 1
+                or self.dom == "pyramid" and self.n in (4, 6)):
             self.run("symmetric_axial_interpolation.py", "--domain", self.dom, "--degree", self.n,
                      "--seed", self.args.seed, "--seconds", max(1, self.args.timeout-5))
         elif (CODE / "cone_symmetric_interpolation.py").is_file() and self.dom == "cone" and 2 <= self.n <= 5:
@@ -2448,32 +2557,39 @@ class Search:
 
     def four_d_fixed(self):
         """Use the native fixed-weight solvers, never the free-weight orbit fit."""
-        from tw4d_lm import group_elements, CUBE_GROUPS, SIMPLEX_GROUPS
+        from tw4d_lm import exponents, group_elements, CUBE_GROUPS, SIMPLEX_GROUPS
+        from four_d_basis import fixed_workspace_bytes
+        from search_memory import workspace_budget_bytes
         if self.n == 1:
             point = .2 if self.dom == "pentatope" else 0.
             self.fitted(np.full((1, 4), point), np.array([atlas.VOL[self.dom]]),
                         "Exact centroid rule with the prescribed weights.")
             return
         count = max(self.start, self.lower)
-        equations = size(self.dom, self.n)
-        if equations**2 + 4*count*equations > dense_element_budget():
+        simplex = self.dom == "pentatope"
+        equal = self.family == "equal_weights"
+        budget = max(1, self.args.timeout-5)
+        if equal:
+            from equal_lm_4d import group_matrices
+            group = "central" if self.dom == "tesseract" and self.n%2 else (
+                "c5" if simplex else "none")
+            maps = group_matrices(self.dom, group)
+        else:
+            group = "s4" if self.dom == "tesseract" and self.n <= 3 else (
+                "c" if self.dom == "tesseract" and self.n%2 else (
+                    "c5" if simplex else "1"))
+            maps = group_elements(simplex, (SIMPLEX_GROUPS if simplex else CUBE_GROUPS)[group])
+        order = len(maps)
+        if fixed_workspace_bytes(exponents(self.n), maps, simplex,
+                                 ceil(count/order) + 1) > workspace_budget_bytes():
             print("4D fixed-weight system exceeds available workspace.")
             return
-        budget = max(1, self.args.timeout-5)
-        if self.family == "equal_weights":
-            group = "central" if self.dom == "tesseract" and self.n%2 else (
-                "c5" if self.dom == "pentatope" else "none")
-            order = {"central": 2, "c5": 5, "none": 1}[group]
+        if equal:
             start = ceil(count/order)*order
             self.run("equal_lm_4d.py", self.dom, self.n, "--group", group,
                      "--start", start, "--stop", self.lower, "--tries", self.args.tries,
                      "--seed", self.args.seed, "--seconds", budget, "--repo", ROOT)
         else:
-            group = "s4" if self.dom == "tesseract" and self.n <= 3 else (
-                "c" if self.dom == "tesseract" and self.n%2 else (
-                    "c5" if self.dom == "pentatope" else "1"))
-            simplex = self.dom == "pentatope"
-            order = len(group_elements(simplex, (SIMPLEX_GROUPS if simplex else CUBE_GROUPS)[group]))
             deadline = time.monotonic()+budget
             # Start at the forecast, then try a smaller orbit if one fits.
             orbits = ceil(count/order)
@@ -2622,7 +2738,7 @@ class Search:
             return None
         if self.dominance_source is not None:
             print(f"A proven higher-degree sphere rule sets a point-saving cap of {self.dominance_cap} nodes.")
-        if (self.family in REDUCTION_FAMILIES and RULES == ROOT / "rules"
+        if (self.family in REDUCTION_FAMILIES and canonical_reduction_folder(self.folder)
                 and getattr(self.args, "solver", "auto") != "legacy"
                 and quality_reduction_supported(self.family, self.dom)):
             if not self.quality_reduction_request():
@@ -2640,7 +2756,8 @@ class Search:
         elif self.family == "embedded":
             self.run("embedded_search.py", "--domain", self.dom, "--degree", self.n,
                      "--seed", self.args.seed, "--tries", self.args.tries,
-                     "--seconds", max(1,self.args.timeout-5), "--estimate", self.start)
+                     "--seconds", max(1,self.args.timeout-5), "--estimate", self.start,
+                     *(["--max-evaluations", self.embedding_max] if self.embedding_max is not None else []))
         elif self.dom in GAUSSIAN_DOMAINS:
             self.gaussian()
         elif self.family == "interpolation":
@@ -2785,6 +2902,17 @@ def positive(value):
     return count
 
 
+def canonical_reduction_folder(folder):
+    """The cross-family reducer operates only on the canonical Atlas tree.
+
+    Standalone family folders must not read or publish cross-family results
+    in the live catalogue. The bounded CI domain request uses the canonical
+    family folder and keeps its output in a temporary request directory.
+    """
+    return (RULES == ROOT / "rules"
+            and (folder is None or folder.resolve().is_relative_to(RULES)))
+
+
 def main(folder, argv=None):
     """Visit selected domain/family gaps; retry continuously by default."""
     parser = argparse.ArgumentParser(description=__doc__,
@@ -2835,7 +2963,7 @@ def main(folder, argv=None):
     # share the same degree reduction and the resulting class can change.
     # The per-domain CI request path still returns only the requested family.
     reduction_families = REDUCTION_FAMILIES
-    use_reduction = RULES == ROOT / "rules" and options.solver != "legacy"
+    use_reduction = canonical_reduction_folder(folder) and options.solver != "legacy"
     if use_reduction and family_id in reduction_families:
         from quality_reduction_search import run_missing_family
         mode, quality = reduction_families[family_id]

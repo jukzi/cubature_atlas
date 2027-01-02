@@ -1,0 +1,33 @@
+{
+ "id": "CA-T3-08-45-NI-SMPC",
+ "file": "rules/atlas/sym/NI/tetra/CA-T3-08-45-NI-SMPC.json",
+ "domain": "tetra",
+ "degree": 8,
+ "points": 45,
+ "quality": "NI",
+ "status": "proposed",
+ "sha": "58f2f838014e8fd2",
+ "stored": {
+  "res_bound": 8.05025830329157e-15,
+  "res_ok": true,
+  "margin_exact": 0.0229177878448171,
+  "minw_exact": -0.039327006641292614,
+  "quality_exact": "NI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 3.8489294326612204e-17,
+  "kratio": 0.6666666666691471,
+  "mode": "sym24",
+  "equations": 22,
+  "unknowns": 22,
+  "dist": 6.9603682247119485e-15,
+  "pos": false,
+  "neg": true,
+  "weights_proved": "N",
+  "quality_proved": "NI"
+ },
+ "seconds": 0.08,
+ "ok_stored": true,
+ "ok_exist": true
+}

@@ -1,0 +1,33 @@
+{
+ "id": "CA-C3-13-127-NO-CK01",
+ "file": "rules/literature/3d/cube/sym/cools_kim_2001/CA-C3-13-127-NO-CK01.json",
+ "domain": "cube",
+ "degree": 13,
+ "points": 127,
+ "quality": "NO",
+ "status": "proposed",
+ "sha": "0f7d0cacde4c51af",
+ "stored": {
+  "res_bound": 1.96927986105948e-12,
+  "res_ok": true,
+  "margin_exact": -0.518036150896988,
+  "minw_exact": -0.0739280316955141,
+  "quality_exact": "NO"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.4318940915258383e-14,
+  "kratio": 0.6666713820826689,
+  "mode": "sym48",
+  "equations": 23,
+  "unknowns": 24,
+  "dist": 1.950025558768492e-13,
+  "pos": false,
+  "neg": true,
+  "weights_proved": "N",
+  "quality_proved": "NO"
+ },
+ "seconds": 0.14,
+ "ok_stored": true,
+ "ok_exist": true
+}

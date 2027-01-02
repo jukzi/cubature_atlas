@@ -1,0 +1,35 @@
+{
+ "id": "CA-K3-09-89-PI-STW",
+ "file": "rules/atlas/sym/theoretical_weights/cone/CA-K3-09-89-PI-STW.json",
+ "domain": "cone",
+ "degree": 9,
+ "points": 89,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "0e8eaccbb78185f4",
+ "stored": {
+  "res_bound": 3.1325948995327856e-14,
+  "res_ok": true,
+  "margin_exact": 0.0018128683399888101,
+  "minw_exact": 0.0013070835048718161,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "volume-krawczyk",
+  "dist": 2.1458941979824736e-12,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "equations": 220,
+  "unknowns": 356,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dx": 2.145894195836579e-12,
+  "dw": 1.5639771841432032e-14
+ },
+ "seconds": 0.44,
+ "ok_stored": true,
+ "ok_exist": true
+}

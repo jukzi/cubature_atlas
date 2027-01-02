@@ -1,0 +1,21 @@
+{
+  "id": "cools_haegemans_circular_1987",
+  "tag": "CHA87",
+  "role": "literature",
+  "name": {
+    "en": "Cools–Haegemans JCAM 20 (literature)",
+    "de": "Cools–Haegemans JCAM 20 (Literatur)"
+  },
+  "short": {
+    "en": "Cools–Haegemans JCAM 20",
+    "de": "Cools–Haegemans JCAM 20"
+  },
+  "description": {
+    "en": "Dihedral cubature formulas on circularly symmetric regions, constructed by sequential radial quadratures.",
+    "de": "Dieder-symmetrische Kubaturformeln für kreissymmetrische Gebiete aus aufeinanderfolgenden radialen Quadraturen."
+  },
+  "author": "Ronald Cools, Ann Haegemans",
+  "references": [
+    208
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "id": "cannon_2026",
+  "tag": "MC26",
+  "role": "literature",
+  "quality": "PI",
+  "name": {
+    "en": "Cannon (2026)",
+    "de": "Cannon (2026)"
+  },
+  "short": {
+    "en": "Cannon",
+    "de": "Cannon"
+  },
+  "description": {
+    "en": "Two minimal fully symmetric positive interior degree-five rules on the square pyramid, from the exact constructions of Mike Cannon, DOI 10.5281/zenodo.24633293, CC BY 4.0.",
+    "de": "Zwei minimale vollsymmetrische positive Regeln vom Grad fünf auf der quadratischen Pyramide, mit inneren Knoten aus den exakten Konstruktionen von Mike Cannon, DOI 10.5281/zenodo.24633293, CC BY 4.0."
+  },
+  "references": [
+    203
+  ],
+  "author": "Mike Cannon"
+}

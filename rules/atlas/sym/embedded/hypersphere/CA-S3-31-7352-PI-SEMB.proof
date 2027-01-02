@@ -1,0 +1,31 @@
+{
+ "id": "CA-S3-31-7352-PI-SEMB",
+ "file": "rules/atlas/sym/embedded/hypersphere/CA-S3-31-7352-PI-SEMB.json",
+ "domain": "sphere3",
+ "degree": 31,
+ "points": 7352,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "166798f232536ed1",
+ "stored": {
+  "res_bound": 1.8429702208777933e-14,
+  "res_ok": true,
+  "margin_exact": -2.2796741096357807e-16,
+  "minw_exact": 0.0001922449050523582,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "sphere3-signed-permutation-fixed-orbits",
+  "pos": true,
+  "neg": false,
+  "equations": 54,
+  "unknowns": 54,
+  "orbits": 54,
+  "dist": 1.123736108456784e-12,
+  "quality_proved": "PI"
+ },
+ "seconds": 2.62,
+ "ok_stored": true,
+ "ok_exist": true
+}

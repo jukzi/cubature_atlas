@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-04-6-PI-YX18",
+ "file": "rules/literature/2d/square/asym/xu_2018/CA-C2-04-6-PI-YX18.json",
+ "domain": "square",
+ "degree": 4,
+ "points": 6,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "bba6eb45ecd4a3e5",
+ "stored": {
+  "res_bound": 3.582378233624451e-15,
+  "res_ok": true,
+  "margin_exact": 0.0028495030323444,
+  "minw_exact": 0.25714285714285684,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 6.418651979952683e-17,
+  "kratio": 0.6666666666667309,
+  "mode": "sym2",
+  "equations": 9,
+  "unknowns": 10,
+  "dist": 3.0704669969467345e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.02,
+ "ok_stored": true,
+ "ok_exist": true
+}

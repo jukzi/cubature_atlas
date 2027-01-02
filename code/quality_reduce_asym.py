@@ -26,11 +26,12 @@ sys.path.insert(0, str(ROOT / 'tools'))
 import build_atlas as atlas
 import add_interpolation as interp
 import cubature_generic as cg
+from rule_paths import resolve_negative_rule_path
 from rule_io import load_rule, write_rule
 from tensor_moment_kernels import tensor_rows, tensor_axis
 
 SUPPORTED_DOMAINS = frozenset(atlas.DIM) - {'interval', 'line_gauss'}
-FAMILY = {q: ('minimal_pointcount_for_degree_n_'+q, 'MPC' if q.startswith('P') else 'MPC'+q)
+FAMILY = {q: ('minimal_pointcount_for_degree_n_'+q, 'MPC')
           for q in ('PI', 'PO', 'NI', 'NO')}
 SURFACE = frozenset({'sphere', 'sphere3'})
 
@@ -283,7 +284,7 @@ def removal_order(x,w,rng):
     return order
 
 
-def candidate(domain,degree,x,w,source,command,seed,out):
+def candidate(domain,degree,x,w,source,command,seed,out, *, refit_only=False):
     if not np.isfinite(x).all() or not np.isfinite(w).all() or np.any(w==0):
         return None
     if len(x)>1:
@@ -300,7 +301,8 @@ def candidate(domain,degree,x,w,source,command,seed,out):
     q = atlas.quality(float(w.min()),margin)
     family,tag = FAMILY[q]
     rid = f'CA-{atlas.SYM[domain]}-{degree:02d}-{len(x)}-{q}-{tag}'
-    method = 'Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis.'
+    method = ('Normalized-sphere retraction and orthogonal manifold geodesic LM at unchanged node count.'
+              if refit_only else 'Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis.')
     if source.get('method'):
         method += ' '+source['method']
     replay = source.get('reproduce') or {}
@@ -335,7 +337,9 @@ def main(argv=None):
     parser.add_argument('--tries',type=int,default=12)
     parser.add_argument('--out',type=Path,required=True)
     parser.add_argument('--surface-only',action='store_true',help='explicitly keep sphere/S³ nodes on the unit sphere; default is unrestricted')
+    parser.add_argument('--refit-only',action='store_true',help='repair a sphere rule on its manifold without deleting nodes; requires --surface-only')
     args = parser.parse_args(argv)
+    args.from_rule = resolve_negative_rule_path(args.from_rule)
     source = load_rule(args.from_rule)
     domain = source['domain']
     degree = args.degree
@@ -343,19 +347,21 @@ def main(argv=None):
         parser.error('need a supported multidimensional source of degree >= target degree')
     x = np.asarray(source['nodes'],float)
     w = np.asarray(source['weights'],float)/atlas.VOL[domain]
+    if args.refit_only and (not args.surface_only or domain not in SURFACE):
+        parser.error('--refit-only requires --surface-only on a sphere domain')
     if len(w)<=1:
-        print('No node can be removed.',flush=True)
+        print('No multidimensional rule can be refitted or reduced.',flush=True)
         return 0
     deadline = time.monotonic()+max(0.,args.seconds)
     try:
-        workspace_check(domain,degree,len(w)-1,args.surface_only)
+        workspace_check(domain,degree,len(w) if args.refit_only else len(w)-1,args.surface_only)
     except WorkspaceError as exc:
         print(str(exc),file=sys.stderr,flush=True)
         return 2
     basis = Basis(domain,degree,args.surface_only)
-    problem = Problem(basis,len(w)-1)
+    problem = Problem(basis,len(w) if args.refit_only else len(w)-1)
     rng = np.random.default_rng(args.seed)
-    order = removal_order(x,w,rng)
+    order = [] if args.refit_only else removal_order(x,w,rng)
     args.out.mkdir(parents=True,exist_ok=True)
     path=args.from_rule.resolve()
     source_path=str(path.relative_to(ROOT)) if path.is_relative_to(ROOT) else str(path)
@@ -364,7 +370,19 @@ def main(argv=None):
           "--steps",str(args.steps),"--tries",str(args.tries),"--out","results"]
     if args.surface_only:
         opts.append('--surface-only')
+    if args.refit_only:
+        opts.append('--refit-only')
     command=shlex.join(opts)
+    if args.refit_only:
+        p,e,used = fit(problem,problem.pack(x,w),deadline,args.steps)
+        print('refit steps',used,'orthogonal norm',e,flush=True)
+        xx,ww = problem.unpack(p)
+        result = candidate(domain,degree,xx,ww*atlas.VOL[domain],source,command,args.seed,args.out,refit_only=True)
+        if result is not None:
+            rule,res,margin,sep = result
+            write_rule(args.out/(rule['id']+'.json'),rule)
+            print('ACCEPT',rule['id'],'residual',res,'margin',margin,'min weight',min(rule['weights']),'separation',sep,flush=True)
+        return 0
     best = {}
     low = math.inf
     for attempt in range(max(0,args.tries)):
