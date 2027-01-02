@@ -1,9 +1,9 @@
 """Joint partial sign-reflection Krawczyk proof for planar disk pairs."""
-from collections import defaultdict
 from fractions import Fraction
 from itertools import product
 
 import numpy as np
+from scipy.spatial import cKDTree
 from flint import arb, arb_mat
 
 from verify_embedding import (indices, target, ball, powers, upper_float, krawczyk_box,
@@ -20,22 +20,47 @@ def joint_d2(dom, degree, X, W, ix, w, q, qlow):
     # lower-only nodes. No zeros are inserted into the upper formula.
     high = dict(enumerate(W))
     low = dict(zip(ix, w))
-    groups = defaultdict(list)
-    for i, p in enumerate(X):
-        groups[tuple(map(abs, p))].append(i)
+    # Numeric orbit matching proposes the exact common orbit layout; the
+    # interval equations below prove it. Exact equality of stored decimals
+    # is not required (axis coordinates may contain tiny roundoff).
+    tolerance = Fraction(1, 10**10)
+    tree = cKDTree(np.asarray(X, float))
+    pending = set(range(len(X)))
     orbits = []
-    for p, members in groups.items():
-        expected = set(product(*[(-v, v) if v else (v,) for v in p]))
-        if {X[i] for i in members} != expected or len(members) != len(expected):
+    while pending:
+        i = min(pending)
+        p = tuple(abs(v) if abs(v) > tolerance else Fraction(0) for v in X[i])
+        signs = list(product(*[(-1, 1) if v else (0,) for v in p]))
+
+        def match(values):
+            points = [tuple(s * v for s, v in zip(sign, values)) for sign in signs]
+            _, ids = tree.query(np.asarray(points, float), p=np.inf)
+            ids = list(map(int, ids))
+            if len(set(ids)) != len(ids) or not set(ids) <= pending:
+                return None
+            if any(max(abs(a - b) for a, b in zip(point, X[j])) > tolerance
+                   for point, j in zip(points, ids)):
+                return None
+            return ids
+
+        members = match(p)
+        if members is None:
+            return None
+        # Freeze the stratum (axis/origin/free) but average the exact
+        # absolute coordinates of all matched members for a good centre.
+        p = tuple(sum(abs(X[j][a]) for j in members) / len(members) if v else Fraction(0)
+                  for a, v in enumerate(p))
+        again = match(p)
+        if again is None or again != members:
             return None
 
         def weight(mapping):
-            vals = [mapping[i] for i in members if i in mapping]
+            vals = [mapping[j] for j in members if j in mapping]
             if not vals:
                 return None
-            if len(vals) != len(members) or any(v != vals[0] for v in vals):
+            if len(vals) != len(members) or max(vals) - min(vals) > tolerance:
                 raise ValueError('incomplete or unequal sign-reflection orbit')
-            return vals[0]
+            return sum(vals) / len(vals)
 
         try:
             hw = weight(high)
@@ -44,7 +69,8 @@ def joint_d2(dom, degree, X, W, ix, w, q, qlow):
             return None
         if hw is None and lw is None:
             return None
-        orbits.append(dict(p=p, ids=members, hw=hw, lw=lw))
+        orbits.append(dict(p=p, ids=members, signs=signs, hw=hw, lw=lw))
+        pending.difference_update(members)
 
     centre = []
     coords = []
@@ -114,9 +140,9 @@ def joint_d2(dom, degree, X, W, ix, w, q, qlow):
     Wb = [None] * len(W)
     Lb = {}
     for o, rec in enumerate(orbits):
-        for i in rec['ids']:
-            xp[i] = [arb(0) if k is None else (z[k] if a > 0 else -z[k])
-                     for a, k in zip(X[i], coords[o])]
+        for i, sign in zip(rec['ids'], rec['signs']):
+            xp[i] = [arb(0) if k is None else a * z[k]
+                     for a, k in zip(sign, coords[o])]
             if o in hidx:
                 Wb[i] = z[hidx[o]]
             if o in lidx:

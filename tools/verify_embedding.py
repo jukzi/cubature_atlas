@@ -307,8 +307,18 @@ def valid_certificate(rule, path=None):
             return rule['domain']=='pyramid' and not e.get('extra_nodes') and not p.get('proof_sha')
         if p['mode']=='joint-b4-sphere-krawczyk':
             return rule['domain']=='sphere3' and not e.get('extra_nodes') and not p.get('proof_sha')
+        sphere_modes = {
+            'joint-b3-sphere-krawczyk': ('sphere', False),
+            'joint-partial-b3-sphere-krawczyk': ('sphere', True),
+            'joint-partial-b4-sphere-krawczyk': ('sphere3', True),
+        }
+        if p['mode'] in sphere_modes:
+            domain, partial = sphere_modes[p['mode']]
+            return (rule['domain'] == domain and bool(e.get('extra_nodes')) == partial
+                    and rule['quality'].endswith('I') and e['quality'].endswith('I')
+                    and not p.get('proof_sha'))
         if p['mode']=='joint-partial-signed-permutation-krawczyk':
-            return rule['domain'] in {'ball','shell','plane_gauss','space_gauss','hyperspace_gauss'} and bool(e.get('extra_nodes')) and not p.get('proof_sha')
+            return rule['domain'] in {'square','ball','shell','plane_gauss','space_gauss','hyperspace_gauss'} and bool(e.get('extra_nodes')) and not p.get('proof_sha')
         if p['mode']=='joint-gaussian-algebraic-witness':
             return (rule.get('family')=='vanzandt_gaussian_2019' and rule['domain']=='hyperspace_gauss'
                     and (int(rule['degree']),int(rule['points']),int(e['points'])) in ((4,16,6),(5,23,11))
@@ -1104,12 +1114,14 @@ def certify(rule_path, upper_proof=None, *, joint=None):
             if p is None and dom == 'sphere3':
                 from embedding_published_proof import f4_sphere3_witness
                 p = f4_sphere3_witness(dom,n,X,W,ix,w,q,qlow)
-            if p is None and joint and (dom in {'plane_gauss','space_gauss','hyperspace_gauss'} or (dom=='hyperball' and len(X)==len(W))):
+            if p is None and joint and (dom in {'plane_gauss','space_gauss','hyperspace_gauss'}
+                    or (dom=='hyperball' and len(X)==len(W))
+                    or (dom=='square' and len(X)>len(W))):
                 # Full signed-permutation orbits need only the invariant moments.
                 # Try this small system before the potentially dense extension.
                 from embedding_published_proof import joint_signed_permutation
                 p = joint_signed_permutation(dom,n,X,W,ix,w,q,qlow)
-            if p is None and joint and dom in {'pyramid','sphere3'}:
+            if p is None and joint and dom in {'pyramid','sphere','sphere3'}:
                 from embedding_symmetric_witness import certify as symmetric_witness
                 p = symmetric_witness(dom,n,X,W,ix,w,q,qlow)
             if p is None and good_upper:
