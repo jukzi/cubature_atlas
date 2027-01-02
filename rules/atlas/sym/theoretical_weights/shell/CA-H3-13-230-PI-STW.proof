@@ -1,0 +1,34 @@
+{
+ "id": "CA-H3-13-230-PI-STW",
+ "file": "rules/atlas/sym/theoretical_weights/shell/CA-H3-13-230-PI-STW.json",
+ "domain": "shell",
+ "degree": 13,
+ "points": 230,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "b64a2e75cc0936a7",
+ "stored": {
+  "res_bound": 1.2985221508559912e-15,
+  "res_ok": true,
+  "margin_exact": 2.9858258565829132e-05,
+  "minw_exact": 0.0004042911715789896,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "shell-orbit-group",
+  "dist": 3.445697819558486e-12,
+  "equations": 23,
+  "unknowns": 23,
+  "group": 48,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 1.28,
+ "ok_stored": true,
+ "ok_exist": true
+}
