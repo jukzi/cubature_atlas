@@ -13,9 +13,9 @@ COMPATIBLE = {
 }
 
 
-def independent_limit(rows, verified, domain, degree, upper_quality="PI",
-                      lower_quality="PI", symmetric=False, exclude=None):
-    """Return (sum, upper id, lower id), or None without two proved baselines.
+def independent_choices(rows, verified, domain, degree, upper_quality="PI",
+                        lower_quality="PI", symmetric=False, exclude=None):
+    """Return the two proved independently admissible (path, rule) choices.
 
     Rules exact at a higher degree satisfy the requested moments too. A
     dedicated embedded pair is not an independent baseline, and a proposed
@@ -44,10 +44,21 @@ def independent_limit(rows, verified, domain, degree, upper_quality="PI",
             except (ValueError, KeyError, TypeError, ArithmeticError):
                 continue
         for i in eligible:
-            winners[i] = count, rule["id"]
+            winners[i] = path, rule, count
         if all(winners):
-            return winners[0][0]+winners[1][0], winners[0][1], winners[1][1]
+            return tuple(winners)
     return None
+
+def independent_limit(rows, verified, domain, degree, upper_quality="PI",
+                      lower_quality="PI", symmetric=False, exclude=None):
+    """Return (sum, upper id, lower id), or None without two proved baselines."""
+    choices = independent_choices(rows, verified, domain, degree, upper_quality,
+                                  lower_quality, symmetric, exclude)
+    if choices is None:
+        return None
+    a, b = choices
+    return a[2]+b[2], a[1]["id"], b[1]["id"]
+
 
 
 def pair_limit(rule, rows, verified, exclude=None):
@@ -72,7 +83,7 @@ def excess_message(rule, limit):
     return None
 
 
-def working_limit(rules, domain, degree, symmetric=False):
+def working_choices(rules, domain, degree, symmetric=False):
     """Use only canonical, matching proved files in a local search checkout."""
     from rule_paths import domain_rule_files
     from submit_found_rules import rule_key
@@ -93,7 +104,15 @@ def working_limit(rules, domain, degree, symmetric=False):
                 rule.get("points"), rule.get("quality")) != (path.stem, family, dom, p, count, quality):
             return None
         return rule
-    return independent_limit(rows, verified, domain, degree, symmetric=symmetric)
+    return independent_choices(rows, verified, domain, degree, symmetric=symmetric)
+
+def working_limit(rules, domain, degree, symmetric=False):
+    choices = working_choices(rules, domain, degree, symmetric)
+    if choices is None:
+        return None
+    a, b = choices
+    return a[2]+b[2], a[1]["id"], b[1]["id"]
+
 
 
 def unchanged_pair(old, new):
