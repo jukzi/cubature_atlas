@@ -2026,12 +2026,21 @@ function efficiencyReference(dom,n,selection){
       fixed=q.weights>=2,r=Math.max(1,(M-(fixed?1:0))/(d+(fixed?0:1)));
   return {value:r,count:Math.ceil(r-1e-10),kind:q.geometry===3?'embeddedSingleRef':'fallback'};
 }
-function efficiencyRefText(ref){
+/* Figure F tooltip: the reference aligned like a rule row ("Estimate (McLaren 1963)  100% - 2926 Nodes", estimate rounded down) */
+function efficiencyTipRows(ref,pct){
+  if(!ref)return '';
+  var mcl=ref.kind==='mclaren',rows=mcl?'':'<div class="ctr">'+escA(efficiencyRefText(ref,true))+'</div>';
+  if(ref.value!=null)rows+='<div class="ctr"><span class="ctk">'+escA(t(mcl?'effEstimateMclaren':'effEstimate'))+'</span><span class="ctv">'+
+    escA(t('effHover').replace('{eff}',pct).replace('{n}',fmt(Math.floor(ref.value+1e-9))))+'</span></div>';
+  return rows;
+}
+function efficiencyRefText(ref,noValue){
   var explanation=t('effMethod_'+ref.kind);
   if(ref.kind==='empirical'&&ref.factor!=null){
     explanation+='; '+t('effEmpiricalFactor').replace('{f}',dec(ref.factor,2)).replace('{n}',dec(ref.baseValue,2))+
       '; '+t('effMethod_'+ref.baseKind);
   }
+  if(noValue)return explanation;
   return explanation+(ref.value==null?'':'; '+t('effReference').replace('{n}',dec(ref.value,2)));
 }
 function efficiencyRefCell(dom,n){
@@ -2503,9 +2512,9 @@ function renderNodeChart(eff){var svg=$(eff?'#chartF':'#chart'),box=$(eff?'#fbF'
     var nn=Math.max(1,Math.min(limit,Math.round(1+(vx-m.l)/pw*(limit-1))));
     var xnn=X(nn);hv.setAttribute('x1',xnn);hv.setAttribute('x2',xnn);hv.style.display='';
     var rows='<div class="cth">'+t(quality.geometry===3?'embeddedDegrees':'degree')+' = '+pairDegree(nn)+'</div>';
-    if(eff)rows+='<div class="ctr">'+escA(efficiencyRefText(estimates[nn-1]))+'</div>';
+    if(eff)rows+=efficiencyTipRows(estimates[nn-1],label(100,0));
     (eff?data.slice().sort(function(a,b){return (a.counts[nn-1]||Infinity)-(b.counts[nn-1]||Infinity);}):data).forEach(function(o){var v=o.v[nn-1];if(v==null)return;
-      var detail=label(v,eff?1:3);
+      var detail=label(v,eff?0:3);
       if(eff)detail=t('effHover').replace('{eff}',detail).replace('{n}',fmt(o.counts[nn-1]));
       rows+='<div class="ctr"><span class="ctk">'+chartTipSymbol(o.k,false,!eff&&NO_RULE[o.k])+chartLabel(o.k)+'</span><span class="ctv">'+detail+'</span></div>';});
     tip.innerHTML=rows;tip.style.display='block';
