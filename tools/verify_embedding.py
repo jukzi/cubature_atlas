@@ -193,25 +193,33 @@ def exact_lower_degree(dom, degree, X, W, threshold=0):
                 r /= gaussian_abs(e)
             if r > threshold or r < -threshold:
                 return True
-    if dom == 'triangle' and degree >= 18:
+    if dom in SIMPLEX and degree >= 18:
         # Absolute monomial moments at high degree can be tiny even for a
-        # distinctly inexact next degree. As in the stock numerical
-        # validator, use a normalized orthogonal polynomial as an additional
-        # witness, but enclose it with Arb (not a floating-point basis).
-        # The x/y marginal of uniform triangle probability is 2(1-t)dt.
-        # P_m^(1,0)(2t-1) has mean zero and squared norm 1/(m+1).
-        m = degree + 1
-        coefficients = [math.comb(m+1, k)*math.comb(m, m-k) for k in range(m+1)]
-        scale = arb(m+1).sqrt()/volume
-        for axis in range(2):
-            r = arb(0)
-            for p, w in zip(X, W):
-                t = p[axis]
-                v = sum(c*(t-1)**(m-k)*t**k for k, c in enumerate(coefficients))
-                r += w*v
-            r *= scale
-            if r > threshold or r < -threshold:
-                return True
+        # distinctly inexact next degree. A normalized Jacobi marginal
+        # polynomial gives the same kind of witness as the stock numerical
+        # L2 basis, enclosed here by Arb rather than floating point.
+        # Uniform d-simplex probability has marginal d*(1-t)^(d-1) dt.
+        # P_m^(d-1,0)(2t-1) is orthogonal to lower degrees and has
+        # squared probability norm d/(2*m+d).
+        return simplex_marginal_defect(dom, degree+1, X, W, threshold)
+
+    return False
+
+
+def simplex_marginal_defect(dom, m, X, W, threshold):
+    d = DIM[dom]
+    volume = target(dom, (0,)*d)
+    coefficients = [math.comb(m+d-1, k)*math.comb(m, m-k) for k in range(m+1)]
+    scale = (arb(2*m+d)/d).sqrt()/volume
+    for axis in range(d):
+        r = arb(0)
+        for p, w in zip(X, W):
+            t = p[axis]
+            v = sum(c*(t-1)**(m-k)*t**k for k, c in enumerate(coefficients))
+            r += w*v
+        r *= scale
+        if r > threshold or r < -threshold:
+            return True
     return False
 
 
@@ -294,9 +302,17 @@ def valid_certificate(rule, path=None):
             return False
         if p['mode'] == 'joint-newton-cotes-rational':
             return rule.get('family')=='newton_cotes' and rule['domain']=='interval' and not e.get('extra_nodes') and not p.get('proof_sha')
-        if p['mode'] == 'upper-box-lower-weights':
+        if p['mode'] in ('upper-box-lower-weights', 'joint-simplex-centroid'):
             proof = read_upper_proof(path) if path is not None else None
-            return checked_upper(rule, proof) and p.get('proof_sha') == upper_proof_digest(proof)
+            if not checked_upper(rule, proof) or p.get('proof_sha') != upper_proof_digest(proof):
+                return False
+            if p['mode'] == 'joint-simplex-centroid':
+                dom,n,X,W,ix,w,q,qlow = validate_input(rule)
+                shared = [i for i in ix if i < len(W)]
+                return (dom in {'triangle','tetra'} and q == qlow == 'PI'
+                        and len(shared) == 1
+                        and X[shared[0]] == (Fraction(1,DIM[dom]+1),)*DIM[dom])
+            return True
         if p['mode']=='joint-axis-signed-permutation-krawczyk':
             return rule['domain'] in {'cone','cylinder'} and rule['quality'].endswith('I') and e['quality'].endswith('I') and not p.get('proof_sha')
         if p['mode']=='joint-d2-partial-krawczyk':
@@ -443,6 +459,54 @@ def workspace_ok(rows, cols, precision=128):
     # Measured: about ten dense Arb matrices of rows x cols entries, each
     # entry a mantissa of precision/8 bytes plus ~48 bytes of header.
     return budget is None or 10*rows*cols*((precision+7)//8+48) <= budget
+
+
+def joint_simplex_centroid(dom, n, X, W, ix, w, qlow, proof):
+    """Combine two fully symmetric exact simplex witnesses sharing only the centroid.
+
+    A full barycentric permutation orbit of a node near the centroid stays
+    within d times the coordinate radius of that centroid. If the stored
+    support is isolated on that scale, the orbit consists of one point,
+    hence that point is the unique fixed point of the full group.
+    """
+    if dom not in {'triangle', 'tetra'} or qlow != 'PI':
+        return None
+    d = DIM[dom]
+    group = 'sym%d' % math.factorial(d+1)
+    if proof['exist']['mode'] not in (group, group+'+dw-centre'):
+        return None
+    shared = [i for i in ix if i < len(W)]
+    centroid = (Fraction(1, d+1),)*d
+    if len(shared) != 1 or tuple(X[shared[0]]) != centroid:
+        return None
+    import verify_rigorous as vr
+    lower_X = [X[i] for i in ix]
+    low = vr.prove(dom, n-2, [[float(v) for v in x] for x in lower_X],
+                   list(map(float, w)), lower_X, 0.0)
+    if (not low.get('proved') or not low.get('pos')
+            or low.get('mode') not in (group, group+'+dw-centre')):
+        return None
+    raw = max(float(low['dist']), float(proof['exist']['dist']))
+    if not math.isfinite(raw) or raw < 0:
+        return None
+    # Match the conservative coordinate/weight enclosure used in
+    # interval_weights, with explicit scale for all stored values.
+    scale = max(1, max(abs(v) for p in X for v in p), max(map(abs, W)), max(map(abs, w)))
+    radius = Fraction(float(np.nextafter(raw, np.inf)))*(d+1)+Fraction(1, 10**15)*scale
+    if not support_disjoint(X, (d+1)*radius):
+        return None
+    # Both isolated centroid orbits are exactly the same fixed point,
+    # and disjoint boxes prevent coincident nodes elsewhere. Check the
+    # lower next-degree defect throughout its certified witness box.
+    def enclosure(v):
+        return ball(v)+arb(0, ball(radius))
+    lower_box = [[enclosure(v) for v in p] if tuple(p) != centroid
+                 else list(map(ball, centroid)) for p in lower_X]
+    if not exact_lower_degree(dom, n-2, lower_box, [enclosure(v) for v in w]):
+        return None
+    return dict(mode='joint-simplex-centroid', dist=upper_float(ball(radius)),
+                equations=int(low['equations'])+int(proof['exist']['equations']),
+                proof_sha=upper_proof_digest(proof))
 
 
 def interval_weights(dom, n, X, ix, w, qlow, proof, upper_count=None):
@@ -1124,6 +1188,8 @@ def certify(rule_path, upper_proof=None, *, joint=None):
             if p is None and joint and dom in {'pyramid','sphere','sphere3'}:
                 from embedding_symmetric_witness import certify as symmetric_witness
                 p = symmetric_witness(dom,n,X,W,ix,w,q,qlow)
+            if p is None and good_upper and q == 'PI':
+                p = joint_simplex_centroid(dom,n,X,W,ix,w,qlow,proof)
             if p is None and good_upper:
                 p = interval_weights(dom,n,X,ix,w,qlow,proof,upper_count=len(W))
             if p is None:

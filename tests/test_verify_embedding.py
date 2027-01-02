@@ -62,6 +62,61 @@ class EmbeddedProofTest(unittest.TestCase):
                     "triangle", 18, [[emb.ball(float(t)) for t in p] for p in points],
                     [emb.ball(float(t)) for t in weights], emb.ball(emb.RES_TOL)), distinct)
 
+    def test_high_degree_tetra_normalized_marginal(self):
+        # The x marginal of a uniform tetrahedron is 3*(1-x)^2.
+        # A ten-point Radau rule is exact through p18 but the p19
+        # monomial error is too small to distinguish at the Atlas tolerance.
+        import numpy as np
+        from scipy.special import roots_jacobi, eval_jacobi
+        for n, distinct in ((10, True), (11, False)):
+            x = np.r_[0., (roots_jacobi(n-1, 2, 1)[0]+1)/2]
+            basis = np.array([eval_jacobi(j, 2, 0, 2*x-1) for j in range(n)])
+            w = np.linalg.solve(basis, np.r_[1/6, np.zeros(n-1)])
+            with emb.ctx.workprec(128):
+                # Replicate the marginal on every axis; only the helper is
+                # tested, not a purported full multivariate cubature rule.
+                points = [[emb.ball(float(t))]*3 for t in x]
+                weights = [emb.ball(float(t)) for t in w]
+                self.assertEqual(emb.simplex_marginal_defect(
+                    "tetra", 19, points, weights, emb.ball(emb.RES_TOL)), distinct)
+
+    def test_joint_simplex_centroid(self):
+        # A symmetric degree-3 tetrahedron with three complete orbits:
+        # centroid, 4 permutations of (.7,.1,.1,.1), and 6 permutations
+        # of (.45,.45,.05,.05). Match the mass, x^2 and x^3 invariants.
+        import numpy as np
+        from itertools import permutations
+        def orbit(values):
+            return np.array(sorted(set(permutations(values))))[:, :3]
+        O = [np.array([[.25]*3]), orbit((.7,.1,.1,.1)),
+             orbit((.45,.45,.05,.05))]
+        A = np.array([[len(x) for x in O],
+                      [sum(x[:,0]**2) for x in O],
+                      [sum(x[:,0]**3) for x in O]])
+        W = np.linalg.solve(A, [1/6,1/60,1/120])
+        r = {'id':'test','family':'symmetric_embedded','domain':'tetra',
+             'dimension':3,'degree':3,'points':11,'quality':'PI',
+             'origin':'found','nodes':[list(p)+[float(w)] for x,w in zip(O,W) for p in x],
+             'embedding':{'degree':1,'points':5,'quality':'PI','status':'found',
+                          'weights':[[0,1/30]],
+                          'extra_nodes':[list(x)+[1/30] for x in orbit((.55,.15,.15,.15))]}}
+        self.write(r)
+        proof = vr.check_rule(str(self.path))
+        proof['ok_stored'],proof['ok_exist'] = vr.verdict(proof)
+        self.assertEqual(vr.verdict(proof),(True,True))
+        self.path.with_suffix('.proof').write_text(json.dumps(proof),encoding='utf8')
+        from unittest.mock import patch
+        with patch.object(emb,'rational_witness',return_value=None):
+            result = emb.certify(self.path)
+        self.assertEqual(result.get('mode'),'joint-simplex-centroid',result)
+        self.save_certificate(r,result)
+        # Rebinding the lower to a non-fixed shared node must never validate.
+        _,rule = emb.read_input(self.path)
+        dom,n,X,W,ix,w,q,qlow = emb.validate_input(rule)
+        self.assertIsNone(emb.joint_simplex_centroid(dom,n,X,W,[1]+ix[1:],w,qlow,proof))
+        # A second shared node needs a full joint proof, not this theorem.
+        self.assertIsNone(emb.joint_simplex_centroid(dom,n,X,W,[0,1]+ix[2:],w,qlow,proof))
+
     def test_f4_shared_exact_24_cell(self):
         from verify_sphere3 import signed_patterns
         from embedding_published_proof import f4_sphere3_witness
