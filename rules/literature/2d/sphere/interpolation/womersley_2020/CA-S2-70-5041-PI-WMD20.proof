@@ -1,0 +1,38 @@
+{
+ "id": "CA-S2-70-5041-PI-WMD20",
+ "file": "rules/literature/2d/sphere/interpolation/womersley_2020/CA-S2-70-5041-PI-WMD20.json",
+ "domain": "sphere",
+ "degree": 70,
+ "points": 5041,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "30c5003555c8b2ce",
+ "stored": {
+  "res_bound": 2.7926739167491287e-13,
+  "res_ok": true,
+  "margin_exact": -9.377985526762122e-16,
+  "minw_exact": 0.0015218659512458133,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "fixed-normalized-sphere-weight-inverse",
+  "equations": 5041,
+  "unknowns": 5041,
+  "r": 1.540267381726118e-12,
+  "dist": 3.437435326634867e-15,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "rank_sigma_min_lower": 0.013352327588202857,
+  "inverse_contraction": 2.535933709778755e-09,
+  "precision_bits": 134,
+  "min_witness_weight": 0.0015218659512449173
+ },
+ "seconds": 59.24,
+ "ok_stored": true,
+ "ok_exist": true
+}
