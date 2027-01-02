@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-11-28-PI-SEMB",
+ "file": "rules/atlas/sym/embedded/triangle/CA-T2-11-28-PI-SEMB.json",
+ "domain": "triangle",
+ "degree": 11,
+ "points": 28,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "edcdc80f1b29b634",
+ "stored": {
+  "res_bound": 5.051800199646874e-13,
+  "res_ok": true,
+  "margin_exact": 0.0036179428901676296,
+  "minw_exact": 0.006003355489374886,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 5.551115123125797e-17,
+  "kratio": 0.6666666666666695,
+  "mode": "sym6",
+  "equations": 24,
+  "unknowns": 25,
+  "dist": 2.97485857865456e-13,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.05,
+ "ok_stored": true,
+ "ok_exist": true
+}
