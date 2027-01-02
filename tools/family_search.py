@@ -2088,7 +2088,8 @@ class Search:
             self.run("symmetric_interpolation_search.py", "--domain", self.dom, "--degree", self.n,
                      "--seed", self.args.seed, "--seconds", max(1, self.args.timeout-5))
         elif (CODE / "symmetric_axial_interpolation.py").is_file() and (
-                self.dom == "prism" and 3 <= self.n <= 6 or self.dom == "pyramid" and self.n in (4, 6)):
+                self.dom == "prism" and self.n >= 3 and self.n % 6 != 1
+                or self.dom == "pyramid" and self.n in (4, 6)):
             self.run("symmetric_axial_interpolation.py", "--domain", self.dom, "--degree", self.n,
                      "--seed", self.args.seed, "--seconds", max(1, self.args.timeout-5))
         elif (CODE / "cone_symmetric_interpolation.py").is_file() and self.dom == "cone" and 2 <= self.n <= 5:
