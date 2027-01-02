@@ -1,19 +1,19 @@
 {
-  "id": "CA-S2-71-1708-PI-WUT26",
-  "family": "wuttke_2026",
-  "domain": "sphere",
-  "dimension": 3,
-  "degree": 71,
-  "points": 1708,
-  "quality": "PI",
-  "origin": "literature",
-  "author": "J. Wuttke (2026)",
-  "reference": 243,
-  "source": "J. Wuttke, Quadrature rules on the sphere, s2quadrature v2.1.0, DOI 10.5281/zenodo.25495992 (CC BY 4.0); https://jugit.fz-juelich.de/mlz/lib/s2quadrature/-/raw/4c6533ed337746b319b68c9d1769ad878ce1a165/rules/L071_C4h_N01708_r1.qr; SHA256 4dc1a00692df28aa221e86d2b44719419713d7e23ca25e1204c78210de89f7f8. History: J Wuttke / s2quadrature 1.0.0 / https://go.fzj.de/s2q (2026); preprint in preparation / new rule",
-  "license": "CC BY 4.0",
-  "method": "Unchanged Cartesian coordinates and relative weights from exact release QR file L071_C4h_N01708_r1.qr; weights multiplied by 4*pi to convert normalized spherical mean to surface integral, using 80-digit decimal arithmetic. No fitting. Source declared group C4h, max_abs_err_proven=True.",
-  "status": "proven",
-  "symmetry": "c4h",
+ "id": "CA-S2-71-1708-PI-WUT26",
+ "family": "wuttke_2026",
+ "domain": "sphere",
+ "dimension": 3,
+ "degree": 71,
+ "points": 1708,
+ "quality": "PI",
+ "origin": "literature",
+ "author": "J. Wuttke (2026)",
+ "reference": 243,
+ "source": "J. Wuttke, Quadrature rules on the sphere, s2quadrature v2.1.0, DOI 10.5281/zenodo.25495992 (CC BY 4.0); https://jugit.fz-juelich.de/mlz/lib/s2quadrature/-/raw/4c6533ed337746b319b68c9d1769ad878ce1a165/rules/L071_C4h_N01708_r1.qr; SHA256 4dc1a00692df28aa221e86d2b44719419713d7e23ca25e1204c78210de89f7f8. History: J Wuttke / s2quadrature 1.0.0 / https://go.fzj.de/s2q (2026); preprint in preparation / new rule",
+ "license": "CC BY 4.0",
+ "method": "Unchanged Cartesian coordinates and relative weights from exact release QR file L071_C4h_N01708_r1.qr; weights multiplied by 4*pi to convert normalized spherical mean to surface integral, using 80-digit decimal arithmetic. No fitting. Source declared group C4h, max_abs_err_proven=True.",
+ "status": "proven",
+ "symmetry": "c4h",
  "nodes": [
   [0.9999760634533868318167538565846413, -0.0069189970565156769778221536844486, 0, 0.0081788666825362555376826543810486583870121939220472960398658096072075222665997864],
   [0.0069189970565156769778221536844486, 0.9999760634533868318167538565846413, 0, 0.0081788666825362555376826543810486583870121939220472960398658096072075222665997864],
@@ -1723,5 +1723,6 @@
   [-0.0209560423300248834113810718898280, 0.0512781022254761448811152213492655, -0.9984645214137635164514045954985745, 0.0061935030087404594325198134362922469159521202940952437665130284419522601551936323],
   [-0.0512781022254761448811152213492655, -0.0209560423300248834113810718898280, 0.9984645214137635164514045954985745, 0.0061935030087404594325198134362922469159521202940952437665130284419522601551936323],
   [-0.0512781022254761448811152213492655, -0.0209560423300248834113810718898280, -0.9984645214137635164514045954985745, 0.0061935030087404594325198134362922469159521202940952437665130284419522601551936323]
- ]
+ ],
+ "embedding": {"degree":69,"status":"unavailable","reason":"degree 41: requested work limit exceeded"}
 }
