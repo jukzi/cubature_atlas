@@ -1,0 +1,33 @@
+{
+ "id": "CA-C4-08-113-NO-SMPC",
+ "file": "rules/atlas/sym/NO/tesseract/CA-C4-08-113-NO-SMPC.json",
+ "domain": "tesseract",
+ "degree": 8,
+ "points": 113,
+ "quality": "NO",
+ "status": "proposed",
+ "sha": "f95eaf96ebf779b2",
+ "stored": {
+  "res_bound": 2.05e-16,
+  "res_ok": true,
+  "margin_exact": -0.0327246719328078,
+  "minw_exact": -5.650443629693022,
+  "quality_exact": "NO"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "orbit-krawczyk",
+  "dist": 2.0589042269921112e-14,
+  "pos": false,
+  "neg": true,
+  "equations": 12,
+  "unknowns": 12,
+  "orbits": 6,
+  "dev": 2.0589042269921112e-14,
+  "box": 1.2978392949421427e-42,
+  "quality_proved": "NO"
+ },
+ "seconds": 0.35,
+ "ok_stored": true,
+ "ok_exist": true
+}
