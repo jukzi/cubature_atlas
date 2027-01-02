@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-16-52-PI-PC18",
+ "file": "rules/literature/2d/triangle/asym/papanicolopulos_corrected_2018/CA-T2-16-52-PI-PC18.json",
+ "domain": "triangle",
+ "degree": 16,
+ "points": 52,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "16b01a8cccf5d4ee",
+ "stored": {
+  "res_bound": 4.684030940893599e-15,
+  "res_ok": true,
+  "margin_exact": 0.003821660092935764,
+  "minw_exact": 0.0017721489352996657,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 6.472726649316469e-17,
+  "kratio": 0.6666666666812168,
+  "mode": "full",
+  "equations": 153,
+  "unknowns": 156,
+  "dist": 4.809538929422952e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.32,
+ "ok_stored": true,
+ "ok_exist": true
+}
