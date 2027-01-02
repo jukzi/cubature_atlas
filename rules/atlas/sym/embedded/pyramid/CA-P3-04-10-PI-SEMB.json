@@ -1,0 +1,28 @@
+{
+ "id": "CA-P3-04-10-PI-SEMB",
+ "family": "symmetric_embedded",
+ "domain": "pyramid",
+ "dimension": 3,
+ "degree": 4,
+ "points": 10,
+ "quality": "PI",
+ "symmetry": "full",
+ "status": "proposed",
+ "origin": "found",
+ "author": "Cubature Atlas numerical search",
+ "method": "Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm independent lower rule: CA-P3-02-5-PI-MSYM (C:\\projekte\\claude\\cubature_atlas\\rules\\atlas\\sym\\PI\\pyramid\\CA-P3-02-5-PI-MSYM.json). Warm high rule: Retained the symmetric node count of CA-P3-04-10-PI-SYM. C4v orbits ccad (c centre line, a axis cross, d diagonals). Levenberg-Marquardt solve of the independent monomial moments scaled by their exact integrals from horizontal square slices.",
+ "reproduce": {"script": "code/embedded_symmetric_search.py", "seed": 846555651, "command": "python code/pyramid_symmetric.py --out results && python code/pyramid_pi.py --symmetric results --out results && python code/embedded_symmetric_search.py --domain pyramid --degree 4 --seed 846555651 --seconds 175 --max-evaluations 15 --out 'C:\\Users\\joerg\\AppData\\Local\\Temp\\atlas-search-d_qdqrtc\\1\\out'"},
+ "nodes": [
+  [0.0, 0.0, 0.677232788884015, 0.15165584422851783],
+  [0.0, 0.0, 0.125136953110248, 0.2758445367879115],
+  [0.6505815563998643, 0.0, 0.322384149578808, 0.1417661171848385],
+  [-0.6505815563998643, 0.0, 0.322384149578808, 0.1417661171848385],
+  [0.0, 0.6505815563998643, 0.322384149578808, 0.1417661171848385],
+  [0.0, -0.6505815563998643, 0.322384149578808, 0.1417661171848385],
+  [0.6579669971203057, 0.6579669971203057, 0.03924828389905599, 0.08469212089483152],
+  [0.6579669971203057, -0.6579669971203057, 0.03924828389905599, 0.08469212089483152],
+  [-0.6579669971203057, 0.6579669971203057, 0.03924828389905599, 0.08469212089483152],
+  [-0.6579669971203057, -0.6579669971203057, 0.03924828389905599, 0.08469212089483152]
+ ],
+ "embedding": {"degree": 2, "points": 5, "weights": [[0, 0.2272439541630137]], "status": "found", "quality": "PI", "extra_nodes": [[0.6943912711068068, 0.0, 0.16222583805447902, 0.27652234479270027], [-0.6943912711068068, 0.0, 0.16222583805447902, 0.27652234479270027], [0.0, 0.6943912711068068, 0.16222583805447902, 0.27652234479270027], [0.0, -0.6943912711068068, 0.16222583805447902, 0.27652234479270027]]}
+}
