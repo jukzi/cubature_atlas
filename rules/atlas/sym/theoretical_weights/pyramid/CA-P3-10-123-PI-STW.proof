@@ -1,0 +1,33 @@
+{
+ "id": "CA-P3-10-123-PI-STW",
+ "file": "rules/atlas/sym/theoretical_weights/pyramid/CA-P3-10-123-PI-STW.json",
+ "domain": "pyramid",
+ "degree": 10,
+ "points": 123,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "5893bd61ea6cc44c",
+ "stored": {
+  "res_bound": 7.0504211910730564e-15,
+  "res_ok": true,
+  "margin_exact": 0.00023584635041943433,
+  "minw_exact": 0.0008644827233666467,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 6.580981897116626e-17,
+  "kratio": 0.6666668042599111,
+  "mode": "sym8",
+  "equations": 56,
+  "unknowns": 82,
+  "dist": 4.435607966334979e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.12,
+ "ok_stored": true,
+ "ok_exist": true
+}
