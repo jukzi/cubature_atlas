@@ -91,6 +91,13 @@ Start with [SEARCH_PROMPT.md](SEARCH_PROMPT.md); solver lessons, the comparison 
 
 The same residual from independent runs (14/40, 16/51, 18/64) suggests that no such rule exists. The Möller lower bound at degree 13 is 31 (`code/triangle_moeller.py`).
 
+**Proven all-degree lower bound:** for total degree $2s+1$, $N\geq {s+2\choose2}+\lfloor(s+1)/2\rfloor$ (Rasputin 1983; Berens–Schmid 1992, [DOI](https://doi.org/10.1007/978-94-011-2646-5_3); Cools–Schmid 2003, Theorem 1, [DOI](https://doi.org/10.1016/S0885-064X(03)00013-X)). It is a necessary bound for any real weights and nodes, not an existence claim.
+
+For an explicit certificate, on $0\le x\le1$, $0\le y\le1-x$ write $t=y/(1-x)$ and choose the monic orthogonal basis $Q_{s,j}=(1-x)^jL_j(t)R_{s-j}^{(2j+1)}(x)$, $0\le j\le s$. Here $L_j$ is the shifted monic Legendre polynomial and $R_m^{(a)}$ is monic Jacobi for weight $(1-x)^a$. By the one-variable recurrence $tL_j=L_{j+1}+b_jL_j+c_jL_{j-1}$, with $c_j=\|L_j\|^2/\|L_{j-1}\|^2$, projections onto orthogonal degree $s+1$ are $xQ_{s,j}\mapsto Q_{s+1,j}$ and $yQ_{s,j}\mapsto Q_{s+1,j+1}-b_jQ_{s+1,j}+c_jQ_{s+1,j-1}$ (omit nonexistent terms). The norm factorizes as $\|Q_{s+1,j}\|^2=\|L_j\|^2 H(s+1-j,2j+1)$, where $H(m,a)=[(2m+a+1){2m+a\choose m}^2]^{-1}$.
+
+The skew top-degree commutator is tridiagonal in this basis up to congruence: its $(j,j+1)$ entry is $\|L_{j+1}\|^2[H(s+1-j,2j+1)-H(s-j,2j+3)]$. Each is nonzero because the denominator factors have common $2s+4$ and distinct successive binomial coefficients with upper index $2s+3$. A skew tridiagonal matrix of size $s+1$ with nonzero adjacent entries has rank $2\lfloor(s+1)/2\rfloor$ by the even leading principal determinant. Evaluation of $P_s$ at the nodes has nondegenerate exact moment Gram matrix, even for signed weights. Compress commuting diagonal coordinate operators to this subspace using its weight-orthogonal projection. Their commutator factors as the difference of two products through the complement of dimension $N-\dim P_s$; hence its rank is at most $2(N-\dim P_s)$. This proves the bound without assuming positive weights or interior nodes. Zero weights may be discarded, only strengthening the conclusion. Even-degree rules retain their stronger moment-rank bound.
+
+
 ### PI at higher degree
 
 - Shells: 48/409 (2.6e-3) needs an unsymmetric rule; C3 shells at 51 to 70 found nothing in twenty sessions of four hours, 68/805 stalled at 8.9e-3 (`shell_c3_search.py`). Use the ladder or the structured starts there.

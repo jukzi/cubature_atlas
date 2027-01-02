@@ -1,5 +1,7 @@
 # Disk search notes
 
+- Proven unrestricted lower bound: Verlinden–Cools (1992), Theorems 1 and 4, §5 ([DOI](https://doi.org/10.1007/BF01385517)), excludes equality in Möller’s bound at degree 4k+1 for k=2..20 on the uniform disk. Thus N ≥ k(2k+4)+2 at these degrees (9,13,…,81), also for signed/exterior rules. Degree monotonicity applies to higher degrees; no empirical extrapolation. Equality at degree 5 is possible (Radon).
+
 ## Degree 51 with prescribed weights
 
 - Equal weights: an interval EQW degree-25 rule (54 radii after mapping to squared radius) with 52 angles gives 2808 nodes; the 2756-node radial-only refits fail (residual 0.000376). Split the rings into two 26-angle orbits and solve the additional complex angular harmonic; this gave 2678 nodes after true ring deletions. See `code/disk_ring_fixed_search.py`.

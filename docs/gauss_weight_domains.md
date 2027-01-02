@@ -61,6 +61,8 @@ Do not confuse the domains with Gauss rules: Gauss–Hermite rules are only the 
 
 ## Native positive, signed and symmetric solvers
 
+- For `plane_gauss`, Verlinden–Cools (1992), Theorems 1 and 4, §5 ([DOI](https://doi.org/10.1007/BF01385517)), excludes equality in Möller’s bound at degree 4k+1 for k=2..25. Hence N ≥ k(2k+4)+2 for degrees 9,13,…,101; the hypothesis allows signed weights. This result is not transferred to other dimensions or other radial measures.
+
 - `code/gaussian_search.py` optimizes unconstrained nodes in normalized Hermite products with an analytic Numba Jacobian and positive, signed or fixed masses. The fully symmetric alternative `code/gaussian_symmetric_search.py` expands signed-permutation orbits (D4 in 2D) and fits nonredundant moments with analytic derivatives. Workspace budgets use available RAM. Both accept literature warm starts and target node counts; the line and inapplicable families are excluded by the dispatcher.
 - Plane PI q8/16 and q10/23; next smaller attempts failed with normalized residuals .01198 and .0006686. Space PI q9/45–52 and hyperspace PI q7/51–54 numerical fits failed strict proof; do not repeat blindly (N44 .009688 and N50 .02437). Plane EQW q5/12 converged repeatedly to six nearly coalescent central nodes, withheld; N13 has separation .2169, N11 .04897 failed.
 - Symmetric starts use exact signed-permutation orbit types, not bounded charts. Plane q5/9 and q9/20, space q5/14 and q9/53, hyperspace q5/24. Space q7/27 and hyperspace q7/49 reproduce Stroud up to rotation; retain original literature attribution instead.
