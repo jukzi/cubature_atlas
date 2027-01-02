@@ -1,0 +1,27 @@
+{
+ "id": "CA-K3-04-10-PO-MPC",
+ "domain": "cone",
+ "family": "minimal_pointcount_for_degree_n_PO",
+ "dimension": 3,
+ "degree": 4,
+ "points": 10,
+ "quality": "PO",
+ "symmetry": "none",
+ "origin": "found",
+ "status": "proposed",
+ "author": "ChatGPT (AI-assisted)",
+ "method": "Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Levenberg-Marquardt in the orbit parameters of rules invariant under rotations by 2 pi/1, deterministic start.",
+ "reproduce": {"script": "code/quality_reduce_asym.py", "seed": 200587771, "command": "OPENBLAS_NUM_THREADS=1 python code/rotsolve.py cone 4 --out results && python code/quality_reduce_asym.py --from-rule rules/atlas/asym/PI/cone/CA-K3-04-11-PI-MPC.json --degree 4 --seconds 5 --seed 200587771 --out results"},
+ "nodes": [
+  [-0.7653252184921042, -0.19747879722781028, 0.8113457274088821, 0.0771869877124796],
+  [0.4583060385854094, 0.08104077259697737, 0.4829401841234704, 0.07334025363165896],
+  [-0.22888430523182918, -0.5738786865938142, 1.0097406881443418, 0.07147221041503764],
+  [0.41357634248438563, 0.5476077439179962, 0.8971781912720288, 0.12123637321975203],
+  [-0.10466154410096974, -0.05741066496219617, 0.3029769470878922, 0.08836398707362175],
+  [-0.450323532978924, 0.4924092742421576, 0.9560038915670861, 0.09571801007350021],
+  [0.06943520266370565, -0.7543497262886626, 0.7240237396633897, 0.0681379523836076],
+  [-0.22424847076274249, 0.6326064840547823, 0.5999307044537119, 0.05636427751225401],
+  [0.6301920696949629, -0.2679116043159679, 0.9071882603111341, 0.11753744869655638],
+  [-0.07965415779592225, -0.039233622879781986, 0.7139325494166335, 0.2778400504781286]
+ ]
+}
