@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Antipodal pair elimination and analytical Zernike-moment refitting (C2 symmetry) from canonical Atlas source rules/atlas/asym/PI/disk/CA-B2-45-359-PI-MPC.json, with actual node-count sequence 359 -> 358 -> 356 -> 355. Unrestricted column-scaled least-norm Zernike refinement using exact 110-bit coordinate and 140-bit weight dyadics.",
  "reproduce": {"script": "code/quality_reduce_asym.py", "seed": [20717, 3019525572, 1000702539], "command": "git checkout 7ea80f409bf8a822ee1ac8220fdeb26092582ed8 -- rules/atlas/asym/PI/disk/CA-B2-45-359-PI-MPC.json && python code/disk_cyclic_reduce.py --source rules/atlas/asym/PI/disk/CA-B2-45-359-PI-MPC.json --degree 45 --target 358 --seed 20717 --seconds 48 --out results/disk-45-358 && python code/disk_cyclic_reduce.py --source results/disk-45-358/CA-B2-45-358-PI-MPC.json --degree 45 --target 356 --seed 20723 --seconds 48 --out results/disk-45-356 && python code/disk_cyclic_reduce.py --source results/disk-45-356/CA-B2-45-356-PI-MPC.json --degree 45 --target 355 --seed 20724 --seconds 36 --out results/disk-45-355 && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\disk\\CA-B2-45-355-PI-MPC.json' --degree 44 --seconds 20.0 --seed 3019525572 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\disk\\CA-B2-44-354-PI-MPC.json' --degree 44 --seconds 20.0 --seed 1000702539 --steps 20 --tries 12 --out results"},
@@ -366,5 +366,7 @@
   [-0.67982252796930357721018985364240776844162831841607160360422875753478276494856658018761663697659969329833984375, -0.728035359337858413789475362078893866481814915649719742908949280378073931618843062096857465803623199462890625, 0.001521463068920366075443534468092525673512166094193975901189596836497382601597109196001067488168700947426259517669677734375],
   [-0.74771068677931358679777187874736200765796509779068214218048117405425977144428628662353730760514736175537109375, 0.6585973903155890794337494318464650078927005165690219884849469173600418347991336531777051277458667755126953125, 0.001225583696793211613156961903534615362762571799744731377928070685514619369386470591754001446815891540609300136566162109375],
   [-0.00121057209420946121701367463322417374465306291086133375750422404531873865618507579711149446666240692138671875, -0.00200558274451962719611146704754387242695638248368319168559951242119913927819396803897689096629619598388671875, 0.01985611852587645702912056260523753470034387760209084822689206135127374668721138869890985301225327930296771228313446044921875]
- ]
+ ],
+ "embedding": {"degree":42,"status":"unavailable","reason":"degree 26: requested work limit exceeded"},
+ "interpolation": {"degree": 25, "condition": 9463.708788571468}
 }
