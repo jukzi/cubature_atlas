@@ -3980,6 +3980,11 @@ def check_rule(path, proof_cache=None):
         out["seconds"] = round(time.time() - t0, 2)
         return out
     if dom == "torus":
+        import torus_ambient_proof
+        if torus_ambient_proof.exterior_stored(Xq):
+            out["stored"], out["exist"] = torus_ambient_proof.check(n, Xq, Wq)
+            out["seconds"] = round(time.time() - t0, 2)
+            return out
         # rules on the torus surface have their own proof (tools/torus_proof.py)
         import torus_proof
         import orbit_domain_proof          # any rule invariant under a finite group of the domain
