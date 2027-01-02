@@ -484,7 +484,7 @@ def elimination_starts(result):
             yield pair_result(x[order],wh[order[:n]],np.delete(wl,i),s-1)
 
 
-def search(domain,degree,seed=42,tries=4,seconds=60,estimate=None,rules=None,on_result=None):
+def search(domain,degree,seed=42,tries=4,seconds=60,estimate=None,rules=None,on_result=None,max_evaluations=None):
     """Bounded joint search; optimize total evaluations, then lower support.
 
     Existing metadata is used without changing sources. Warm starts include
@@ -496,6 +496,12 @@ def search(domain,degree,seed=42,tries=4,seconds=60,estimate=None,rules=None,on_
     deadline = time.monotonic()+seconds
     rng = np.random.default_rng(seed)
     rules = rules or ROOT/"rules"
+    from embedded_economy import working_limit
+    limit = working_limit(rules, domain, degree)
+    if limit is not None:
+        max_evaluations = min(max_evaluations, limit[0]) if max_evaluations is not None else limit[0]
+    if max_evaluations is not None and max_evaluations < 2:
+        return None
     lower = list(candidate_sources(domain,degree-2,rules))
     higher = list(candidate_sources(domain,degree,rules))
     v = atlas.VOL[domain]
@@ -508,8 +514,11 @@ def search(domain,degree,seed=42,tries=4,seconds=60,estimate=None,rules=None,on_
     for path,rule,x,w in higher:
         if time.monotonic()>=deadline:
             break
+        if max_evaluations is not None and len(w) > max_evaluations:
+            continue
         found = stored_start(domain,degree,rule,(deadline-time.monotonic())/max(2,len(higher)))
-        if found is not None and (best is None or pair_cost(found)<pair_cost(best)):
+        if (found is not None and (max_evaluations is None or pair_cost(found)[0] <= max_evaluations)
+                and (best is None or pair_cost(found)<pair_cost(best))):
             best, best_source = found, (path,rule)
             baseline = pair_cost(found)
             try:
@@ -518,7 +527,7 @@ def search(domain,degree,seed=42,tries=4,seconds=60,estimate=None,rules=None,on_
             except ImportError:
                 baseline_certified = False
     def try_fit(n,k,p,wh,wl,shared,remaining):
-        if not (0<shared<=k<n) or remaining<=0:
+        if not (0<shared<=k<n) or remaining<=0 or (max_evaluations is not None and n+k-shared > max_evaluations):
             return None
         try:
             system = PairSystem(domain,degree,n,k,min(deadline,time.monotonic()+remaining),extra=k-shared)
@@ -532,6 +541,8 @@ def search(domain,degree,seed=42,tries=4,seconds=60,estimate=None,rules=None,on_
         if result is None:
             return False
         key = pair_cost(result)
+        if max_evaluations is not None and key[0] > max_evaluations:
+            return False
         if best is not None and key >= pair_cost(best):
             return False
         best,best_source = result,source
@@ -558,6 +569,8 @@ def search(domain,degree,seed=42,tries=4,seconds=60,estimate=None,rules=None,on_
             total = max(2,total0+(j//3))
         else:
             total = pair_cost(best)[0]-1
+        if max_evaluations is not None:
+            total = min(total, max_evaluations)
         k = max(1,k0+(j%3==2))
         k = min(k,total-1)
         if total<2 or k<1:
@@ -638,13 +651,15 @@ def main(argv=None):
     p.add_argument("--tries",type=int,default=4)
     p.add_argument("--seconds",type=float,default=60)
     p.add_argument("--estimate",type=int)
+    p.add_argument("--max-evaluations",type=int)
     p.add_argument("--out",type=Path,required=True)
     args = p.parse_args(argv)
-    if args.degree<3 or args.seconds<=0 or args.tries<1 or (args.estimate is not None and args.estimate<1):
+    if args.degree<3 or args.seconds<=0 or args.tries<1 or (args.estimate is not None and args.estimate<1) or (args.max_evaluations is not None and args.max_evaluations<1):
         p.error("degree >= 3 and positive time / search budget required")
     cmd = shlex.join(["python","code/embedded_search.py","--domain",args.domain,"--degree",str(args.degree),
                        "--seed",str(args.seed),"--tries",str(args.tries),"--seconds",str(args.seconds),
-                       *( ["--estimate",str(args.estimate)] if args.estimate is not None else []),"--out","results"])
+                       *( ["--estimate",str(args.estimate)] if args.estimate is not None else []),
+                       *(["--max-evaluations",str(args.max_evaluations)] if args.max_evaluations is not None else []),"--out","results"])
     args.out.mkdir(parents=True,exist_ok=True)
     def save(result,source):
         record = candidate_record(args.domain,args.degree,result,source,cmd,args.seed)
@@ -657,7 +672,7 @@ def main(argv=None):
                 return
         write_rule(args.out/(record["id"]+".json"),record)
         print(record["id"],record["embedding"]["points"],"distinct evaluations",pair_cost(result)[0],flush=True)
-    result = search(args.domain,args.degree,args.seed,args.tries,args.seconds,args.estimate,on_result=save)
+    result = search(args.domain,args.degree,args.seed,args.tries,args.seconds,args.estimate,on_result=save,max_evaluations=args.max_evaluations)
     if result is None:
         print("No new positive embedded pair found.")
     else:

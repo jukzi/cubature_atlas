@@ -170,10 +170,16 @@ def main():
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--tries", type=int, default=8)
     parser.add_argument("--estimate", type=int)
+    parser.add_argument("--max-evaluations", type=int)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--from-rule", type=Path)
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
+    from embedded_economy import working_limit
+    limit = working_limit(ROOT/"rules", args.domain, args.degree, symmetric=True)
+    cap = args.max_evaluations
+    if limit is not None:
+        cap = min(cap, limit[0]) if cap is not None else limit[0]
     end = time.monotonic() + args.seconds
     if args.from_rule:
         paths = [args.from_rule]
@@ -190,6 +196,8 @@ def main():
             break
         up = load_rule(path)
         if up["domain"] != args.domain or up["degree"] != args.degree:
+            continue
+        if cap is not None and up["points"] > cap:
             continue
         if best and up["points"] > best[0]:
             break

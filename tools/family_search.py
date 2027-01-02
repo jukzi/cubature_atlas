@@ -770,6 +770,15 @@ class Search:
             from add_interpolation import space_dimension
             self.lower = max(self.lower, space_dimension(domain, degree))
             self.lower_reason = "complete polynomial interpolation dimension"
+        self.embedding_limit = None
+        self.embedding_max = self.max_points
+        if self.family in EMBEDDED_FAMILIES:
+            from embedded_economy import working_limit
+            self.embedding_limit = working_limit(RULES, domain, degree, self.family == "symmetric_embedded")
+            if self.embedding_limit is not None:
+                self.embedding_max = min(self.embedding_max, self.embedding_limit[0]) if self.embedding_max is not None else self.embedding_limit[0]
+                self.upper = min(self.upper, self.embedding_limit[0])
+                print(f"Embedded evaluation cap {self.embedding_limit[0]} from {self.embedding_limit[1]} + {self.embedding_limit[2]}.", flush=True)
         self.dominance_cap = None
         self.dominance_source = None
         if domain == "sphere" and self.family in SYMMETRIC:
@@ -864,6 +873,9 @@ class Search:
                 count += len(info.get("extra_nodes",[]))
                 lower_count = info["points"]
             except (OSError,ValueError,KeyError,TypeError):
+                return
+            if getattr(self, "embedding_limit", None) is not None and count > self.embedding_limit[0]:
+                print(f"Rejected {path.name}: {count} distinct evaluations exceed independent cap {self.embedding_limit[0]}", flush=True)
                 return
             if self.count is not None and (count,lower_count) >= (self.count,getattr(self,"embedded_lower_count",float("inf"))):
                 return
@@ -2095,7 +2107,8 @@ class Search:
             return
         if (CODE / "embedded_symmetric_search.py").is_file():
             self.run("embedded_symmetric_search.py", "--domain", self.dom, "--degree", self.n,
-                     "--seed", self.args.seed, "--seconds", max(1, self.args.timeout-5))
+                     "--seed", self.args.seed, "--seconds", max(1, self.args.timeout-5),
+                     *(["--max-evaluations", self.embedding_max] if self.embedding_max is not None else []))
         else:
             print("No dedicated symmetric embedded solver for this domain yet.")
 
@@ -2677,7 +2690,8 @@ class Search:
         elif self.family == "embedded":
             self.run("embedded_search.py", "--domain", self.dom, "--degree", self.n,
                      "--seed", self.args.seed, "--tries", self.args.tries,
-                     "--seconds", max(1,self.args.timeout-5), "--estimate", self.start)
+                     "--seconds", max(1,self.args.timeout-5), "--estimate", self.start,
+                     *(["--max-evaluations", self.embedding_max] if self.embedding_max is not None else []))
         elif self.dom in GAUSSIAN_DOMAINS:
             self.gaussian()
         elif self.family == "interpolation":

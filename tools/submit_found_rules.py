@@ -393,20 +393,8 @@ class LocalCatalog:
 
 
 def rule_checksum(raw):
-    # Match tools/rule_io.content_sha without importing repository code: the
-    # script can be run from a stale checkout while inspecting remote main.
-    data = json.loads(raw, parse_float=str, parse_int=str)
-    rows = data["nodes"]
-    if "weights" in data or not rows:
-        raise ValueError("invalid packed rule")
-    dim = int(data.get("dimension", len(rows[0])-1))
-    if any(not isinstance(row, list) or len(row) != dim+1 for row in rows):
-        raise ValueError("invalid packed rule dimension")
-    core = {key: data.get(key) for key in ("domain", "degree", "quality")}
-    core["nodes"] = [row[:-1] for row in rows]
-    core["weights"] = [row[-1] for row in rows]
-    encoded = json.dumps(core, sort_keys=True, separators=(",", ":")).encode("utf-8")
-    return hashlib.sha256(encoded).hexdigest()[:16]
+    from rule_io import content_sha
+    return content_sha(raw.decode("utf8") if isinstance(raw, bytes) else raw)
 
 
 class ProvenCatalog:
@@ -460,6 +448,14 @@ class ProvenCatalog:
         target = rule_key(path)
         family, domain, degree, count, quality = target
         if family in ("embedded", "symmetric_embedded"):
+            from embedded_economy import excess_message, pair_limit
+            try:
+                rule = captured_rule if captured_rule is not None else json.loads((Path(self.root) / path).read_text(encoding="utf8"))
+                limit = pair_limit(rule, self.rows, self.verified, path)
+                if excess_message(rule, limit):
+                    return " + ".join(limit[1:])
+            except (OSError, ValueError, KeyError, TypeError):
+                pass
             # A different upper degree is not a substitute for the requested
             # pair. Compare distinct evaluations including lower-only nodes.
             try:
