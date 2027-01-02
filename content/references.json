@@ -103,7 +103,7 @@
   },
   {
     "y": "1969",
-    "t": "P. Rabinowitz, N. Richter: Perfectly symmetric two-dimensional integration formulas with minimal numbers of points. Mathematics of Computation 23(108) (1969), 765–779. Fully symmetric rules for the square and the disk of degree 9 to 15.",
+    "t": "P. Rabinowitz, N. Richter: Perfectly symmetric two-dimensional integration formulas with minimal numbers of points. Mathematics of Computation 23(108) (1969), 765–779. Fully symmetric rules for the square, disk and Gaussian plane, degrees 9 to 15 (including the Gaussian degree-15 rule with 44 nodes).",
     "u": "https://doi.org/10.1090/S0025-5718-1969-0258281-4",
     "n": 62
   },

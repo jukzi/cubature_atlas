@@ -157,7 +157,7 @@ _No abstract available._
 
 ### P. Rabinowitz, N. Richter: Perfectly symmetric two-dimensional integration formulas with minimal numbers of points. Math. Comp. 23 (1969) 765–779. <https://doi.org/10.1090/S0025-5718-1969-0258281-4>
 
-Fully symmetric rules for the square (degree 9 to 15, 20 to 48 points) and the disk (degree 9 to 15, 20 to 44 points), stored in the family `rabinowitz_richter_1969`, made by `code/import_rabinowitz_richter_1969.py`.
+Fully symmetric rules for the square, disk and Gaussian plane belong to the family `rabinowitz_richter_1969`, including the Gaussian-plane formula of degree 15 with 44 points.
 
 Summary in our own words: the paper constructs fully symmetric rules with as few points as possible for several planar regions and weight functions and tabulates generators and weights.
 

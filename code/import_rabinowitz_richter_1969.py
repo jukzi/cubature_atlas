@@ -3,7 +3,7 @@
 P. Rabinowitz, N. Richter: Perfectly symmetric two-dimensional integration formulas with minimal numbers of points.
 Math. Comp. 23 (1969) 765-779, doi:10.1090/S0025-5718-1969-0258281-4.  Tables 1 (square [-1,1]^2) and 2 (unit disk) are
 imported with the printed 16 digits.  Each row (x, y, w) is a generator: (a, 0) FS has 4 points, (a, a) FS has 4 points,
-(r, s) FS has 8 points, (0, 0) is the origin.  The weight functions exp(-r^2) and exp(-r) of Tables 3 and 4 are not atlas domains.
+(r, s) FS has 8 points, (0, 0) is the origin.  This importer covers only Tables 1 and 2. Table 3 (exp(-r^2)) is now supported by the same literature family in plane_gauss; Table 4 (exp(-r)) is not an atlas domain.
 
     python code/import_rabinowitz_richter_1969.py
 """
