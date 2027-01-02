@@ -7,7 +7,7 @@
  "points": 14,
  "quality": "PI",
  "symmetry": "full",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm independent lower rule: CA-T3-03-8-PI-MSYM (rules/atlas/sym/PI/tetra/CA-T3-03-8-PI-MSYM.json). Warm high rule: Generic deterministic equilibrium-start solver (domain=simplex, dim=3, symmetry=chiral) with fold-free geodesic-accelerated Cholesky LM, smooth boundary hinge pull, and minimum-norm Gauss-Newton end-stage",
@@ -28,5 +28,7 @@
   [0.045503704125649636, 0.045503704125649656, 0.45449629587435036, 0.007091003462846909],
   [0.45449629587435036, 0.045503704125649636, 0.045503704125649656, 0.007091003462846909]
  ],
- "embedding": {"degree": 3, "points": 8, "weights": [[0, 0.014429550073661224], [1, 0.014429550073661224], [2, 0.014429550073661224], [3, 0.014429550073661224]], "status": "found", "quality": "PI", "extra_nodes": [[0.3275866127324662, 0.3275866127324662, 0.3275866127324662, 0.027237116593005435], [0.01724016180260146, 0.3275866127324662, 0.3275866127324662, 0.027237116593005435], [0.3275866127324662, 0.01724016180260146, 0.3275866127324662, 0.027237116593005435], [0.3275866127324662, 0.3275866127324662, 0.01724016180260146, 0.027237116593005435]]}
+ "embedding": {"degree": 3, "points": 8, "weights": [[0, 0.014429550073661224], [1, 0.014429550073661224], [2, 0.014429550073661224], [3, 0.014429550073661224]], "status": "found", "quality": "PI", "extra_nodes": [[0.3275866127324662, 0.3275866127324662, 0.3275866127324662, 0.027237116593005435], [0.01724016180260146, 0.3275866127324662, 0.3275866127324662, 0.027237116593005435], [0.3275866127324662, 0.01724016180260146, 0.3275866127324662, 0.027237116593005435], [0.3275866127324662, 0.3275866127324662, 0.01724016180260146, 0.027237116593005435]],
+ "certificate": {"status":"proven","proved":true,"sha":"91fd09db1e8f975b6284c7685d8102b6792120da3f9134cbf31218fcd540ff0b","stored_res_bound":1.8400000000000003e-16,"mode":"joint-krawczyk","dist":2.0392439172040064e-15,"equations":76}},
+ "interpolation": {"degree": 2, "condition": 1.5322905545297856}
 }
