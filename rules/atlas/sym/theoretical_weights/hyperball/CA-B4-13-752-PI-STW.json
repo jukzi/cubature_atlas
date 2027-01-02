@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "full",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT",
  "method": "Full B4 shell orbit radial density continuation and whole-orbit deletion, exact uniform volume moments; density sqrt(1-r^2).",
  "reproduce": {"script": "rules/atlas/sym/theoretical_weights/hyperball/search.py", "seed": 44913, "command": "python /home/runner/work/cubature_atlas/cubature_atlas/code/hyperball_shell_theoretical.py --degree 13 --cap 871 --seed 44913 --seconds 1735 --source /home/runner/work/cubature_atlas/cubature_atlas/rules/atlas/sym/PI/hyperball/CA-B4-13-456-PI-MSYM.json --source /home/runner/work/cubature_atlas/cubature_atlas/rules/atlas/sym/equal_weights/hyperball/CA-B4-13-896-PI-SEQW.json --source /home/runner/work/cubature_atlas/cubature_atlas/rules/atlas/sym/theoretical_weights/hyperball/CA-B4-13-872-PI-STW.json --out /tmp/atlas-domain-search-m57rsa98/1/out && python rules/atlas/sym/theoretical_weights/hyperball/search.py --degree 13 --max-points 871 --seconds 1740 --seed 44913 --tries 4 --out results"},
@@ -765,5 +765,7 @@
   [-0.0, -0.0, 0.6136696769530422, -0.0, 0.012436056477372366],
   [-0.0, 0.6136696769530422, -0.0, -0.0, 0.012436056477372366],
   [0.6136696769530422, -0.0, -0.0, -0.0, 0.012436056477372366]
- ]
+ ],
+ "embedding": {"degree":11,"status":"no_reduction","points":752,"reason":"numerically full column rank at degree 11 in exact reflection character blocks"},
+ "interpolation": {"degree": 8, "condition": 91.70228672503809}
 }
