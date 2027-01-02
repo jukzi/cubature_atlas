@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "full",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "method": "Symmetric prescribed-density pyramid refinement in the complete invariant orthogonal basis; D4 orbit deletion from degree 15 / 203 nodes to 184. Exact copy of rules/literature/3d/pyramid/sym/diallo_worku_2026/CA-P3-15-203-PI-DW.json; nodes and weights unchanged. Published expanded nodes with z mapped to (1+z)/2 and weights halved before rounding to binary64. Imported by code/import_pyramid_dw.py.",
  "reproduce": {"script": "code/pyramid_fixed_orbit_refit.py", "seed": 42, "command": "python code/pyramid_fixed_orbit_refit.py --from-rule rules/atlas/sym/PI/pyramid/CA-P3-15-203-PI-MSYM.json --degree 12 --mode TW --seconds 195 --tries 16 --out results --positive-gap --nearest-first --drop-batch 1"},
@@ -197,5 +197,7 @@
   [0.09884062875346065, 0.27070002435977253, 0.7115498000623105, 0.00203091557511387],
   [0.27070002435977253, -0.09884062875346065, 0.7115498000623105, 0.00203091557511387],
   [0.27070002435977253, 0.09884062875346065, 0.7115498000623105, 0.00203091557511387]
- ]
+ ],
+ "embedding": {"degree":10,"status":"no_reduction","points":184,"reason":"numerically full column rank at degree 9"},
+ "interpolation": {"degree": 7, "condition": 13.83316412405926}
 }

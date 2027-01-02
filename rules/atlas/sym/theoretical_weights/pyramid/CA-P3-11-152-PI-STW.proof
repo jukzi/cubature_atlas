@@ -1,0 +1,33 @@
+{
+ "id": "CA-P3-11-152-PI-STW",
+ "file": "rules/atlas/sym/theoretical_weights/pyramid/CA-P3-11-152-PI-STW.json",
+ "domain": "pyramid",
+ "degree": 11,
+ "points": 152,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "977e7f3d3640cda6",
+ "stored": {
+  "res_bound": 6.937106120056589e-15,
+  "res_ok": true,
+  "margin_exact": 0.00190424103811893,
+  "minw_exact": 0.0003583307929783735,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 9.876980280108676e-17,
+  "kratio": 0.6666694274400496,
+  "mode": "sym8",
+  "equations": 68,
+  "unknowns": 101,
+  "dist": 6.5467816566605916e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.1,
+ "ok_stored": true,
+ "ok_exist": true
+}
