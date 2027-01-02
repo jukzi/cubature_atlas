@@ -1,0 +1,33 @@
+{
+ "id": "CA-T4-27-6290-PI-MSYM",
+ "file": "rules/atlas/sym/PI/pentatope/CA-T4-27-6290-PI-MSYM.json",
+ "domain": "pentatope",
+ "degree": 27,
+ "points": 6290,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "663250beea294d8c",
+ "stored": {
+  "res_bound": 1.5715384801168062e-15,
+  "res_ok": true,
+  "margin_exact": 6.292177380560342e-05,
+  "minw_exact": 3.405695070916236e-08,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "arb-pentatope-symmetric",
+  "dist": 3.246285245917112e-16,
+  "pos": true,
+  "neg": false,
+  "equations": 480,
+  "unknowns": 491,
+  "orbits": 143,
+  "box": 1.05970649514987e-40,
+  "contraction_bound": 2.6740237482321306e-11,
+  "quality_proved": "PI"
+ },
+ "seconds": 22.86,
+ "ok_stored": true,
+ "ok_exist": true
+}
