@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Antipodal pair elimination and analytical Zernike-moment refitting (C2 symmetry), from the canonical Atlas rule rules/atlas/asym/PI/disk/CA-B2-33-197-PI-MPC.json, through 196 nodes to 194. Strictly positive weights and interior nodes maintained.",
  "reproduce": {"script": "code/quality_reduce_asym.py", "seed": [19436, 169887283, 1414560356], "command": "git checkout 7ea80f409bf8a822ee1ac8220fdeb26092582ed8 -- rules/atlas/asym/PI/disk/CA-B2-33-197-PI-MPC.json && python code/disk_cyclic_reduce.py --source rules/atlas/asym/PI/disk/CA-B2-33-197-PI-MPC.json --degree 33 --target 196 --seed 19436 --seconds 64 --out results/step-196 && python code/disk_cyclic_reduce.py --source results/step-196/CA-B2-33-196-PI-MPC.json --degree 33 --target 194 --seed 19437 --seconds 36 --out results/step-194 && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\disk\\CA-B2-33-194-PI-MPC.json' --degree 32 --seconds 20.0 --seed 169887283 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\disk\\CA-B2-32-193-PI-MPC.json' --degree 32 --seconds 20.0 --seed 1414560356 --steps 20 --tries 12 --out results"},
@@ -205,5 +205,7 @@
   [-0.9465189113369593, -0.2920917223329781, 0.004301462280339228],
   [-0.9862191134362283, 0.037317249523885564, 0.0050151222249331835],
   [-0.691865548165923, 0.7116736532957354, 0.0038436620525232777]
- ]
+ ],
+ "embedding": {"degree":30,"status":"no_reduction","points":192,"reason":"numerically full column rank at degree 19"},
+ "interpolation": {"degree": 18, "condition": 105.51599550529919}
 }
