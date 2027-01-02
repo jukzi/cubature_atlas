@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "full",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "OpenAI Codex (AI-assisted)",
  "method": "Fixed TW weights (not variables), complete D4 orthogonal collapsed Legendre/Jacobi moments; genuine refit and orbit deletion 142 to 123. Exact copy of rules/literature/3d/pyramid/sym/diallo_worku_2026/CA-P3-13-142-PI-DW.json; nodes and weights unchanged. Published expanded nodes with z mapped to (1+z)/2 and weights halved before rounding to binary64. Imported by code/import_pyramid_dw.py.",
  "reproduce": {"script": "code/pyramid_fixed_orbit_refit.py", "seed": 42, "command": "python code/pyramid_fixed_orbit_refit.py --from-rule rules/atlas/sym/PI/pyramid/CA-P3-13-142-PI-MSYM.json --degree 10 --mode TW --seconds 135 --tries 18 --out /tmp/r84-pyramid-fixed/plus10 --positive-gap --drop-batch 1"},
@@ -136,5 +136,7 @@
   [0.4781178947742162, 0.8041292336162359, 0.008553638333314998, 0.006125790400069242],
   [0.8041292336162359, -0.4781178947742162, 0.008553638333314998, 0.0061257904000692415],
   [0.8041292336162359, 0.4781178947742162, 0.008553638333314998, 0.0061257904000692415]
- ]
+ ],
+ "embedding": {"degree":8,"status":"no_reduction","points":123,"reason":"numerically full column rank at degree 8"},
+ "interpolation": {"degree": 6, "condition": 8.896009175421819}
 }

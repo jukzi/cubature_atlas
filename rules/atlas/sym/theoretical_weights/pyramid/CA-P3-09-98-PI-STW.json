@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "full",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "OpenAI Codex (AI-assisted)",
  "method": "Fixed TW weights (not variables), complete D4 orthogonal collapsed Legendre/Jacobi moments; genuine refit and orbit deletion 118 to 98. Fully symmetric (C4v) strictly positive, strictly interior cubature rule for total polynomial degree 12 on the square pyramid (orbit counts [6, 6, 10, 6]), verified in extended precision and interval arithmetic.",
  "reproduce": {"script": "code/pyramid_fixed_orbit_refit.py", "seed": 42, "command": "python code/pyramid_fixed_orbit_refit.py --from-rule rules/atlas/sym/PI/pyramid/CA-P3-12-118-PI-MSYM.json --degree 9 --mode TW --seconds 135 --tries 18 --out /tmp/r84-pyramid-fixed/plus9 --positive-gap --drop-batch 1"},
@@ -111,5 +111,7 @@
   [0.31977179583711707, 0.6341385967566618, 0.13712789599728198, 0.02559450852633021],
   [0.6341385967566618, -0.31977179583711707, 0.13712789599728198, 0.02559450852633021],
   [0.6341385967566618, 0.31977179583711707, 0.13712789599728198, 0.02559450852633021]
- ]
+ ],
+ "embedding": {"degree":7,"status":"no_reduction","points":98,"reason":"numerically full column rank at degree 7"},
+ "interpolation": {"degree": 6, "condition": 50.024377350800556}
 }
