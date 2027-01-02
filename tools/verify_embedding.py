@@ -203,6 +203,36 @@ def exact_lower_degree(dom, degree, X, W, threshold=0):
         # squared probability norm d/(2*m+d).
         return simplex_marginal_defect(dom, degree+1, X, W, threshold)
 
+    if degree >= 18 and dom in {'square', 'cube', 'tesseract', 'sphere', 'sphere3', 'disk'}:
+        return symmetric_marginal_defect(dom, degree+1, X, W, threshold)
+    return False
+
+
+def symmetric_marginal_defect(dom, m, X, W, threshold):
+    """Test a degree-m polynomial of zero mean and unit RMS under the marginal."""
+    # The box and S² coordinates are uniform on [-1,1]. Disk and S³
+    # coordinates have density 2 sqrt(1-x²)/pi. Their orthonormal bases
+    # are sqrt(2m+1) P_m and U_m, respectively. Keep the recurrence in Arb.
+    uniform = dom in {'square', 'cube', 'tesseract', 'sphere'}
+    if not uniform and dom not in {'disk', 'sphere3'}:
+        raise ValueError('unsupported marginal')
+    volume = target(dom, (0,)*DIM[dom])
+    scale = (arb(2*m+1).sqrt() if uniform else arb(1)) / volume
+    for axis in range(DIM[dom]):
+        residual = arb(0)
+        for point, weight in zip(X, W):
+            x = point[axis]
+            prev = arb(1)
+            cur = x if uniform else 2*x
+            for k in range(2, m+1):
+                if uniform:
+                    prev, cur = cur, ((2*k-1)*x*cur - (k-1)*prev)/k
+                else:
+                    prev, cur = cur, 2*x*cur - prev
+            residual += weight*cur
+        residual *= scale
+        if residual > threshold or residual < -threshold:
+            return True
     return False
 
 
