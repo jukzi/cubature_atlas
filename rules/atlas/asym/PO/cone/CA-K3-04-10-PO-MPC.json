@@ -8,7 +8,7 @@
  "quality": "PO",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Levenberg-Marquardt in the orbit parameters of rules invariant under rotations by 2 pi/1, deterministic start.",
  "reproduce": {"script": "code/quality_reduce_asym.py", "seed": 200587771, "command": "OPENBLAS_NUM_THREADS=1 python code/rotsolve.py cone 4 --out results && python code/quality_reduce_asym.py --from-rule rules/atlas/asym/PI/cone/CA-K3-04-11-PI-MPC.json --degree 4 --seconds 5 --seed 200587771 --out results"},
@@ -23,5 +23,7 @@
   [-0.22424847076274249, 0.6326064840547823, 0.5999307044537119, 0.05636427751225401],
   [0.6301920696949629, -0.2679116043159679, 0.9071882603111341, 0.11753744869655638],
   [-0.07965415779592225, -0.039233622879781986, 0.7139325494166335, 0.2778400504781286]
- ]
+ ],
+ "embedding": {"degree":2,"status":"no_reduction","points":10,"reason":"numerically full column rank at degree 2"},
+ "interpolation": {"degree": 2, "condition": 2.2202171465487766}
 }

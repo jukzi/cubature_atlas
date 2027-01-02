@@ -8,7 +8,7 @@
  "quality": "PO",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Adaptive orbit-mass continuation from CA-K3-10-76-PI-MPC (symmetry none), positive masses and bounded disk/height coordinates, analytic Cartesian Zernike and axial Jacobi moment Jacobian. Mass-weighted nearest-node/orbit centroid merges from CA-K3-10-88-PI-MPC (symmetry none), positive masses and bounded disk/height coordinates, analytic Cartesian Zernike and axial Jacobi moment Jacobian. Degree continuation from CA-K3-09-57-PI-MPC with mass-preserving split nodes, full Zernike-Jacobi moments and physical polar trust region. Mass-weighted nearest-node/orbit centroid merges from CA-K3-09-58-PI-MPC (symmetry none), positive log masses and bounded disk/height coordinates, analytic Cartesian Zernike and axial Jacobi moment Jacobian. Bounded rotational D4 orbit search with analytic invariant-moment Jacobian, jacobi orthogonal moment basis, positive orbit masses and interior radii and heights.",
  "reproduce": {"script": "code/quality_reduce_asym.py", "seed": [20261329, 499895999], "command": "git checkout 7ea80f409bf8a822ee1ac8220fdeb26092582ed8 -- rules/atlas/asym/PI/cone/CA-K3-09-58-PI-MPC.json && python code/round_volume_search.py --domain cone --degree 9 --min-n 58 --max-n 63 --basis jacobi --starts 3 --max-evals 220 --seconds 70 --seed 20261329 --out cone9j && python code/round_volume_warm.py --source rules/atlas/asym/PI/cone/CA-K3-09-58-PI-MPC.json --degree 9 --margin 1e-7 --seconds 90 --tries 12 --iterations 150 --max-removals 3 --out cone9 && python code/cone_degree_extend.py --source rules/atlas/asym/PI/cone/CA-K3-09-57-PI-MPC.json --degree 10 --points 88 --seed 20261352 --seconds 90 --direct --out ext10direct && python code/round_volume_warm.py --source ext10direct/CA-K3-10-88-PI-MPC.json --degree 10 --margin 1e-7 --seconds 120 --max-removals 18 --tries 16 --iterations 180 --out cone10warm && python code/round_volume_warm.py --source cone10warm/CA-K3-10-76-PI-MPC.json --degree 10 --polar --fade --margin 1e-7 --seconds 90 --tries 8 --iterations 150 --max-removals 4 --out cone10polar && python code/quality_reduce_asym.py --from-rule rules/atlas/asym/PI/cone/CA-K3-10-74-PI-MPC.json --degree 10 --seconds 5.0 --seed 499895999 --steps 20 --tries 12 --out results"},
@@ -86,5 +86,7 @@
   [0.2459925850315844, 0.8059737308856307, 0.8946887576938698, 0.010447417617099048],
   [-0.13557521481361054, 0.06111345735864127, 0.36854226806558904, 0.022258712964205972],
   [0.20217381521400962, -0.016856062446319608, 0.24866679089765312, 0.006506407854112544]
- ]
+ ],
+ "embedding": {"degree":8,"status":"no_reduction","points":73,"reason":"numerically full column rank at degree 6"},
+ "interpolation": {"degree": 5, "condition": 5.393092264270384}
 }
