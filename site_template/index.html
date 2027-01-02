@@ -2470,6 +2470,10 @@ function chart(){
 }
 function renderNodeChart(eff){var svg=$(eff?'#chartF':'#chart'),box=$(eff?'#fbF':'#fbB'),tip=$(eff?'#ctipF':'#ctipB');svg.innerHTML='';if(tip)tip.style.display='none';svg.setAttribute('aria-label',t(eff?'figF':'chartLbl'));var W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;svg.setAttribute('viewBox','0 0 '+W+' '+H);var m={l:48,r:64,t:33,b:20},pw=W-m.l-m.r,ph=H-m.t-m.b,d=DOM[st.dom],rel=!eff&&st.mode==='rel',data=[];
   var limit=EXMX();
+  /* x axis only as far as rules (markers) reach, at most degree 150; the lines Z_F and L alone do not extend it */
+  var reach=0;(eff?efficiencyKeys():allKeys(st.dom)).forEach(function(k){if(k==='abz'||k==='low')return;
+    var cs=eff?efficiencyCounts(k):ownSeriesOf(st.dom,k);for(var i=Math.min(cs.length,limit)-1;i>=reach;i--)if(cs[i]!=null){reach=i+1;break;}});
+  limit=Math.max(2,Math.min(limit,150,reach||limit));
   var estimates=Array.from({length:limit},function(_,i){return efficiencyReference(st.dom,i+1);});
   function value(x,i){return x==null||((eff||rel)&&estimates[i]?.value==null)?null:eff?100*estimates[i].value/x:rel?x/estimates[i].count:x;}
   function label(x,precision){return eff?dec(x,precision)+'%':rel?dec(x,precision):fmt(x);}
@@ -2514,7 +2518,7 @@ function renderNodeChart(eff){var svg=$(eff?'#chartF':'#chart'),box=$(eff?'#fbF'
     var rows='<div class="cth">'+t(quality.geometry===3?'embeddedDegrees':'degree')+' = '+pairDegree(nn)+'</div>';
     if(eff)rows+=efficiencyTipRows(estimates[nn-1],label(100,0));
     (eff?data.slice().sort(function(a,b){return (a.counts[nn-1]||Infinity)-(b.counts[nn-1]||Infinity);}):data).forEach(function(o){var v=o.v[nn-1];if(v==null)return;
-      var detail=label(v,eff?0:3);
+      var detail=eff?label(Math.floor(v+1e-9),0):label(v,3);
       if(eff)detail=t('effHover').replace('{eff}',detail).replace('{n}',fmt(o.counts[nn-1]));
       rows+='<div class="ctr"><span class="ctk">'+chartTipSymbol(o.k,false,!eff&&NO_RULE[o.k])+chartLabel(o.k)+'</span><span class="ctv">'+detail+'</span></div>';});
     tip.innerHTML=rows;tip.style.display='block';
