@@ -1,0 +1,34 @@
+{
+ "id": "CA-P3-17-1140-PI-INTP",
+ "file": "rules/atlas/asym/interpolation/pyramid/CA-P3-17-1140-PI-INTP.json",
+ "domain": "pyramid",
+ "degree": 17,
+ "points": 1140,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "515e1ba9ec22388e",
+ "stored": {
+  "res_bound": 1.2098895619635595e-14,
+  "res_ok": true,
+  "margin_exact": 0.00128186024405832,
+  "minw_exact": 2.4455312405507285e-06,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 5.951746276010216e-13,
+  "kratio": 0.6666670012089958,
+  "mode": "full",
+  "equations": 1140,
+  "unknowns": 4560,
+  "dist": 3.809149709062938e-11,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "basis": "pyramid-jacobi"
+ },
+ "seconds": 10.55,
+ "ok_stored": true,
+ "ok_exist": true
+}

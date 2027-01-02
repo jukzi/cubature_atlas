@@ -15,44 +15,44 @@ VOL = {"interval": 2.0, "square": 4.0, "cube": 8.0, "triangle": 0.5, "tetra": 1 
 BOX = ("interval", "square", "cube", "tesseract")
 
 
-def indices(name, n):
-    """Multi-indices (i,j,k) with i+j+k <= n."""
+def indices(name, p):
+    """Multi-indices (i,j,k) with i+j+k <= p."""
     d = DIM[name]
-    return [t for t in product(range(n + 1), repeat=d) if sum(t) <= n]
+    return [t for t in product(range(p + 1), repeat=d) if sum(t) <= p]
 
 
 _INDEX_CACHE = {}
 
 
-def cached_indices(name, n):
-    """(list, array) of the multi-indices of indices(name, n), built once per (name, n); do not modify the result.  raw() is called once per block of points, and for the cube at degree 71 the list has 64,824 entries."""
-    key = (name, n)
+def cached_indices(name, p):
+    """(list, array) of the multi-indices of indices(name, p), built once per (name, p); do not modify the result.  raw() is called once per block of points, and for the cube at degree 71 the list has 64,824 entries."""
+    key = (name, p)
     if key not in _INDEX_CACHE:
-        lst = indices(name, n)
+        lst = indices(name, p)
         _INDEX_CACHE[key] = (lst, np.array(lst))
     return _INDEX_CACHE[key]
 
 
-def legendre(n, x):
-    return list(legendre_tables(x, n, derivative=False))
+def legendre(p, x):
+    return list(legendre_tables(x, p, derivative=False))
 
 
-def homLegendre(n, x, s):
+def homLegendre(p, x, s):
     """s^i * P_i((2x-s)/s), without dividing by s."""
     Q = [np.ones_like(x), 2 * x - s]
-    for i in range(1, n):
+    for i in range(1, p):
         Q.append(((2 * i + 1) * (2 * x - s) * Q[i] - i * s * s * Q[i - 1]) / (i + 1))
-    return Q[: n + 1]
+    return Q[: p + 1]
 
 
-def homJacobi(n, a, y, t):
+def homJacobi(p, a, y, t):
     """t^j * P_j^(a,0)((2y-t)/t), without dividing by t."""
     R = [np.ones_like(y), (a + 2) * y - t]
-    for m in range(1, n):
+    for m in range(1, p):
         an = 2 * (m + 1) * (m + a + 1) * (2 * m + a)
         R.append(((2 * m + a + 1) * (((2 * m + a + 2) * (2 * m + a)) * (2 * y - t) + a * a * t) * R[m]
                   - 2 * (m + a) * m * (2 * m + a + 2) * t * t * R[m - 1]) / an)
-    return R[: n + 1]
+    return R[: p + 1]
 
 
 def _box_products(tables, indices, out):
@@ -67,21 +67,21 @@ def _box_products(tables, indices, out):
 _box_products_fast = compiled(_box_products)
 
 
-def raw(name, n, X):
+def raw(name, p, X):
     """Orthogonal polynomials (Legendre products, Dubiner basis), matrix (points x basis). X may be complex."""
     if name in ("hyperball", "sphere3"):
         raise NotImplementedError("native orthogonal basis for 4D radial domains is not yet available")
-    idx, T = cached_indices(name, n)
+    idx, T = cached_indices(name, p)
     if (_NUMBA_PRODUCT is not None and name in ("triangle", "prism", "pyramid")
             and X.ndim == 2 and X.shape[1] == DIM[name] and X.dtype in (np.float64, np.complex128)
             and len(X) * len(idx) >= 1024):
         out = np.empty((len(X), len(idx)), dtype=X.dtype)
-        _NUMBA_PRODUCT(n, X, T, out, name == "pyramid", bool(np.iscomplexobj(X)))
+        _NUMBA_PRODUCT(p, X, T, out, name == "pyramid", bool(np.iscomplexobj(X)))
         return out
     if name in BOX:
         # one array operation per axis instead of one np.prod call per basis function (the same products in the same order, much faster for large degrees);
         # the output (points x basis) is filled in blocks of columns, so that the temporaries stay small (the cube at degree 71 has 64,824 columns)
-        Ls = [legendre_tables(X[:, c], n, derivative=False) for c in range(X.shape[1])]
+        Ls = [legendre_tables(X[:, c], p, derivative=False) for c in range(X.shape[1])]
         out = np.empty((X.shape[0], len(idx)), dtype=np.result_type(*Ls))
         if _box_products_fast is not None and out.size >= 1024:
             _box_products_fast(np.stack(Ls), T, out)
@@ -96,58 +96,58 @@ def raw(name, n, X):
         return out
     if name == "triangle":
         x, y = X[:, 0], X[:, 1]
-        Q = homLegendre(n, x, 1 - y)
-        Rs = {i: homJacobi(n, 2 * i + 1, y, np.ones_like(y)) for i in range(n + 1)}
+        Q = homLegendre(p, x, 1 - y)
+        Rs = {i: homJacobi(p, 2 * i + 1, y, np.ones_like(y)) for i in range(p + 1)}
         return np.stack([Q[i] * Rs[i][j] for i, j in idx], 1)
     x, y, z = X[:, 0], X[:, 1], X[:, 2]
     if name == "prism":
         # triangle Dubiner basis in (x, y) times Legendre in z
-        Q = homLegendre(n, x, 1 - y)
-        Rs = {i: homJacobi(n, 2 * i + 1, y, np.ones_like(y)) for i in range(n + 1)}
-        L = legendre(n, z)
+        Q = homLegendre(p, x, 1 - y)
+        Rs = {i: homJacobi(p, 2 * i + 1, y, np.ones_like(y)) for i in range(p + 1)}
+        L = legendre(p, z)
         return np.stack([Q[i] * Rs[i][j] * L[k] for i, j, k in idx], axis=1)
     if name == "pyramid":
         # At height z each horizontal Legendre factor carries (1-z)^i.
         # The two factors squared and the Jacobian give Jacobi alpha.
         h = 1 - z
-        A = homLegendre(n, (x + h)/2, h)
-        B = homLegendre(n, (y + h)/2, h)
-        J = [homJacobi(n-m, 2*m+2, z, np.ones_like(z)) for m in range(n+1)]
+        A = homLegendre(p, (x + h)/2, h)
+        B = homLegendre(p, (y + h)/2, h)
+        J = [homJacobi(p-m, 2*m+2, z, np.ones_like(z)) for m in range(p+1)]
         return np.stack([A[i]*B[j]*J[i+j][k] for i, j, k in idx], axis=1)
-    return _tetra_raw(n, x, y, z, idx)
+    return _tetra_raw(p, x, y, z, idx)
 
 
-def _tetra_raw_reference(n, x, y, z, idx):
+def _tetra_raw_reference(p, x, y, z, idx):
     """Dubiner basis of the tetrahedron, one numpy vector operation per basis function (the original code; kept as the reference for tests)."""
-    Q = homLegendre(n, x, 1 - y - z)
+    Q = homLegendre(p, x, 1 - y - z)
     # the recurrences depend only on i (R) and on i + j (P): one evaluation per value instead of one per basis function (same numbers, much faster for large degrees)
     Rc = {}
     Pc = {}
     out = []
     for i, j, k in idx:
         if i not in Rc:
-            Rc[i] = homJacobi(n, 2 * i + 1, y, 1 - z)
+            Rc[i] = homJacobi(p, 2 * i + 1, y, 1 - z)
         if i + j not in Pc:
-            Pc[i + j] = homJacobi(n, 2 * (i + j) + 2, z, np.ones_like(z))
+            Pc[i + j] = homJacobi(p, 2 * (i + j) + 2, z, np.ones_like(z))
         out.append(Q[i] * Rc[i][j] * Pc[i + j][k])
     return np.stack(out, 1)
 
 
-def _tetra_raw_vectorized(n, x, y, z, idx):
+def _tetra_raw_vectorized(p, x, y, z, idx):
     """The same numbers as _tetra_raw_reference (bitwise), numpy only: the recurrences run for all i (or all i + j) at once, the basis is gathered
     in blocks of columns by three fancy-index products instead of a Python loop over the basis functions."""
-    T = cached_indices("tetra", n)[1]
+    T = cached_indices("tetra", p)[1]
     npts = len(x)
-    Q = np.stack(homLegendre(n, x, 1 - y - z))
-    ar = np.arange(n + 1)
+    Q = np.stack(homLegendre(p, x, 1 - y - z))
+    ar = np.arange(p + 1)
 
     def jacobi_all(a, yy, t):
-        """homJacobi(n, a[m], yy, t) for every m at once: array (m, j, point); a is an integer column (n + 1, 1)."""
-        R = np.empty((n + 1, n + 1, npts), dtype=np.result_type(yy, t))
+        """homJacobi(p, a[m], yy, t) for every m at once: array (m, j, point); a is an integer column (p + 1, 1)."""
+        R = np.empty((p + 1, p + 1, npts), dtype=np.result_type(yy, t))
         R[:, 0] = 1
-        if n:
+        if p:
             R[:, 1] = (a + 2) * yy - t
-        for m in range(1, n):
+        for m in range(1, p):
             an = 2 * (m + 1) * (m + a + 1) * (2 * m + a)
             R[:, m + 1] = ((2 * m + a + 1) * (((2 * m + a + 2) * (2 * m + a)) * (2 * yy - t) + a * a * t) * R[:, m]
                            - 2 * (m + a) * m * (2 * m + a + 2) * t * t * R[:, m - 1]) / an
@@ -261,19 +261,19 @@ if os.environ.get("CUBATURE_NO_NUMBA", "") in ("", "0"):
         pass
 
 
-def _tetra_raw(n, x, y, z, idx):
+def _tetra_raw(p, x, y, z, idx):
     """Dubiner basis of the tetrahedron (points x basis): numba kernel if numba is installed (and CUBATURE_NO_NUMBA is not set), else vectorised numpy for real points and the original loop for complex ones;
     both give the numbers of _tetra_raw_reference."""
     if _NUMBA_TETRA is not None:
-        T = cached_indices("tetra", n)[1]
+        T = cached_indices("tetra", p)[1]
         dt = np.result_type(x, y, z, float)
         out = np.empty((len(x), len(idx)), dtype=dt)
-        _NUMBA_TETRA(n, np.ascontiguousarray(x, dtype=dt), np.ascontiguousarray(y, dtype=dt), np.ascontiguousarray(z, dtype=dt), T, out, bool(np.iscomplexobj(out)))
+        _NUMBA_TETRA(p, np.ascontiguousarray(x, dtype=dt), np.ascontiguousarray(y, dtype=dt), np.ascontiguousarray(z, dtype=dt), T, out, bool(np.iscomplexobj(out)))
         return out
     if np.iscomplexobj(x) or np.iscomplexobj(y) or np.iscomplexobj(z):
         # the vectorised version is slower than the loop for the complex step (measured at degree 50), so there the original code stays
-        return _tetra_raw_reference(n, x, y, z, idx)
-    return _tetra_raw_vectorized(n, x, y, z, idx)
+        return _tetra_raw_reference(p, x, y, z, idx)
+    return _tetra_raw_vectorized(p, x, y, z, idx)
 
 
 def reference_rule(name, m):
@@ -409,10 +409,10 @@ def duffy(name, Q):
     return np.c_[a * (1 - b) * (1 - c), b * (1 - c), c]
 
 
-def search(name, n, N, tries=50, seed=0, tol=1e-26):
+def search(name, p, N, tries=50, seed=0, tol=1e-26):
     """Random start + bounded least squares (trf).
     Parameters: points in [-1,1]^d or Duffy parameters in [0,1]^d, weights >= 0."""
-    B, d, rng = Basis(name, n), DIM[name], np.random.default_rng(seed)
+    B, d, rng = Basis(name, p), DIM[name], np.random.default_rng(seed)
     lo, hi = (-1.0, 1.0) if name in BOX else (0.0, 1.0)
 
     def res(x):
@@ -501,14 +501,14 @@ class System:
         return J[self.rows]
 
 
-def certificate(name, n, X, W, factor=2.0, seed=0):
+def certificate(name, p, X, W, factor=2.0, seed=0):
     """Newton-Kantorovich certificate (Ben-Israel) for the underdetermined system F(x)=0.
     s = smallest singular value of J(x0) (full row rank), eta = |J^+ F(x0)|, L = Lipschitz constant of J.
     If h = L*eta/s^2 <= 1/2, an exact solution x* exists with |x* - x0| <= 2*eta.
     L is estimated from differences of J in 40 random directions and multiplied by `factor`
     (floating-point certificate, not an interval proof). Also reports whether the ball around x0
     keeps all weights positive and all points inside the domain."""
-    B, d = Basis(name, n), DIM[name]
+    B, d = Basis(name, p), DIM[name]
     sp = split_symmetric(X, W) if name in BOX else None
     if sp is not None:
         P, w, wc = sp

@@ -1,0 +1,26 @@
+{
+  "id": "symmetric_pointcount_for_degree_n_PO",
+  "tag": "SMPCPO",
+  "role": "own",
+  "tableOrder": 11,
+  "filter": {
+    "geometry": 0,
+    "weights": [
+      "positive"
+    ]
+  },
+  "quality": "PO",
+  "name": {
+    "en": "Symmetric PO rules",
+    "de": "Symmetrische PO-Regeln"
+  },
+  "short": {
+    "en": "Symmetric PO",
+    "de": "Symmetrisch PO"
+  },
+  "description": {
+    "en": "PO rules with full atlas symmetry. All weights positive and at least one exterior node, with fewer nodes than the best PI rule.",
+    "de": "PO-Regeln mit voller Atlas-Symmetrie. Alle Gewichte positiv, mindestens ein äußerer Knoten und weniger Knoten als die beste PI-Regel."
+  },
+  "references": []
+}

@@ -125,5 +125,6 @@
  ],
  "method": "Projected Levenberg-Marquardt on fully symmetric orbits with volume and facet masses, followed by greedy orbit elimination and orbit specialisation.",
  "reproduce": {"script": "code/collocated_4d_lm.py", "seed": 1, "command": "python code/collocated_4d_lm.py tesseract --degrees 5 --seed 1 --seconds 60 --factor 1.3 --out results"},
- "interpolation": {"degree": 4, "condition": 19.40710296913129}
+ "interpolation": {"degree": 4, "condition": 19.40710296913129},
+ "embedding": {"status":"found","degree":3,"points":20,"quality":"PI","weights":[[0,0.1414898391551939],[1,0.5855886422860426],[5,0.7270784814412364],[6,0.5855886422860427],[17,0.5855886422860428],[18,0.7270784814412362],[22,0.5855886422860427],[23,0.14148983915519373],[43,0.5187960769023776],[68,0.5187960769023775],[91,1.454156962882473],[92,1.454156962882473],[97,0.8724529417476582],[98,1.8351615429528474],[100,0.6398434351730633],[103,0.6398434351730632],[104,0.6398434351730633],[107,0.6398434351730627],[109,1.8351615429528474],[110,0.8724529417476586]],"certificate":{"status":"proven","proved":true,"sha":"edc4ac19fb21f93cdb85458f0ffa5f49929aa0da1b522dc1e275534b67d1f71c","stored_res_bound":2.3562500000000006e-16,"mode":"joint-central-krawczyk","dist":7.790404064032809e-13,"equations":57}}
 }

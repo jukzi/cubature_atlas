@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-11-26-NI-PH75",
+ "file": "rules/literature/2d/square/asym/piessens_haegemans_jcam_1975/CA-C2-11-26-NI-PH75.json",
+ "domain": "square",
+ "degree": 11,
+ "points": 26,
+ "quality": "NI",
+ "status": "proven",
+ "sha": "2553d2c343336257",
+ "stored": {
+  "res_bound": 1.1553500858461031e-14,
+  "res_ok": true,
+  "margin_exact": 0.0293127814965816,
+  "minw_exact": -0.02445394721445236,
+  "quality_exact": "NI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.4190831928359878e-16,
+  "kratio": 0.6666666666679042,
+  "mode": "sym4",
+  "equations": 21,
+  "unknowns": 22,
+  "dist": 1.7214734695001966e-14,
+  "pos": false,
+  "neg": true,
+  "weights_proved": "N",
+  "quality_proved": "NI"
+ },
+ "seconds": 0.01,
+ "ok_stored": true,
+ "ok_exist": true
+}

@@ -1,0 +1,33 @@
+{
+ "domain": "torus",
+ "nodes": [
+  [-2.3591229182759275, -0.0, -0.933290270799488, 6.579736267392906],
+  [-2.3591229182759275, -0.0, 0.933290270799488, 6.579736267392906],
+  [2.3591229182759275, -0.0, -0.933290270799488, 6.579736267392906],
+  [2.3591229182759275, -0.0, 0.933290270799488, 6.579736267392906],
+  [-1.6384563028855164, -2.5130580859850267, -0.0, 6.579736267392906],
+  [-1.6384563028855164, 2.5130580859850267, -0.0, 6.579736267392906],
+  [1.6384563028855164, -2.5130580859850267, -0.0, 6.579736267392906],
+  [1.6384563028855164, 2.5130580859850267, -0.0, 6.579736267392906],
+  [-0.0, -1.390877081724073, -0.7930758289287465, 6.579736267392906],
+  [-0.0, -1.390877081724073, 0.7930758289287465, 6.579736267392906],
+  [-0.0, 1.390877081724073, -0.7930758289287465, 6.579736267392906],
+  [-0.0, 1.390877081724073, 0.7930758289287465, 6.579736267392906]
+ ],
+ "id": "CA-Q3-03-12-PI-STW",
+ "family": "symmetric_theoretical_weights",
+ "dimension": 3,
+ "degree": 3,
+ "points": 12,
+ "quality": "PI",
+ "origin": "found",
+ "status": "proven",
+ "author": "OpenAI Codex (AI-assisted)",
+ "symmetry": "g8",
+ "method": "Exact copy of rules/atlas/sym/equal_weights/torus/CA-Q3-03-12-PI-SEQW.json; nodes and weights unchanged. Equal-mass meridian orbit fit with 0 generic, 3 plane, and 0 axial D2h orbits; area-stratified starts, fixed per-node weights, analytic Fourier moment Jacobian.",
+ "reproduce": {"script": "code/torus_equal_d2h_rings.py", "seed": 31003, "command": "python code/torus_equal_d2h_rings.py --degree 3 --seed 31003 --seconds 24 --counts 6 8 10 12 --out results"},
+ "embedding": {"degree": 1, "status": "found", "points": 2, "quality": "PI", "weights": [[0, 39.4784176043574], [3, 39.47841760435741]],
+ "certificate": {"status":"proven","proved":true,"sha":"ac9544ccd454f012b44945e6c1f24f8ce18da9d5b49df7da25720f0064e56091","stored_res_bound":7.466190326925911e-16,"mode":"joint-surface-krawczyk","dist":6.395067653259146e-14,"equations":8,"antipodal":true}},
+ "interpolation": {"degree": 1, "condition": 1.0000000000000007},
+ "copied_from": "rules/atlas/sym/equal_weights/torus/CA-Q3-03-12-PI-SEQW.json"
+}

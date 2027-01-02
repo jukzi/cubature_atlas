@@ -532,5 +532,6 @@
   [0.5931091640372598, 0.12740034851322452, -0.9907920620663775, 0.0008163226512583331]
  ],
  "symmetry": "full",
- "interpolation": {"degree": 12, "condition": 72.27355379996537}
+ "interpolation": {"degree": 12, "condition": 72.27355379996537},
+ "embedding": {"status":"unavailable","degree":18}
 }

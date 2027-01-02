@@ -1,0 +1,25 @@
+{
+ "id": "CA-B2-03-4-PI-SEMB",
+ "family": "symmetric_embedded",
+ "domain": "disk",
+ "dimension": 2,
+ "degree": 3,
+ "points": 4,
+ "quality": "PI",
+ "symmetry": "d4",
+ "origin": "found",
+ "method": "Exact copy of rules/atlas/asym/PI/disk/CA-B2-03-4-PI-MPC.json; nodes and weights unchanged. Symmetric orbit search on the unit disk (code/disk_search.py): group D_2, deterministic ring start, bounded Levenberg-Marquardt on the invariant Zernike equations",
+ "author": "Claude (AI-assisted)",
+ "reproduce": {"script": "code/disk_search.py", "seed": null, "command": "python code/disk_search.py --degree 3 --k 2"},
+ "status": "proven",
+ "nodes": [
+  [0.5000000000000001, 0.5, 0.7853981633974483],
+  [0.5000000000000001, -0.5, 0.7853981633974483],
+  [-0.5000000000000001, -0.5, 0.7853981633974483],
+  [-0.5, 0.5000000000000001, 0.7853981633974483]
+ ],
+ "interpolation": {"degree": 1, "condition": 1.0000000000000002},
+ "embedding": {"status": "found", "degree": 1, "points": 2, "quality": "PI", "weights": [[0, 1.5707963267948966], [2, 1.5707963267948961]],
+ "certificate": {"status":"proven","proved":true,"sha":"03f5672c08d3e1c90e68cead7c498f85e1beccf8d260155ccb05282240447ebe","stored_res_bound":1.7139798272955478e-16,"mode":"joint-central-krawczyk","dist":7.884626479460154e-16,"equations":5}},
+ "copied_from": "rules/atlas/asym/PI/disk/CA-B2-03-4-PI-MPC.json"
+}

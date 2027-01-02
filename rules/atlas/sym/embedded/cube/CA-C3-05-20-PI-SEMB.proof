@@ -1,0 +1,33 @@
+{
+ "id": "CA-C3-05-20-PI-SEMB",
+ "file": "rules/atlas/sym/embedded/cube/CA-C3-05-20-PI-SEMB.json",
+ "domain": "cube",
+ "degree": 5,
+ "points": 20,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "ebaf9cf2472be9af",
+ "stored": {
+  "res_bound": 4.8439030564395875e-15,
+  "res_ok": true,
+  "margin_exact": 0.0642499797022579,
+  "minw_exact": 0.4,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 8.326672684688689e-17,
+  "kratio": 0.6666666666666713,
+  "mode": "sym48",
+  "equations": 4,
+  "unknowns": 6,
+  "dist": 6.10622941099593e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.02,
+ "ok_stored": true,
+ "ok_exist": true
+}

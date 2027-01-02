@@ -1,0 +1,11 @@
+{
+  "id": "popov_2016",
+  "tag": "PD16",
+  "role": "literature",
+  "quality": "PI",
+  "name": {"en": "Popov (2016), D2h symmetry", "de": "Popov (2016), D2h-Symmetrie"},
+  "short": {"en": "Popov 2016", "de": "Popov 2016"},
+  "description": {"en": "Positive sphere cubature invariant under reflections in the three coordinate planes.", "de": "Positive Kugeloberflächenregeln mit Spiegelung an den drei Koordinatenebenen."},
+  "references": [188],
+  "author": "A. S. Popov"
+}

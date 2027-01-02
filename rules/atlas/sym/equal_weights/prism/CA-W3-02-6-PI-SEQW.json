@@ -1,0 +1,26 @@
+{
+ "id": "CA-W3-02-6-PI-SEQW",
+ "domain": "prism",
+ "degree": 2,
+ "dimension": 3,
+ "points": 6,
+ "family": "symmetric_equal_weights",
+ "quality": "PI",
+ "symmetry": "full",
+ "origin": "found",
+ "status": "proven",
+ "author": "Cubature Atlas numerical search",
+ "source": "",
+ "method": "Fixed EQW weights (not variables), complete D3h orthogonal Dubiner/Legendre moments; genuine refit and orbit deletion 10 to 6. Analytic positive symmetric orbit layout with independent complete polynomial rank measurement.",
+ "reproduce": {"script": "rules/atlas/sym/equal_weights/prism/search.py", "seed": [42, 31302], "command": "python code/prism_fixed_orbit_refit.py --from-rule /home/runner/work/cubature_atlas/cubature_atlas/rules/atlas/sym/interpolation/prism/CA-W3-02-10-PI-SINTP.json --degree 2 --mode EQW --seconds 175 --tries 4 --out /tmp/atlas-domain-search-6pndgm4t/1/out && python rules/atlas/sym/equal_weights/prism/search.py --degree 2 --max-points 8 --seconds 180 --seed 31302 --tries 4 --out results"},
+ "nodes": [
+  [0.16666666666666666, 0.16666666666666666, -0.5773502691896257, 0.16666666666666666],
+  [0.16666666666666666, 0.16666666666666666, 0.5773502691896257, 0.16666666666666666],
+  [0.16666666666666666, 0.6666666666666666, -0.5773502691896257, 0.16666666666666666],
+  [0.16666666666666666, 0.6666666666666666, 0.5773502691896257, 0.16666666666666666],
+  [0.6666666666666666, 0.16666666666666666, -0.5773502691896257, 0.16666666666666666],
+  [0.6666666666666666, 0.16666666666666666, 0.5773502691896257, 0.16666666666666666]
+ ],
+ "embedding": {"status":"not_applicable"},
+ "interpolation": {"degree": 1, "condition": 1.0000000000000002}
+}

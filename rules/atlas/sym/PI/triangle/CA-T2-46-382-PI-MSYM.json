@@ -398,5 +398,6 @@
   [0.3333333333333333, 0.3333333333333333, 0.003495679980499539]
  ],
  "copied_from": "rules/literature/2d/triangle/sym/worku_hicken_zingg_2024/CA-T2-46-382-PI-WHZ.json",
- "interpolation": {"degree": 25, "condition": 137.93838799111438}
+ "interpolation": {"degree": 25, "condition": 137.93838799111438},
+ "embedding": {"status":"no_reduction","degree":44,"points":382}
 }

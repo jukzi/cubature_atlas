@@ -1,0 +1,33 @@
+{
+ "id": "CA-T3-07-35-NI-GM",
+ "file": "rules/literature/3d/tetra/sym/grundmann_moller_1978/CA-T3-07-35-NI-GM.json",
+ "domain": "tetra",
+ "degree": 7,
+ "points": 35,
+ "quality": "NI",
+ "status": "proven",
+ "sha": "712d5d9af5e964fd",
+ "stored": {
+  "res_bound": 6.254774667044632e-14,
+  "res_ok": true,
+  "margin_exact": 0.1,
+  "minw_exact": -0.09029982363315697,
+  "quality_exact": "NI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.393614201247858e-17,
+  "kratio": 0.6666666666677418,
+  "mode": "sym24",
+  "equations": 18,
+  "unknowns": 21,
+  "dist": 2.6227818827714156e-16,
+  "pos": false,
+  "neg": true,
+  "weights_proved": "N",
+  "quality_proved": "NI"
+ },
+ "seconds": 0.04,
+ "ok_stored": true,
+ "ok_exist": true
+}

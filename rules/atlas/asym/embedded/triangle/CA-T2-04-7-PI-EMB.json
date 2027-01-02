@@ -1,0 +1,27 @@
+{
+ "id": "CA-T2-04-7-PI-EMB",
+ "family": "embedded",
+ "domain": "triangle",
+ "dimension": 2,
+ "degree": 4,
+ "points": 7,
+ "quality": "PI",
+ "symmetry": "none",
+ "status": "proven",
+ "origin": "found",
+ "author": "Cubature Atlas numerical search",
+ "method": "Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: carried over unchanged from CA-T2-04-6-PI-SYM (already minimal; the generic full-symmetry solver finds no smaller fully symmetric rule). taken from the literature, moment equations re-checked by the build",
+ "reproduce": {"script": "code/embedded_layout_search.py", "seed": 421, "command": "python code/embedded_layout_search.py --domain triangle --degree 4 --high 7 --low 3 4 5 --seed 421 --seconds 12 --out results"},
+ "nodes": [
+  [0.17235034772075242, 0.8272883911544431, 0.03397023571012971],
+  [0.21618904587275306, 0.25692297982277135, 0.1147830929786097],
+  [0.7675857549361005, 0.14224030356269138, 0.07727611821574942],
+  [0.5321548077054058, 0.0011686917831279437, 0.04818914038993782],
+  [0.00010143488798241793, 0.6936081502630499, 0.04940262483043495],
+  [0.06780263888808075, 0.10238237205483179, 0.04559511452146503],
+  [0.36656277986105107, 0.45182072999736866, 0.13078367335366634]
+ ],
+ "embedding": {"degree": 2, "points": 3, "weights": [[0, 0.08977740170708699], [1, 0.2968598104540588], [2, 0.11336278783885496]], "status": "found", "quality": "PI",
+ "certificate": {"status":"proven","proved":true,"sha":"5a8277ad96dc223e7c0ffc67e0f0ad55319e3edb708f80de853e5c183fb633cf","stored_res_bound":1.4314632187886782e-14,"mode":"joint-krawczyk","dist":3.375140932796589e-12,"equations":21}},
+ "interpolation": {"degree": 2, "condition": 1.8553299426936654}
+}

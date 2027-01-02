@@ -1,0 +1,36 @@
+{
+ "id": "CA-Y3-35-2462-PI-MSYM",
+ "file": "rules/atlas/sym/PI/cylinder/CA-Y3-35-2462-PI-MSYM.json",
+ "domain": "cylinder",
+ "degree": 35,
+ "points": 2462,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "4665387b14750fd5",
+ "stored": {
+  "res_bound": 1.0501595633974135e-16,
+  "res_ok": true,
+  "margin_exact": 0.0,
+  "minw_exact": 0.0001065387191248855,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "volume-krawczyk-axial",
+  "dist": 2.479243070113711e-13,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "equations": 441,
+  "unknowns": 481,
+  "rotation_order": 6,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dx": 2.3792430676344674e-13,
+  "dw": 2.14145482204335e-15
+ },
+ "seconds": 27.09,
+ "ok_stored": true,
+ "ok_exist": true
+}

@@ -494,5 +494,6 @@
   [0.1619719957104012, 0.8087408628739502, 0.1912591371260498, 0.000796481003331996],
   [-0.8087408628739502, 0.1619719957104012, 0.1912591371260498, 0.000796481003331996]
  ],
- "interpolation": {"degree": 11, "condition": 54.25537455726112}
+ "interpolation": {"degree": 11, "condition": 54.25537455726112},
+ "embedding": {"degree":14,"status":"no_reduction","points":480,"reason":"numerically full column rank at degree 13 in exact reflection character blocks"}
 }

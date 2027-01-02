@@ -1,7 +1,7 @@
 {
-  "title": "Cubature Atlas: best known quadrature and cubature rules with positive weights",
+  "title": "Cubature Atlas: verified quadrature and cubature rules for 1D–4D domains",
   "upload_type": "dataset",
-  "description": "<p>Compact quadrature and cubature rules across standard 1D to 4D domains (interval, triangle, square, disk, sphere, torus, tetrahedron, cube, pyramid, prism, ball, spherical shell, cylinder, cone, hypersphere, tesseract, pentatope and hyperball), continuously extended to higher degrees. One JSON file per rule (nodes, weights, metadata), grouped into families covering positive interior (PI), positive exterior (PO), fully symmetric, boundary-collocated, equal-weight, theoretical-weight and signed-weight rules, plus published rules from the literature for comparison. Every rule is verified with interval arithmetic: the stored numbers and the existence of an exact rule with the stored quality are proven rigorously by <code>tools/verify_rigorous.py</code>. Includes the search code, the verifier and the multilingual website <a href=\"https://jukzi.github.io/cubature_atlas/\">https://jukzi.github.io/cubature_atlas/</a>.</p><p><strong>AI-generated:</strong> the search, the computations, the proofs, the code and the texts were produced by an AI (Claude, Anthropic), commissioned and directed by the author. Please verify results before relying on them.</p>",
+  "description": "<p>Compact quadrature and cubature rules for 22 integration domains, including intervals, polygons, polyhedra, disks, balls, spheres, shells, cylinders, cones, tori, four-dimensional domains, and Gaussian-weighted Euclidean spaces R¹–R⁴. One JSON file per rule provides nodes, weights, metadata and source attribution alongside its matching rigorous interval-arithmetic proof. Families include positive and signed weights, interior and exterior nodes, symmetric and asymmetric rules, embedded pairs, interpolation, boundary collocation, and equal or prescribed theoretical weights. Published literature rules are included for comparison under their original terms.</p><p>The archive contains numerical search implementations, the verification and publication pipeline, and the multilingual interactive <a href=\"https://jukzi.github.io/cubature_atlas/\">Cubature Atlas</a>. The website compares rules by degree, point count and quality, provides visualizations and data downloads, and links to the <a href=\"https://jukzi.github.io/cubature_literatur/\">bibliography of quadrature and cubature publications</a>.</p><p><strong>AI-assisted:</strong> searches, computations, proofs, code and texts were developed using AI assistants (Anthropic Claude and OpenAI), commissioned and directed by the author. Independently check suitability for your application.</p>",
   "creators": [
     {
       "name": "Kubitz, Jörg"
@@ -25,7 +25,13 @@
     "tetrahedron",
     "cube",
     "ball",
-    "hypersphere"
+    "hypersphere",
+    "embedded cubature",
+    "interpolation",
+    "Gaussian-weighted integration",
+    "four-dimensional cubature",
+    "equal weights",
+    "theoretical weights"
   ],
   "related_identifiers": [
     {
@@ -39,5 +45,5 @@
       "resource_type": "other"
     }
   ],
-  "notes": "Rules in the literature families (all directories under rules/ whose family.json has \"role\": \"literature\") are reproduced from the cited publications for comparison and are not covered by the CC BY 4.0 license; their original terms apply and they must be cited with their original publications."
+  "notes": "Rules in the literature families (all directories under rules/ whose family.json has \"role\": \"literature\"), including exact copies with their source attribution, are not covered by the CC BY 4.0 license; their original terms apply and they must be cited with their original publications."
 }

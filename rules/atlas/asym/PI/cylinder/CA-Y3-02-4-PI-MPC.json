@@ -42,5 +42,6 @@
   "seed": null,
   "command": "OPENBLAS_NUM_THREADS=1 python code/rotsolve.py cylinder 2 --out results"
  },
- "interpolation": {"degree": 1, "condition": 1.469390885537918}
+ "interpolation": {"degree": 1, "condition": 1.469390885537918},
+ "embedding": {"status":"not_applicable"}
 }

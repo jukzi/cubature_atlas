@@ -1,0 +1,22 @@
+{
+ "domain": "triangle",
+ "degree": 1,
+ "dimension": 2,
+ "points": 3,
+ "quality": "PI",
+ "symmetry": "full",
+ "status": "proven",
+ "origin": "found",
+ "author": "Cubature Atlas numerical search",
+ "method": "Fully symmetric inward perturbation of a barycentric interpolation lattice with positive independently fitted orbit masses and complete polynomial rank measurement.",
+ "reproduce": {"script": "code/symmetric_interpolation_search.py", "seed": 41, "command": "python code/symmetric_interpolation_search.py --domain triangle --degree 1 --seed 41 --seconds 5 --tries 20 --out results"},
+ "interpolation": {"degree": 1, "condition": 1.1428571428571428},
+ "nodes": [
+  [0.14285714285714288, 0.7142857142857143, 0.16666666666666666],
+  [0.7142857142857143, 0.14285714285714288, 0.16666666666666666],
+  [0.14285714285714288, 0.14285714285714288, 0.16666666666666666]
+ ],
+ "family": "symmetric_interpolation",
+ "id": "CA-T2-01-3-PI-SINTP",
+ "embedding": {"status":"not_applicable"}
+}

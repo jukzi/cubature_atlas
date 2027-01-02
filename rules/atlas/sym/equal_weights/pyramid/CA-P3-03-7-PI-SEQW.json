@@ -1,0 +1,26 @@
+{
+ "id": "CA-P3-03-7-PI-SEQW",
+ "domain": "pyramid",
+ "degree": 3,
+ "dimension": 3,
+ "points": 7,
+ "family": "symmetric_equal_weights",
+ "quality": "PI",
+ "symmetry": "full",
+ "origin": "found",
+ "status": "proven",
+ "author": "Cubature Atlas numerical search",
+ "method": "Independent full-D4 equal-weight orbit layout search, fixed mass per node. Centre/axis/diagonal/generic layout (3, 0, 1, 0). Orthogonal collapsed moment fit, positive gap.",
+ "reproduce": {"script": "code/pyramid_eqw_orbit_layout_r31.py", "command": "python code/pyramid_eqw_orbit_layout_r31.py --degree 3 --min 6 --max 20 --seconds 100 --seed 31031 --out results", "seed": 31031},
+ "nodes": [
+  [-0.0, -0.0, 0.6224562381271288, 0.19047619047619047],
+  [-0.0, -0.0, 0.012226183078707192, 0.19047619047619047],
+  [-0.0, -0.0, 0.44865091212750235, 0.19047619047619047],
+  [-0.5916079783099615, -0.5916079783099615, 0.1666666666666667, 0.19047619047619047],
+  [-0.5916079783099615, 0.5916079783099615, 0.1666666666666667, 0.19047619047619047],
+  [0.5916079783099615, -0.5916079783099615, 0.1666666666666667, 0.19047619047619047],
+  [0.5916079783099615, 0.5916079783099615, 0.1666666666666667, 0.19047619047619047]
+ ],
+ "embedding": {"degree":1,"status":"found","points":2,"quality":"PI","weights":[[0,0.5195282554050878],[1,0.813805077928246]]},
+ "interpolation": {"degree": 1, "condition": 1.0000000000000042}
+}

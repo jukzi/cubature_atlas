@@ -4,16 +4,16 @@
   "role": "literature",
   "quality": "PI",
   "name": {
-    "en": "Pinkse (square, cube and tesseract, literature)",
-    "de": "Pinkse (Quadrat, Würfel und Tesserakt, Literatur)"
+    "en": "Pinkse (2026, published cubature dataset)",
+    "de": "Pinkse (2026, veröffentlichter Kubaturdatensatz)"
   },
   "short": {
     "en": "Pinkse",
     "de": "Pinkse"
   },
   "description": {
-    "en": "Positive-weight cubature for square, cube and tesseract from J. Pinkse (2026), published for the uniform measure. The rules have comparatively few nodes and lie in the closed domain. The associated data and author’s quadriceps packages supply the numerical values; some rules retain provenance from Diallo and Worku.",
-    "de": "Positive Kubaturregeln für Quadrat, Würfel und Tesserakt von J. Pinkse (2026) für das Gleichmaß. Sie haben vergleichsweise wenige Knoten im abgeschlossenen Gebiet. Die Zahlen stammen aus dem veröffentlichten Datensatz und den quadriceps-Paketen des Autors; einige Regeln behalten die Herkunft von Diallo und Worku bei."
+    "en": "Positive cubature rules for uniform square, cube and tesseract and Gaussian-weighted plane, space and hyperspace. The published datasets supply the nodes, exactness and original attribution where recorded.",
+    "de": "Positive Kubaturregeln für Quadrat, Würfel und Tesserakt mit Gleichmaß und für Ebene, Raum und Hyperraum mit Gauß-Gewicht. Die veröffentlichten Datensätze liefern Knoten, Exaktheit und die Herkunft, soweit dokumentiert."
   },
   "references": [
     31

@@ -4,8 +4,7 @@
 auto_cannonball.py
 ==================
 
-One unattended search attempt for a better tetrahedron rule, used by the
-GitHub workflow `.github/workflows/auto_cannonball.yml`.
+One unattended standalone search attempt for a better tetrahedron rule.
 
 What it does
 ------------
@@ -384,7 +383,7 @@ def main():
     body = "\n".join([
         "## What was computed",
         "",
-        "The automatic search (`.github/workflows/auto_cannonball.yml`, `tools/auto_cannonball.py`) found a smaller PI rule on the tetrahedron:",
+        "The automatic search (`tools/auto_cannonball.py`) found a smaller PI rule on the tetrahedron:",
         "",
         "| | |",
         "|---|---|",

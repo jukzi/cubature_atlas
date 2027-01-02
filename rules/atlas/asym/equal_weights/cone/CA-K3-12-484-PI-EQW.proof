@@ -1,0 +1,36 @@
+{
+ "id": "CA-K3-12-484-PI-EQW",
+ "file": "rules/atlas/asym/equal_weights/cone/CA-K3-12-484-PI-EQW.json",
+ "domain": "cone",
+ "degree": 12,
+ "points": 484,
+ "quality": "PI",
+ "status": "numerical",
+ "sha": "6cc0ac72ea946b4c",
+ "stored": {
+  "res_bound": 1.8441485388966894e-16,
+  "res_ok": true,
+  "margin_exact": 0.0008703083854759153,
+  "minw_exact": 0.0021636313041252016,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "volume-krawczyk-axial",
+  "dist": 2.973571604550755e-13,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "equations": 154,
+  "unknowns": 484,
+  "rotation_order": 3,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dx": 2.8735716015771827e-13,
+  "dw": 4.336808689942018e-19
+ },
+ "seconds": 0.72,
+ "ok_stored": true,
+ "ok_exist": true
+}

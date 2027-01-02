@@ -1,0 +1,24 @@
+{
+  "id": "symmetric_pointcount_for_degree_n_NI",
+  "tag": "SMPC",
+  "role": "own",
+  "tableOrder": 81,
+  "filter": {
+    "geometry": 2,
+    "weights": []
+  },
+  "quality": "NI",
+  "name": {
+    "en": "Symmetric NI rules",
+    "de": "Symmetrische NI-Regeln"
+  },
+  "short": {
+    "en": "Symmetric NI",
+    "de": "Symmetrisch NI"
+  },
+  "description": {
+    "en": "NI rules with full atlas symmetry. At least one negative weight, with all nodes in the closed domain.",
+    "de": "NI-Regeln mit voller Atlas-Symmetrie. Mindestens ein negatives Gewicht und alle Knoten im abgeschlossenen Gebiet."
+  },
+  "references": []
+}

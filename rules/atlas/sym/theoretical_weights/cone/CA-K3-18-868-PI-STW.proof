@@ -1,0 +1,36 @@
+{
+ "id": "CA-K3-18-868-PI-STW",
+ "file": "rules/atlas/sym/theoretical_weights/cone/CA-K3-18-868-PI-STW.json",
+ "domain": "cone",
+ "degree": 18,
+ "points": 868,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "5982a7b0e966eb13",
+ "stored": {
+  "res_bound": 8.28155245862832e-17,
+  "res_ok": true,
+  "margin_exact": 0.00012785933797621746,
+  "minw_exact": 1.960803291951819e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "volume-krawczyk-axial",
+  "dist": 1.3962670321392985e-14,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "equations": 385,
+  "unknowns": 868,
+  "rotation_order": 2,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dx": 3.9626703074303125e-15,
+  "dw": 2.734094935247176e-17
+ },
+ "seconds": 6.88,
+ "ok_stored": true,
+ "ok_exist": true
+}

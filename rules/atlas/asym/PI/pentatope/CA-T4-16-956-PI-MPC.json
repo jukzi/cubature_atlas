@@ -971,5 +971,6 @@
   [0.5627026524499948, 0.27466525209066783, 0.12303609019155679, 0.01979800263389026, 3.382054334291635e-05]
  ],
  "copied_from": "rules/literature/4d/chuluunbaatar_2022/pentatope/CA-T4-16-956-PI-CH.json",
- "interpolation": {"degree": 9, "condition": 20.100411956718947}
+ "interpolation": {"degree": 9, "condition": 20.100411956718947},
+ "embedding": {"status":"unavailable","degree":14}
 }

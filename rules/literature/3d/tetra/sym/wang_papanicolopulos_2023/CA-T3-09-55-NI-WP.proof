@@ -1,0 +1,33 @@
+{
+ "id": "CA-T3-09-55-NI-WP",
+ "file": "rules/literature/3d/tetra/sym/wang_papanicolopulos_2023/CA-T3-09-55-NI-WP.json",
+ "domain": "tetra",
+ "degree": 9,
+ "points": 55,
+ "quality": "NI",
+ "status": "proposed",
+ "sha": "87b395d965568323",
+ "stored": {
+  "res_bound": 6.706349371306653e-14,
+  "res_ok": true,
+  "margin_exact": 0.011921405727783134,
+  "minw_exact": -0.7716143562787189,
+  "quality_exact": "NI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 7.20742532265623e-17,
+  "kratio": 0.6666666666699061,
+  "mode": "sym24",
+  "equations": 26,
+  "unknowns": 26,
+  "dist": 2.343542174095394e-16,
+  "pos": false,
+  "neg": true,
+  "weights_proved": "N",
+  "quality_proved": "NI"
+ },
+ "seconds": 0.13,
+ "ok_stored": true,
+ "ok_exist": true
+}

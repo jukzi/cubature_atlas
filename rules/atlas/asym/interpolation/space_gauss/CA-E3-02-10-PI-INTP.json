@@ -1,0 +1,29 @@
+{
+ "id": "CA-E3-02-10-PI-INTP",
+ "family": "interpolation",
+ "domain": "space_gauss",
+ "dimension": 3,
+ "degree": 2,
+ "points": 10,
+ "quality": "PI",
+ "symmetry": "none",
+ "status": "proven",
+ "origin": "found",
+ "author": "Cubature Atlas numerical search",
+ "method": "Positive basic feasible Hermite moment representation on randomly rotated Gauss–Hermite product supports and isotropic random points, followed by square Lagrange weight solve.",
+ "reproduce": {"script": "code/gaussian_interpolation_search.py", "seed": 202612310402, "command": "python code/gaussian_interpolation_search.py --domain space_gauss --degree 2 --target 10 --family interpolation --seed 202612310402 --tries 5 --seconds 12.0 --out results"},
+ "interpolation": {"degree": 2, "condition": 9.182556950958057},
+ "nodes": [
+  [-1.31511427032619, 0.8141162271811533, 0.7795442416083489, 0.5939407749685262],
+  [-0.7601853973725282, -1.240238793562424, 0.9401733332553059, 0.14750422701704768],
+  [-0.32673288606914, -1.1628259687845328, -0.20268543973665634, 0.434355565844765],
+  [-0.10671962523424819, 1.0854131440066417, 1.3455442127286186, 0.20906928850427253],
+  [0.0, 0.0, 0.0, 0.3499781751025078],
+  [0.68176184052988, 1.0132868007300053, 0.0919274293323874, 0.07733004052843089],
+  [1.424623837669396, 0.7862054424185114, 0.593572172069777, 0.5339933033966726],
+  [1.99687611085607, 0.19917057354885193, -0.6876168122759615, 0.09413528119957905],
+  [0.3141112612875107, -0.9272359017628133, 0.6140007573127134, 0.9888345823035304],
+  [-0.11900795431216908, 0.17647127588292333, -0.7766715856549994, 2.139186757966376]
+ ],
+ "embedding": {"status":"not_applicable"}
+}

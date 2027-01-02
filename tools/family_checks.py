@@ -76,8 +76,14 @@ def full(rule):
 def best_symmetric(rule):
     """Best symmetric uses finite reflection subgroups on axial domains."""
     message = ("axial D2 with the required horizontal reflection" if rule["domain"] in atlas.AXIAL_DOMAINS else
-               "even dihedral symmetry D2 or stronger required" if rule["domain"] == "disk" else "full symmetry required")
+               "even dihedral symmetry D2 or stronger required" if rule["domain"] in ("disk", "plane_gauss") else "full symmetry required")
     require(atlas.best_symmetric_rule(rule), message)
+
+
+def symmetric_embedded(rule):
+    from symmetric_embedding import symmetric_embedding_errors
+    errors = symmetric_embedding_errors(rule)
+    require(not errors, "; ".join(errors))
 
 
 def equal(rule):
@@ -122,18 +128,38 @@ def grid(actual, expected):
     require(np.max(np.abs(actual - expected)) <= atlas.INSIDE_TOL, "incorrect node grid")
 
 
-def check_file(folder, path, check):
+class _FamilyLocation:
+    """A read-only location snapshot, scoped to one family-check invocation."""
+
+    def __init__(self, folder, literature_leaves=None):
+        self.folder = Path(folder).resolve()
+        self.meta = json.loads((self.folder / "family.json").read_text(encoding="utf8"))
+        self.family = self.meta["id"]
+        self.leaves = literature_leaves
+        require(self.folder.name == self.family or self.folder == family_directory(
+            RULES, self.family, literature_leaves=self.leaves).resolve(),
+            "family id disagrees with folder")
+        self.allowed = None
+
+    def contains(self, domain, parent):
+        if self.allowed is None:
+            self.allowed = {}
+            for dom, path in domain_directories(RULES, self.family, literature_leaves=self.leaves):
+                self.allowed.setdefault(dom, set()).add(path.resolve())
+        return parent in self.allowed.get(domain, ())
+
+
+def check_file(folder, path, check, *, _location=None):
     """Use exactly the atlas numerical tolerances, including decimal and product rules."""
-    folder = Path(folder).resolve()
+    location = _location if _location is not None else _FamilyLocation(folder)
     path = Path(path).resolve()
-    meta = json.loads((folder / "family.json").read_text(encoding="utf8"))
-    family = meta["id"]
-    require(folder.name == family or folder == family_directory(RULES, family).resolve(), "family id disagrees with folder")
+    family = location.family
+    meta = location.meta
     match = atlas.ID_RE.fullmatch(path.stem)
     require(path.suffix == ".json" and match, "expected CA-<domain>-<degree>-<count>-<quality>-<tag>.json")
     domain = next(key for key, code in atlas.SYM.items() if code == match[1])
     if path.is_relative_to(RULES):
-        require(path.parent in {p.resolve() for d, p in domain_directories(RULES, family) if d == domain}, "wrong family or domain directory")
+        require(location.contains(domain, path.parent), "wrong family or domain directory")
     task = (family, meta["tag"], meta.get("quality"), domain, path.name, str(path), True, False)
     rule, errors = atlas._load_and_check_rule(task, keep_nodes=True)
     require(not errors, "\n".join(errors))
@@ -149,12 +175,15 @@ def check_file(folder, path, check):
     check(rule)
 
 
-def run(folder, paths, check):
+def run(folder, paths, check, *, literature_leaves=None):
     """Report every failed file and return a nonzero process status on any error."""
     failed = 0
+    location = None
     for path in paths:
         try:
-            check_file(folder, path, check)
+            if location is None:
+                location = _FamilyLocation(folder, literature_leaves)
+            check_file(folder, path, check, _location=location)
         except (ValueError, KeyError, TypeError, OSError, ArithmeticError, IndexError) as error:
             print(f"{path}: {error}", file=sys.stderr)
             failed += 1

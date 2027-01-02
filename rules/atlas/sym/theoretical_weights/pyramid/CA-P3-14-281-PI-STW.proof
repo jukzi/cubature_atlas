@@ -1,0 +1,33 @@
+{
+ "id": "CA-P3-14-281-PI-STW",
+ "file": "rules/atlas/sym/theoretical_weights/pyramid/CA-P3-14-281-PI-STW.json",
+ "domain": "pyramid",
+ "degree": 14,
+ "points": 281,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "9732859df06fc429",
+ "stored": {
+  "res_bound": 7.951743627412738e-15,
+  "res_ok": true,
+  "margin_exact": 0.0005948616536940812,
+  "minw_exact": 6.986006565821824e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 8.820309269165474e-17,
+  "kratio": 0.6688019739109636,
+  "mode": "sym8",
+  "equations": 120,
+  "unknowns": 177,
+  "dist": 2.2913492650820748e-14,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.26,
+ "ok_stored": true,
+ "ok_exist": true
+}

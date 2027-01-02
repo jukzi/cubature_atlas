@@ -141431,5 +141431,7 @@
   "script": "code/cube_oh_freeweights.py",
   "seed": null,
   "command": "python code/cube_oh_freeweights.py --degree 77 --lat bcc --m 53 --edge 0.5 --excess 1.15 --iters 800 --out runs"
- }
+ },
+ "embedding": {"status":"unavailable","degree":75},
+ "interpolation": {"degree": 48, "condition": 3184.984925832161}
 }

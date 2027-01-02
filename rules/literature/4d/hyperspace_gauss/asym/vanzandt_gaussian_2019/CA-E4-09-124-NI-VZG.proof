@@ -1,0 +1,34 @@
+{
+ "id": "CA-E4-09-124-NI-VZG",
+ "file": "rules/literature/4d/hyperspace_gauss/asym/vanzandt_gaussian_2019/CA-E4-09-124-NI-VZG.json",
+ "domain": "hyperspace_gauss",
+ "degree": 9,
+ "points": 124,
+ "quality": "NI",
+ "status": "proven",
+ "sha": "4449248d42104430",
+ "stored": {
+  "res_bound": 3.559780702702709e-17,
+  "res_ok": true,
+  "margin_exact": 1.0,
+  "minw_exact": -18.76110542724172,
+  "quality_exact": "NI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "gauss-weight-orbit-group",
+  "inside": true,
+  "outside": false,
+  "dist": 3.652571923148528e-14,
+  "equations": 295,
+  "unknowns": 295,
+  "group": 2,
+  "pos": false,
+  "neg": true,
+  "weights_proved": "N",
+  "quality_proved": "NI"
+ },
+ "seconds": 4.33,
+ "ok_stored": true,
+ "ok_exist": true
+}

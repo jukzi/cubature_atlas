@@ -1,0 +1,20 @@
+{
+ "id": "CA-S3-01-1-PO-MPC",
+ "domain": "sphere3",
+ "family": "minimal_pointcount_for_degree_n_PO",
+ "dimension": 4,
+ "degree": 1,
+ "points": 1,
+ "quality": "PO",
+ "symmetry": "full",
+ "origin": "found",
+ "status": "proven",
+ "author": "ChatGPT (AI-assisted)",
+ "method": "Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Exact copy of rules/literature/3d/hypersphere/sym/polytopes_s3_2010/CA-S3-01-2-PI-PS3.json; nodes and weights unchanged. Antipodal pair; exact geometric construction, coordinates evaluated at 80 decimal digits and rounded once; weights 2π²/N.",
+ "reproduce": {"script": "code/quality_reduce_asym.py", "seed": 803506266, "command": "python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\hypersphere\\CA-S3-01-2-PI-MPC.json' --degree 1 --seconds 20.0 --seed 803506266 --steps 20 --tries 12 --out results"},
+ "nodes": [
+  [2.409963783094218e-16, 6.519813500334832e-17, 0.0, -4.6259292692714984e-18, 19.739208802178698]
+ ],
+ "embedding": {"status":"not_applicable"},
+ "interpolation": {"degree": 0, "condition": 1.0}
+}

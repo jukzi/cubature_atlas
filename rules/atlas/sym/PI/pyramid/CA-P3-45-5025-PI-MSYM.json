@@ -5039,5 +5039,6 @@
  "author": "Cubature Atlas numerical search",
  "method": "Search with pyramid_elim.py and smaller node or orbit trials.",
  "reproduce": {"script": "rules/atlas/sym/PI/search.py", "seed": 42, "command": "python rules/atlas/sym/PI/search.py --domain pyramid --degree 45 --seed 42 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto"},
- "interpolation": {"condition": 932.8707970423341, "degree": 28}
+ "interpolation": {"condition": 932.8707970423341, "degree": 28},
+ "embedding": {"status":"unavailable","degree":43}
 }

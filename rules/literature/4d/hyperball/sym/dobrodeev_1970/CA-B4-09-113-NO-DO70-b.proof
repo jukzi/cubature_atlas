@@ -1,0 +1,33 @@
+{
+ "id": "CA-B4-09-113-NO-DO70-b",
+ "file": "rules/literature/4d/hyperball/sym/dobrodeev_1970/CA-B4-09-113-NO-DO70-b.json",
+ "domain": "hyperball",
+ "degree": 9,
+ "points": 113,
+ "quality": "NO",
+ "status": "proven",
+ "sha": "c5409facda16beb9",
+ "stored": {
+  "res_bound": 2.01441185990503e-41,
+  "res_ok": true,
+  "margin_exact": -0.10040752544661105,
+  "minw_exact": -0.0392677292710882,
+  "quality_exact": "NO"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "orbit-krawczyk",
+  "dist": 2.0516603680025913e-30,
+  "pos": false,
+  "neg": true,
+  "equations": 12,
+  "unknowns": 12,
+  "orbits": 6,
+  "dev": 3.7795755803165696e-32,
+  "box": 7.559151160655028e-32,
+  "quality_proved": "NO"
+ },
+ "seconds": 0.23,
+ "ok_stored": true,
+ "ok_exist": true
+}

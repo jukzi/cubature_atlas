@@ -308,5 +308,6 @@
    0.4699811619566361
   ]
  ],
- "interpolation": {"degree": 3, "condition": 1.0000000000000004}
+ "interpolation": {"degree": 3, "condition": 1.0000000000000004},
+ "embedding": {"status":"no_reduction","degree":4,"points":42}
 }

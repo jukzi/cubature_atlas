@@ -1,0 +1,23 @@
+{
+ "id": "CA-Y3-02-4-PI-TW",
+ "family": "theoretical_weights",
+ "domain": "cylinder",
+ "dimension": 3,
+ "degree": 2,
+ "points": 4,
+ "quality": "PI",
+ "symmetry": "none",
+ "origin": "found",
+ "author": "ChatGPT (AI-assisted)",
+ "status": "proven",
+ "nodes": [
+  [0.13269316501456294, -0.802665476194854, 0.40967676147170956, 1.5136476086639679],
+  [-0.3050074264173817, 0.5461408216893551, 0.7447848482721628, 1.4856286812366972],
+  [0.7419772840753326, 0.30408022755934927, -0.3397169780472038, 1.6035884374826785],
+  [-0.5579584729993518, -0.050007914018336166, -0.703326364306479, 1.6803205797962422]
+ ],
+ "method": "Normalized boundary density in stable Cartesian Zernike-Legendre basis, mapped Newton with degree and moment homotopy. Projected moment fit with domain-aware surface/volume constraints and smaller point-count trials.",
+ "reproduce": {"script": "code/cylinder_tw_orthogonal.py", "seed": 462582603, "command": "python rules/atlas/asym/theoretical_weights/search.py --domain cylinder --degree 3 --seed 462582603 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto && python code/cylinder_tw_orthogonal.py --source source/CA-Y3-03-6-PI-TW.json --degree 2 --start 6 --free --seed 2026123111 --seconds 25 --out best"},
+ "embedding": {"status":"not_applicable"},
+ "interpolation": {"degree": 1, "condition": 1.0635084272969584}
+}

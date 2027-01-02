@@ -1,0 +1,33 @@
+{
+ "id": "CA-T3-21-5612-PI-SEQW",
+ "file": "rules/atlas/sym/equal_weights/tetra/CA-T3-21-5612-PI-SEQW.json",
+ "domain": "tetra",
+ "degree": 21,
+ "points": 5612,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "8449173f2d112acc",
+ "stored": {
+  "res_bound": 2.110586767308191e-14,
+  "res_ok": true,
+  "margin_exact": 0.0016329446522781704,
+  "minw_exact": 2.9698265621287717e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.3119334879314014e-16,
+  "kratio": 0.6666666674172074,
+  "mode": "sym24",
+  "equations": 409,
+  "unknowns": 1332,
+  "dist": 1.2303950701565036e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 4.84,
+ "ok_stored": true,
+ "ok_exist": true
+}

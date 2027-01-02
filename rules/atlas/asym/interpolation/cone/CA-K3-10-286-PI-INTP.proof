@@ -1,0 +1,35 @@
+{
+ "id": "CA-K3-10-286-PI-INTP",
+ "file": "rules/atlas/asym/interpolation/cone/CA-K3-10-286-PI-INTP.json",
+ "domain": "cone",
+ "degree": 10,
+ "points": 286,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "9a4c76d8c790c8ca",
+ "stored": {
+  "res_bound": 8.826012391427079e-17,
+  "res_ok": true,
+  "margin_exact": 0.003138821871431788,
+  "minw_exact": 7.677921200382548e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "volume-fixed-node-arb",
+  "dist": 1.974780397830937e-15,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "equations": 286,
+  "unknowns": 286,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dx": 0.0,
+  "dw": 1.974780397830937e-15
+ },
+ "seconds": 0.65,
+ "ok_stored": true,
+ "ok_exist": true
+}

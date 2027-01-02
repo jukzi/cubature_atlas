@@ -1549,5 +1549,7 @@
   [0.5175292033688332, 0.2927657486289657, 0.15130456292064196, 0.0028129042300815573, 1.1591824941106155e-05],
   [0.5175292033688332, 0.2927657486289657, 0.15130456292064196, 0.03558758085147762, 1.1591824941106155e-05]
  ],
- "copied_from": "rules/atlas/sym/PI/pentatope/CA-T4-18-1535-PI-MSYM.json"
+ "copied_from": "rules/atlas/sym/PI/pentatope/CA-T4-18-1535-PI-MSYM.json",
+ "embedding": {"status":"unavailable","degree":16},
+ "interpolation": {"degree": 10, "condition": 19.52336956751202}
 }

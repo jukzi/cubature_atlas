@@ -1,0 +1,34 @@
+{
+ "id": "CA-E3-04-35-PI-INTP",
+ "file": "rules/atlas/asym/interpolation/space_gauss/CA-E3-04-35-PI-INTP.json",
+ "domain": "space_gauss",
+ "degree": 4,
+ "points": 35,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "fb5e17f0e08c91f0",
+ "stored": {
+  "res_bound": 1.618229123162123e-16,
+  "res_ok": true,
+  "margin_exact": 1.0,
+  "minw_exact": 0.0021070707850482716,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "gauss-weight-orbit-group",
+  "inside": true,
+  "outside": false,
+  "dist": 2.0605903888013027e-15,
+  "equations": 35,
+  "unknowns": 35,
+  "group": 1,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.04,
+ "ok_stored": true,
+ "ok_exist": true
+}

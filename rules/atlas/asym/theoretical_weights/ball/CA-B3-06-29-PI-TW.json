@@ -43,5 +43,6 @@
  ],
  "method": "Normalized sqrt(1-r^2) theoretical weights; Gram-whitened warm continuation, deletion of central pairs and symmetry release; starting from: Normalized sqrt(1-r^2) theoretical weights; Gram-whitened warm continuation, deletion of central pairs and symmetry release; starting from: Neighboring atlas starts and projected Newton fits with normalized weights. Refit after closest-pair merging and low-mass deletions.",
  "reproduce": {"script": "code/ball_tw_continue.py", "seed": 18256, "command": "python rules/atlas/asym/theoretical_weights/search.py --domain ball --degree 5 --seed 462582623 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto && python code/ball_tw_continue.py --degree 7 --seed 18257 --start 30 --seconds 75 --out results --source rules/atlas/asym/theoretical_weights/ball/CA-B3-05-16-PI-TW.json && python code/ball_tw_continue.py --degree 6 --seed 18256 --start 36 --seconds 60 --out results --source results/CA-B3-07-36-PI-TW.json --free-warm"},
- "interpolation": {"degree": 3, "condition": 2.125872951919589}
+ "interpolation": {"degree": 3, "condition": 2.125872951919589},
+ "embedding": {"status":"no_reduction","degree":4,"points":29}
 }

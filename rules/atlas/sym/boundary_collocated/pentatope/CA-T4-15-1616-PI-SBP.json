@@ -1628,5 +1628,7 @@
   [1.0, 0.0, 0.0, 0.0, 4.40122936526739e-08]
  ],
  "method": "Projected Levenberg-Marquardt on fully symmetric orbits with volume and facet masses, followed by greedy orbit elimination and orbit specialisation. Newton polish in 300 bit arithmetic.",
- "reproduce": {"script": "code/collocated_4d_lm.py", "seed": 3, "command": "python code/collocated_4d_lm.py pentatope --degrees 15 --seed 3 --seconds 540 --factor 1.3 --out results --init lp --candidates 300"}
+ "reproduce": {"script": "code/collocated_4d_lm.py", "seed": 3, "command": "python code/collocated_4d_lm.py pentatope --degrees 15 --seed 3 --seconds 540 --factor 1.3 --out results --init lp --candidates 300"},
+ "embedding": {"status":"unavailable","degree":13},
+ "interpolation": {"degree": 11, "condition": 422.12309180763145}
 }

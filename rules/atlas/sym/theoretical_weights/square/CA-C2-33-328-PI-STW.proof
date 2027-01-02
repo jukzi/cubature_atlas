@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-33-328-PI-STW",
+ "file": "rules/atlas/sym/theoretical_weights/square/CA-C2-33-328-PI-STW.json",
+ "domain": "square",
+ "degree": 33,
+ "points": 328,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "c54a7508968f372e",
+ "stored": {
+  "res_bound": 8.745158240773866e-15,
+  "res_ok": true,
+  "margin_exact": 0.0024058373200848,
+  "minw_exact": 0.000771015679574844,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.462341341546809e-16,
+  "kratio": 0.6666666669436252,
+  "mode": "sym8",
+  "equations": 81,
+  "unknowns": 127,
+  "dist": 1.2847986184463412e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.17,
+ "ok_stored": true,
+ "ok_exist": true
+}

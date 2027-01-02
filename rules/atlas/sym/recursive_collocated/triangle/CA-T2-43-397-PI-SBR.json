@@ -413,5 +413,6 @@
   [0.16237909883890428, 0.8138730835052362, 0.0009943340261487706]
  ],
  "copied_from": "rules/boundary_collocated/triangle/CA-T2-43-397-PI-SBP.json",
- "interpolation": {"degree": 26, "condition": 201.43211385759471}
+ "interpolation": {"degree": 26, "condition": 201.43211385759471},
+ "embedding": {"status":"no_reduction","degree":41,"points":397}
 }

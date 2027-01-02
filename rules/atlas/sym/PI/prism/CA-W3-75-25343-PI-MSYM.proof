@@ -1,0 +1,33 @@
+{
+ "id": "CA-W3-75-25343-PI-MSYM",
+ "file": "rules/atlas/sym/PI/prism/CA-W3-75-25343-PI-MSYM.json",
+ "domain": "prism",
+ "degree": 75,
+ "points": 25343,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "db3b28d3e833ce9d",
+ "stored": {
+  "res_bound": 4.73612002324011e-14,
+  "res_ok": true,
+  "margin_exact": 8.5615048242e-07,
+  "minw_exact": 3.045875144008126e-08,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "prism-d3h-variable",
+  "dist": 7.253164209337054e-13,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "seconds": 1447.98,
+  "equations": 6838,
+  "unknowns": 8585,
+  "orbits": 2188,
+  "quality_proved": "PI"
+ },
+ "seconds": 1477.98,
+ "ok_stored": true,
+ "ok_exist": true
+}

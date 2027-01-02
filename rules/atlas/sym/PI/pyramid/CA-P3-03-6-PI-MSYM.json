@@ -21,5 +21,6 @@
   [0.5709700774726686, -0.5709700774726686, 0.16666666666666657, 0.20449469354882258]
  ],
  "residual_reported": 2.0412490185299518e-16,
- "interpolation": {"condition": 1.2992546897517399, "degree": 1}
+ "interpolation": {"condition": 1.2992546897517399, "degree": 1},
+ "embedding": {"status":"found","degree":1,"points":2,"quality":"PI","weights":[[0,0.767054231970834],[1,0.5662791013624997]]}
 }

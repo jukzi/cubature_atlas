@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-20-80-PI-EMB",
+ "file": "rules/atlas/asym/embedded/triangle/CA-T2-20-80-PI-EMB.json",
+ "domain": "triangle",
+ "degree": 20,
+ "points": 80,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "d7592872fb2c5ecc",
+ "stored": {
+  "res_bound": 5.268587608229435e-15,
+  "res_ok": true,
+  "margin_exact": 1.2079206636e-07,
+  "minw_exact": 0.000583923602524958,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 9.577923886657921e-17,
+  "kratio": 0.6666666667036383,
+  "mode": "full",
+  "equations": 231,
+  "unknowns": 240,
+  "dist": 1.810023855577313e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.52,
+ "ok_stored": true,
+ "ok_exist": true
+}

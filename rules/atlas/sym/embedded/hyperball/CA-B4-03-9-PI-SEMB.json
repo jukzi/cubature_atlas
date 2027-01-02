@@ -1,0 +1,29 @@
+{
+ "id": "CA-B4-03-9-PI-SEMB",
+ "domain": "hyperball",
+ "family": "symmetric_embedded",
+ "degree": 3,
+ "dimension": 4,
+ "points": 9,
+ "quality": "PI",
+ "status": "proven",
+ "origin": "found",
+ "symmetry": "full",
+ "nodes": [
+  [1.0, 0.0, 0.0, 0.0, 0.41123351671205655],
+  [0.0, 1.0, 0.0, 0.0, 0.41123351671205655],
+  [0.0, 0.0, 1.0, 0.0, 0.41123351671205655],
+  [0.0, 0.0, 0.0, 1.0, 0.41123351671205655],
+  [-1.0, -0.0, -0.0, -0.0, 0.41123351671205655],
+  [-0.0, -1.0, -0.0, -0.0, 0.41123351671205655],
+  [-0.0, -0.0, -1.0, -0.0, 0.41123351671205655],
+  [-0.0, -0.0, -0.0, -1.0, 0.41123351671205655],
+  [0.0, 0.0, 0.0, 0.0, 1.6449340668482262]
+ ],
+ "method": "Exact copy of rules/atlas/sym/boundary_collocated/hyperball/CA-B4-03-9-PI-SBP.json; nodes and weights unchanged. Analytic B4 axis and diagonal orbits with a positive S3 boundary trace; radial moments in the squared radius.",
+ "reproduce": {"script": "code/hyperball_sbp.py", "command": "python code/hyperball_sbp.py --degree 3 --out results"},
+ "interpolation": {"degree": 1, "condition": 1.1547005383792515},
+ "embedding": {"status": "found", "degree": 1, "points": 1, "quality": "PI", "weights": [[8, 4.934802200544679]],
+ "certificate": {"status":"proven","proved":true,"sha":"499a2bb7211ccf5327c8c1b97a24f4420d513ae34434336a54e1ba601759cd7d","stored_res_bound":6.270104310681108e-17,"mode":"joint-central-krawczyk","dist":1.4188344993299735e-15,"equations":12}},
+ "copied_from": "rules/atlas/sym/boundary_collocated/hyperball/CA-B4-03-9-PI-SBP.json"
+}

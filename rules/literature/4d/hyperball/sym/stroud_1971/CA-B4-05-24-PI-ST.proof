@@ -1,0 +1,33 @@
+{
+ "id": "CA-B4-05-24-PI-ST",
+ "file": "../../workspace/scratch/7a84ef35531a/atlas-literature-review/import-r7-nd-files/rules/literature/4d/hyperball/sym/stroud_1971/CA-B4-05-24-PI-ST.json",
+ "domain": "hyperball",
+ "degree": 5,
+ "points": 24,
+ "quality": "PI",
+ "status": null,
+ "sha": "0b7d3f7f340a7b68",
+ "stored": {
+  "res_bound": 2.01441185990503e-41,
+  "res_ok": true,
+  "margin_exact": -1e-40,
+  "minw_exact": 0.10280837917801415,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "orbit-krawczyk",
+  "dist": 2.126594218519346e-41,
+  "pos": true,
+  "neg": false,
+  "equations": 4,
+  "unknowns": 4,
+  "orbits": 2,
+  "dev": 1.0784932128718646e-42,
+  "box": 4.78309875822871e-43,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.56,
+ "ok_stored": true,
+ "ok_exist": true
+}

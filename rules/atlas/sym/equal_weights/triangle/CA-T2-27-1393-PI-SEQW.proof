@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-27-1393-PI-SEQW",
+ "file": "rules/atlas/sym/equal_weights/triangle/CA-T2-27-1393-PI-SEQW.json",
+ "domain": "triangle",
+ "degree": 27,
+ "points": 1393,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "0a3354b6014e15c8",
+ "stored": {
+  "res_bound": 1.1471703242903907e-14,
+  "res_ok": true,
+  "margin_exact": 0.0025515597140337,
+  "minw_exact": 0.0003589375448671931,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.1102230246251967e-16,
+  "kratio": 0.6666666666667033,
+  "mode": "sym6",
+  "equations": 324,
+  "unknowns": 962,
+  "dist": 5.9444695047448976e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 2.64,
+ "ok_stored": true,
+ "ok_exist": true
+}

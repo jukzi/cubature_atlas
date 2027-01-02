@@ -11,7 +11,7 @@ import build_atlas as a
 from rule_io import load_rule, write_rule
 
 
-def main():
+def main(iteration_cap=220, script="code/shell_equal_polar.py"):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--degree", type=int, required=True)
     parser.add_argument("--asymmetric", action="store_true")
@@ -84,7 +84,7 @@ def main():
     def fit(p, stop):
         damp = 0.005
         low = math.inf
-        for it in range(220):
+        for it in range(iteration_cap):
             if time.monotonic() > stop:
                 break
             r, J = calc(p, True)
@@ -203,7 +203,9 @@ def main():
         if residual >= 3e-13 or sep <= 1e-5 or np.linalg.norm(F) > 1e-7:
             continue
         best = p.copy()
-        rid = f"CA-H3-{q}-{N}-PI-EQW"
+        rid = f"CA-H3-{q:02d}-{N}-PI-EQW"
+        source_reproduce = rule.get("reproduce") or {}
+        source_command = source_reproduce.get("command") or ""
         rec = dict(
             id=rid,
             domain="shell",
@@ -215,11 +217,11 @@ def main():
             origin="found",
             status="proposed",
             author="OpenAI Codex (AI-assisted)",
-            method="Equal weights; rotated antipodal warm degree continuation, radial cosine parametrization and reduced moment Newton fits.",
+            method="Equal weights; radial cosine parametrization and reduced moment Newton fits. " + rule["method"],
             reproduce=dict(
-                script="code/shell_equal_polar.py",
-                seed=args.seed,
-                command=f'python code/shell_equal_polar.py --degree {q} --from-rule {args.from_rule} --counts {" ".join(map(str,args.counts))} --seconds {args.seconds} {"--asymmetric" if args.asymmetric else ""} --seed {args.seed} --out results',
+                script=script,
+                seed=source_reproduce.get("seed") if source_reproduce.get("seed") is not None else args.seed,
+                command=(source_command + " && " if source_command else "") + f'python {script} --degree {q} --from-rule {args.from_rule} --counts {" ".join(map(str,args.counts))} --seconds {args.seconds} {"--asymmetric" if args.asymmetric else ""} --seed {args.seed} --out results',
             ),
             nodes=nodes.tolist(),
             weights=weights.tolist(),

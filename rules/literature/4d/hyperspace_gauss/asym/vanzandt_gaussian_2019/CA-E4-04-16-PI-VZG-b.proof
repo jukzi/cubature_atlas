@@ -1,0 +1,34 @@
+{
+ "id": "CA-E4-04-16-PI-VZG-b",
+ "file": "rules/literature/4d/hyperspace_gauss/asym/vanzandt_gaussian_2019/CA-E4-04-16-PI-VZG-b.json",
+ "domain": "hyperspace_gauss",
+ "degree": 4,
+ "points": 16,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "edcf5781b8025e07",
+ "stored": {
+  "res_bound": 2.2549962507325596e-32,
+  "res_ok": true,
+  "margin_exact": 1.0,
+  "minw_exact": 0.27415567780803773,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "gauss-weight-orbit-group",
+  "inside": true,
+  "outside": false,
+  "dist": 2.196441677720533e-15,
+  "equations": 17,
+  "unknowns": 17,
+  "group": 8,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.35,
+ "ok_stored": true,
+ "ok_exist": true
+}

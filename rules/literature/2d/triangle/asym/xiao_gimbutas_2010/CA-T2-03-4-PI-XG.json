@@ -18,5 +18,6 @@
   [0.17736200608901426, 0.6604652831436325, 0.1652319005391583],
   [0.6749450894990218, 0.1802794750594865, 0.1502404131156729]
  ],
- "interpolation": {"degree": 1, "condition": 1.3355254911376297}
+ "interpolation": {"degree": 1, "condition": 1.3355254911376297},
+ "embedding": {"status":"found","degree":1,"points":3,"quality":"PI","weights":[[0,0.17243135376794333],[2,0.1315585839092562],[3,0.19601006232280035]],"certificate":{"status":"proven","proved":true,"sha":"8e7eeeeccce8534bd76dfcf7ede3eaf232bc16f3d8cd783bb5444a6668037cec","stored_res_bound":2.4000000000000005e-16,"mode":"upper-box-lower-weights","dist":2.7309336061305236e-13,"equations":3,"proof_sha":"693b590de1008a1115de8a0fe3f1d49701cd4bd49f3a8c074e7d6821eee296f8"}}
 }

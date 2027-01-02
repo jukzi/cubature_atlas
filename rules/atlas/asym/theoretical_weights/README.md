@@ -10,7 +10,10 @@ The node positions determine their weights through a prescribed density. This ex
 | Triangle, tetrahedron, pentatope | $\sqrt{\prod_i\lambda_i}$ (barycentric coordinates) |
 | Prism | Triangle density times $\sqrt{1-z^2}$ |
 | Pyramid | $\sqrt{z((1-z)^2-x^2)((1-z)^2-y^2)}$ |
-| Disk | $\sqrt{x^2+y^2}$ |
-| Sphere, ball, hypersphere, hyperball, shell, torus, cylinder and cone | $1$ |
+| Disk, ball, hyperball | $\sqrt{1-r^2}$ |
+| Shell | $\sqrt{(1-r)(r-1/2)}$ |
+| Cylinder | $\sqrt{(1-r^2)(1-z^2)}$ (radial $r^2=x^2+y^2$) |
+| Cone | $\sqrt{(z^2-r^2)(1-z)}$ (radial $r^2=x^2+y^2$) |
+| Sphere, hypersphere and torus | $1$ |
 
 **Useful for:** Quadrature with geometrically prescribed weights, comparison of node distributions, and understanding the cost of fixing weights rather than choosing them freely.

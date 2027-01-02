@@ -1,0 +1,33 @@
+{
+ "id": "CA-T4-04-70-PI-INTP",
+ "file": "rules/atlas/asym/interpolation/pentatope/CA-T4-04-70-PI-INTP.json",
+ "domain": "pentatope",
+ "degree": 4,
+ "points": 70,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "1d939d965ff0b1a5",
+ "stored": {
+  "res_bound": 1.2400000000000002e-16,
+  "res_ok": true,
+  "margin_exact": 0.0018975084522273589,
+  "minw_exact": 7.3804850318847e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "singleton-krawczyk",
+  "dist": 1.2697644785935533e-14,
+  "pos": true,
+  "neg": false,
+  "equations": 70,
+  "unknowns": 350,
+  "orbits": 70,
+  "dev": 1.2697644785935533e-14,
+  "box": 4.502030609244869e-40,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.15,
+ "ok_stored": true,
+ "ok_exist": true
+}

@@ -1,0 +1,34 @@
+{
+ "id": "CA-E3-05-15-PI-SEMB",
+ "file": "rules/atlas/sym/embedded/space_gauss/CA-E3-05-15-PI-SEMB.json",
+ "domain": "space_gauss",
+ "degree": 5,
+ "points": 15,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "0394d458897d7fe0",
+ "stored": {
+  "res_bound": 1.7166980189872665e-17,
+  "res_ok": true,
+  "margin_exact": 1.0,
+  "minw_exact": 0.17401024990099087,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "gauss-weight-orbit-group",
+  "inside": true,
+  "outside": false,
+  "dist": 7.187360181073852e-16,
+  "equations": 4,
+  "unknowns": 4,
+  "group": 48,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.01,
+ "ok_stored": true,
+ "ok_exist": true
+}

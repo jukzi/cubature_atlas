@@ -1,0 +1,32 @@
+{
+ "id": "CA-S3-15-528-PI-MSYM",
+ "file": "rules/atlas/sym/PI/hypersphere/CA-S3-15-528-PI-MSYM.json",
+ "domain": "sphere3",
+ "degree": 15,
+ "points": 528,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "3cf4fbae333f46a3",
+ "stored": {
+  "res_bound": 1.0491607582707838e-14,
+  "res_ok": true,
+  "margin_exact": -1.1173312324084928e-16,
+  "minw_exact": 0.0318726373939776,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "octa-sphere3-krawczyk",
+  "dist": 1.2090651250329332e-14,
+  "pos": true,
+  "neg": false,
+  "equations": 34,
+  "unknowns": 55,
+  "orbits": 11,
+  "box": 1e-30,
+  "quality_proved": "PI"
+ },
+ "seconds": 1.3,
+ "ok_stored": true,
+ "ok_exist": true
+}

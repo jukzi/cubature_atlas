@@ -1,0 +1,34 @@
+{
+ "id": "CA-E4-05-40-PI-SEQW",
+ "file": "rules/atlas/sym/equal_weights/hyperspace_gauss/CA-E4-05-40-PI-SEQW.json",
+ "domain": "hyperspace_gauss",
+ "degree": 5,
+ "points": 40,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "cc85849d448804db",
+ "stored": {
+  "res_bound": 1.6906475701559872e-17,
+  "res_ok": true,
+  "margin_exact": 1.0,
+  "minw_exact": 0.24674011002723395,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "gauss-weight-orbit-group",
+  "inside": true,
+  "outside": false,
+  "dist": 3.774519746273688e-16,
+  "equations": 4,
+  "unknowns": 4,
+  "group": 384,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.11,
+ "ok_stored": true,
+ "ok_exist": true
+}

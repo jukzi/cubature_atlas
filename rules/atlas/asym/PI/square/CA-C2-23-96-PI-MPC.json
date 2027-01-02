@@ -112,5 +112,6 @@
  ],
  "copied_from": "rules/xiao_gimbutas_2010/square/CA-C2-23-96-PI-XG.json",
  "reference": 18,
- "interpolation": {"degree": 11, "condition": 4.194274875883954}
+ "interpolation": {"degree": 11, "condition": 4.194274875883954},
+ "embedding": {"status":"no_reduction","degree":21,"points":96}
 }

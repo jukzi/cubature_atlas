@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-11-44-PI-STW",
+ "file": "rules/atlas/sym/theoretical_weights/square/CA-C2-11-44-PI-STW.json",
+ "domain": "square",
+ "degree": 11,
+ "points": 44,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "fcee373cc714618b",
+ "stored": {
+  "res_bound": 4.8225683401831886e-15,
+  "res_ok": true,
+  "margin_exact": 0.0046266289369459,
+  "minw_exact": 0.01795367362558047,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 4.633661364835617e-17,
+  "kratio": 0.666666666666905,
+  "mode": "sym8",
+  "equations": 12,
+  "unknowns": 18,
+  "dist": 5.094709260428721e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.02,
+ "ok_stored": true,
+ "ok_exist": true
+}

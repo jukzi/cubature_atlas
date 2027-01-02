@@ -54,5 +54,6 @@
   "seed": null,
   "command": "OPENBLAS_NUM_THREADS=1 python code/rotsolve.py cylinder 3 --out results"
  },
- "interpolation": {"degree": 1, "condition": 1.3226732713634939}
+ "interpolation": {"degree": 1, "condition": 1.3226732713634939},
+ "embedding": {"status":"found","degree":1,"points":2,"quality":"PI","weights":[[0,3.1415926535897922],[1,3.1415926535897927]],"certificate":{"status":"proven","proved":true,"sha":"d53bbaedd4ad17e449ee1564bc7593d1f4936ee01a3e9e16589558d2ee38dc02","stored_res_bound":2.5097545427550247e-16,"mode":"joint-central-krawczyk","dist":1.8269252943970554e-15,"equations":8}}
 }

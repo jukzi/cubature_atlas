@@ -32,21 +32,21 @@ GENERATORS = dict(interval=(2,), triangle=(2,3), square=(2,4), disk=(2,2),
                   sphere3=(4,6,8), pentatope=(2,3,4,5),
                   tesseract=(2,4,6,8), hyperball=(2,4,6,8))
 
-def dimension(dom, q):
-    if q < 0:
+def dimension(dom, p):
+    if p < 0:
         return 0
     d = DIM[dom]
     if dom in SPHERE:
-        return comb(q+d+1,d+1) - (comb(q+d-1,d+1) if q>=2 else 0)
-    return comb(q+d,d)
+        return comb(p+d+1,d+1) - (comb(p+d-1,d+1) if p>=2 else 0)
+    return comb(p+d,d)
 
 @lru_cache(maxsize=None)
-def invariant_dimensions(dom, q):
+def invariant_dimensions(dom, p):
     """Cumulative coefficients of product (1-t^g)^-1."""
-    a = [0]*(q+1)
+    a = [0]*(p+1)
     a[0] = 1
     for g in GENERATORS[dom]:
-        for j in range(g,q+1):
+        for j in range(g,p+1):
             a[j] += a[j-g]
     return tuple(np.cumsum(a).tolist())
 
@@ -104,62 +104,62 @@ def orbit_model(dom):
     return o,strata
 
 @lru_cache(maxsize=None)
-def symmetry_estimate(dom,q,fixed=False,nonconstant=False):
+def symmetry_estimate(dom,p,fixed=False,nonconstant=False):
     """Continuous relaxation of symmetric orbit allocation; heuristic.
 
     Fixed nonconstant weights couple normalization to all orbits, so avoid
     claiming outside-stratum parameter constraints for those weights.
     """
     if dom=="interval":
-        return (q//2 if fixed else q//2+1)
+        return (p//2 if fixed else p//2+1)
     if not fixed and dom=="triangle":
-        alpha=(3,-4,-1,0,-1,-4)[q%6]
-        e=((q+3)**2+alpha)//12
-        a=0 if q<6 else (((q-3)**2+alpha)//12+2)//3
+        alpha=(3,-4,-1,0,-1,-4)[p%6]
+        e=((p+3)**2+alpha)//12
+        a=0 if p<6 else (((p-3)**2+alpha)//12+2)//3
         b=(e-3*a)//2
         return float(e-2*b-3*a+3*b+6*a)
     if not fixed and dom=="tetra":
-        def E(n): 
-            a=n+4
+        def E(p):
+            a=p+4
             return round((a*a*a+3*a*a-9*a*(a%2))/144)
-        a=ceil((E(q-12) if q>=12 else 0)/4)
-        m3=int((q/2-2)**2) if q>=6 else 0
-        m2=int(q/2-1) if q>=4 else 0
-        m4=E(q-12) if q>=12 else 0
+        a=ceil((E(p-12) if p>=12 else 0)/4)
+        m3=int((p/2-2)**2) if p>=6 else 0
+        m2=int(p/2-1) if p>=4 else 0
+        m4=E(p-12) if p>=12 else 0
         b=ceil((m4+m3-4*a)/3)
         c=ceil((m4+m3+m2-3*b-4*a)/2)
-        rem=E(q)-2*c-3*b-4*a
+        rem=E(p)-2*c-3*b-4*a
         return float(rem%2+4*(rem//2)+6*c+12*b+24*a)
     if not fixed and dom=="square":
-        k=q//2
+        k=p//2
         a=(k+2)**2//4
         c=(k//2)**2//4
         return float(2*a+2*c-(a-c)%2)
     orbits,strata=orbit_model(dom)
-    inv=invariant_dimensions(dom,q)
-    total=max(0,inv[q]-int(fixed))
+    inv=invariant_dimensions(dom,p)
+    total=max(0,inv[p]-int(fixed))
     size=np.array([o[0] for o in orbits],float)
     dof=np.array([o[1]+int(not fixed) for o in orbits],float)
     A=[-dof]
     b=[-total]
     if not nonconstant:
         for deg,mask in strata:
-            if q>=deg:
+            if p>=deg:
                 A.append(-dof*np.array(mask))
-                b.append(-inv[q-deg])
+                b.append(-inv[p-deg])
     bounds=[(0,1 if o[1]==0 else None) for o in orbits]
     result=linprog(size,A_ub=np.array(A),b_ub=np.array(b),bounds=bounds,method="highs")
     est=result.fun if result.success else None
     if dom in CENTRAL:
         # Central parity provides a second generic counting benchmark.
         # Each pair has d position DOF and (unless fixed) one shared weight.
-        even=sum(dimension(dom,j)-dimension(dom,j-1) for j in range(0,q+1,2))
+        even=sum(dimension(dom,j)-dimension(dom,j-1) for j in range(0,p+1,2))
         central=2*max(0,even-int(fixed))/(DIM[dom]+int(not fixed))
         est=max(central,est or 0)
     if est is None:
         return None
     # Incorporate the general rank bound. These are targets, not a proof.
-    return float(max(est,dimension(dom,q//2),1))
+    return float(max(est,dimension(dom,p//2),1))
 
 @lru_cache(maxsize=None)
 def jacobi_outer(m,alpha,beta):
@@ -204,9 +204,9 @@ def diagonal_outer(m,d,prism=False):
     return float(1/min(u[0,0]**2,u[0,-1]**2))
 
 @lru_cache(maxsize=None)
-def equal_reference(dom,q):
+def equal_reference(dom,p):
     """Numerical illustration of Bernstein and spherical design counts."""
-    m=(q+1)//2
+    m=(p+1)//2
     d=DIM[dom]
     if dom in BOX or dom=="prism":
         estimate=diagonal_outer(m,d,dom=="prism")
@@ -216,65 +216,75 @@ def equal_reference(dom,q):
         alpha=(d-2)/2 if dom in SPHERE else (d-1)/2
         estimate=jacobi_outer(m,alpha,alpha)
     if dom in SPHERE:
-        k=q//2
-        estimate=max(estimate,2*comb(k+d,d) if q%2 else dimension(dom,k))
+        k=p//2
+        estimate=max(estimate,2*comb(k+d,d) if p%2 else dimension(dom,k))
     return float(estimate)
 
-def boundary_minimum(dom,q):
+def boundary_minimum(dom,p):
     """Interior bubble rank plus a disjoint lower estimate for boundary nodes."""
     if dom=="interval":
-        return 2,max(0,(q-2)//2+1)
+        return 2,max(0,(p-2)//2+1)
     if dom in ("triangle","square"):
         f=3 if dom=="triangle" else 4
-        qf=2*((q+1)//2) if dom=="triangle" else q
-        return f*(qf//2),dimension(dom,(q-f)//2)
+        pf=2*((p+1)//2) if dom=="triangle" else p
+        return f*(pf//2),dimension(dom,(p-f)//2)
     if dom in ("tetra","cube"):
         f=4 if dom=="tetra" else 6
         e=3 if dom=="tetra" else 4
-        qf=2*((q+1)//2) if dom=="tetra" else q
-        face=max(0,((qf-e)//2+1)*((qf-e)//2+2)//2) if qf>=e else 0
+        pf=2*((p+1)//2) if dom=="tetra" else p
+        face=max(0,((pf-e)//2+1)*((pf-e)//2+2)//2) if pf>=e else 0
         # The strict face interiors are mutually disjoint.
-        return f*face,dimension(dom,(q-f)//2)
+        return f*face,dimension(dom,(p-f)//2)
     return 0,0
 
-def mathematical_reference(dom,q,geometry,weights):
+def mathematical_reference(dom,p,geometry,weights):
     """Return unrounded filter target. A display count is ceil(target).
 
     Type codes identify the active model for accessible table/chart tooltips.
     Both geometric and weight restrictions are effective user filter levels.
     """
     d=DIM[dom]
-    if geometry==4 and weights==3 and dom in ("interval","triangle","square","tetra","cube"):
+    if geometry==5 and weights==3 and dom in ("interval","triangle","square","tetra","cube"):
         # The prescribed density vanishes on these boundaries; positive boundary weights are impossible.
         return None,"incompatible"
     fixed=weights>=2
     equal=weights==2 or (weights==3 and dom in ("sphere","sphere3","ball","hyperball"))
-    val=(dimension(dom,q)-int(fixed))/(d+int(not fixed))
+    val=(dimension(dom,p)-int(fixed))/(d+int(not fixed))
     kind="fixed" if fixed else "mclaren"
-    # Interpolation does not require full symmetry or a prescribed degree p.
-    if geometry in (2,4):
-        sym=symmetry_estimate(dom,q,fixed,fixed and not equal)
+    # Interpolation does not require full symmetry or a prescribed interpolation degree k.
+    if geometry in (2,5):
+        sym=symmetry_estimate(dom,p,fixed,fixed and not equal)
         if sym is not None:
             val=sym
             kind=("worku" if dom in ("triangle","tetra") and not fixed else
                   "zaidi" if dom=="square" and not fixed else "orbit")
-    rank=dimension(dom,q//2)
+    if geometry == 3:
+        if p < 3:
+            return None, "embedded"
+        # Unique locations, separate weights. T distinct evaluations, H <= T
+        # upper nodes, K <= H-1 lower nodes; use at most T-1 lower weights
+        # for the conservative counting estimate;
+        # this is a heuristic, not a proven lower bound.
+        moments = dimension(dom,p) + dimension(dom,p-2)
+        val = max(val, (moments - 2)/d if fixed else (moments + 1)/(d+2))
+        kind = "embedded"
+    rank=dimension(dom,p//2)
     if rank>val:
         val,kind=rank,"rank"
     val=max(val,1)
     if equal:
-        raw=equal_reference(dom,q)
+        raw=equal_reference(dom,p)
         if raw>val:
             val=ceil(raw-1e-10)
             kind="bernstein"
-    if geometry==4:
-        b,interior=boundary_minimum(dom,q)
+    if geometry==5:
+        b,interior=boundary_minimum(dom,p)
         if b:
             # A boundary node loses at least one free position parameter.
             # The bubble count is a separate necessary constraint.
-            val=max(val,b+interior,(dimension(dom,q)-int(fixed)+b)/(d+int(not fixed)))
+            val=max(val,b+interior,(dimension(dom,p)-int(fixed)+b)/(d+int(not fixed)))
             if dom=="interval" and not fixed:
-                val=max(val,ceil((q+3)/2))
+                val=max(val,ceil((p+3)/2))
             kind="boundary"
     return round(float(val),10),kind
 
@@ -285,45 +295,45 @@ def empirical_factors():
     return json.loads(path.read_text(encoding="utf-8"))["factors"]
 
 
-def applicable_factor(dom, q, geometry, weights):
+def applicable_factor(dom, p, geometry, weights):
     """The most restrictive applicable factor, never a product of factors."""
     factors = empirical_factors()
     classes = []
-    if geometry == 3:
+    if geometry == 4:
         classes.append("interpolation")
-    elif geometry == 4:
+    elif geometry == 5:
         classes.append("boundary")
     if weights == 2 or (weights == 3 and dom in ("sphere","sphere3","ball","hyperball")):
         classes.append("equal")
     candidates = []
     for key in classes:
         row = factors.get(key, {}).get(dom)
-        if row and q >= row["min_degree"]:
+        if row and p >= row["min_degree"]:
             candidates.append(row["factor"])
     return max(candidates) if candidates else None
 
 
-def reference_details(dom, q, geometry, weights):
+def reference_details(dom, p, geometry, weights):
     """Estimated lower envelope and its mathematical basis for the hover.
 
     The empirical multiplier is not a certified bound. Preserve the proven
     moment-rank floor and the numerical illustration of the equal-weight
     Bernstein/design bound even when a factor is below one.
     """
-    base, kind = mathematical_reference(dom, q, geometry, weights)
+    base, kind = mathematical_reference(dom, p, geometry, weights)
     if base is None:
         return (None, kind)
-    factor = applicable_factor(dom, q, geometry, weights)
+    factor = applicable_factor(dom, p, geometry, weights)
     if factor is None:
         return (base, kind)
-    val = max(1., dimension(dom,q//2), base*factor)
+    val = max(1., dimension(dom,p//2), base*factor)
     if weights == 2 or (weights == 3 and dom in ("sphere","sphere3","ball","hyperball")):
-        val = max(val, ceil(equal_reference(dom,q)-1e-10))
+        val = max(val, ceil(equal_reference(dom,p)-1e-10))
     return (round(float(val),10), "empirical", base, kind, factor)
 
 
-def reference(dom, q, geometry, weights):
-    return reference_details(dom,q,geometry,weights)[:2]
+def reference(dom, p, geometry, weights):
+    return reference_details(dom,p,geometry,weights)[:2]
 
 
 def build_tables(max_degrees):
@@ -337,17 +347,17 @@ def build_tables(max_degrees):
 @lru_cache(maxsize=3)
 def _build_tables(max_degrees):
     out={}
-    for dom,n in max_degrees:
+    for dom,max_degree in max_degrees:
         if dom not in DIM:
             continue
         rows=[]
-        for q in range(1,n+1):
+        for p in range(1,max_degree+1):
             # First nine entries retain the original layout for old clients.
             # Interpolation has its own empirical reference in the last three.
             row=[]
-            for g in (0,2,4,3):
+            for g in (0,2,5,4,3):
                 for w in (1,2,3):
-                    row.append(reference_details(dom,q,g,w))
+                    row.append(reference_details(dom,p,g,w))
             rows.append(row)
         out[dom]=rows
     return out

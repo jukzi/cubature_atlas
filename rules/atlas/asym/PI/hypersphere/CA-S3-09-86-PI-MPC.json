@@ -102,5 +102,6 @@
  "symmetry": "g2",
  "reference": 116,
  "interpolation": {"degree": 4, "condition": 1.1446048815243166},
- "copied_from": "rules/literature/3d/hypersphere/asym/graef_2013/CA-S3-09-86-PI-GR13.json"
+ "copied_from": "rules/literature/3d/hypersphere/asym/graef_2013/CA-S3-09-86-PI-GR13.json",
+ "embedding": {"status":"no_reduction","degree":7,"points":86}
 }

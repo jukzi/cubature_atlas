@@ -1,0 +1,33 @@
+{
+ "id": "CA-B4-16-1254-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/hyperball/CA-B4-16-1254-PI-TW.json",
+ "domain": "hyperball",
+ "degree": 16,
+ "points": 1254,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "228660fee36b3e48",
+ "stored": {
+  "res_bound": 4.327334235976416e-15,
+  "res_ok": true,
+  "margin_exact": 0.005407321085344467,
+  "minw_exact": 0.0010118852261546225,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "singleton-krawczyk",
+  "dist": 2.8605236048418937e-09,
+  "pos": true,
+  "neg": false,
+  "equations": 4845,
+  "unknowns": 6270,
+  "orbits": 1254,
+  "dev": 5.796632749588552e-10,
+  "box": 3.975083190188793e-31,
+  "quality_proved": "PI"
+ },
+ "seconds": 1006.73,
+ "ok_stored": true,
+ "ok_exist": true
+}

@@ -1,0 +1,33 @@
+{
+ "id": "CA-K3-05-14-PO-MPC",
+ "family": "minimal_pointcount_for_degree_n_PO",
+ "domain": "cone",
+ "degree": 5,
+ "dimension": 3,
+ "points": 14,
+ "quality": "PO",
+ "symmetry": "g6",
+ "nodes": [
+  [0.35068896161410124, 0.6074110991691949, 0.4611693062226151, 0.01026811752411157],
+  [-0.7013779232282024, 8.58940228674036e-17, 0.4611693062226151, 0.01026811752411157],
+  [0.35068896161410074, -0.6074110991691952, 0.4611693062226151, 0.01026811752411157],
+  [0.814226142714104, 0.0, 0.9444902008966054, 0.04564906869343969],
+  [-0.4071130713570518, 0.7051405240158279, 0.9444902008966054, 0.04564906869343969],
+  [-0.4071130713570524, -0.7051405240158276, 0.9444902008966054, 0.04564906869343969],
+  [0.419460856677315, 0.0, 0.6559092609120186, 0.14408417163352297],
+  [-0.2097304283386574, 0.36326375777573827, 0.6559092609120186, 0.14408417163352297],
+  [-0.20973042833865768, -0.36326375777573816, 0.6559092609120186, 0.14408417163352297],
+  [0.36015821902583756, 0.6238123341162704, 0.901744941727049, 0.08490531793951318],
+  [-0.720316438051675, 8.821332202332065e-17, 0.901744941727049, 0.08490531793951318],
+  [0.360158219025837, -0.6238123341162707, 0.901744941727049, 0.08490531793951318],
+  [0.0, 0.0, 0.9458112806184403, 0.11181851390652854],
+  [0.0, 0.0, 0.2836680612562119, 0.08065900991830692]
+ ],
+ "status": "proven",
+ "origin": "found",
+ "author": "Cubature Atlas numerical search",
+ "method": "D3 orbit fit, invariant collapsed Jacobi basis. Projected moment fit with domain-aware surface/volume constraints and smaller point-count trials.",
+ "reproduce": {"script": "rules/atlas/asym/PO/search.py", "seed": 1517176114, "command": "python rules/atlas/asym/PO/search.py --domain cone --degree 5 --seed 1517176114 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto && python code/cone_po_d3.py rules/atlas/asym/PO/cone/CA-K3-05-14-PO-MPC.json --out rules/atlas/asym/PO/cone/CA-K3-05-14-PO-MPC.json --seed 20261230"},
+ "interpolation": {"degree": 2, "condition": 2.5798648649528224},
+ "embedding": {"status":"no_reduction","degree":3,"points":14}
+}

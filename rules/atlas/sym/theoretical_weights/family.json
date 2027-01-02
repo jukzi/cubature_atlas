@@ -1,0 +1,48 @@
+{
+  "id": "symmetric_theoretical_weights",
+  "tag": "STW",
+  "role": "own",
+  "tableOrder": 71,
+  "filter": {
+    "geometry": 2,
+    "weights": [
+      "positive",
+      "theoretical"
+    ],
+    "weightsByDomain": {
+      "sphere": [
+        "positive",
+        "equal",
+        "theoretical"
+      ],
+      "sphere3": [
+        "positive",
+        "equal",
+        "theoretical"
+      ],
+      "torus": [
+        "positive",
+        "equal",
+        "theoretical"
+      ]
+    }
+  },
+  "quality": "PI",
+  "name": {
+    "en": "Symmetric theoretical-weight rules",
+    "de": "Symmetrische Regeln mit theoretischen Gewichten",
+    "ru": "Симметричные формулы с теоретическими весами",
+    "zh": "对称理论权重公式"
+  },
+  "short": {
+    "en": "Symmetric theoretical weights",
+    "de": "Symmetrische theoretische Gewichte",
+    "ru": "Симметричные теоретические веса",
+    "zh": "对称理论权重"
+  },
+  "description": {
+    "en": "Positive rules whose weights are determined by the prescribed theoretical density of the domain, with full atlas symmetry. Useful when a geometrically prescribed node density and geometric symmetry are both required.",
+    "de": "Positive Regeln mit den durch die theoretische Gebietsdichte vorgegebenen Gewichten und voller Atlas-Symmetrie. Nützlich, wenn sowohl geometrisch vorgegebene Knotendichte als auch Gebietssymmetrie erforderlich sind."
+  },
+  "references": []
+}

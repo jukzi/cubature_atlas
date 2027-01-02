@@ -1,0 +1,34 @@
+{
+ "id": "CA-B2-34-213-PO-MPC",
+ "file": "rules/atlas/asym/PO/disk/CA-B2-34-213-PO-MPC.json",
+ "domain": "disk",
+ "degree": 34,
+ "points": 213,
+ "quality": "PO",
+ "status": "proposed",
+ "sha": "36728921acb0dcaf",
+ "stored": {
+  "res_bound": 6.590002801837616e-14,
+  "res_ok": true,
+  "margin_exact": -0.009007665265220455,
+  "minw_exact": 0.00034361953997879164,
+  "quality_exact": "PO"
+ },
+ "exist": {
+  "proved": true,
+  "r": 5.238950962550984e-16,
+  "mode": "full",
+  "equations": 630,
+  "unknowns": 639,
+  "dist": 1.3940032028693077e-12,
+  "pos": true,
+  "neg": false,
+  "inside": false,
+  "outside": true,
+  "weights_proved": "P",
+  "quality_proved": "PO"
+ },
+ "seconds": 1.7,
+ "ok_stored": true,
+ "ok_exist": true
+}

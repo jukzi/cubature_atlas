@@ -1,0 +1,33 @@
+{
+ "id": "CA-W3-09-92-PI-STW",
+ "file": "rules/atlas/sym/theoretical_weights/prism/CA-W3-09-92-PI-STW.json",
+ "domain": "prism",
+ "degree": 9,
+ "points": 92,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "4ebd6e7064672c4a",
+ "stored": {
+  "res_bound": 6.0399651059688595e-15,
+  "res_ok": true,
+  "margin_exact": 0.00019069034653998397,
+  "minw_exact": 0.0012002712797574535,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "prism-d3h-variable",
+  "dist": 3.528341338372862e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "seconds": 0.14,
+  "equations": 29,
+  "unknowns": 43,
+  "orbits": 15,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.45,
+ "ok_stored": true,
+ "ok_exist": true
+}

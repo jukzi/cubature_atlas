@@ -1,0 +1,30 @@
+{
+ "id": "CA-K3-03-10-PI-STW",
+ "domain": "cone",
+ "family": "symmetric_theoretical_weights",
+ "dimension": 3,
+ "degree": 3,
+ "points": 10,
+ "quality": "PI",
+ "origin": "found",
+ "status": "proven",
+ "author": "ChatGPT (AI-assisted)",
+ "method": "D2 horizontal reflected polygon orbits [-4, 2, 2, 2]; analytic collapsed Zernike-Jacobi moments and normalized theoretical-density derivative, orbit deletion and demotion.",
+ "reproduce": {"script": "code/cone_theoretical_orbits.py", "seed": 40444, "command": "python code/cone_theoretical_orbits.py --degrees 3 4 5 6 7 8 9 --seconds 280 --seed 40444 --out results"},
+ "nodes": [
+  [0.30621164094495684, 0.5949813677350556, 0.8333333333333317, 0.11093105780276456],
+  [0.30621164094495684, -0.5949813677350556, 0.8333333333333317, 0.11093105780276456],
+  [-0.3062116409449568, 0.5949813677350556, 0.8333333333333317, 0.11093105780276458],
+  [-0.3062116409449567, -0.5949813677350556, 0.8333333333333317, 0.11093105780276458],
+  [0.526797681845241, 0.0, 0.8935429745387399, 0.1288341469098471],
+  [-0.526797681845241, 6.451410948700201e-17, 0.8935429745387399, 0.1288341469098471],
+  [0.6278496109166656, 0.0, 0.9950815340927481, 0.029621045453163897],
+  [-0.6278496109166656, 7.688940163550056e-17, 0.9950815340927481, 0.029621045453163897],
+  [0.268205102556086, 0.0, 0.4412279145631834, 0.14328146762975863],
+  [-0.268205102556086, 3.284565203602983e-17, 0.4412279145631834, 0.14328146762975863]
+ ],
+ "symmetry": "g4",
+ "embedding": {"degree":1,"status":"found","points":3,"quality":"PI","weights":[[4,0.44203229598270855],[5,0.2728352827460978],[9,0.33232997246779095]],
+ "certificate": {"status":"proven","proved":true,"sha":"aa19d57c315a38de6084710b84bf8744ff7746c288224ddd55c53f01f9f01347","stored_res_bound":4.2604589167658737e-16,"mode":"joint-krawczyk","dist":3.22962305770308e-13,"equations":24}},
+ "interpolation": {"degree": 1, "condition": 1.2952261608624456}
+}

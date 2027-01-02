@@ -11,6 +11,7 @@ from rule_io import load_rule, dumps_rule
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('--degree', type=int, help='Refit at a lower degree rather than the source degree')
     ap.add_argument('--spread', type=float, default=1e-06)
     ap.add_argument('--polish-only', action='store_true')
     ap.add_argument('--k', type=int, choices=(2, 4), default=4)
@@ -22,7 +23,9 @@ def main():
     t0 = time.monotonic()
     rng = np.random.default_rng(a.seed)
     src = load_rule(a.source)
-    n = src['degree']
+    n = a.degree if a.degree is not None else src['degree']
+    if n > src['degree']:
+        ap.error('degree must not exceed the source degree')
     k = a.k
     b = Basis(n, k)
     reps = {}
@@ -84,7 +87,17 @@ def main():
         print('fit', s.N, residual, flush=True)
         if residual > 2e-12:
             return None
-        P = geom(opt.x)
+        # Correct the last floating-point residual without a trust-region
+        # termination threshold; accept improvements only inside the bounds.
+        u = opt.x.copy()
+        for _ in range(5):
+            f = fun(u)
+            delta = np.linalg.lstsq(jac(u), -f, rcond=1e-12)[0]
+            v = u + delta
+            if np.any(v < lo) or np.any(v > hi) or np.linalg.norm(fun(v)) >= np.linalg.norm(f):
+                break
+            u = v
+        P = geom(u)
         q = P.copy()
         q[:, :2] = np.arcsin(q[:, :2])
         X, ix = s.nodes(np.r_[q[s.ir, 0], q[s.iz, 1], q[s.it, 2], q[:, 3]])
@@ -94,8 +107,8 @@ def main():
             return None
         g = {t: [P[i].tolist() for i, T in enumerate(s.orbits) if t == T] for t in groups}
         rid = f'CA-Y3-{n:02d}-{s.N}-PI-MSYM'
-        d = dict(src)
-        d.update(id=rid, points=s.N, nodes=X, weights=W.tolist(), status='numerical', method='Physical polar constrained orbit deletion and demotion. ' + src['method'], reproduce=dict(script='code/cylinder_sym_refine.py', seed=a.seed, command=src['reproduce']['command'] + ' && python code/cylinder_sym_refine.py ' + shlex.join(sys.argv[1:])), residual_reported=mono)
+        d = {k: v for k, v in src.items() if k not in ('proof', 'symmetry', 'copied_from', 'interpolation', 'embedded', 'embedding', 'interpolation_degree', 'interpolation_condition')}
+        d.update(id=rid, degree=n, points=s.N, nodes=X, weights=W.tolist(), status='numerical', method='Physical polar constrained orbit deletion and demotion. ' + src['method'], reproduce=dict(script='code/cylinder_sym_refine.py', seed=src.get('reproduce', {}).get('seed', a.seed), command=src['reproduce']['command'] + ' && python code/cylinder_sym_refine.py ' + shlex.join(sys.argv[1:])), residual_reported=mono)
         out = Path(a.out)
         out.mkdir(exist_ok=True, parents=True)
         (out / (rid + '.json')).write_text(dumps_rule(d))

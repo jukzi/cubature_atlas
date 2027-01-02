@@ -1,0 +1,33 @@
+{
+ "id": "CA-B4-15-1352-PI-SBP",
+ "file": "rules/atlas/sym/boundary_collocated/hyperball/CA-B4-15-1352-PI-SBP.json",
+ "domain": "hyperball",
+ "degree": 15,
+ "points": 1352,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "cee44ede4dd266fb",
+ "stored": {
+  "res_bound": 1.4716328943637033e-15,
+  "res_ok": true,
+  "margin_exact": -1.1726489400673127e-16,
+  "minw_exact": 0.00032057267527020985,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "orbit-krawczyk",
+  "dist": 1.4257500188820537e-09,
+  "pos": true,
+  "neg": false,
+  "equations": 38,
+  "unknowns": 57,
+  "orbits": 20,
+  "dev": 2.889173589824302e-10,
+  "box": 2.0165520383490545e-35,
+  "quality_proved": "PI"
+ },
+ "seconds": 10.81,
+ "ok_stored": true,
+ "ok_exist": true
+}

@@ -1,4 +1,4 @@
-"""Plan missing Atlas rules in five families without starting a solver.
+"""Plan missing Atlas rules in the Atlas families without starting a solver.
 
 The priority is all useful degrees <=20, then increasing predicted nodes.
 Plans distinguish an exact-degree gap from coverage by a higher degree,
@@ -21,18 +21,25 @@ import efficiency_reference as eff
 import family_search as search
 from add_interpolation import space_dimension
 from rule_io import unpack_rule, content_sha
-from rule_paths import INTRINSIC_DIMENSION, family_directories, domain_directories
+from rule_paths import INTRINSIC_DIMENSION, family_directories, domain_directories, literature_folders
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "code"))
+from gaussian_equal_rank_bound import certified_bound as gaussian_eqw_bound
 FAMILIES = {
     "symmetric": "minimal_fully_symmetric",
+    "embedded": "embedded",
+    "symmetric_embedded": "symmetric_embedded",
     "interpolation": "interpolation",
+    "symmetric_interpolation": "symmetric_interpolation",
     "boundary-collocated": "boundary_collocated",
     "equal_weights": "equal_weights",
+    "symmetric_equal_weights": "symmetric_equal_weights",
     "theoretical_weights": "theoretical_weights",
+    "symmetric_theoretical_weights": "symmetric_theoretical_weights",
 }
 CENTRAL = {"square", "disk", "sphere", "torus", "cube", "ball", "shell",
-           "cylinder", "sphere3", "tesseract", "hyperball"}
+           "cylinder", "sphere3", "tesseract", "hyperball", *search.GAUSSIAN_DOMAINS}
 # The boundary requirement can differ between even and odd degrees on
 # domains where the boundary traces are not centrally symmetric.
 CENTRAL_FACETS = CENTRAL - {"cylinder", "torus", "sphere", "sphere3"}
@@ -75,12 +82,15 @@ def inventory(root):
     rules = root / "rules"
     result = defaultdict(list)
     metadata = {}
+    leaves = defaultdict(list)
+    for family, dom, leaf in literature_folders(rules):
+        leaves[family].append((dom, leaf))
     for family, folder in family_directories(rules):
         path = folder / "family.json"
         if not path.is_file():
             continue
         metadata[family] = json.loads(path.read_text(encoding="utf-8"))
-        for dom, leaf in domain_directories(rules, family):
+        for dom, leaf in domain_directories(rules, family, literature_leaves=leaves[family]):
             if dom not in DOMAINS:
                 continue
             for path in leaf.glob("CA-*.json"):
@@ -94,12 +104,20 @@ def inventory(root):
 
 def meaningful(family, dom, q):
     # The existing interval generators are deliberately not numerical jobs.
-    if dom == "interval":
+    if dom in ("interval", "line_gauss"):
+        return False
+    if dom in search.GAUSSIAN_DOMAINS and family in ("boundary-collocated", "theoretical_weights", "symmetric_theoretical_weights"):
         return False
     if family == "boundary-collocated" and dom in CLOSED_SURFACES:
         return False
+    if family in ("embedded", "symmetric_embedded") and q < 3:
+        return False
+    if family == "symmetric_embedded" and dom in ("sphere", "sphere3") and q == 3:
+        return False  # every full signed-permutation rule on the unit sphere integrates degree 3
+    if family == "symmetric_interpolation" and (dom in CENTRAL or dom == "pyramid" and q % 2 == 1 or dom == "prism" and q % 6 == 1):
+        return False  # polynomial parity trace excludes a full symmetric unisolvent set
     if q % 2 == 0:
-        if family == "symmetric" and dom in CENTRAL:
+        if family in ("symmetric", "symmetric_embedded", "symmetric_equal_weights", "symmetric_theoretical_weights") and dom in CENTRAL:
             return False
         if family == "boundary-collocated" and dom in CENTRAL_FACETS:
             return False
@@ -114,6 +132,16 @@ def dim(dom, q):
 def symmetric_base(dom, q):
     if q < 1:
         return 1.
+    if dom in search.GAUSSIAN_DOMAINS:
+        d = atlas.DIM[dom]
+        if q == 1:
+            return 1.
+        if q <= 3:
+            return float(2*d)
+        # Unbounded signed-permutation formulas have cheap short orbits;
+        # use the parity moment count as a scale, not a feasibility bound.
+        even = sum(dim(dom, j)-dim(dom, j-1) for j in range(0, q+1, 2))
+        return max(float(2*d), 2*even/(d+1))
     model = "ball" if dom == "shell" else dom
     if model in eff.DIM:
         return max(1., eff.symmetry_estimate(model, q) or 1.)
@@ -138,6 +166,10 @@ def fixed_base(dom, q, equal):
     if dom in CENTRAL:
         even = sum(dim(dom, j)-dim(dom, j-1) for j in range(0, q+1, 2))
         base = min(base, 2*(even-1)/d)
+    if equal and dom in search.GAUSSIAN_DOMAINS:
+        # Exact Gaussian tail bound through degree 20; higher degrees
+        # inherit at least this bound by monotonicity of degree.
+        base = max(base, gaussian_eqw_bound(d, min(q, 20)))
     if equal and dom == "cone":
         # z has normalized density 3*z**2 on the unit cone; the tiny
         # edge Gauss-Jacobi mass drives high-degree equal-weight counts.
@@ -195,26 +227,53 @@ def boundary_base(dom, q):
 
 @lru_cache(maxsize=None)
 def baseline(family, dom, q):
-    if family == "interpolation":
+    if family in ("interpolation", "symmetric_interpolation"):
         return float(dim(dom, q))
     if family == "symmetric":
         return symmetric_base(dom, q)
+    if family in ("embedded", "symmetric_embedded"):
+        from embedded_search import expected_counts
+        return float(expected_counts(dom,q)[0])
     if family == "boundary-collocated":
         return boundary_base(dom, q)
-    return fixed_base(dom, q, family == "equal_weights" or dom in UNIFORM_WEIGHTS)
+    return fixed_base(dom, q, family in ("equal_weights", "symmetric_equal_weights") or dom in UNIFORM_WEIGHTS)
+
+
+@lru_cache(maxsize=16384)
+def _own_pair_cost(path,mtime_ns,size):
+    try:
+        data = json.loads(path.read_text(encoding="utf8"))
+        return data["points"]+len(data.get("embedding",{}).get("extra_nodes",[]))
+    except (OSError,ValueError,TypeError,KeyError):
+        return None
+
+
+def row_cost(row):
+    # Filenames always identify the high rule's count, not the pair's total.
+    if getattr(row,"family",None) in ("embedded", "symmetric_embedded"):
+        try:
+            stat = row.path.stat()
+            return _own_pair_cost(row.path,stat.st_mtime_ns,stat.st_size) or row.count
+        except OSError:
+            pass
+    return row.count
 
 
 def best_by_degree(rows):
     counts = {}
     for row in rows:
-        counts[row.degree] = min(row.count, counts.get(row.degree, row.count))
+        cost = row_cost(row)
+        counts[row.degree] = min(cost, counts.get(row.degree,cost))
     return counts
 
 
 @lru_cache(maxsize=None)
 def lower_bound(family, dom, q):
+    # This planner lists only positive families. Its shared proven floor
+    # includes the certified spherical cap bound; the empirical forecast
+    # below remains an independent search-start estimate.
     low = search.admissible_lower_bound(FAMILIES[family], dom, q, "PI")[0]
-    if family in ("symmetric", "boundary-collocated"):
+    if family in ("symmetric", "symmetric_equal_weights", "symmetric_theoretical_weights", "boundary-collocated"):
         # The smallest nonzero orbit of B3/B4 is axial. The centre
         # is forbidden on the shell and both spherical surfaces.
         low = max(low, {"shell": 6, "sphere": 6, "sphere3": 8}.get(dom, 1))
@@ -234,7 +293,7 @@ def forecast(family, dom, q, rows):
     trivial rules when there are at least three nontrivial observations.
     """
     base = baseline(family, dom, q)
-    if family == "interpolation":
+    if family in ("interpolation", "symmetric_interpolation"):
         return dim(dom, q), "exact dim(P_n)"
     counts = best_by_degree(rows)
     available = [n for n in counts if n != q]
@@ -250,15 +309,19 @@ def forecast(family, dom, q, rows):
         factor = 1.
         name = "structural model (no samples)"
         if dom in eff.DIM:
-            geometry = 4 if family == "boundary-collocated" else 0
-            weights = 2 if family == "equal_weights" or dom in UNIFORM_WEIGHTS and family == "theoretical_weights" else 1
-            if family in ("boundary-collocated", "equal_weights") or (
-                    family == "theoretical_weights" and dom in UNIFORM_WEIGHTS):
+            geometry = 5 if family == "boundary-collocated" else 2 if family in ("symmetric_equal_weights", "symmetric_theoretical_weights") else 0
+            weights = 2 if family in ("equal_weights", "symmetric_equal_weights") or dom in UNIFORM_WEIGHTS and family in ("theoretical_weights", "symmetric_theoretical_weights") else 1
+            if family in ("boundary-collocated", "equal_weights", "symmetric_equal_weights") or (
+                    family in ("theoretical_weights", "symmetric_theoretical_weights") and dom in UNIFORM_WEIGHTS):
                 empirical = eff.applicable_factor(dom, q, geometry, weights)
                 if empirical is not None:
                     factor = empirical
                     name = f"published atlas calibration x {factor:.2f}"
     n = max(lower_bound(family, dom, q), ceil(base*factor))
+    if family in ("equal_weights", "symmetric_equal_weights") and dom in search.GAUSSIAN_DOMAINS:
+        bound = gaussian_eqw_bound(int(INTRINSIC_DIMENSION[dom][0]), min(q, 20))
+        n = max(n, bound)
+        name += f"; certified Gaussian minimum {bound}"
     # Preserve the nonconstant fixed-weight equation counting scale where
     # sparse observations would otherwise extrapolate an unrealistically
     # tiny count. This is just a start estimate, never a feasibility cut.
@@ -292,10 +355,49 @@ def declared_geometry(row, metadata):
     return spec.get("geometryByDomain", {}).get(row.domain, spec.get("geometry", 0))
 
 
-def category_coverage(catalog, metadata, maximum):
+@lru_cache(maxsize=16384)
+def _embedded_at(path, mtime_ns, size, proof_mtime_ns):
+    """Inspect persisted metadata once per file revision, not every plan sweep.
+
+    This is an inventory hint; the numerical checker and proof independently
+    verify metadata before publication. A stale proof is not accepted here.
+    """
+    try:
+        text = path.read_text(encoding="utf-8")
+        if '"embedding"' not in text:
+            return False
+        rule = json.loads(text)
+        info = rule.get("embedding", {})
+        if (info.get("status") != "found" or info.get("degree") != rule["degree"]-2
+                or not 0 < info.get("points", 0) < rule["points"]
+                or info.get("quality") != "PI"):
+            return False
+        proof = json.loads(path.with_suffix(".proof").read_text(encoding="utf-8"))
+        from verify_embedding import valid_certificate
+        if (proof.get("sha") == content_sha(text) and proof.get("ok_stored")
+                and proof.get("ok_exist") and proof.get("exist", {}).get("quality_proved") == "PI"
+                and valid_certificate(rule,path=path)):
+            return rule["points"]+len(info.get("extra_nodes",[]))
+        return False
+    except (OSError, ValueError, KeyError, TypeError, ImportError):
+        return False
+
+
+def embedded_record(row):
+    if not row.proof_exists:
+        return False
+    try:
+        stat = row.path.stat()
+        proof_stat = row.path.with_suffix(".proof").stat()
+        return _embedded_at(row.path, stat.st_mtime_ns, stat.st_size, proof_stat.st_mtime_ns)
+    except OSError:
+        return False
+
+
+def category_coverage(catalog, metadata, maximum, categories=None):
     """Minimum known count for each filter category, at each exact degree.
 
-    Use the site's cumulative geometry semantics: a declared interpolation
+    Use the site's cumulative geometry semantics (except Embedded): a declared interpolation
     or boundary rule covers the corresponding broader filter. Equal and
     theoretical weights are independent. Other candidates use verified
     stored numerical properties; do not assume arbitrary positive rules
@@ -303,6 +405,9 @@ def category_coverage(catalog, metadata, maximum):
     """
     exact = defaultdict(dict)
     relevant = defaultdict(list)
+    categories = set(FAMILIES) if categories is None else set(categories)
+    want_embedded = "embedded" in categories
+    want_sym_embedded = "symmetric_embedded" in categories
     for (_, dom), rows in catalog.items():
         # Include the least-count rule above the horizon from each family,
         # since it still covers lower degrees on the Home matrix.
@@ -313,33 +418,70 @@ def category_coverage(catalog, metadata, maximum):
         for r in selected:
             relevant[dom,r.degree].append(r)
     for (dom, degree), rows in relevant.items():
-        remaining = set(FAMILIES)
+        remaining = categories-{"embedded", "symmetric_embedded"}
         for row in sorted(rows, key=lambda r: (r.count, r.family)):
-            own = [key for key, fid in FAMILIES.items() if row.family == fid]
+            own = [key for key, fid in FAMILIES.items() if row.family == fid and key not in ("embedded", "symmetric_embedded")]
             flags = set(own)
-            geo = declared_geometry(row, metadata)
-            if geo >= 3 or "interpolation" in row.path.parts:
+            if row.family == "symmetric_interpolation":
                 flags.update(("symmetric", "interpolation"))
-            if geo == 4 or row.family == "boundary_collocated_recursive":
+            elif row.family == "symmetric_equal_weights":
+                flags.update(("symmetric", "equal_weights"))
+            elif row.family == "symmetric_theoretical_weights":
+                flags.update(("symmetric", "theoretical_weights"))
+            # A partial pair's cost depends on extra low-only nodes. A rule
+            # with fewer upper nodes may still cost more evaluations.
+            best_pair = exact["embedded",dom].get(degree)
+            if want_embedded and degree>=3 and degree<=maximum and (best_pair is None or row.count<best_pair):
+                cost = row_cost(row) if row.family in ("embedded", "symmetric_embedded") else embedded_record(row)
+                if cost:
+                    exact["embedded",dom][degree] = min(cost,best_pair or cost)
+            if want_sym_embedded and degree >= 3 and degree <= maximum:
+                current = exact["symmetric_embedded", dom].get(degree)
+                if current is None or row.count < current:
+                    cost = row_cost(row) if row.family == "symmetric_embedded" else embedded_record(row)
+                    if cost:
+                        from symmetric_embedding import is_symmetric_embedded
+                        try:
+                            rule = unpack_rule(json.loads(row.path.read_text(encoding="utf8")))
+                            if row.family == "symmetric_embedded" or is_symmetric_embedded(rule):
+                                exact["symmetric_embedded",dom][degree] = min(cost, current or cost)
+                        except (OSError, ValueError, TypeError, KeyError):
+                            pass
+            geo = declared_geometry(row, metadata)
+            if geo >= 4 or "interpolation" in row.path.parts:
+                flags.update(("symmetric", "interpolation"))
+            if geo == 5 or row.family == "boundary_collocated_recursive":
                 flags.add("boundary-collocated")
             # Fast path from guaranteed fixed-weight families.
             if dom in UNIFORM_WEIGHTS and flags.intersection(("equal_weights", "theoretical_weights")):
                 flags.update(("equal_weights", "theoretical_weights"))
+                if "symmetric" in flags:
+                    flags.update(("symmetric_equal_weights", "symmetric_theoretical_weights"))
             need = remaining-flags
-            if row.proof_exists and need.intersection(("symmetric", "equal_weights", "theoretical_weights")):
+            if row.proof_exists and need.intersection(("symmetric", "equal_weights", "symmetric_equal_weights", "theoretical_weights", "symmetric_theoretical_weights", "symmetric_interpolation")):
                 props = proven_properties(row.path)
                 if props:
-                    sym, weights, _ = props
+                    sym, weights, interp = props
                     if sym:
                         flags.add("symmetric")
+                        if interp:
+                            flags.add("symmetric_interpolation")
                     if "equal" in weights:
                         flags.add("equal_weights")
+                        if sym:
+                            flags.add("symmetric_equal_weights")
                     if "theoretical" in weights:
                         flags.add("theoretical_weights")
+                        if sym:
+                            flags.add("symmetric_theoretical_weights")
             for family in remaining.intersection(flags):
                 exact[family,dom][degree] = row.count
             remaining.difference_update(flags)
-            if not remaining:
+            best_pair = exact["embedded",dom].get(degree)
+            sym_pair = exact["symmetric_embedded",dom].get(degree)
+            regular_done = not want_embedded or degree < 3 or degree > maximum or best_pair is not None and row.count >= best_pair
+            sym_done = not want_sym_embedded or degree < 3 or degree > maximum or sym_pair is not None and row.count >= sym_pair
+            if not remaining and regular_done and sym_done:
                 break
     return exact
 
@@ -351,6 +493,10 @@ def source_for(family, candidates, metadata, maximum):
     An interpolation rule must have exactly dim(P_n) unisolvent nodes;
     ordinary interpolation metrics alone do not make it interchangeable.
     """
+    if family in ("embedded", "symmetric_embedded"):
+        # The existing-rule backfill already exposes the subset. Do not copy
+        # the same high rule into another family merely to mark the property.
+        return None
     for row in candidates:
         if row.count > maximum or row.family == FAMILIES[family] or not row.proof_exists:
             continue
@@ -362,6 +508,9 @@ def source_for(family, candidates, metadata, maximum):
         sym, weights, interp = props
         if (family == "symmetric" and sym or family == "boundary-collocated" and sym
                 or family == "interpolation" and interp or family == "equal_weights" and "equal" in weights
+                or family == "symmetric_interpolation" and sym and interp
+                or family == "symmetric_equal_weights" and sym and "equal" in weights
+                or family == "symmetric_theoretical_weights" and sym and "theoretical" in weights
                 or family == "theoretical_weights" and "theoretical" in weights):
             return row
     return None
@@ -369,6 +518,16 @@ def source_for(family, candidates, metadata, maximum):
 
 def solver_available(family, dom, q):
     fid = FAMILIES[family]
+    if fid in search.SYMMETRIC_FIXED:
+        return search.symmetric_fixed_solver_available(fid, dom, q)
+    if family == "symmetric_embedded":
+        return (search.CODE / "embedded_symmetric_search.py").is_file()
+    if family == "symmetric_interpolation":
+        return ((search.CODE / "symmetric_interpolation_search.py").is_file() and (dom in ("triangle", "tetra", "pentatope") or (dom, q) in (("cone", 1), ("prism", 2)))
+                or (search.CODE / "symmetric_axial_interpolation.py").is_file() and (
+                    dom == "prism" and q >= 3 and q % 6 != 1
+                    or dom == "pyramid" and q in (4, 6))
+                or (search.CODE / "cone_symmetric_interpolation.py").is_file() and dom == "cone" and 2 <= q <= 5)
     return (dom in search.DOMAINS.get(fid, ()) and not (
         family == "boundary-collocated" and (
             (dom in search.FOUR_D and q > search.COLLOCATED_4D_MAX_DEGREE)
@@ -379,7 +538,13 @@ def plan(root=ROOT, maximum=51, priority=20, families=tuple(FAMILIES),
          domains=DOMAINS, improvements=False, copies=True, coverage_only=False,
          exact_family=False, selected=None):
     catalog, metadata = inventory(root)
-    coverage = category_coverage(catalog, metadata, maximum)
+    included_domains = set(domains)
+    included_families = set(families)
+    if selected is not None:
+        included_domains.intersection_update(dom for _,dom in selected)
+        included_families.intersection_update(family for family,_ in selected)
+    subset = {(family,dom):rows for (family,dom),rows in catalog.items() if dom in included_domains}
+    coverage = category_coverage(subset, metadata, maximum, included_families)
     exact_sources = defaultdict(list)
     for (_, dom), rows in catalog.items():
         for row in rows:
@@ -403,10 +568,11 @@ def plan(root=ROOT, maximum=51, priority=20, families=tuple(FAMILIES),
                 if not meaningful(family, dom, q):
                     continue
                 have = counts.get(q)
-                higher = min((n for degree, n in counts.items() if degree > q), default=None)
+                higher = None if family in ("embedded", "symmetric_embedded") else min((n for degree, n in counts.items() if degree > q), default=None)
                 if have is not None and not improvements:
                     continue
-                visible = min((value for degree,value in coverage[family,dom].items() if degree >= q), default=None)
+                visible = (coverage[family,dom].get(q) if family in ("embedded", "symmetric_embedded") else
+                           min((value for degree,value in coverage[family,dom].items() if degree >= q), default=None))
                 if coverage_only and visible is not None:
                     continue
                 est, model = forecast(family, dom, q, pool)
@@ -431,7 +597,7 @@ def plan(root=ROOT, maximum=51, priority=20, families=tuple(FAMILIES),
                 else:
                     action = "search"
                 if family == "boundary-collocated" and metadata.get(fid, {}).get("filter", {}).get(
-                        "geometryLimitByDomain", {}).get(dom, 4) < 4:
+                        "geometryLimitByDomain", {}).get(dom, 5) < 5:
                     action += " [web hidden]"
                 jobs.append(Job(1 if q <= priority else 2, family, dom, q, est,
                                 have, visible, higher, action, model, str(src.path.relative_to(root)) if src else ""))
@@ -535,7 +701,7 @@ def main(argv=None):
         writer.writerows(rows)
     else:
         print(f"{len(jobs)} open targets; {sum(j.phase == 1 for j in jobs)} through degree {args.priority_degree}.")
-        print("Interval numerical search excluded; no boundary jobs on closed surfaces.")
+        print("Interval and Gaussian line numerical search excluded; no boundary jobs on closed surfaces or Gaussian spaces.")
         print("Low-degree uncovered filter cells first; then savings or family gaps. Above the priority degree, increasing estimate.")
         print("cover = best known filter count; own_cover = higher degree in exact family.")
         print("Estimates guide starts only; 'needs solver' = not currently dispatched.")

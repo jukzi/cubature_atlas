@@ -1,0 +1,27 @@
+{
+  "id": "symmetric_embedded",
+  "tag": "SEMB",
+  "role": "own",
+  "tableOrder": 36,
+  "filter": {
+    "geometry": 2,
+    "embedded": true,
+    "weights": [
+      "positive"
+    ]
+  },
+  "quality": "PI",
+  "name": {
+    "en": "Symmetric embedded rules",
+    "de": "Symmetrisch eingebettet Regeln"
+  },
+  "short": {
+    "en": "Symmetric embedded",
+    "de": "Symmetrisch eingebettet"
+  },
+  "description": {
+    "en": "Positive cubature pairs on the closed domain with degrees differing by two. The lower-degree rule uses strictly fewer nodes and shares at least one node with the larger rule and uses its own weights. It may have additional nodes outside that shared set; the union determines the required evaluations. Both weighted subrules satisfy the full atlas symmetry convention.",
+    "de": "Positive Kubaturpaare auf dem abgeschlossenen Gebiet mit einem Gradabstand von zwei. Die Regel niedrigeren Grades verwendet strikt weniger Knoten und teilt mindestens einen Knoten mit der größeren Regel und nutzt eigene Gewichte. Zusätzliche Knoten sind zulässig; die Vereinigung der Knoten bestimmt die Zahl der Funktionsauswertungen. Beide gewichteten Teilregeln erfüllen die volle Symmetriekonvention des Atlas."
+  },
+  "references": []
+}

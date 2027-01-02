@@ -1,0 +1,11 @@
+{
+  "id": "popov_2020",
+  "tag": "PD20",
+  "role": "literature",
+  "quality": "PI",
+  "name": {"en": "Popov (2020), D4 rotations", "de": "Popov (2020), D4-Drehungen"},
+  "short": {"en": "Popov 2020", "de": "Popov 2020"},
+  "description": {"en": "Positive sphere cubature invariant under the proper dihedral rotation group D4.", "de": "Positive Kugeloberflächenregeln mit Symmetrie bezüglich der Dieder-Drehgruppe D4."},
+  "references": [187],
+  "author": "A. S. Popov"
+}

@@ -1,0 +1,38 @@
+{
+ "id": "CA-B3-17-1140-PI-INTP",
+ "file": "rules/atlas/asym/interpolation/ball/CA-B3-17-1140-PI-INTP.json",
+ "domain": "ball",
+ "degree": 17,
+ "points": 1140,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "45287bf6544de3e3",
+ "stored": {
+  "res_bound": 1.7529223644803234e-16,
+  "res_ok": true,
+  "margin_exact": 0.012007481979514512,
+  "minw_exact": 4.6622806474260286e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "ball-cartesian-free",
+  "dist": 6.421073584837326e-12,
+  "r": 1.6721542405805445e-14,
+  "equations": 1140,
+  "unknowns": 4560,
+  "free": 3420,
+  "orbits": 1140,
+  "contraction": 1.7203595865374582e-08,
+  "ratio": 0.5000000151826993,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 26.44,
+ "ok_stored": true,
+ "ok_exist": true
+}

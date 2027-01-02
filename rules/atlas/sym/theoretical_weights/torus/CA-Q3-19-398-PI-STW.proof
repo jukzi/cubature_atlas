@@ -1,0 +1,35 @@
+{
+ "id": "CA-Q3-19-398-PI-STW",
+ "file": "rules/atlas/sym/theoretical_weights/torus/CA-Q3-19-398-PI-STW.json",
+ "domain": "torus",
+ "degree": 19,
+ "points": 398,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "3370036221da954a",
+ "stored": {
+  "res_bound": 2.873540088794855e-17,
+  "res_ok": true,
+  "margin_exact": -4.440892098500626e-16,
+  "minw_exact": 0.19838400806209766,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "torus-orbit-group",
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dist": 2.9856607707023287e-12,
+  "equations": 99,
+  "unknowns": 99,
+  "group": 8,
+  "order_m": 1
+ },
+ "seconds": 20.26,
+ "ok_stored": true,
+ "ok_exist": true
+}

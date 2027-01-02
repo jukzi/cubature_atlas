@@ -248,5 +248,6 @@
  "symmetry": "g2",
  "reference": 116,
  "interpolation": {"degree": 6, "condition": 1.1485481594666003},
- "copied_from": "rules/literature/3d/hypersphere/asym/graef_2013/CA-S3-13-232-PI-GR13.json"
+ "copied_from": "rules/literature/3d/hypersphere/asym/graef_2013/CA-S3-13-232-PI-GR13.json",
+ "embedding": {"status":"no_reduction","degree":11,"points":232}
 }

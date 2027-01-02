@@ -3,11 +3,15 @@ import itertools
 from itertools import product
 import numpy as np
 
-DIM = {"interval": 1, "triangle": 2, "square": 2, "tetra": 3, "cube": 3, "pyramid": 3, "sphere": 3, "ball": 3, "shell": 3, "prism": 3, "disk": 2, "torus": 3, "cylinder": 3, "cone": 3, "tesseract": 4, "pentatope": 4, "hyperball": 4, "sphere3": 4}
-SIGNED = {"interval", "square", "cube", "pyramid", "sphere", "ball", "shell", "tesseract", "hyperball", "sphere3"}
+DIM = {"interval": 1, "triangle": 2, "square": 2, "tetra": 3, "cube": 3, "pyramid": 3, "sphere": 3, "ball": 3, "shell": 3, "prism": 3, "disk": 2, "torus": 3, "cylinder": 3, "cone": 3, "tesseract": 4, "pentatope": 4, "hyperball": 4, "sphere3": 4, "line_gauss": 1, "plane_gauss": 2, "space_gauss": 3, "hyperspace_gauss": 4}
+# The Gaussian-weight domains (whole space R^d, weight exp(-|x|^2)) have the symmetry group O(d) of the ball
+# (the full group of the interval is its reflection) and share the logic of the matching round domain.
+LIKE = {"line_gauss": "interval", "plane_gauss": "disk", "space_gauss": "ball", "hyperspace_gauss": "hyperball"}
+SIGNED = {"interval", "square", "cube", "pyramid", "sphere", "ball", "shell", "tesseract", "hyperball", "sphere3", "line_gauss", "plane_gauss", "space_gauss", "hyperspace_gauss"}
 
 def domain_maps(dom):
     """Symmetry maps of the domain: signed permutation matrices (box domains) or vertex permutations (simplex)."""
+    dom = LIKE.get(dom, dom)
     d = DIM[dom]
     maps = []
     if dom == "prism":
@@ -31,6 +35,7 @@ def domain_maps(dom):
 
 
 def map_nodes(dom, g, x):
+    dom = LIKE.get(dom, dom)
     if dom == "prism":
         p, sz = g
         b = np.hstack([1.0 - x[:, :2].sum(axis=1, keepdims=True), x[:, :2]])
@@ -69,6 +74,7 @@ def perm_order(p):
 def group_name(dom, h):
     """Name of the subgroup h of the symmetry group of the domain.
     Square and cube: Schoenflies symbols. Triangle and tetrahedron: permutation group of the vertices."""
+    dom = LIKE.get(dom, dom)
     n = len(h)
     if n <= 1:
         return "C1"
@@ -196,6 +202,7 @@ SYMMETRY_KEYS = {
 
 def schoenflies(dom, h):
     """Schoenflies symbol of the subgroup h (triangle and tetrahedron as point groups of the regular simplex)."""
+    dom = LIKE.get(dom, dom)
     n = len(h)
     if dom == "triangle":
         return {6: "D3", 3: "C3", 2: "D1", 1: "C1"}.get(n, "G%d" % n)
@@ -212,6 +219,7 @@ def schoenflies(dom, h):
 
 def symmetry_key(dom, h):
     """Stored key of the subgroup h of the symmetry group of the domain (see SYMMETRY_KEYS)."""
+    dom = LIKE.get(dom, dom)
     n = len(h)
     if dom == "disk":
         # the group of the disk is infinite, no rule is "full": rotations C_k, with reflections D_k
@@ -265,6 +273,7 @@ def symmetry_key(dom, h):
 
 def symmetry_display(dom, key, order=None):
     """[key, order, Schoenflies symbol] of a stored key (order and symbol from SYMMETRY_KEYS, else from the key)."""
+    dom = LIKE.get(dom, dom)
     info = SYMMETRY_KEYS.get(dom, {}).get(key)
     if info:
         return [key, info[0], info[1]]
@@ -337,7 +346,7 @@ def disk_group(h):
 def symmetry_maps(r):
     """All maps of the domain that carry the nodes with their weights onto nodes.
     Same matching tolerance as the orbit detection of Figure A: nodes within 1e-5 after weights are scaled to 1e3."""
-    dom = r["domain"]
+    dom = LIKE.get(r["domain"], r["domain"])
     w = np.asarray([float(v) for v in r["weights"]], dtype=float)
     x = np.asarray([[float(v) for v in p] for p in r["nodes"]], dtype=float).reshape(len(w), -1)
     sc = 1e3 / max(float(np.abs(w).max()), 1e-300)
@@ -347,7 +356,45 @@ def symmetry_maps(r):
         return torus_maps(x, w, sc)
     z0 = sorted_rows(np.hstack([x, w[:, None] * sc]))
     h = []
-    for g in domain_maps(dom):
+    maps = domain_maps(dom)
+    if (dom in SIGNED and len(x) >= 64 and x.shape[1] == 4
+            and np.isfinite(x).all() and np.isfinite(w).all()):
+        # A map can only match if its first row in the same stable rounded
+        # lexicographic order matches the reference's first row. It is often
+        # enough to just look at the few nodes tied for the smallest first
+        # coordinate; this rejects asymmetric maps before their full sort.
+        rounded = np.round(x, 6) + 0.0
+        scaled = w * sc
+        weight_key = np.round(scaled, 6) + 0.0
+        matrices = np.asarray(maps)
+        perms = np.argmax(np.abs(matrices), axis=2)
+        signs = np.take_along_axis(matrices, perms[..., None], axis=2)[..., 0]
+        eligible = np.zeros(len(maps), dtype=bool)
+        # Batch maps with the same first coordinate and sign, so every map
+        # in a batch has exactly the same candidates for its first row.
+        for axis in range(x.shape[1]):
+            for sign in (1., -1.):
+                group = np.flatnonzero((perms[:, 0] == axis) & (signs[:, 0] == sign))
+                if not len(group):
+                    continue
+                primary = sign * rounded[:, axis]
+                candidates = np.flatnonzero(primary == primary.min())
+                # A very large tie is not cheap to inspect in batch. Leave
+                # those maps to the original full comparison.
+                if len(candidates) > 1024:
+                    eligible[group] = True
+                    continue
+                p, s = perms[group], signs[group]
+                if len(candidates) > 1:
+                    remaining = rounded[candidates[None, :, None], p[:, None, 1:]] * s[:, None, 1:]
+                    weights = np.broadcast_to(weight_key[candidates], remaining.shape[:2])
+                    first = candidates[np.lexsort((weights, *remaining.transpose(2, 0, 1)[::-1]), axis=1)[:, 0]]
+                else:
+                    first = np.full(len(group), candidates[0])
+                rows = np.column_stack((x[first[:, None], p] * s, scaled[first]))
+                eligible[group] = np.abs(rows - z0[0]).max(axis=1) < 1e-5
+        maps = [g for g, ok in zip(maps, eligible) if ok]
+    for g in maps:
         z = sorted_rows(np.hstack([map_nodes(dom, g, x), w[:, None] * sc]))
         if float(np.abs(z - z0).max()) < 1e-5:
             h.append(g)
@@ -405,7 +452,7 @@ def best_symmetric_rule(rule):
     """
     if rule["domain"] in AXIAL_DOMAINS:
         return axial_best_symmetric(rule)
-    if rule["domain"] != "disk":
+    if LIKE.get(rule["domain"], rule["domain"]) != "disk":
         return rule_symmetry_key(rule) == "full"
     nodes = rule["nodes"]
     if len(nodes) == 1 and len(nodes[0]) == 2 and all(v == 0 for v in nodes[0]):

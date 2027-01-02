@@ -1,0 +1,29 @@
+{
+ "domain": "tetra",
+ "degree": 2,
+ "dimension": 3,
+ "points": 10,
+ "quality": "PI",
+ "symmetry": "full",
+ "status": "proven",
+ "origin": "found",
+ "author": "Cubature Atlas numerical search",
+ "method": "Fully symmetric inward perturbation of a barycentric interpolation lattice with positive independently fitted orbit masses and complete polynomial rank measurement.",
+ "reproduce": {"script": "code/symmetric_interpolation_search.py", "seed": 41, "command": "python code/symmetric_interpolation_search.py --domain tetra --degree 2 --seed 41 --seconds 5 --tries 20 --out results"},
+ "interpolation": {"degree": 2, "condition": 1.5047044122018898},
+ "nodes": [
+  [0.1050768266185748, 0.1050768266185748, 0.6847695201442755, 0.013836944934487325],
+  [0.1050768266185748, 0.6847695201442755, 0.1050768266185748, 0.013836944934487325],
+  [0.6847695201442755, 0.1050768266185748, 0.1050768266185748, 0.013836944934487325],
+  [0.1050768266185748, 0.1050768266185748, 0.1050768266185748, 0.013836944934487325],
+  [0.09246483902206643, 0.4075351609779336, 0.4075351609779336, 0.01855314782145282],
+  [0.4075351609779336, 0.09246483902206643, 0.4075351609779336, 0.01855314782145282],
+  [0.4075351609779336, 0.4075351609779336, 0.09246483902206643, 0.01855314782145282],
+  [0.09246483902206643, 0.09246483902206643, 0.4075351609779336, 0.01855314782145282],
+  [0.09246483902206643, 0.4075351609779336, 0.09246483902206643, 0.01855314782145282],
+  [0.4075351609779336, 0.09246483902206643, 0.09246483902206643, 0.01855314782145282]
+ ],
+ "family": "symmetric_interpolation",
+ "id": "CA-T3-02-10-PI-SINTP",
+ "embedding": {"status":"not_applicable"}
+}

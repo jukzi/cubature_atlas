@@ -1,0 +1,29 @@
+{
+ "id": "CA-S3-03-8-PI-STW",
+ "family": "symmetric_theoretical_weights",
+ "domain": "sphere3",
+ "dimension": 4,
+ "degree": 3,
+ "points": 8,
+ "quality": "PI",
+ "origin": "literature",
+ "author": "Mamone–Pileio–Levitt (2010)",
+ "source": "S. Mamone, G. Pileio, M. H. Levitt, Orientational Sampling Schemes Based on Four Dimensional Polytopes, Symmetry 2(3), 1423–1449 (2010), table 3 and sec. 4–5, https://doi.org/10.3390/sym2031423 (CC BY 3.0).",
+ "method": "Exact copy of rules/atlas/asym/PI/hypersphere/CA-S3-03-8-PI-MPC.json; nodes and weights unchanged. Exact copy of rules/literature/3d/hypersphere/sym/polytopes_s3_2010/CA-S3-03-8-PI-PS3.json; nodes and weights unchanged. 16-cell (orthoplex): ± coordinate unit vectors; exact geometric construction, coordinates evaluated at 80 decimal digits and rounded once; weights 2π²/N.",
+ "status": "proven",
+ "symmetry": "full",
+ "nodes": [
+  [-1.0, 0.0, 0.0, 0.0, 2.4674011002723395],
+  [1.0, 0.0, 0.0, 0.0, 2.4674011002723395],
+  [0.0, -1.0, 0.0, 0.0, 2.4674011002723395],
+  [0.0, 1.0, 0.0, 0.0, 2.4674011002723395],
+  [0.0, 0.0, -1.0, 0.0, 2.4674011002723395],
+  [0.0, 0.0, 1.0, 0.0, 2.4674011002723395],
+  [0.0, 0.0, 0.0, -1.0, 2.4674011002723395],
+  [0.0, 0.0, 0.0, 1.0, 2.4674011002723395]
+ ],
+ "copied_from": "rules/atlas/asym/PI/hypersphere/CA-S3-03-8-PI-MPC.json",
+ "interpolation": {"degree": 1, "condition": 1.0000000000000004},
+ "embedding": {"status": "found", "degree": 1, "points": 2, "quality": "PI", "weights": [[0, 9.86960440108936], [1, 9.86960440108936]],
+ "certificate": {"status":"proven","proved":true,"sha":"841cd474273d6d13d4d27c9bb8b7c1b4ba0b4bcac567714443f787b3c6cf649e","stored_res_bound":1.399413241778645e-16,"mode":"joint-surface-krawczyk","dist":2.7623310362123974e-15,"equations":11,"antipodal":true}}
+}

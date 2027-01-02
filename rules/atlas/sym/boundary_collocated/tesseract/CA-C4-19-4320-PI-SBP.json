@@ -4332,5 +4332,7 @@
   [1.0, 0.0, 0.0, 0.0, 0.0019696906923123134]
  ],
  "method": "Projected Levenberg-Marquardt on fully symmetric orbits with volume and facet masses, followed by greedy orbit elimination and orbit specialisation.",
- "reproduce": {"script": "code/collocated_4d_lm.py", "seed": 3, "command": "python code/collocated_4d_lm.py tesseract --degrees 19 --seed 3 --seconds 1000 --factor 1.3 --out results --init lp --candidates 300"}
+ "reproduce": {"script": "code/collocated_4d_lm.py", "seed": 3, "command": "python code/collocated_4d_lm.py tesseract --degrees 19 --seed 3 --seconds 1000 --factor 1.3 --out results --init lp --candidates 300"},
+ "embedding": {"status":"unavailable","degree":17},
+ "interpolation": {"degree": 14, "condition": 1511.5532030451236}
 }

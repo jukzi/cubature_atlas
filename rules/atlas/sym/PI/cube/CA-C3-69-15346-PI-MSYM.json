@@ -15360,5 +15360,6 @@
  "author": "Cubature Atlas numerical search",
  "method": "Search with cubature_generic.py and smaller node or orbit trials.",
  "reproduce": {"script": "rules/minimal_fully_symmetric/search.py", "seed": 42, "command": "python rules/minimal_fully_symmetric/search.py --domain cube --degree 69 --seed 42 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto"},
- "interpolation": {"degree": 41, "condition": 2988.7836422289815}
+ "interpolation": {"degree": 41, "condition": 2988.7836422289815},
+ "embedding": {"status":"unavailable","degree":67}
 }

@@ -90,7 +90,8 @@ class CartesianBallProofTests(unittest.TestCase):
 
     def test_exact_centre_and_interval_hessian(self):
         Xq = [(Fraction(1,8),Fraction(-1,4),Fraction(3,8)),
-              (Fraction(-1,4),Fraction(1,2),Fraction(1,8))]
+              (Fraction(-1,4),Fraction(1,2),Fraction(1,8)),
+              (Fraction(1,8),Fraction(9,8),Fraction(3,8))]
         X = np.array([[int(t*(1 << bp.EX)) for t in p] for p in Xq],dtype=object)
         factors = bp.integer_factors(X,6)
         dx = Fraction(1,1024)
@@ -172,6 +173,70 @@ class CartesianBallProofTests(unittest.TestCase):
         st,ex=bp.prove(3,X,W,central=False)
         self.assertFalse(st["res_ok"])
         self.assertFalse(ex["proved"])
+
+    def test_positive_exterior_cartesian_free_route(self):
+        # Mixture of tetrahedra with second moments 3/5*.04+2/5*.44=1/5;
+        # the outer tetrahedron has radius sqrt(1.32)>1.
+        X = [[a*s for s in signs] for a in (Fraction(1,5),Fraction(math.sqrt(.44)))
+             for signs in product((-1,1),repeat=3) if math.prod(signs)==1]
+        W = [Fraction(math.pi/5)]*4 + [Fraction(2*math.pi/15)]*4
+        self.assertIsNone(bp.exact_pairs(X,W))
+        st,ex=bp.prove(2,X,W,central=False)
+        self.assertEqual(vr.verdict(dict(stored=st,exist=ex,quality="PO")),(True,True))
+        self.assertEqual(ex["quality_proved"],"PO")
+        self.assertTrue(ex["outside"])
+        self.assertFalse(ex["inside"])
+        self.assertFalse(vr.verdict(dict(stored=st,exist=ex,quality="PI"))[0])
+        with patch.object(ball_proof,"ORTHOGONAL_FIRST_POINTS",0), \
+                patch.object(ball_proof,"ball_product_proof",return_value=({},{"proved":False})), \
+                patch.object(ball_proof,"ball_generic_proof",side_effect=AssertionError("unexpected monomial route")):
+            st,ex=ball_proof.check(2,X,W)
+        self.assertTrue(ex["proved"])
+        self.assertEqual(ex["mode"],"ball-cartesian-free")
+        changed=W.copy()
+        changed[0]+=Fraction(1,10**5)
+        st,ex=bp.prove(2,X,changed,central=False)
+        self.assertFalse(st["res_ok"])
+        self.assertFalse(ex["proved"])
+        changed=X.copy()
+        changed[0]=[x+Fraction(1,1000) for x in X[0]]
+        st,ex=bp.prove(2,changed,W,central=False)
+        self.assertFalse(st["res_ok"])
+        self.assertFalse(ex["proved"])
+
+    def test_exterior_coordinate_beyond_one(self):
+        # The enclosing cube must be enlarged, not incorrectly use [-1,1].
+        # Exact two-node degree-one antipodal rule, completely exterior.
+        X = [[Fraction(2),0,0],[-Fraction(2),0,0]]
+        W = [Fraction(2*math.pi/3)]*2
+        st,ex=bp.prove(1,X,W)
+        self.assertEqual(vr.verdict(dict(stored=st,exist=ex,quality="PO")),(True,True))
+        self.assertTrue(ex["outside"])
+        with patch.object(ball_proof,"ORTHOGONAL_FIRST_POINTS",0), \
+                patch.object(ball_proof,"ball_product_proof",return_value=({},{"proved":False})), \
+                patch.object(ball_proof,"_orthogonal_proofs",side_effect=AssertionError("unexpected Oh route")), \
+                patch.object(ball_proof,"ball_generic_proof",side_effect=AssertionError("unexpected monomial route")):
+            st,ex=ball_proof.check(1,X,W)
+        self.assertTrue(ex["proved"])
+        self.assertEqual(ex["quality_proved"],"PO")
+        # A tiny tolerance-level exterior displacement of a boundary node
+        # remains on the existing fallback route, not a new PO claim.
+        near=Fraction(1)+Fraction(1,10**13)
+        self.assertFalse(bp.clearly_exterior(near**2))
+        st,ex=bp.prove(1,[[near,0,0],[-near,0,0]],W)
+        self.assertFalse(ex["proved"])
+        # Check the residual bound directly for a deliberately rounded
+        # centre with an exterior coordinate and a degree-four monomial.
+        X = np.array([[2<<bp.EX,0,0]],dtype=object)
+        W = np.array([1<<bp.EW],dtype=object)
+        devx,devw=Fraction(1,10**12),Fraction(1,10**12)
+        bound=bp.stored_residual(4,X,W,np.array([1]),devx,devw,central=False)
+        xp=Fraction(2)+devx
+        wp=Fraction(1)+devw
+        vol_lo,vol_hi=(v*4/3 for v in bp.PI_FR)
+        target=dict(ball_proof.moments(4))[(4,0,0)]
+        truth=max(abs(wp*xp**4-target*v)/v for v in (vol_lo,vol_hi))
+        self.assertGreaterEqual(Fraction(bound),truth)
 
     def test_asymmetric_exact_equal_weight_route(self):
         # A regular tetrahedron of radius sqrt(3/5) is a 2-rule for

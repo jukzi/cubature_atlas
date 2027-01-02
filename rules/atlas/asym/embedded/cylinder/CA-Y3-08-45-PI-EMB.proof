@@ -1,0 +1,35 @@
+{
+ "id": "CA-Y3-08-45-PI-EMB",
+ "file": "rules/atlas/asym/embedded/cylinder/CA-Y3-08-45-PI-EMB.json",
+ "domain": "cylinder",
+ "degree": 8,
+ "points": 45,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "4b01bea057739523",
+ "stored": {
+  "res_bound": 1.695051600379872e-15,
+  "res_ok": true,
+  "margin_exact": 1.5240763722168538e-06,
+  "minw_exact": 0.023801308086363965,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "volume-krawczyk",
+  "dist": 1.1367041641622393e-13,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "equations": 165,
+  "unknowns": 180,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dx": 1.1367041630255349e-13,
+  "dw": 2.126866974205306e-14
+ },
+ "seconds": 0.36,
+ "ok_stored": true,
+ "ok_exist": true
+}

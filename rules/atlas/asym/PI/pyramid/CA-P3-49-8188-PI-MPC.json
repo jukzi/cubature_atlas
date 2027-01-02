@@ -8203,5 +8203,6 @@
  "method": "Exact copy of rules/atlas/sym/PI/pyramid/CA-P3-49-8188-PI-MSYM.json; nodes and weights unchanged. Search with pyramid_elim.py and smaller node or orbit trials.",
  "reproduce": {"script": "rules/atlas/sym/PI/search.py", "seed": 42, "command": "python rules/atlas/sym/PI/search.py --domain pyramid --degree 49 --seed 42 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto"},
  "copied_from": "rules/atlas/sym/PI/pyramid/CA-P3-49-8188-PI-MSYM.json",
- "interpolation": {"condition": 179221279.30322337, "degree": 34}
+ "interpolation": {"condition": 179221279.30322337, "degree": 34},
+ "embedding": {"status":"unavailable","degree":47}
 }

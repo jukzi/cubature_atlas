@@ -241,5 +241,6 @@
  ],
  "method": "Release antipodal symmetry and remove single points, maintaining normalized sqrt((1-r²)(1-z²)) weights.",
  "reproduce": {"script": "code/cylinder_tw_release.py", "seed": 1825, "command": "python code/cylinder_tw_release.py --degree 14 --seed 1825 --source results/CA-Y3-15-248-PI-TW.json --seconds 65 --out results"},
- "interpolation": {"degree": 9, "condition": 51.55150382198642}
+ "interpolation": {"degree": 9, "condition": 51.55150382198642},
+ "embedding": {"status":"no_reduction","degree":12,"points":227}
 }

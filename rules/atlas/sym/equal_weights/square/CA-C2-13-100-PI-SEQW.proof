@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-13-100-PI-SEQW",
+ "file": "rules/atlas/sym/equal_weights/square/CA-C2-13-100-PI-SEQW.json",
+ "domain": "square",
+ "degree": 13,
+ "points": 100,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "fdacf7a5518d144c",
+ "stored": {
+  "res_bound": 5.265510250041093e-15,
+  "res_ok": true,
+  "margin_exact": 0.0249470026782194,
+  "minw_exact": 0.04,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.520790498471073e-16,
+  "kratio": 0.6666666666678476,
+  "mode": "sym8",
+  "equations": 16,
+  "unknowns": 40,
+  "dist": 3.5273040559382263e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.04,
+ "ok_stored": true,
+ "ok_exist": true
+}

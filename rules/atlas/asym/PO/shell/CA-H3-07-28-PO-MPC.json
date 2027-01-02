@@ -42,5 +42,6 @@
  "author": "Cubature Atlas numerical search",
  "method": "Projected moment fit with domain-aware surface/volume constraints and smaller point-count trials.",
  "reproduce": {"script": "rules/atlas/asym/PO/search.py", "seed": 1517176162, "command": "python rules/atlas/asym/PO/search.py --domain shell --degree 7 --seed 1517176162 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto"},
- "interpolation": {"degree": 3, "condition": 16.37718170873199}
+ "interpolation": {"degree": 3, "condition": 16.37718170873199},
+ "embedding": {"status":"no_reduction","degree":5,"points":28}
 }

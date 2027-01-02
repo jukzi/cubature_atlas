@@ -1,0 +1,26 @@
+{
+  "id": "symmetric_interpolation",
+  "tag": "SINTP",
+  "role": "own",
+  "tableOrder": 37,
+  "filter": {
+    "geometry": 4,
+    "weights": [
+      "positive"
+    ]
+  },
+  "quality": "PI",
+  "name": {
+    "en": "Symmetric interpolation rules",
+    "de": "Symmetrische Interpolation Regeln"
+  },
+  "short": {
+    "en": "Symmetric interpolation",
+    "de": "Symmetrische Interpolation"
+  },
+  "description": {
+    "en": "Positive rules with exactly as many distinct unisolvent nodes as the dimension of the complete polynomial space of the integration degree. This permits unique polynomial interpolation of arbitrary data on the nodes and integrates that interpolant exactly. The rule satisfies the full atlas symmetry convention.",
+    "de": "Positive Regeln mit genau so vielen eindeutig interpolierenden Knoten wie die Dimension des vollständigen Polynomraums vom Integrationsgrad. Beliebige Knotendaten lassen sich eindeutig polynomial interpolieren; dieses Interpolationspolynom wird exakt integriert. Die Regel erfüllt die volle Symmetriekonvention des Atlas."
+  },
+  "references": []
+}

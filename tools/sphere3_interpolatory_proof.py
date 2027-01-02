@@ -7,7 +7,7 @@ with rigorous Arb intervals; the exact solution must be close to every stored va
 from fractions import Fraction as F
 import math
 
-from verify_4d import radial_moment, up
+from verify_4d import up
 
 
 def rational_sphere_point(x):
@@ -22,6 +22,37 @@ def rational_sphere_point(x):
     p = [2*v/(1+r) for v in t]
     p.insert(pivot,sign*(1-r)/(1+r))
     return p
+
+
+def _gegenbauer(n, twice_lambda, x, h):
+    """Homogenized Gegenbauer (Chebyshev T at lambda=0)."""
+    import flint
+    a = [flint.arb(1)]
+    if n:
+        a.append((twice_lambda or 1)*x)
+    for j in range(2, n+1):
+        if twice_lambda == 0:
+            a.append(2*x*a[-1] - h*a[-2])
+        else:
+            a.append(((2*j+twice_lambda-2)*x*a[-1]
+                      - (j+twice_lambda-2)*h*a[-2])/j)
+    return a
+
+
+def _basis(n, p, exps):
+    # Successive spherical conditional coordinates on S^3. An x4 factor
+    # changes the inner Chebyshev measure to the second-kind measure.
+    # Each homogeneous factor removes its square-root denominator.
+    # Orthogonality then follows by integrating x3, x2 and x1 in that
+    # order, with respective Gegenbauer parameters e, c+e+1/2, b+c+e+1.
+    x, y, z, w = p
+    h2 = 1-x*x
+    h3 = h2-y*y
+    inner = [_gegenbauer(n-e, 2*e, z, h3) for e in range(min(n,1)+1)]
+    middle = [_gegenbauer(n-k, 2*k+1, y, h2) for k in range(n+1)]
+    outer = [_gegenbauer(n-k, 2*k+2, x, 1) for k in range(n+1)]
+    return [outer[b+c+d][a]*middle[c+d][b]*inner[d][c]*(w if d else 1)
+            for a,b,c,d in exps]
 
 
 def prove_interpolatory(n,Xq,Wq):
@@ -48,26 +79,34 @@ def prove_interpolatory(n,Xq,Wq):
     # exact rational point matrix. Unlike exact rational elimination, its
     # memory scales with working precision rather than determinant bit size.
     import flint
-    budget = memory_budget()
 
     def ball(x):
         return flint.arb(flint.fmpq(x.numerator, x.denominator))
 
     for precision in (128, 256, 512):
-        # Account for the matrix, its factorisation/preconditioner and
-        # temporary interval matrices; respect half available RAM.
-        required = 8 * M*M * (128 + 4*((precision+7)//8))
+        # Allocate the native Arb matrix directly, instead of holding a
+        # second M-by-M Python array of Arb objects. Budget for its
+        # factorisation and preconditioning temporaries as for pentatope.
+        budget = memory_budget()
+        required = 7*M*M*(64+2*((precision+7)//8))
         if budget is not None and required > budget:
             return None
         with flint.ctx.workprec(precision):
-            powers = [[[(ball(x)**k) for k in range(n+1)] for x in p] for p in pts]
-            A = flint.arb_mat([[v[0][a]*v[1][b]*v[2][c]*v[3][d] for v in powers]
-                              for a,b,c,d in exps])
-            rhs = flint.arb_mat([[ball(radial_moment(e, True))] for e in exps])
+            A = flint.arb_mat(M, M)
+            for i, p in enumerate(pts):
+                values = _basis(n, [ball(x) for x in p], exps)
+                for j, v in enumerate(values):
+                    A[j,i] = v
+            # Constant 1 integrates to one under normalized area;
+            # every other basis function integrates to zero.
+            rhs = flint.arb_mat(M, 1)
+            rhs[0,0] = 1
             try:
                 w = A.solve(rhs)
             except (ValueError, ZeroDivisionError):
+                del A
                 continue
+            del A
             if not all(w[i,0].is_finite() for i in range(M)):
                 continue
             # The exact rational solution lies in these balls. The upper

@@ -1012,5 +1012,6 @@
  "reproduce": {"script": "rules/fully_symmetric/search.py", "seed": 42, "command": "python rules/fully_symmetric/search.py --domain triangle --degree 75 --seed 42 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto"},
  "residual_reported": 2.7563149935958425e-15,
  "copied_from": "rules/fully_symmetric/triangle/CA-T2-75-996-PI-SYM.json",
- "interpolation": {"degree": 43, "condition": 4676.547444756178}
+ "interpolation": {"degree": 43, "condition": 4676.547444756178},
+ "embedding": {"status":"unavailable","degree":73}
 }

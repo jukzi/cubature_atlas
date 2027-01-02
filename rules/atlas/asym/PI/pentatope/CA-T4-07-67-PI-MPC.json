@@ -82,5 +82,6 @@
   [0.04215148456743533, 0.059427295226052904, 0.3116327201812882, 0.5436946686926023, 0.0005340843348584151]
  ],
  "source": "Start rule: A. Slobodkins and J. Tausch, Computers & Mathematics with Applications 144 (2023), 229–236, DOI 10.1016/j.camwa.2023.06.001; author archive 2024-03-19: https://github.com/arkslobodkins/gen-quad/blob/994f84ff4a39a5dbd5815345f7adf00e3fff2acf/ComputedRules/SIMPLEX/T4/quad_simplex_deg7_dim4.txt",
- "interpolation": {"degree": 3, "condition": 2.2996955176089595}
+ "interpolation": {"degree": 3, "condition": 2.2996955176089595},
+ "embedding": {"status":"no_reduction","degree":5,"points":67}
 }

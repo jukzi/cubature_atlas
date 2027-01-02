@@ -1367,5 +1367,6 @@
  "author": "Cubature Atlas numerical search",
  "method": "Full-symmetry boundary-collocated PI rule on [-1, 1]^2 with fixed LGL edge nodes and 167 interior orbits solved by Levenberg-Marquardt; compact warm start: staggered angle lattice 0.77",
  "reproduce": {"script": "rules/atlas/sym/recursive_collocated/search.py", "seed": 42, "command": "python rules/atlas/sym/recursive_collocated/search.py --domain square --degree 79 --seed 42 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto"},
- "interpolation": {"degree": 49, "condition": 254.8613152011039}
+ "interpolation": {"degree": 49, "condition": 254.8613152011039},
+ "embedding": {"status":"unavailable","degree":77}
 }

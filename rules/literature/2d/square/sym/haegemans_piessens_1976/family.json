@@ -1,0 +1,21 @@
+{
+  "id": "haegemans_piessens_1976",
+  "tag": "HP76",
+  "role": "literature",
+  "name": {
+    "en": "Haegemans–Piessens 1976 (literature)",
+    "de": "Haegemans–Piessens 1976 (Literatur)"
+  },
+  "short": {
+    "en": "Haegemans–Piessens 1976",
+    "de": "Haegemans–Piessens 1976"
+  },
+  "description": {
+    "en": "Rules of degree 11 for the square and the disk from the literature, reproduced for comparison: A. Haegemans, R. Piessens: Construction of cubature formulas of degree eleven for symmetric planar regions, using orthogonal polynomials. Numer. Math. 25 (1976) 139–148, doi:10.1007/BF01462267. Tables 1–4: a 26-point rule (one negative weight) and a 25-point rule (one negative weight, from the second solution of the paper) for the square, a 26-point rule and a 25-point rule with hexagonal symmetry (six points outside the disk) for the disk; digits as printed (code/import_planar_degree11_literature.py), the build re-checks the moment equations. Tables 5 and 6 (whole plane, weight exp(−r²), 26 and 25 points) are stored in the domain plane_gauss with all printed digits (code/import_gaussian_plane_literature.py).",
+    "de": "Regeln vom Grad 11 für Quadrat und Kreisscheibe aus der Literatur, zum Vergleich übernommen: A. Haegemans, R. Piessens: Construction of cubature formulas of degree eleven for symmetric planar regions, using orthogonal polynomials. Numer. Math. 25 (1976) 139–148, doi:10.1007/BF01462267. Tabellen 1–4: eine 26-Punkte-Regel (ein negatives Gewicht) und eine 25-Punkte-Regel (ein negatives Gewicht, zweite Lösung der Arbeit) für das Quadrat, eine 26-Punkte-Regel und eine 25-Punkte-Regel mit hexagonaler Symmetrie (sechs Punkte außerhalb der Kreisscheibe) für die Kreisscheibe; Stellen wie gedruckt (code/import_planar_degree11_literature.py), der Build rechnet die Momentengleichungen nach. Die Tabellen 5 und 6 (ganze Ebene, Gewicht exp(−r²), 26 und 25 Punkte) liegen mit allen gedruckten Stellen im Gebiet plane_gauss (code/import_gaussian_plane_literature.py)."
+  },
+  "references": [
+    81
+  ],
+  "author": "Haegemans, Piessens"
+}

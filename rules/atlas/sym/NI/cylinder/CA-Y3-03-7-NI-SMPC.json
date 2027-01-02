@@ -1,0 +1,28 @@
+{
+ "id": "CA-Y3-03-7-NI-SMPC",
+ "family": "symmetric_pointcount_for_degree_n_NI",
+ "domain": "cylinder",
+ "dimension": 3,
+ "degree": 3,
+ "points": 7,
+ "quality": "NI",
+ "origin": "literature",
+ "symmetry": "g16",
+ "author": "Stroud",
+ "source": "A. H. Stroud, Numerical integration formulas of degree 3 for product regions and cones, Math. Comp. 15 (1961) 143-150, Section 2, formula (3) with p + q + 1 = 7 points (disk 4 points, Gauss 2 points, origin with weight -R(1))",
+ "method": "Exact copy of rules/literature/3d/cylinder/sym/stroud_1961/CA-Y3-03-7-NI-ST61.json; nodes and weights unchanged. Nodes and weights computed from the construction of the paper (60 digits, rounded to double precision); imported by code/import_stroud_1961.py.",
+ "nodes": [
+  [0.0, 0.0, 0.0, -6.283185307179586],
+  [0.7071067811865476, 0.0, 0.0, 1.5707963267948966],
+  [-0.7071067811865476, 0.0, 0.0, 1.5707963267948966],
+  [0.0, 0.7071067811865476, 0.0, 1.5707963267948966],
+  [0.0, -0.7071067811865476, 0.0, 1.5707963267948966],
+  [0.0, 0.0, 0.5773502691896257, 3.141592653589793],
+  [0.0, 0.0, -0.5773502691896257, 3.141592653589793]
+ ],
+ "status": "proven",
+ "interpolation": {"degree": 1, "condition": 1.870828693386971},
+ "embedding": {"status": "found", "degree": 1, "points": 1, "quality": "PI", "weights": [[0, 6.2831853071795845]],
+ "certificate": {"status":"proven","proved":true,"sha":"7d12af5dd4eacaddb46504693d0acb5004a9aad4f962f9e3ae6922a0b3e29aa1","stored_res_bound":3.146374315122606e-16,"mode":"joint-central-krawczyk","dist":3.9538506022840174e-15,"equations":8}},
+ "copied_from": "rules/literature/3d/cylinder/sym/stroud_1961/CA-Y3-03-7-NI-ST61.json"
+}

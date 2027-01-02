@@ -115,5 +115,6 @@
   [0.039825853784153445, 0.935675017259398, 0.884075916652716, 0.14114359109598157, 0.12386411813949894]
  ],
  "source": "Start rule: Slobodkins–Tausch (2023), doi:10.1016/j.camwa.2023.06.001, CA-C4-08-102-PI-SLT; https://doi.org/10.1016/j.camwa.2023.06.001. Newly refitted nodes, not original literature data.",
- "interpolation": {"degree": 4, "condition": 3.86025621993163}
+ "interpolation": {"degree": 4, "condition": 3.86025621993163},
+ "embedding": {"status":"no_reduction","degree":6,"points":100}
 }

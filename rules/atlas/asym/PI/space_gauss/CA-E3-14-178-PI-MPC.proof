@@ -1,0 +1,34 @@
+{
+ "id": "CA-E3-14-178-PI-MPC",
+ "file": "rules/atlas/asym/PI/space_gauss/CA-E3-14-178-PI-MPC.json",
+ "domain": "space_gauss",
+ "degree": 14,
+ "points": 178,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "d056a0044b5646a8",
+ "stored": {
+  "res_bound": 4.970580097215065e-14,
+  "res_ok": true,
+  "margin_exact": 1.0,
+  "minw_exact": 2.631104790375954e-13,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "gauss-weight-orbit-group",
+  "inside": true,
+  "outside": false,
+  "dist": 4.3428227099090675e-10,
+  "equations": 680,
+  "unknowns": 680,
+  "group": 1,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 60.19,
+ "ok_stored": true,
+ "ok_exist": true
+}

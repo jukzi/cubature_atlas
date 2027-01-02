@@ -30,5 +30,6 @@
   [0.0, 0.0, -0.7071067811865476, 0.7071067811865476, 0.18277045187202515]
  ],
  "copied_from": "rules/literature/4d/hyperball/asym/vanzandt_2019/CA-B4-04-15-PI-VZ.json",
- "interpolation": {"degree": 2, "condition": 1.7320508075688787}
+ "interpolation": {"degree": 2, "condition": 1.7320508075688787},
+ "embedding": {"status":"no_reduction","degree":2,"points":15}
 }

@@ -1,0 +1,34 @@
+{
+ "id": "CA-P3-16-456-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/pyramid/CA-P3-16-456-PI-TW.json",
+ "domain": "pyramid",
+ "degree": 16,
+ "points": 456,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "f25d0af70468485b",
+ "stored": {
+  "res_bound": 8.96417718910424e-15,
+  "res_ok": true,
+  "margin_exact": 0.0001885851231804847,
+  "minw_exact": 6.06084388030527e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.9300964804410852e-13,
+  "kratio": 0.6666667282330792,
+  "mode": "full",
+  "equations": 969,
+  "unknowns": 1824,
+  "dist": 6.177641006373292e-12,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "basis": "pyramid-jacobi"
+ },
+ "seconds": 11.27,
+ "ok_stored": true,
+ "ok_exist": true
+}

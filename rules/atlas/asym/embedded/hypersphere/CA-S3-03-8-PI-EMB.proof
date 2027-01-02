@@ -1,0 +1,31 @@
+{
+ "id": "CA-S3-03-8-PI-EMB",
+ "file": "rules/atlas/asym/embedded/hypersphere/CA-S3-03-8-PI-EMB.json",
+ "domain": "sphere3",
+ "degree": 3,
+ "points": 8,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "85d89c9641d360dc",
+ "stored": {
+  "res_bound": 5.065360487021635e-15,
+  "res_ok": true,
+  "margin_exact": -8.334188812788621e-17,
+  "minw_exact": 2.4674011002723106,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "antipodal-sphere3-krawczyk",
+  "dist": 3.240722913988819e-13,
+  "pos": true,
+  "neg": false,
+  "equations": 14,
+  "unknowns": 20,
+  "box": 1.6417694075109655e-14,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.31,
+ "ok_stored": true,
+ "ok_exist": true
+}

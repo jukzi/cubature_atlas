@@ -1,0 +1,34 @@
+{
+ "id": "CA-S2-19-264-PI-SEQW",
+ "file": "rules/atlas/sym/equal_weights/sphere/CA-S2-19-264-PI-SEQW.json",
+ "domain": "sphere",
+ "degree": 19,
+ "points": 264,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "81be2b2c72d7a6c0",
+ "stored": {
+  "res_bound": 1.758434139989448e-13,
+  "res_ok": true,
+  "margin_exact": -1.8236129329507765e-16,
+  "minw_exact": 0.04759988869075444,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 6.358156460495584e-13,
+  "mode": "sym48",
+  "equations": 12,
+  "unknowns": 17,
+  "dist": 1.3113151462198015e-12,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.16,
+ "ok_stored": true,
+ "ok_exist": true
+}

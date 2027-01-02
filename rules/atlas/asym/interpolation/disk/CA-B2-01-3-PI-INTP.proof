@@ -1,0 +1,34 @@
+{
+ "id": "CA-B2-01-3-PI-INTP",
+ "file": "rules/atlas/asym/interpolation/disk/CA-B2-01-3-PI-INTP.json",
+ "domain": "disk",
+ "degree": 1,
+ "points": 3,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "1b621cd75c51cbb8",
+ "stored": {
+  "res_bound": 1.7139798272988166e-16,
+  "res_ok": true,
+  "margin_exact": 0.05803485488010651,
+  "minw_exact": 0.585915419709012,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 5.492318962510385e-16,
+  "mode": "full",
+  "equations": 3,
+  "unknowns": 9,
+  "dist": 7.928444034902125e-16,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.02,
+ "ok_stored": true,
+ "ok_exist": true
+}

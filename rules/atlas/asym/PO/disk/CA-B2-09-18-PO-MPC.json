@@ -34,5 +34,6 @@
  ],
  "copied_from": "rules/piessens_haegemans_1975/disk/CA-B2-09-18-PO-PH.json",
  "reference": 60,
- "interpolation": {"degree": 4, "condition": 6.811448117194191}
+ "interpolation": {"degree": 4, "condition": 6.811448117194191},
+ "embedding": {"status":"no_reduction","degree":7,"points":18}
 }

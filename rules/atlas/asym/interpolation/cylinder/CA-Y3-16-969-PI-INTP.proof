@@ -1,0 +1,35 @@
+{
+ "id": "CA-Y3-16-969-PI-INTP",
+ "file": "rules/atlas/asym/interpolation/cylinder/CA-Y3-16-969-PI-INTP.json",
+ "domain": "cylinder",
+ "degree": 16,
+ "points": 969,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "a5582598d29d9993",
+ "stored": {
+  "res_bound": 3.7636494887363833e-16,
+  "res_ok": true,
+  "margin_exact": 0.017027590874710175,
+  "minw_exact": 5.973007204847694e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "volume-fixed-node-arb",
+  "dist": 1.5460793659908025e-14,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "equations": 969,
+  "unknowns": 969,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dx": 0.0,
+  "dw": 1.5460793659908025e-14
+ },
+ "seconds": 9.59,
+ "ok_stored": true,
+ "ok_exist": true
+}

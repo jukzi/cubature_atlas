@@ -10,7 +10,7 @@ that its weights have the stored signs; where the nodes lie is checked numerical
 
 The tesseract also admits exact four-point orbits under simultaneous quarter turns in both planes and central inversion pairs (plus the origin).
 For hyperball rules an exact coordinate-plane reflection can also reduce the independent monomial system.
-For small-degree pentatope rules the verifier also checks exact orbits under two independent barycentric coordinate swaps; one representative
+For small-degree pentatope rules the verifier also checks exact orbits under one or two independent barycentric coordinate swaps; one representative
 of each homogeneous barycentric monomial orbit suffices because the rule and exact measure share this symmetry.
 Otherwise the stored rule must be invariant under the full group of the domain (hyperoctahedral group of order 384 on the tesseract, S5 of
 order 120 on the pentatope, acting on the barycentric coordinates lambda = (x_1, .., x_4, 1 - sum x)); the proof is a Krawczyk test
@@ -384,12 +384,55 @@ NEWTON_STEPS = 3
 PRECISION = Fraction(1, 2 ** 140)
 
 
+def _central_integer_residual(basis, orbits):
+    """Exact monomial residual with common coordinate/weight denominators.
+
+    At fixed total degree d, every weighted monomial has denominator
+    Dw*Dx**d.  Accumulate integer numerators, then reduce just once per
+    equation instead of performing a rational gcd for every node/monomial.
+    Arbitrary non-decimal inputs with huge LCMs use the rational fallback.
+    """
+    import flint
+    Z = flint.fmpz
+    dx = dw = 1
+    for orb, vals, w, g in orbits:
+        dw = math.lcm(dw, w.denominator)
+        for v in vals:
+            dx = math.lcm(dx, v.denominator)
+        if max(dx.bit_length(), dw.bit_length()) > 512:
+            return None
+    n = basis.n
+    exps = basis.exps
+    # Pair products reuse the first two and last two powers.
+    pairs = [(a,b) for a in range(n+1) for b in range(n+1-a)]
+    index = {ab:i for i,ab in enumerate(pairs)}
+    terms = [(index[a,b],index[c,d]) for a,b,c,d in exps]
+    out = [Z(0) for _ in terms]
+    for orb, vals, w, g in orbits:
+        weight = Z(w.numerator*(dw//w.denominator)*len(orb.points))
+        x = [Z(v.numerator*(dx//v.denominator)) for v in vals] if vals else [Z(0)]*4
+        powers = [[Z(1)] for _ in range(4)]
+        for i in range(4):
+            for _ in range(n):
+                powers[i].append(powers[i][-1]*x[i])
+        left = [weight*powers[0][a]*powers[1][b] for a,b in pairs]
+        right = [powers[2][c]*powers[3][d] for c,d in pairs]
+        for m,(i,j) in enumerate(terms):
+            out[m] += left[i]*right[j]
+    den = [dw*dx**d for d in range(n+1)]
+    return [Fraction(int(v),den[sum(a)])-I for v,a,I in zip(out,exps,basis.integrals)]
+
+
 def _central_exact_fmpq(basis, orbits, want_jac):
     """Exact rational monomial moments for an inversion-invariant basis."""
     try:
         import flint
     except ImportError:
         return None
+    if not want_jac:
+        integer = _central_integer_residual(basis, orbits)
+        if integer is not None:
+            return integer, None
     Q=flint.fmpq
     def q(v):return Q(v.numerator,v.denominator)
     def f(v):return Fraction(int(v.numerator),int(v.denominator))
@@ -568,6 +611,64 @@ def _dyadic_scaled_floor(v, precision):
     return m<<e if e>=0 else m>>(-e)
 
 
+def _central_exact_integer_columns(basis, orbits, unknowns, free, precision):
+    """Floor J*2**precision exactly, by common denominators per orbit.
+
+    For a monomial of degree d, x=U/D makes its value prod(U**a)/D**d;
+    a coordinate derivative has degree d-1 and a factor a[j]*w.
+    This constructs B=floor(J*2**precision) without interval rounding,
+    so the componentwise remainder F=J*2**precision-B lies in [0,1).
+    """
+    import flint
+    Z = flint.fmpz
+    M = len(basis.exps)
+    n = basis.n
+    scale_num = Z(1 << max(precision, 0))
+    scale_den = Z(1 << max(-precision, 0))
+    exps = basis.exps
+    degrees = [sum(a) for a in exps]
+    cols = []
+    previous = None
+    for i in free:
+        kind, k, j = unknowns[i]
+        if k != previous:
+            orb, vals, w, g = orbits[k]
+            D = math.lcm(*(v.denominator for v in vals))
+            # The stored decimal and refined dyadic inputs are modest;
+            # keep the Arb enclosure fallback for exotic large rationals.
+            if max(D.bit_length(), w.denominator.bit_length()) > 512:
+                return None
+            x = [Z(v.numerator*(D//v.denominator)) for v in vals] if vals else [Z(0)]*4
+            powers = [[Z(1)] for _ in range(4)]
+            for c in range(4):
+                for _ in range(n):
+                    powers[c].append(powers[c][-1]*x[c])
+            den = [scale_den*Z(D)**d for d in range(n+1)]
+            pden = [v*w.denominator for v in den]
+            m = scale_num*len(orb.points)
+            wm = m*w.numerator
+            previous = k
+        p0,p1,p2,p3 = powers
+        if kind == "w":
+            col = [int(m*p0[a]*p1[b]*p2[c]*p3[d]//den[degree])
+                   for (a,b,c,d),degree in zip(exps,degrees)]
+        else:
+            col = []
+            for a,degree in zip(exps,degrees):
+                if a[j]:
+                    e0,e1,e2,e3 = a
+                    if j == 0: e0 -= 1
+                    elif j == 1: e1 -= 1
+                    elif j == 2: e2 -= 1
+                    else: e3 -= 1
+                    col.append(int(wm*a[j]*p0[e0]*p1[e1]*p2[e2]*p3[e3]//pden[degree-1]))
+                else:
+                    col.append(0)
+        cols.append(col)
+    entries = [v for row in zip(*cols) for v in row]
+    return flint.fmpz_mat(M,len(cols),entries), sum(map(abs,entries))
+
+
 def central_integer_rows(Yq,basis,orbits,unknowns,free,block_size=768,column_block=768,precision=96,left_precision=48,cache_entries=8_000_000):
     """Exact dyadic product: Y=(A+E)/Sy, J=(B+F)/Sj, |E|<1, |F|<=r.
     Integer part computed exactly; row error bound width*r*(sum|A_i|+M)+sum|B|.
@@ -599,11 +700,17 @@ def central_integer_rows(Yq,basis,orbits,unknowns,free,block_size=768,column_blo
     with flint.ctx.workprec(180):
         for col in range(0,M,column_block):
             end=min(M,col+column_block);width=end-col
-            J=central_arb_columns(basis,orbits,unknowns,free[col:end]);vals=[];r=1
-            for i in range(M):
-                for j in range(width):
-                    v=J[i,j];vals.append(_dyadic_scaled_floor(v.mid(),precision));r=max(r,_dyadic_scaled_floor(v.rad(),precision)+2)
-            bsum=sum(map(abs,vals));B=flint.fmpz_mat(M,width,vals);del J,vals
+            exact = _central_exact_integer_columns(basis,orbits,unknowns,free[col:end],precision)
+            r=1
+            if exact is not None:
+                B,bsum=exact
+                del exact
+            else:
+                J=central_arb_columns(basis,orbits,unknowns,free[col:end]);vals=[]
+                for i in range(M):
+                    for j in range(width):
+                        v=J[i,j];vals.append(_dyadic_scaled_floor(v.mid(),precision));r=max(r,_dyadic_scaled_floor(v.rad(),precision)+2)
+                bsum=sum(map(abs,vals));B=flint.fmpz_mat(M,width,vals);del J,vals
             for k,start in enumerate(range(0,M,block_size)):
                 A,asums=left[k] if left is not None else leftblock(start);P=A*B
                 for i,asum in enumerate(asums,start):
@@ -844,7 +951,7 @@ class PairSimplexBasis:
 
     The degree-n homogeneous monomials on sum(lambda)=1 span all polynomials
     of degree at most n, by insertion of powers of sum(lambda). Since the
-    integral and the candidate rule are invariant under the two coordinate
+    integral and the candidate rule are invariant under the selected coordinate
     swaps, verifying just one representative of each orbit is sufficient.
     """
     dim = 4
@@ -886,7 +993,7 @@ class CyclicSimplexBasis(PairSimplexBasis):
 
 
 def paired_simplex_orbits(Xq, Wq, pairs, *, cyclic=False):
-    """Reconstruct barycentric orbits for two swaps or a five-cycle.
+    """Reconstruct barycentric orbits for one or two swaps or a five-cycle.
 
     Each candidate must match every point and weight bijectively; accidental
     missing permutations are rejected. Only the equalities required by the
@@ -896,7 +1003,7 @@ def paired_simplex_orbits(Xq, Wq, pairs, *, cyclic=False):
     if any(w <= 0 for w in Wq):
         return None
     lambdas = [tuple(x)+(1-sum(x),) for x in Xq]
-    if any(min(lam) <= 0 for lam in lambdas):
+    if (cyclic or len(pairs) != 1) and any(min(lam) <= 0 for lam in lambdas):
         return None
     unused = set(range(len(Wq)))
     out = []
@@ -965,17 +1072,30 @@ def detect_paired_simplex_orbits(Xq, Wq):
             orbits = paired_simplex_orbits(Xq,Wq,pairs)
             if orbits is not None:
                 return orbits,pairs
+    # A single reflection also partitions the complete homogeneous basis.
+    # The proof checks exterior separation after bounding the displacement.
+    for i, j in itertools.combinations(range(5), 2):
+        pairs = ((i, j),)
+        orbits = paired_simplex_orbits(Xq, Wq, pairs)
+        if orbits is not None:
+            return orbits, pairs
     return None,None
 
 
-def singleton_orbits(dom,Xq,Wq,*,allow_simplex_boundary=False):
+def singleton_orbits(dom,Xq,Wq,*,allow_simplex_boundary=False,allow_exterior=False):
     if len(set(map(tuple,Xq)))!=len(Xq):return None
     if dom != "hyperball" and any(w<=0 for w in Wq):return None
     if dom=="pentatope":
         margin = min(min(min(p), 1 - sum(p)) for p in Xq)
-        if margin <= 0 and (not allow_simplex_boundary or margin < -INSIDE_TOL):
+        if margin < -INSIDE_TOL:
+            if not allow_exterior:
+                return None
+        elif margin <= 0 and not allow_simplex_boundary:
             return None
-    elif dom != "hyperball" and any(max(map(abs,p))>=1 for p in Xq):return None
+    elif dom != "hyperball":
+        extent = max(max(map(abs, p)) for p in Xq)
+        if extent >= 1 and not (allow_exterior and extent - 1 > INSIDE_TOL):
+            return None
     orb=Orbit(dom,None,None,4)
     orb.fixed_match=True
     orb.points.append(((Fraction(0),)*4,tuple(tuple(Fraction(i==j) for j in range(4)) for i in range(4))))
@@ -1105,7 +1225,7 @@ def prove(dom, n, X, W, Xq, Wq, paired=False, reflected=False, accurate_steps=Fa
             basis = CentralBasis(n)
             M = len(basis.exps)
     if orbits is None:
-        orbits=singleton_orbits(dom,Xq,Wq,allow_simplex_boundary=dom=="pentatope")
+        orbits=singleton_orbits(dom,Xq,Wq,allow_simplex_boundary=dom=="pentatope", allow_exterior=True)
         if orbits is not None:
             basis=GeneralBoxBasis(n) if dom in ("tesseract", "hyperball") else GeneralSimplexBasis(n)
             M=len(basis.exps)
@@ -1281,7 +1401,10 @@ def prove(dom, n, X, W, Xq, Wq, paired=False, reflected=False, accurate_steps=Fa
         # classify the stored point locations with the closed-domain tolerance;
         # the existence test still proves the equations and weight signs.
         boundary_simplex = isinstance(basis, GeneralSimplexBasis) and -INSIDE_TOL <= margin <= 0
-        if (not boundary_simplex and dist*(4 if dom=="pentatope" else 1)>=margin) or not pos:
+        # An exterior witness must stay outside under the full displacement.
+        # The dependent simplex coordinate can move by four times the radius.
+        separation = -margin - Fraction(INSIDE_TOL) if margin < -INSIDE_TOL else margin
+        if (not boundary_simplex and dist*(4 if dom=="pentatope" else 1)>=separation) or not pos:
             if streamed and isinstance(Yq,np.ndarray) and not accurate_steps:
                 return prove(dom,n,X,W,Xq,Wq,paired=paired,reflected=reflected,accurate_steps=True,cyclic=cyclic)
             return dict(proved=False,mode="singleton-krawczyk",reason="certified interior/positive margin not established")
@@ -1427,6 +1550,10 @@ def stored_residual(dom, n, Xq, Wq, *, normalized=False):
 
 def check(dom, n, Xq, Wq):
     """(stored, exist) of a 4D rule from exact decimals Xq (nodes, 4 coordinates) and Wq (weights)."""
+    if dom == "sphere3" and n == 1 and len(Xq) == len(Wq) == 1:
+        from sphere_singleton_proof import check as check_singleton
+        lo, hi = radial_volume_bounds(True)
+        return check_singleton(Xq, Wq, lo, hi, radial_margin(Xq, True), RES_TOL, INSIDE_TOL)
     if dom in ("hyperball", "sphere3"):
         return radial_check(dom, n, Xq, Wq)
     X = np.array([[float(v) for v in p] for p in Xq])
@@ -1439,7 +1566,37 @@ def check(dom, n, Xq, Wq):
     quality = ("P" if minw > 0 else "N") + ("I" if marg >= -INSIDE_TOL else "O")
     base = dict(margin_exact=float(marg), minw_exact=float(minw), quality_exact=quality)
     ex = None
-    if dom == "pentatope" and len(Wq) % 5 == 0 and n >= 12:
+    if dom == "pentatope" and n >= 12 and minw > 0 and marg > 0 and minw != max(Wq):
+        # Try the complete S5-invariant basis before the much larger cyclic
+        # or unrestricted systems. No symmetry metadata is trusted. Keep the
+        # exact-equal-weight route first when all stored weights are identical.
+        from pentatope_symmetric_proof import prove as prove_symmetric
+        try:
+            orbits, _ = detect_orbits(dom, X, W, Xq)
+            if orbits is not None:
+                cert = prove_symmetric(n, Xq, Wq, orbits)
+                if cert is not None:
+                    residual, ex = cert
+                    return dict(res_bound=residual, res_ok=True, **base), ex
+        except (ArithmeticError, ValueError, MemoryError):
+            pass
+    if dom == "pentatope" and n >= 12 and len(Wq) == math.comb(n+4, 4):
+        # A square unisolvent system can be certified with fixed nodes.
+        # Avoid ill-conditioned nonlinear monomial Newton systems.
+        from pentatope_interpolatory_proof import prove_interpolatory
+        try:
+            ex = prove_interpolatory(n, Xq, Wq)
+        except (ArithmeticError, ValueError, MemoryError):
+            # A failed enclosure or resource guard must not remove the
+            # existing nonlinear proof route.
+            ex = None
+    if ex is None and dom == "pentatope" and len(Wq) % 5 in (0,1) and minw > 0 and marg > 0:
+        from pentatope_equal_cyclic_proof import prove_equal_cyclic
+        try:
+            ex = prove_equal_cyclic(n, Xq, Wq)
+        except (ArithmeticError, ValueError, MemoryError):
+            pass
+    if ex is None and dom == "pentatope" and len(Wq) % 5 == 0 and n >= 12:
         # At degree 12 the full Cartesian system may already exceed the
         # condition threshold. Try the smaller system before that solve.
         try:
@@ -1537,14 +1694,16 @@ def radial_volume_scale(surface):
     return lo, hi, V0, max(abs(lo-V0), abs(hi-V0))
 
 
-def radial_check(dom, n, Xq, Wq):
+_NO_PROJECTIVE_WITNESS = object()
+
+def radial_check(dom, n, Xq, Wq, *, projective_witness=_NO_PROJECTIVE_WITNESS):
     surface = dom == "sphere3"
     lo, hi, V0, errV = radial_volume_scale(surface)
     Wnorm = [w/V0 for w in Wq]
     raw = None
-    if surface and n >= 12:
+    if n >= 12:
         from sphere3_stored_residual import stored_bound
-        raw = stored_bound(n, Xq, Wnorm)
+        raw = stored_bound(n, Xq, Wnorm, surface=surface)
         # A conservative success is rigorous. Any borderline or failing
         # estimate uses the original exact integer check and verdict.
         if raw is not None and (V0*raw+errV)/lo > Fraction(RES_TOL):
@@ -1562,15 +1721,33 @@ def radial_check(dom, n, Xq, Wq):
     if len(set(map(tuple,Xq))) != len(Xq):
         return stored, dict(proved=False, mode="radial", reason="duplicate nodes")
     if surface:
-        from verify_sphere3 import prove_design
-        ex = prove_design(n, Xq, Wnorm)
+        from surface_proof_scope import exterior_surface_reason
+        reason = exterior_surface_reason(dom, n, quality)
+        if reason:
+            return stored, dict(proved=False, mode="sphere3-surface-scope", reason=reason)
+        if projective_witness is not _NO_PROJECTIVE_WITNESS:
+            from projective_sphere_proof import prove as prove_projective
+            ex = prove_projective(n, Xq, Wnorm, projective_witness)
+        else:
+            from verify_sphere3 import prove_design
+            ex = prove_design(n, Xq, Wnorm)
     else:
+        ex = None
+        # Try the small complete cyclic quotient before the unrestricted
+        # system. It proves exact fixed weights, not just numerical balance.
+        if n >= 10 and quality == "PI":
+            try:
+                from hyperball_cyclic_proof import prove as prove_cyclic
+                ex = prove_cyclic(n, Xq, Wnorm, prefer_existing=True)
+            except (ArithmeticError, ValueError, MemoryError, ImportError):
+                pass
         X = np.array(Xq, dtype=float)
         W = np.array(Wnorm, dtype=float)
-        try:
-            ex = prove(dom, n, X, W, Xq, Wnorm)
-        except (ArithmeticError, ValueError) as e:
-            ex = dict(proved=False, mode="hyperball-krawczyk", reason=str(e))
+        if ex is None:
+            try:
+                ex = prove(dom, n, X, W, Xq, Wnorm)
+            except (ArithmeticError, ValueError) as e:
+                ex = dict(proved=False, mode="hyperball-krawczyk", reason=str(e))
 
         if not ex.get("proved"):
             try:

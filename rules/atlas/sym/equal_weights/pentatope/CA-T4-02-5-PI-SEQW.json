@@ -1,0 +1,25 @@
+{
+ "id": "CA-T4-02-5-PI-SEQW",
+ "family": "symmetric_equal_weights",
+ "domain": "pentatope",
+ "dimension": 4,
+ "degree": 2,
+ "points": 5,
+ "quality": "PI",
+ "origin": "literature",
+ "status": "proven",
+ "symmetry": "full",
+ "author": "Frontin et al.",
+ "source": "C. V. Frontin, G. S. Walters, F. D. Witherden, C. W. Lee, D. M. Williams, D. L. Darmofal, Foundations of space-time finite element methods: Polytopes, interpolation, and integration, Applied Numerical Mathematics 166 (2021) 92-113, https://doi.org/10.1016/j.apnum.2021.03.019, arXiv:2012.08701, arXiv v2 ancillary file Pentatope_Rules_Expanded.txt; mapped affinely to the atlas pentatope: x -> (x + 1) / 2, w -> w / 16; CC BY 4.0, https://arxiv.org/src/2012.08701v2/anc/Pentatope_Rules_Expanded.txt",
+ "method": "Exact copy of rules/atlas/asym/PI/pentatope/CA-T4-02-5-PI-MPC.json; nodes and weights unchanged. Exact copy of rules/literature/4d/frontin_2021/pentatope/CA-T4-02-5-PI-FR.json; nodes and weights unchanged. Published expanded nodes and weights (32 digits), rounded once to binary64 after the map x -> (x + 1) / 2, w -> w / 16 to the atlas pentatope. Imported by code/import_frontin_2021.py.",
+ "nodes": [
+  [0.1183503419072274, 0.1183503419072274, 0.1183503419072274, 0.5265986323710904, 0.008333333333333333],
+  [0.1183503419072274, 0.1183503419072274, 0.5265986323710904, 0.1183503419072274, 0.008333333333333333],
+  [0.1183503419072274, 0.5265986323710904, 0.1183503419072274, 0.1183503419072274, 0.008333333333333333],
+  [0.5265986323710904, 0.1183503419072274, 0.1183503419072274, 0.1183503419072274, 0.008333333333333333],
+  [0.1183503419072274, 0.1183503419072274, 0.1183503419072274, 0.1183503419072274, 0.008333333333333333]
+ ],
+ "copied_from": "rules/atlas/asym/PI/pentatope/CA-T4-02-5-PI-MPC.json",
+ "interpolation": {"degree": 1, "condition": 1.0000000000000002},
+ "embedding": {"status": "not_applicable"}
+}

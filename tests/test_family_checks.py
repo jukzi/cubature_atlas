@@ -46,6 +46,17 @@ class FamilyTests(unittest.TestCase):
             with self.assertRaises(FileNotFoundError):
                 check_families.verify([Path(tmp) / "square" / "missing.json"])
 
+    def test_run_reuses_locations_only_within_the_run(self):
+        folder = checks.RULES / "atlas/asym/equal_weights"
+        path = checks.domain_directory(checks.RULES, "equal_weights", "interval") / "CA-C1-03-2-PI-EQW.json"
+        check = runpy.run_path(str(folder / "check.py"))["check"]
+        with patch.object(checks, "domain_directories", wraps=checks.domain_directories) as dirs:
+            self.assertEqual(checks.run(folder, [path, path], check), 0)
+            self.assertEqual(dirs.call_count, 1)
+            # A later invocation must discover the layout anew.
+            self.assertEqual(checks.run(folder, [path], check), 0)
+            self.assertEqual(dirs.call_count, 2)
+
     def test_degree_and_count_are_not_minimality_proofs(self):
         folder = checks.RULES / "atlas/asym/PO"
         program = runpy.run_path(str(folder / "check.py"))
@@ -130,6 +141,9 @@ class DuplicateTests(unittest.TestCase):
         source = checks.domain_directory(checks.RULES, "equal_weights", "interval") / "CA-C1-03-2-PI-EQW.json"
         rule = json.loads(source.read_text())
         rule.update(id="CA-C1-01-2-PI-EQW", degree=1, nodes=[[0., 1.], [-0., 1.]])
+        # The modified degree and nodes invalidate the source rule's derived metadata.
+        rule.pop("embedding", None)
+        rule.pop("interpolation", None)
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / (rule["id"] + ".json")
             path.write_text(json.dumps(rule))

@@ -1,0 +1,34 @@
+{
+ "id": "CA-E4-03-8-PI-ST",
+ "file": "rules/literature/4d/hyperspace_gauss/sym/stroud_1971/CA-E4-03-8-PI-ST.json",
+ "domain": "hyperspace_gauss",
+ "degree": 3,
+ "points": 8,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "751f711628424729",
+ "stored": {
+  "res_bound": 7.957968025851647e-61,
+  "res_ok": true,
+  "margin_exact": 1.0,
+  "minw_exact": 1.2337005501361697,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "gauss-weight-orbit-group",
+  "inside": true,
+  "outside": false,
+  "dist": 1.9667293333121156e-16,
+  "equations": 2,
+  "unknowns": 2,
+  "group": 384,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.05,
+ "ok_stored": true,
+ "ok_exist": true
+}

@@ -130,5 +130,6 @@
   [0.9579043956297122, 0.7772537443840744, 0.02623173306349735, 0.001867290200332108]
  ],
  "copied_from": "rules/literature/3d/pyramid/asym/slobodkins_tausch_2023/CA-P3-12-115-PI-SLT.json",
- "interpolation": {"condition": 4.946033368810841, "degree": 6}
+ "interpolation": {"condition": 4.946033368810841, "degree": 6},
+ "embedding": {"status":"no_reduction","degree":10,"points":115}
 }

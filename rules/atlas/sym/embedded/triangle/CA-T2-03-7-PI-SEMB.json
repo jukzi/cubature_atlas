@@ -1,0 +1,31 @@
+{
+ "id": "CA-T2-03-7-PI-SEMB",
+ "family": "symmetric_embedded",
+ "domain": "triangle",
+ "dimension": 2,
+ "degree": 3,
+ "points": 7,
+ "quality": "PI",
+ "symmetry": "full",
+ "origin": "literature",
+ "method": "Exact copy of rules/literature/2d/triangle/interpolation/chin_joe_kong_mulder_van_veldhuizen_1999/CA-T2-03-7-PI-KMV99.json; nodes and weights unchanged. Published numerical mass-lumped KMV element of edge degree 2, for a bubble-enriched Lagrange interpolation space. The reported interpolation metric instead uses the largest complete full-rank polynomial space (degree 2), unweighted orthonormal total-degree basis; rectangular Vandermonde describes least-squares reconstruction when not square. Quadrature degree 3 verified independently. FIAT numerical table of barycentric orbits read verbatim, expanded via exact decimal and rational arithmetic; no fitting.",
+ "author": "M. J. S. Chin-Joe-Kong, W. A. Mulder, M. van Veldhuizen",
+ "source": "M. J. S. Chin-Joe-Kong, W. A. Mulder, M. van Veldhuizen, Higher-order triangular and tetrahedral finite elements with mass lumping for solving the wave equation, J. Eng. Math. 35 (1999), 405–426, doi:10.1023/A:1004420829610. Explicit table: https://raw.githubusercontent.com/firedrakeproject/fiat/20a8dd320058843c57290cc5f35f3af6985681b6/FIAT/quadrature_schemes.py (_kmv_lump_scheme, triangle element degree 2, LGPL-3.0-or-later).",
+ "reference": 136,
+ "status": "proven",
+ "interpolation": {"degree": 2, "condition": 3.316701563159218},
+ "_symkey": "full",
+ "_symorder": 6,
+ "nodes": [
+  [0, 0, 0.025],
+  [0, 1, 0.025],
+  [1, 0, 0.025],
+  [0, 0.5, 0.066666666666666666666666666666666666666666666666666666666666666667],
+  [0.5, 0, 0.066666666666666666666666666666666666666666666666666666666666666667],
+  [0.5, 0.5, 0.066666666666666666666666666666666666666666666666666666666666666667],
+  [0.33333333333333333333333333333333333333333333333333333333333333333, 0.33333333333333333333333333333333333333333333333333333333333333333, 0.225]
+ ],
+ "embedding": {"status": "found", "degree": 1, "points": 1, "quality": "PI", "weights": [[6, 0.4999999999999999]],
+ "certificate": {"status":"proven","proved":true,"sha":"f83145b7409998e10d975457058c64baa7f090b207ce979db2f0084dcee1e075","stored_res_bound":2.0000000000000002e-16,"mode":"joint-rational-witness","dist":1.0000000000000001e-16}},
+ "copied_from": "rules/literature/2d/triangle/interpolation/chin_joe_kong_mulder_van_veldhuizen_1999/CA-T2-03-7-PI-KMV99.json"
+}

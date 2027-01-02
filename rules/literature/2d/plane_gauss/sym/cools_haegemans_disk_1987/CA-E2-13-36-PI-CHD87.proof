@@ -1,0 +1,34 @@
+{
+ "id": "CA-E2-13-36-PI-CHD87",
+ "file": "rules/literature/2d/plane_gauss/sym/cools_haegemans_disk_1987/CA-E2-13-36-PI-CHD87.json",
+ "domain": "plane_gauss",
+ "degree": 13,
+ "points": 36,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "8cb64cb48be29770",
+ "stored": {
+  "res_bound": 4.2047216661491196e-20,
+  "res_ok": true,
+  "margin_exact": 1.0,
+  "minw_exact": 7.574469404305303e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "gauss-weight-orbit-group",
+  "inside": true,
+  "outside": false,
+  "dist": 8.77169776662937e-16,
+  "equations": 16,
+  "unknowns": 16,
+  "group": 8,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.01,
+ "ok_stored": true,
+ "ok_exist": true
+}

@@ -25,5 +25,6 @@
   [0.0, -1.0, 1.0, 0.04581489286485115],
   [0.0, 1.0, 1.0, 0.04581489286485115]
  ],
- "interpolation": {"degree": 1, "condition": 1.531303667838849}
+ "interpolation": {"degree": 1, "condition": 1.531303667838849},
+ "embedding": {"status":"found","degree":1,"points":1,"quality":"PI","weights":[[1,1.0471975511965976]],"certificate":{"status":"proven","proved":true,"sha":"cfd8c2b5c68e86b4882f33937385ea5e9852a77f9b0f66ea38959441138ab7a7","stored_res_bound":1.3956699411117572e-16,"mode":"joint-krawczyk","dist":9.353869778051982e-15,"equations":24}}
 }

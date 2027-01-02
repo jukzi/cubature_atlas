@@ -1,0 +1,24 @@
+{
+ "id": "CA-E4-02-5-PI-MPC",
+ "family": "minimal_pointcount_for_degree_n_PI",
+ "domain": "hyperspace_gauss",
+ "dimension": 4,
+ "degree": 2,
+ "points": 5,
+ "quality": "PI",
+ "status": "proven",
+ "origin": "found",
+ "method": "Start from the atlas PI rule of the same degree on the hyperball, map the radii radially to the e^(-r^2) distribution (incomplete gamma function), then Levenberg-Marquardt on all nodes and weights in the orthonormal Hermite basis with weights >= 0, then removal of whole orbits while the system stays solvable (code/gauss_weight_from_ball.py)",
+ "author": "Claude (AI-assisted)",
+ "reproduce": {"script": "code/gauss_weight_from_ball.py", "seed": null, "command": "python code/gauss_weight_from_ball.py hyperball 4 2 out"},
+ "nodes": [
+  [0.9717555052141641, -0.17579056383217187, 1.0102321704919144, -0.13674650400293273, 1.962553980382616],
+  [0.3991960224988392, 1.0827619238935406, -0.6193285086658613, 0.5259075571468785, 1.9803551264865953],
+  [-0.9555224971381775, 0.5158621143630043, 0.4040941290515097, -0.8116408578636244, 1.972981811224568],
+  [-0.6543072089540699, -0.6410013143367777, 0.16665021737187033, 1.0618974278670639, 1.9783531422936538],
+  [0.2440095083677188, -0.7841173219766405, -0.9532985396312141, -0.6442200788895175, 1.9753603407019251]
+ ],
+ "symmetry": "none",
+ "embedding": {"status":"not_applicable"},
+ "interpolation": {"degree": 1, "condition": 1.0045249614651595}
+}

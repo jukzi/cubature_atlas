@@ -1,0 +1,33 @@
+{
+ "id": "CA-W3-11-364-PI-SINTP",
+ "file": "rules/atlas/sym/interpolation/prism/CA-W3-11-364-PI-SINTP.json",
+ "domain": "prism",
+ "degree": 11,
+ "points": 364,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "3394690ef1f32285",
+ "stored": {
+  "res_bound": 8.512914443362037e-15,
+  "res_ok": true,
+  "margin_exact": 0.008656028970854202,
+  "minw_exact": 0.0004735299028317155,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "prism-d3h-variable",
+  "dist": 6.423773563071942e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "seconds": 0.32,
+  "equations": 45,
+  "unknowns": 150,
+  "orbits": 45,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.66,
+ "ok_stored": true,
+ "ok_exist": true
+}

@@ -261,5 +261,6 @@
  ],
  "method": "Select candidate orbits on the degree-three grid and impose degree-four volume and face moments. Mixed-integer orbit selection with independent positive trace weights.",
  "reproduce": {"script": "code/collocated_4d.py", "seed": null, "command": "python -c \"import sys; sys.path.insert(0,'code'); import collocated_4d as solver; original=solver.grid; solver.grid=lambda box,n,lobatto: original(box,3,lobatto); solver.main()\" tesseract --degree 4 --recursive --out results"},
- "interpolation": {"degree": 5, "condition": 68.2511539870633}
+ "interpolation": {"degree": 5, "condition": 68.2511539870633},
+ "embedding": {"status":"found","degree":2,"points":12,"quality":"PI","weights":[[56,0.4796443631087916],[59,1.883587867696651],[61,1.3123395824902324],[62,2.37888004880139],[63,1.495547426685496],[65,2.7922391911797746],[69,1.4955474266854958],[70,1.4955474266854971],[232,0.9382949753744753],[242,0.7717559314981868],[243,0.2991094853370994],[244,0.6575062744569027]],"certificate":{"status":"proven","proved":true,"sha":"a652790c612e6c90c9ebcd47f96785c7bf6d882d9b2b382dfae2c218f79317e3","stored_res_bound":4.562500000000001e-16,"mode":"joint-krawczyk","dist":6.837595864939845e-12,"equations":85}}
 }

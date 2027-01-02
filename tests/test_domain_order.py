@@ -18,13 +18,14 @@ from rule_paths import INTRINSIC_DIMENSION
 class DomainOrderTests(unittest.TestCase):
     def test_group_order_and_static_matrix(self):
         expected = ("tetra", "cube", "pyramid", "prism", "cone", "cylinder",
-                    "shell", "ball", "sphere3")
+                    "shell", "ball", "sphere3", "space_gauss")
         self.assertEqual(dict(GROUPS)["3D"], expected)
         self.assertEqual(set(DOMAINS), set(INTRINSIC_DIMENSION))
         for dimension, domains in GROUPS:
             self.assertTrue(all(INTRINSIC_DIMENSION[domain] == dimension.lower()
                                 for domain in domains))
         matrix = render_matrix({"families": []}, {"degree": "Degree"})
+        self.assertIn('<colgroup><col span="%d"></colgroup>' % (len(DOMAINS)+1), matrix)
         self.assertEqual(re.findall(r'<th scope="col" data-dom="([^"]+)"', matrix),
                          list(DOMAINS))
 

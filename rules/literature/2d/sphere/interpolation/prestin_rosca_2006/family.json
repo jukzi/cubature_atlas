@@ -1,0 +1,29 @@
+{
+  "id": "prestin_rosca_2006",
+  "tag": "PR06",
+  "role": "literature",
+  "quality": "PI",
+  "name": {
+    "en": "Prestin–Roşca staggered interpolation",
+    "de": "Prestin–Roşca-Interpolation"
+  },
+  "short": {
+    "en": "Prestin–Roşca",
+    "de": "Prestin–Roşca"
+  },
+  "description": {
+    "en": "Positive interpolatory sphere formulas on staggered Gaussian latitude circles, exact through one degree above their interpolation degree.",
+    "de": "Positive interpolatorische Sphärenformeln auf versetzten Gauß-Breitenkreisen, exakt bis einen Grad über ihrem Interpolationsgrad."
+  },
+  "author": "Jürgen Prestin and Daniela Roşca",
+  "references": [
+    168,
+    169
+  ],
+  "filter": {
+    "geometry": 4,
+    "weights": [
+      "positive"
+    ]
+  }
+}

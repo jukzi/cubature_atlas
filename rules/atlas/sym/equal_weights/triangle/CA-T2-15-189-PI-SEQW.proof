@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-15-189-PI-SEQW",
+ "file": "rules/atlas/sym/equal_weights/triangle/CA-T2-15-189-PI-SEQW.json",
+ "domain": "triangle",
+ "degree": 15,
+ "points": 189,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "52e7eef0cfadd568",
+ "stored": {
+  "res_bound": 6.1584649234579025e-15,
+  "res_ok": true,
+  "margin_exact": 0.009898694816010637,
+  "minw_exact": 0.0026455026455026454,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 5.720831218680793e-17,
+  "kratio": 0.6666666666674161,
+  "mode": "sym6",
+  "equations": 63,
+  "unknowns": 135,
+  "dist": 2.7925313915644424e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.22,
+ "ok_stored": true,
+ "ok_exist": true
+}

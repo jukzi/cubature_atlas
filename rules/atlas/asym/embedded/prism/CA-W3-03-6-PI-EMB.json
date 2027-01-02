@@ -1,0 +1,26 @@
+{
+ "id": "CA-W3-03-6-PI-EMB",
+ "family": "embedded",
+ "domain": "prism",
+ "dimension": 3,
+ "degree": 3,
+ "points": 6,
+ "quality": "PI",
+ "symmetry": "c2v",
+ "status": "proven",
+ "origin": "found",
+ "author": "Cubature Atlas numerical search",
+ "method": "Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Projected damped Newton iteration on Gram-scaled moments with seeded random starts.",
+ "reproduce": {"script": "code/embedded_layout_search.py", "seed": [42, 115], "command": "OPENBLAS_NUM_THREADS=1 python code/gap_search.py prism 3 EQW 6 7 8 9 10 --out results --tries 2 && python code/embedded_layout_search.py --domain prism --degree 3 --high 6 --low 1 2 3 --seed 115 --seconds 19 --out results"},
+ "nodes": [
+  [0.4944497452261408, 0.49444974522618246, 8.881784197001252e-16, 0.16145645473731857],
+  [0.13671697932405652, 0.13671697932404622, -1.1102230246251565e-15, 0.22083986632759348],
+  [0.33333333333333276, 0.3333333333333298, 0.9668376840616357, 0.1782960044199301],
+  [0.0005326966191317768, 0.7994673033808534, -1.1102230246251565e-16, 0.13055583504760165],
+  [0.7994673033808466, 0.0005326966191654516, -3.3306690738754696e-16, 0.1305558350476287],
+  [0.33333333333333304, 0.3333333333333303, -0.966837684061636, 0.17829600441993002]
+ ],
+ "embedding": {"degree": 1, "points": 2, "weights": [[0, 0.549617962764652], [1, 0.45038203723534787]], "status": "found", "quality": "PI",
+ "certificate": {"status":"proven","proved":true,"sha":"f4a35101e6cd81711298bcaae2a25b4d6abe499b9762c9c8c380e0b2730c0770","stored_res_bound":9.155481202514731e-15,"mode":"joint-krawczyk","dist":4.328000021629024e-13,"equations":24}},
+ "interpolation": {"degree": 1, "condition": 1.2706875123909678}
+}

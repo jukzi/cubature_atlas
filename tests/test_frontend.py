@@ -210,10 +210,15 @@ for(const [dom,D] of Object.entries(DOM)){
     assert.strictEqual(nodes.filter(e=>e.tag==='circle').length,0,dom+' no point markers');
     continue;
   }
+  if(dom==='hyperspace_gauss'){ /* sections w = -1, 0, 1 with nested level discs of the weight */
+    assert.deepStrictEqual(nodes.filter(e=>e.tag==='text').map(e=>e.textContent),['w = −1','w = 0','w = 1','x','y']);
+    assert.ok(nodes.filter(e=>e.tag==='circle').length>=8);continue;
+  }
   assert.deepStrictEqual(nodes.filter(e=>e.tag==='text').map(e=>e.textContent),
        ['x','y','z','w'].slice(0,D.dim),dom+' axis labels only');
   const circles=nodes.filter(e=>e.tag==='circle');
-  assert.strictEqual(circles.length,dom==='disk'?1:0,dom+' no point markers');
+  const gz=/_gauss$/.test(dom); /* unbounded domains: axes plus the weight function (bell curve / nested level sets), no frame */
+  assert.strictEqual(circles.length,dom==='disk'?1:(gz&&(D.dim===2||D.dim===4))?4:0,dom+' no point markers');
   if(dom==='disk'){
     const c=circles[0].attrs;
     assert.ok(c.r>50 && c.fill==='var(--soft)');
@@ -221,11 +226,11 @@ for(const [dom,D] of Object.entries(DOM)){
     assert.ok(arrows.every(e=>e.attrs.x1===c.cx&&e.attrs.y1===c.cy),'disk axes start at center');
   }
   const lines=nodes.filter(e=>e.tag==='line'&&!e.attrs['marker-end']);
-  assert.strictEqual(lines.length,D.dim===4?0:dom==='interval'?1:D.edges.length,dom+' geometric edges');
+  assert.strictEqual(lines.length,D.dim===4||gz?0:dom==='interval'?3:D.edges.length,dom+' geometric edges');
   assert.strictEqual(nodes.filter(e=>e.tag==='polygon').length,
       ['triangle','square'].includes(dom)?1:0);
   assert.strictEqual(nodes.filter(e=>e.tag==='path').length,
-      D.dim===4?(D.edges.length||18):dom==='sphere'?3:dom==='ball'?5:0);  /* outline plus a solid and a dashed arc per great circle */
+      gz?(D.dim===1?1:D.dim===3?4:0):D.dim===4?(D.edges.length||18):dom==='sphere'?3:dom==='ball'?5:0);  /* outline plus a solid and a dashed arc per great circle */
 }
 """
         subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
@@ -236,6 +241,7 @@ for(const [dom,D] of Object.entries(DOM)){
 const assert=require('assert'),html=require('fs').readFileSync('site_template/index.html','utf8');
 const read=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
 const st={dom:'triangle',src:'lit',n:1},LANG='de',t=String,escA=String,fmt=String;
+const quality={geometry:2,weights:1};eval(read('function pairDegree(', 'function qualityForDomain('));
 const make=(id,role,order,tag,de)=>({id,role,tableOrder:order,tag,short:{de,en:id}});
 const po=make('po','po',10,'MPC','Metadaten PO'),pi=make('pi','pi',20,'MPC','Metadaten PI');
 const own=[make('sym','own',30,'MSYM','Symmetrisch'),make('sbp','own',40,'SBP','Randkollokiert'),
@@ -308,6 +314,7 @@ const assert=require('assert');
 const html=require('fs').readFileSync('site_template/index.html','utf8');
 const read=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
 const st={dom:'interval',src:'lob',n:768,hide:{}};
+const quality={geometry:2,weights:1};eval(read('function pairDegree(', 'function qualityForDomain('));
 const DOM={interval:{maxn:901,cols:[],lab:{en:'Interval'},low:[],abz:Array(901).fill(1)},
            triangle:{maxn:300}};
 const formulaDegrees=[17,21,51,101,201,203,251,383,501,751,767,769];
@@ -571,7 +578,7 @@ assert.ok(area>3.1&&area<Math.PI);
 assert.ok(html.includes("else if(st.dom==='disk'){diskCircle().forEach"));
 assert.ok(html.includes("st={...saved,trig:true,edge:true,size:true"));
 // Quantitative regression on the actual atlas PI rule, not a synthetic grid.
-const rule=JSON.parse(fs.readFileSync('rules/atlas/asym/PI/disk/CA-B2-51-486-PI-MPC.json','utf8'));
+const rule=JSON.parse(fs.readFileSync('tests/fixtures/CA-B2-51-486-PI-MPC.json','utf8'));
 const rows=rule.nodes,cv=a=>{const m=a.reduce((s,v)=>s+v,0)/a.length;return Math.sqrt(a.reduce((s,v)=>s+(v-m)**2,0)/a.length)/m;};
 const oldPt=p=>[Math.atan2(p[1],p[0])/Math.PI,2*Math.hypot(p[0],p[1])-1];
 const oldWeight=p=>{const r=Math.hypot(p[0],p[1]),rw=Math.sqrt(p[2]/Math.PI),ra=Math.max(0,r-rw),rb=Math.min(1,r+rw);return p[2]/Math.max(1e-6,(ra+rb)/2*.5*Math.PI);};
@@ -799,7 +806,7 @@ eval(read('function syUnit(', 'function sySphericArc('));
 const area=P=>P.reduce((a,p)=>{for(let j=1;j+1<p.length;j++)a+=2*Math.atan2(Math.abs(dot3(p[0],cross3(p[j],p[j+1]))),1+dot3(p[0],p[j])+dot3(p[j],p[j+1])+dot3(p[j+1],p[0]));return a;},0);
 for(const key of SY_KEYS.sphere){const g=syGroup('sphere',key),p=sySphericPiece(g.hs);assert.ok(Math.abs(area(p)*g.G.length-4*Math.PI)<1e-9,key);for(const poly of p)for(const x of poly){assert.ok(Math.abs(Math.hypot(...x)-1)<1e-12);assert.ok(g.hs.every(a=>dot3(a,x)<1e-10));}const n=syUnit([.31,.84,-.23]),front=p.map(v=>sySphericClip(v,n)),back=p.map(v=>sySphericClip(v,n.map(x=>-x)));assert.ok(Math.abs(area(front)+area(back)-area(p))<1e-9);}
 eval(read('function syDiskSpec(', 'function syDrawDisk('));assert.equal(syDiskSpec('c2').order,2);assert.equal(syDiskSpec('d2').order,4);assert.equal(syDiskSpec('d6').order,12);assert.equal(syDiskSpec('none').order,1);
-assert.ok(html.includes("if(dom==='sphere'||dom==='ball')return syDrawRound(fig,grp,ctx,C,sel)"));
+assert.ok(html.includes("if(dom==='sphere'||(dom==='ball'||dom==='space_gauss'))return syDrawRound(fig,grp,ctx,C,sel)"));
 assert.ok(html.includes("if(fig.dom==='disk')return syDrawDisk(fig)"));
 const data=JSON.parse(fs.readFileSync('site_template/construction_examples.json','utf8')).round;
 for(const [k,n,m] of [['lambert',220,220],['qsc',220,220],['fibonacci',220,220],['healpix',300,220],['full',220,252],['diskUniform',111,111],['diskGauss',225,225],['diskSquare',121,121],['diskInterleaved',231,225]]){const r=data[k],d=k.startsWith('disk')?2:3;assert.equal(r.start.length,n);assert.equal(r.sol.length,m);for(const p of r.start.concat(r.sol)){assert.equal(p.length,d+1);assert.ok(p[d]>0);if(d===3)assert.ok(Math.abs(Math.hypot(...p.slice(0,3))-1)<2e-7);else assert.ok(Math.hypot(...p.slice(0,2))<=1+1e-7);}}
@@ -1013,7 +1020,7 @@ assert.deepStrictEqual(pair([],10), ['solo','solo']);
 const DOM={triangle:{dim:2}};
 const st={dom:'triangle',pair:['PI','sym']},ruleCatalog={triangle:rules};
 let viewer=rules[3].rule;
-function viewRule(){return viewer;}
+function upperViewRule(){return viewer;}
 compareViewedRule();
 assert.deepStrictEqual(pair(st.pair,11),['lit2','sym']);
 st.pair=['PI','sym'];
@@ -1075,6 +1082,7 @@ const fs = require('fs'), assert = require('assert');
 const html = fs.readFileSync('site_template/index.html','utf8');
 const section = (start,end) => html.slice(html.indexOf(start),html.indexOf(end,html.indexOf(start)));
 const irc={}, DOM={interval:{dim:1,box:true}}, st={fn:'cos'}, EXMX=()=>200;
+const quality={geometry:2,weights:1};eval(section('function ruleCost(', 'function qualityForDomain('));
 const ruleFor=(dom,n,k)=>interpRule(k,n);
 eval(section('function symN(', 'var D1SRC').replace('/*__NEWTON_COTES__*/null',
     fs.readFileSync(0,'utf8')));
@@ -1130,7 +1138,8 @@ const html=fs.readFileSync('site_template/index.html','utf8');
 const read=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
 const DOM={interval:{dim:1,box:true},triangle:{dim:2},square:{dim:2,box:true},
   tetra:{dim:3},cube:{dim:3,box:true},pyramid:{dim:3},prism:{dim:3},
-  sphere:{dim:3},ball:{dim:3},disk:{dim:2},shell:{dim:3},torus:{dim:3},cylinder:{dim:3},cone:{dim:3},tesseract:{dim:4,box:true},pentatope:{dim:4},hyperball:{dim:4},sphere3:{dim:4}};
+  sphere:{dim:3},ball:{dim:3},disk:{dim:2},shell:{dim:3},torus:{dim:3},cylinder:{dim:3},cone:{dim:3},tesseract:{dim:4,box:true},pentatope:{dim:4},hyperball:{dim:4},sphere3:{dim:4},
+line_gauss:{dim:1},plane_gauss:{dim:2},space_gauss:{dim:3},hyperspace_gauss:{dim:4}};
 eval(read('var DELTA=', 'function exprText('));
 eval(read('var REFERENCE_INTEGRALS=', 'function poRule('));
 assert.deepStrictEqual(Object.keys(REFERENCE_INTEGRALS).sort(),Object.keys(DOM).sort());
@@ -1143,7 +1152,7 @@ for(const dom of Object.keys(DOM)){
     assert.strictEqual(exactValue(dom,k),r);
   }
 }
-assert.strictEqual(Object.values(REFERENCE_INTEGRALS).reduce((n,r)=>n+Object.keys(r).length,0),119);
+assert.strictEqual(Object.values(REFERENCE_INTEGRALS).reduce((n,r)=>n+Object.keys(r).length,0),139);
 // 60-digit exponential divided difference and independent one-dimensional integral.
 assert.strictEqual(exactValue('triangle','gosc').val,-0.033213774365191025);
 assert.strictEqual(exactValue('square','cos').val,4);
@@ -1167,6 +1176,7 @@ assert.strictEqual(exactValue('pyramid','runge').val,0.04516870174128487);
 assert.ok(!html.includes('function refIntegral(')&&!html.includes('function analytic('));
 assert.ok(!html.includes('refCache')&&!html.includes('window.__selftest='));
 const st={dom:'triangle',fn:'gosc',src:'found'}, normSrc=()=>st.src, EXMX=()=>1;
+const quality={geometry:2,weights:1};eval(read('function ruleCost(', 'function qualityForDomain('));
 const ruleFor=()=>({n:1,pts:[[0,0,1]]}), viewRuleAt=()=>ruleFor();
 eval(read('function evalRulePts(', '/* Estimate of the relative rounding'));
 eval(read('var exErrCache=', 'function fnButtons('));
@@ -1201,9 +1211,9 @@ for(const fn of [exErrors,exErrorsExact]){
             self.skipTest("node not installed")
         with open(os.path.join(ROOT, "site_template", "index.html"), encoding="utf8") as fh:
             tpl = fh.read()
-        helper = tpl[tpl.index("function efficiencyCounts("):tpl.index("function chartLabel(")]
+        helper = tpl[tpl.index("function ruleCost("):tpl.index("function qualityForDomain(")] + tpl[tpl.index("function efficiencyCounts("):tpl.index("function chartLabel(")]
         harness = """
-const st = {dom: 'square'};
+const st = {dom: 'square'},quality={geometry:2,weights:1};
 const MX = () => 6;
 const EFF_FAMILIES = {test: {rules: {square: [
   {deg: 2, n: 8}, {deg: 3, n: 9}, {deg: 5, n: 8}, {deg: 5, n: 10}
@@ -1213,9 +1223,44 @@ const result = efficiencyCounts('test');
 if (JSON.stringify(result) !== JSON.stringify([null, 8, null, null, 8, null])) {
   throw Error(JSON.stringify(result));
 }
+quality.geometry=3;
+const partial={deg:5,n:7,embedding:{points:4,shared:2,extra:2,evaluations:9}};
+const full={deg:5,n:10,embedding:{points:5,shared:5,extra:0,evaluations:10}};
+EFF_FAMILIES.test.rules.square=[partial,full,{deg:3,n:5,embedding:{points:2,shared:1,extra:1,evaluations:6}}];
+const pairs=efficiencyCounts('test');
+if(JSON.stringify(pairs)!==JSON.stringify([null,null,6,null,9,null]))throw Error(JSON.stringify(pairs));
+if(ruleCost(partial)!==9||ruleRank(partial,full)>=0||partial.n!==7)throw Error('wrong pair ranking');
 """
         proc = subprocess.run([node, "-e", harness], text=True, capture_output=True)
         self.assertEqual(proc.returncode, 0, proc.stderr)
+
+    @unittest.skipUnless(shutil.which("node"), "node not installed")
+    def test_partial_embedding_selection_cost_keeps_high_nodes(self):
+        script = r"""
+const assert=require('assert'),html=require('fs').readFileSync('site_template/index.html','utf8');
+const read=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
+const quality={geometry:3,weights:1},fmt=String;
+eval(read('function pairDegree(', 'function qualityForDomain('));
+const p=(id,n,lower,shared)=>({id,deg:5,n,embedding:{degree:3,points:lower,shared,extra:lower-shared,evaluations:n+lower-shared},src:id});
+const partial=p('partial',7,4,2),full=p('full',10,5,5),tooExpensive=p('low-high-count',6,5,1),tied=p('tied',9,5,5);
+const list=[tooExpensive,full,tied,partial];
+const famOf=()=>({f:{rules:{square:list}}}),isF=()=>true;
+eval(read('function famRule(', '/* literature count of exactly degree'));
+eval(read('function selectLiterature(', 'function rebuildColumns('));
+assert.strictEqual(famRule('f:test','square',4),null);
+assert.strictEqual(famRule('f:test','square',5).id,'partial');
+assert.strictEqual(famRule('f:test','square',5).n,7);
+assert.strictEqual(exactBest(list,5).id,'partial');
+const selection=selectLiterature(5,[],list,{},[]);
+assert.strictEqual(selection.rule.id,'partial');
+assert.strictEqual(selection.n,9);
+assert.strictEqual(selection.rule.n,7);
+quality.geometry=1;
+assert.strictEqual(exactBest(list,5).id,'low-high-count');
+assert.strictEqual(famRule('f:test','square',5).n,6);
+assert.strictEqual(selectLiterature(5,[],list,{},[]).n,6);
+"""
+        subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
 
     def test_figure_search_angle_scales(self):
         node = shutil.which("node")
@@ -1817,6 +1862,8 @@ const storedSelection=()=>st.rule&&selectedRule?.rule.id===st.rule?selectedRule:
 eval(read('function homeRuleSource(', 'function homeBestRule('));
 eval(read('function buildTabs(', 'function flag('));
 eval(read('function viewRuleAt(', '/* trophy:'));
+const ATLAS={families:FAMX.map(x=>x.f)},ALL_FAMILY_RULES=new Map(ATLAS.families.map(f=>[f,f.rules]));
+eval(read('function compatibleRuleId(', 'function readQuality('));
 eval(read('function urlDefSrc(', "window.addEventListener('popstate'"));
 function clickSource(label){
   srcButtons();
@@ -1892,6 +1939,44 @@ srcButtons();
 pressed=elems['#srcbtns'].children.filter(b=>b.attrs['aria-pressed']==='true');
 assert.deepStrictEqual(pressed.map(b=>b.children[0].textContent),['srcGaussB']);
 assert.ok(html.includes("selectViewSource(th.getAttribute('data-src'))"));
+"""
+        subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
+
+    @unittest.skipUnless(shutil.which("node"), "node not installed")
+    def test_explicit_view_rule_badge_and_filter_change(self):
+        script = r"""
+const assert=require('assert'),fs=require('fs');
+const html=fs.readFileSync('site_template/index.html','utf8');
+const read=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
+const st={dom:'pentatope',n:3,src:'lit',rule:'frontin'};
+const quality={geometry:2,weights:0};
+const GM={id:'gm',n:6,deg:3,q:'NI',sym:['full',120,'S5']};
+const FR={id:'frontin',n:15,deg:3,q:'PI',sym:['full',120,'S5']};
+const other={id:'other',n:15,deg:3,sym:['full',120,'S5']};
+const DOM={pentatope:{dim:4,low:[null,null,5],cols:[{k:'lit',arr:[null,null,6]}]}};
+const D1SRC=[],isF=k=>k.startsWith('f:'),fmt=String,symSup=s=>'['+s[0]+']';
+const ruleCost=r=>r?r.n:null,storedSelection=()=>st.rule?{rule:FR}:null;
+const exactView=k=>k==='lit'?GM:other,litOwnCount=()=>6;
+const trophyOf=()=>({tw:'lit',tv:6}),trHtml=()=> 'TROPHY',optStar=()=>'',t=x=>x;
+const seriesOf=()=>[null,null,15];
+eval(read('function explicitSourceRule(', '/* all numbers of the row'));
+assert.equal(srcCnt('lit'),'15[full]'); // exact Frontin link, no trophy from GM
+assert.equal(srcCnt('f:other'),'15[full]');
+assert.equal(srcSym('lit'),FR.sym);
+// Selecting the family (and therefore clearing the explicit ID) shows GM.
+st.rule=null;
+assert.equal(srcCnt('lit'),'TROPHY6[full]');
+assert.equal(srcSym('lit'),GM.sym);
+// An explicit quality change must unpin the former exact ID before rebuilding.
+st.rule='frontin';
+let rebuilt=false,refreshed=false,workspace='rule';
+const navigate=f=>f(), rebuildQualityModel=()=>{assert.equal(st.rule,null);rebuilt=true;},
+    refresh=()=>{refreshed=true;},renderRuleIndex=()=>{};
+eval(read('function changeQuality(', 'function hydrateMeta('));
+changeQuality('weights',1);
+assert.equal(quality.weights,1);
+assert.equal(st.src,'lit');
+assert.ok(rebuilt&&refreshed);
 """
         subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
 

@@ -30,20 +30,25 @@ def basis(q,g,f):
 @njit(cache=True)
 def polys(x,e,im):
     M,N=len(e),len(x)
+    Q=np.max(e)
     vs=np.zeros((M,N)); js=np.zeros((M,N,4))
-    for k in range(M):
-        for i in range(N):
-            z=np.array([complex(x[i,0],x[i,1]),complex(x[i,0],-x[i,1]),complex(x[i,2],x[i,3]),complex(x[i,2],-x[i,3])])
-            v=1.+0j
-            for j in range(4):v*=z[j]**e[k,j]
-            vs[k,i]=v.imag if im[k] else v.real
-            for j in range(4):
-                if not e[k,j]:continue
-                d=complex(e[k,j],0)
-                for h in range(4):d*=z[h]**(e[k,h]-(1 if j==h else 0))
-                js[k,i,2*(j//2)]+=d.imag if im[k] else d.real
-                d*=1j if j%2==0 else -1j
-                js[k,i,2*(j//2)+1]+=d.imag if im[k] else d.real
+    for i in range(N):
+        z=np.array([complex(x[i,0],x[i,1]),complex(x[i,0],-x[i,1]),complex(x[i,2],x[i,3]),complex(x[i,2],-x[i,3])])
+        p=np.ones((4,Q+1),np.complex128)
+        for h in range(4):
+            for k in range(1,Q+1):
+                p[h,k]=p[h,k-1]*z[h]
+        for m in range(M):
+            a,b,c,d=e[m]
+            v=p[0,a]*p[1,b]*p[2,c]*p[3,d]
+            vs[m,i]=v.imag if im[m] else v.real
+            for h in range(4):
+                if not e[m,h]:continue
+                dv=complex(e[m,h],0)
+                for j in range(4):dv*=p[j,e[m,j]-(1 if j==h else 0)]
+                js[m,i,2*(h//2)]+=dv.imag if im[m] else dv.real
+                dv*=1j if h%2==0 else -1j
+                js[m,i,2*(h//2)+1]+=dv.imag if im[m] else dv.real
     return vs,js
 
 def solve(args):

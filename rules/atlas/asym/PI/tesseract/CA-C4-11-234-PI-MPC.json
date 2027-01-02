@@ -249,5 +249,6 @@
  ],
  "symmetry": "g2",
  "copied_from": "rules/literature/4d/tesseract/asym/pinkse_2026/CA-C4-11-234-PI-PK.json",
- "interpolation": {"degree": 5, "condition": 5.469545538925975}
+ "interpolation": {"degree": 5, "condition": 5.469545538925975},
+ "embedding": {"status":"no_reduction","degree":9,"points":234}
 }

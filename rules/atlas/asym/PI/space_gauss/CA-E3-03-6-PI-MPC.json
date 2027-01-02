@@ -1,0 +1,26 @@
+{
+ "id": "CA-E3-03-6-PI-MPC",
+ "family": "minimal_pointcount_for_degree_n_PI",
+ "domain": "space_gauss",
+ "dimension": 3,
+ "degree": 3,
+ "points": 6,
+ "quality": "PI",
+ "status": "proven",
+ "origin": "found",
+ "method": "Start from the atlas PI rule of the same degree on the ball, map the radii radially to the e^(-r^2) distribution (incomplete gamma function), then Levenberg-Marquardt on all nodes and weights in the orthonormal Hermite basis with weights >= 0, then removal of whole orbits while the system stays solvable (code/gauss_weight_from_ball.py)",
+ "author": "Claude (AI-assisted)",
+ "reproduce": {"script": "code/gauss_weight_from_ball.py", "seed": null, "command": "python code/gauss_weight_from_ball.py ball 3 3 out"},
+ "nodes": [
+  [0.7843639588669922, 0.1881854784115291, 0.923388462093154, 0.9260255304862136],
+  [0.30122504474177797, -1.1799386417797157, -0.0154027815896051, 0.9385482793546457],
+  [0.8953589136892111, 0.23913943404301152, -0.8092908473824714, 0.9195901885749945],
+  [-0.8953589136892111, -0.2391394340430115, 0.8092908473824713, 0.9195901885749945],
+  [-0.30122504474177797, 1.1799386417797157, 0.015402781589605083, 0.9385482793546457],
+  [-0.7843639588669922, -0.18818547841152905, -0.9233884620931541, 0.9260255304862136]
+ ],
+ "symmetry": "central",
+ "embedding": {"degree":1,"status":"found","points":2,"quality":"PI","weights":[[0,2.784163998415854],[5,2.7841639984158535]],
+ "certificate": {"status":"proven","proved":true,"sha":"f4e07f8f92df5ac0213b29161928fff1e27d59521547fea21bc881b2656898b3","stored_res_bound":2.2418830447459147e-17,"mode":"joint-central-krawczyk","dist":1.0330413402054408e-15,"equations":8}},
+ "interpolation": {"degree": 1, "condition": 1.0102553160784182}
+}

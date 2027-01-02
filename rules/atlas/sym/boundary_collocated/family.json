@@ -3,7 +3,7 @@
   "tag": "SBP",
   "role": "own",
   "tableOrder": 40,
-  "filter": {"geometry": 4, "weights": ["positive"], "geometryLimitByDomain": {"sphere": 3, "ball": 3, "sphere3": 3}},
+  "filter": {"geometry": 5, "weights": ["positive"], "geometryLimitByDomain": {"sphere": 4, "ball": 4, "sphere3": 4}},
   "quality": "PI",
   "name": {
     "en": "Boundary-collocated (SBP) rules",

@@ -72,5 +72,6 @@
   [-0.5054081058530535, 0.5054081058530535, -0.5054081058530535, 0.5054081058530535, 0.4444398719236933]
  ],
  "copied_from": "rules/literature/4d/frontin_2021/tesseract/CA-C4-07-57-PI-FR.json",
- "interpolation": {"degree": 3, "condition": 1.6962172173554602}
+ "interpolation": {"degree": 3, "condition": 1.6962172173554602},
+ "embedding": {"status":"no_reduction","degree":5,"points":57}
 }

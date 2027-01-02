@@ -1,0 +1,33 @@
+{
+ "id": "CA-P3-09-98-PI-STW",
+ "file": "rules/atlas/sym/theoretical_weights/pyramid/CA-P3-09-98-PI-STW.json",
+ "domain": "pyramid",
+ "degree": 9,
+ "points": 98,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "a8f2c370019deacf",
+ "stored": {
+  "res_bound": 6.376800081769921e-15,
+  "res_ok": true,
+  "margin_exact": 0.016183248836501796,
+  "minw_exact": 0.0015716574521648127,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 7.83652971851177e-17,
+  "kratio": 0.6666667145502279,
+  "mode": "sym8",
+  "equations": 44,
+  "unknowns": 64,
+  "dist": 5.451518192482148e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.08,
+ "ok_stored": true,
+ "ok_exist": true
+}

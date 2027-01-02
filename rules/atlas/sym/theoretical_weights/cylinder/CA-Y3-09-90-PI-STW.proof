@@ -1,0 +1,35 @@
+{
+ "id": "CA-Y3-09-90-PI-STW",
+ "file": "rules/atlas/sym/theoretical_weights/cylinder/CA-Y3-09-90-PI-STW.json",
+ "domain": "cylinder",
+ "degree": 9,
+ "points": 90,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "f5206432f1f7bce2",
+ "stored": {
+  "res_bound": 8.10723437644251e-17,
+  "res_ok": true,
+  "margin_exact": 0.014859426660817077,
+  "minw_exact": 0.01175694453626336,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "volume-krawczyk",
+  "dist": 3.8266189224330474e-15,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "equations": 220,
+  "unknowns": 360,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dx": 3.8266189186064276e-15,
+  "dw": 1.6049110627904568e-16
+ },
+ "seconds": 0.43,
+ "ok_stored": true,
+ "ok_exist": true
+}

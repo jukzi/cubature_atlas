@@ -1,0 +1,21 @@
+{
+  "id": "vanzandt_gaussian_2019",
+  "tag": "VZG",
+  "role": "literature",
+  "name": {
+    "en": "Van Zandt 2019 (weight e^(−r²), literature)",
+    "de": "Van Zandt 2019 (Gewicht e^(−r²), Literatur)"
+  },
+  "short": {
+    "en": "Van Zandt 2019 e^(−r²)",
+    "de": "Van Zandt 2019 e^(−r²)"
+  },
+  "description": {
+    "en": "Published cubature formulas for the integral of f(x) e^(−|x|²) over the plane, the space and the hyperspace (Stroud's problem E_n^{r²}), copied unchanged with 32 digits from the numerical supplement of the paper.",
+    "de": "Veröffentlichte Kubaturregeln für das Integral von f(x) e^(−|x|²) über Ebene, Raum und Hyperraum (Stroud-Problem E_n^{r²}), unverändert mit 32 Stellen aus dem Zahlenanhang der Arbeit übernommen."
+  },
+  "references": [
+    68
+  ],
+  "author": "James R. Van Zandt"
+}

@@ -1123,5 +1123,6 @@
  "method": "Exact copy of rules/fully_symmetric/square/CA-C2-79-1108-PI-SYM.json; nodes and weights unchanged. Search with minimal_sym_elim.py and smaller node or orbit trials.",
  "reproduce": {"script": "rules/fully_symmetric/search.py", "seed": 42, "command": "python rules/fully_symmetric/search.py --domain square --degree 79 --seed 42 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto"},
  "copied_from": "rules/fully_symmetric/square/CA-C2-79-1108-PI-SYM.json",
- "interpolation": {"degree": 45, "condition": 1434.7848619549627}
+ "interpolation": {"degree": 45, "condition": 1434.7848619549627},
+ "embedding": {"status":"unavailable","degree":77}
 }

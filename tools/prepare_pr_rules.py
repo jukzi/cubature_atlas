@@ -32,7 +32,7 @@ if TOOLS not in sys.path:
     sys.path.insert(0, TOOLS)
 
 from rule_io import _Number, content_sha, exact_content_sha, dumps_rule, smallest_first, unpack_rule
-from rule_paths import family_directory, path_identity, relocated_rule_path, legacy_rule_path, equivalent_rule_paths
+from rule_paths import family_directory, path_identity, relocated_rule_path, legacy_rule_path, equivalent_rule_paths, negative_name_variants, NEGATIVE_TAGS
 
 RULE_OR_PROOF_RE = re.compile(r"^rules/(?:literature/[1-4]d/[A-Za-z0-9_.-]+/(?:sym|asym|interpolation)/[A-Za-z0-9_.-]+|literature/[1-4]d/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+|atlas/(?:sym|asym)/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+|atlas/boundary_collocated/[A-Za-z0-9_.-]+|[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)/[A-Za-z0-9_.-]+\.(json|proof)$")
 STATUS_LINE_RE = re.compile(r'^ "status": .*?(,?)$', re.M)
@@ -43,7 +43,7 @@ def changed_rule_files(base):
     """Sorted absolute paths of rule JSON files added or modified against base (including untracked files)."""
     paths = set()
     out = subprocess.run(
-        ["git", "diff", "--name-only", "--diff-filter=AM", base, "--", "rules"],
+        ["git", "diff", "--name-only", "--no-renames", "--diff-filter=AM", base, "--", "rules"],
         cwd=ROOT, capture_output=True, text=True, check=True,
     ).stdout
     for line in out.splitlines():
@@ -86,12 +86,12 @@ def should_minimize(role, domain, quality, family=None):
     """True if tools/minimize_l2.py should be run on this rule."""
     if role in ("literature", "gauss"):
         return False
-    if family in ("boundary_collocated", "boundary_collocated_recursive", "theoretical_weights", "interpolation"):
+    if family in ("boundary_collocated", "boundary_collocated_recursive", "theoretical_weights", "interpolation", "embedded", "symmetric_interpolation", "symmetric_embedded"):
         # Interpolatory cubature preserves its selected unisolvent nodes.
         return False
-    if family == "equal_weights":
+    if family in ("equal_weights", "symmetric_equal_weights", "symmetric_theoretical_weights"):
         return False
-    if domain in ("interval", "sphere", "ball", "shell", "disk", "torus", "cylinder", "cone", "tesseract", "pentatope", "hyperball", "sphere3"):
+    if domain in ("interval", "sphere", "ball", "shell", "disk", "torus", "cylinder", "cone", "tesseract", "pentatope", "hyperball", "sphere3", "line_gauss", "plane_gauss", "space_gauss", "hyperspace_gauss"):
         return False        # the nodes of a sphere rule must stay on the sphere, tools/minimize_l2.py has no such constraint
     return quality in ("PI", "PO")
 
@@ -106,7 +106,7 @@ def read_rule_proof_status(rule_path):
     proof_path = os.path.splitext(rule_path)[0] + ".proof"
     try:
         raw = Path(rule_path).read_text(encoding="utf8")
-        data = unpack_rule(json.loads(raw, parse_float=str, parse_int=str))
+        data = unpack_rule(json.loads(raw, parse_float=_Number, parse_int=_Number))
         metadata = {k: data.get(k) for k in ("family","domain","quality","status","id")}
         if not os.path.exists(proof_path):
             return metadata, False
@@ -150,7 +150,7 @@ def canonical_rule_path(path):
     return path
 
 
-def base_file(base, path):
+def base_file(base, path, *, aliases=True):
     """Read an immutable blob at the trusted comparison revision, not the worktree."""
     if base is None:
         raise ValueError("an explicit copy requires a trusted comparison revision")
@@ -160,7 +160,7 @@ def base_file(base, path):
     ).stdout.strip()
     command = ["git", "show", commit + ":" + path]
     result = subprocess.run(command, cwd=ROOT, capture_output=True, encoding="utf8")
-    if result.returncode:
+    if result.returncode and aliases:
         # A recorded source can refer to either side of the physical migration.
         for alternative in equivalent_rule_paths(path):
             if alternative == path:
@@ -201,11 +201,12 @@ def exact_rule_core(raw):
 
 
 def unchanged_proven_copy(rule_path, raw, target_path, base):
-    """Allow metadata-only interpolation updates to a previously admitted copy.
+    """Allow metadata-only derived metrics on a previously admitted copy.
 
-    Some historical sources were retired from the atlas. A matching trusted
-    base rule and its unchanged proof establish the prior admission; the PR
-    must preserve every field and exact numeric token except interpolation.
+    Some historical sources were retired or had their provenance updated.
+    A matching trusted base rule and its unchanged proof establish the prior
+    admission; the PR must preserve every field and exact numeric token
+    except interpolation and embedding.
     This does not admit a new copy, or bypass the target's strict proof.
     """
     try:
@@ -218,9 +219,77 @@ def unchanged_proven_copy(rule_path, raw, target_path, base):
         current = json.loads(raw, parse_float=number, parse_int=number)
         prior.pop("interpolation", None)
         current.pop("interpolation", None)
+        prior.pop("embedding", None)
+        current.pop("embedding", None)
         if prior != current or not has_matching_proof(rule_path):
             return False
         return Path(rule_path).with_suffix(".proof").read_text(encoding="utf8") == prior_proof_raw
+    except (ValueError, KeyError, TypeError, OSError, subprocess.SubprocessError):
+        return False
+
+
+
+def negative_tag_rename_texts(raw, proof_raw, old_path, new_path):
+    """The one authorized identity migration; preserve every other byte."""
+    family, domain, old_name = path_identity(old_path)
+    new_family, new_domain, new_name = path_identity(new_path)
+    if ((family, domain) != (new_family, new_domain)
+            or family not in NEGATIVE_TAGS
+            or Path(old_path).parent != Path(new_path).parent
+            or negative_name_variants(old_name, family) != (new_name, old_name)):
+        raise ValueError("not a negative family tag rename")
+    old_id, new_id = old_name[:-5], new_name[:-5]
+    rule = json.loads(raw)
+    proof = json.loads(proof_raw)
+    if (rule.get("id") != old_id or rule.get("family") != family
+            or rule.get("domain") != domain or rule.get("status") != "proven"
+            or rule.get("quality") != NEGATIVE_TAGS[family][0]
+            or proof.get("id") != old_id or proof.get("quality") != rule["quality"]
+            or proof.get("sha") != content_sha(raw)
+            or proof.get("ok_stored") is not True or proof.get("ok_exist") is not True
+            or proof.get("exist", {}).get("quality_proved") != rule["quality"]):
+        raise ValueError("source is not the matching proven negative rule")
+
+    def rewrite(text, key, value, replacement):
+        match = re.compile(r'(?m)^([ \t]*"' + key + r'"[ \t]*:[ \t]*)' + re.escape(json.dumps(value)))
+        updated, count = match.subn(lambda m: m[1] + json.dumps(replacement), text)
+        if count != 1:
+            raise ValueError("expected exactly one " + key + " field")
+        return updated
+
+    new_raw = rewrite(raw, "id", old_id, new_id)
+    new_proof = rewrite(proof_raw, "id", old_id, new_id)
+    # Older proofs may still have the pre-directory-migration path.
+    new_proof = rewrite(new_proof, "file", proof["file"], new_path)
+    if content_sha(new_raw) != content_sha(raw) or exact_rule_core(new_raw) != exact_rule_core(raw):
+        raise ValueError("rename changed mathematical data")
+    return new_raw, new_proof
+
+
+def trusted_negative_tag_rename(rule_path, base):
+    """Trust only a literal old rule/proof pair at the comparison revision."""
+    try:
+        target = Path(rule_path)
+        new_path = os.path.relpath(target, ROOT).replace(os.sep, "/")
+        family, _, name = path_identity(new_path)
+        variants = negative_name_variants(name, family)
+        if len(variants) != 2 or name != variants[0]:
+            return False
+        old_path = str(Path(new_path).with_name(variants[1])).replace(os.sep, "/")
+        if Path(ROOT, old_path).exists() or Path(ROOT, old_path).with_suffix(".proof").exists():
+            return False
+        try:
+            base_file(base, new_path, aliases=False)
+        except subprocess.CalledProcessError:
+            pass
+        else:
+            return False
+        old_raw = base_file(base, old_path, aliases=False)
+        old_proof = base_file(base, old_path[:-5] + ".proof", aliases=False)
+        raw, proof = negative_tag_rename_texts(old_raw, old_proof, old_path, new_path)
+        return (target.read_text(encoding="utf8") == raw
+                and target.with_suffix(".proof").read_text(encoding="utf8") == proof
+                and has_matching_proof(target))
     except (ValueError, KeyError, TypeError, OSError, subprocess.SubprocessError):
         return False
 
@@ -242,6 +311,54 @@ def interpolation_metadata_only(rule_path, base):
     return unchanged_proven_copy(rule_path, raw, target, base)
 
 
+def embedding_metadata_only(rule_path, base):
+    """Reuse only an unchanged trusted upper proof, never a proof of the pair."""
+    raw = Path(rule_path).read_text(encoding="utf8")
+    target = os.path.relpath(rule_path, ROOT).replace(os.sep, "/")
+    try:
+        info = json.loads(raw).get("embedding")
+        prior = json.loads(base_file(base, target))
+        if not isinstance(info, dict) or prior.get("embedding") == info:
+            return False
+    except (ValueError, KeyError, TypeError, OSError, subprocess.SubprocessError):
+        return False
+    return unchanged_proven_copy(rule_path, raw, target, base)
+
+
+def certify_embeddings(paths, metadata_only=()):
+    """Independently verify joint exactness; do not infer it from upper proof."""
+    changed = []
+    for path in paths:
+        raw = Path(path).read_text(encoding="utf8")
+        rule = json.loads(raw)
+        info = rule.get("embedding")
+        if not isinstance(info, dict) or info.get("status") != "found":
+            continue
+        claimed = (info.get("certificate") or {}).get("status") == "proven"
+        required = rule.get("family") in ("embedded", "symmetric_embedded") or claimed
+        if path in metadata_only and not required:
+            # Backfill reports numerical evidence first. Bulk metadata PRs
+            # never start thousands of expensive joint proofs implicitly.
+            continue
+        from embedding import replace_embedding_certificate
+        from verify_embedding import certify
+        result = certify(path, joint=True if required else None)
+        # Numerical metadata may be useful even when shared-node existence
+        # cannot yet be certified; only the dedicated family requires proof.
+        if result.get("status") != "proven":
+            if required:
+                raise ValueError("%s: shared-node proof failed: %s" % (path, result.get("reason")))
+            continue
+        if result != info.get("certificate"):
+            updated = replace_embedding_certificate(raw, result)
+            if content_sha(raw) != content_sha(updated):
+                raise ValueError("embedding edit changed upper rule core")
+            Path(path).write_text(updated, encoding="utf8")
+            changed.append(path)
+        print("%s: shared-node embedding proven (%s)" % (path, result.get("mode")), flush=True)
+    return changed
+
+
 def validate_copied_rule(rule_path, base):
     """Return whether this is an explicit copy, or fail for an invalid declaration.
 
@@ -260,11 +377,16 @@ def validate_copied_rule(rule_path, base):
     if source_path == target_path:
         raise ValueError("a rule cannot declare itself as its copy source")
 
+    # The target's own trusted upper proof and all its unchanged provenance
+    # establish that this pre-existing copy was already admitted. The source
+    # may since have edited its replay command or been replaced by a better
+    # rule. A metadata-only backfill must not rewrite either historical
+    # record, and new/changed copies still undergo the full validation below.
+    if unchanged_proven_copy(rule_path, raw, target_path, base):
+        return True
     try:
         source_raw = base_file(base, source_path)
     except subprocess.CalledProcessError:
-        if unchanged_proven_copy(rule_path, raw, target_path, base):
-            return True
         if (path_identity(source_path)[0] in RETIRED_SOURCE_FAMILIES
                 and base_rule_absent(base, source_path)):
             # An absent retired source provides no evidence of exact copying.
@@ -272,13 +394,8 @@ def validate_copied_rule(rule_path, base):
             return False
         raise
     source = json.loads(source_raw)
-    try:
-        proof = json.loads(base_file(base, source_path[:-5] + ".proof"))
-    except subprocess.CalledProcessError:
-        if unchanged_proven_copy(rule_path, raw, target_path, base):
-            return True
-        raise
-    if source["id"] + ".json" != source_path.rsplit("/", 1)[-1] or source["family"] != path_identity(source_path)[0]:
+    proof = json.loads(base_file(base, source_path[:-5] + ".proof"))
+    if source["id"] + ".json" not in negative_name_variants(source_path.rsplit("/", 1)[-1], path_identity(source_path)[0]) or source["family"] != path_identity(source_path)[0]:
         raise ValueError("copy source metadata does not match its path")
     if target["family"] == source["family"]:
         raise ValueError("a copy must belong to a different family")
@@ -321,6 +438,9 @@ def copy_rule_text(source_raw, source_path, target_id, target_family):
     source["copied_from"] = source_path
     source["method"] = "Exact copy of " + source_path + "; nodes and weights unchanged. " + old_method
     source["status"] = "proposed"
+    if isinstance(source.get("embedding"), dict):
+        source["embedding"] = dict(source["embedding"])
+        source["embedding"].pop("certificate", None)
     new = dumps_rule(source)
     if content_sha(new) != content_sha(source_raw) or exact_rule_core(new) != exact_rule_core(source_raw):
         raise ValueError("copy changed the exact numeric data")
@@ -420,7 +540,7 @@ def minimize_rule_if_applicable(rule_path, time_limit=None, base=None):
     domain = data.get("domain")
     quality = data.get("quality")
     family = data.get("family")
-    if not should_minimize(role, domain, quality, family=family):
+    if (data.get("embedding") or {}).get("status") == "found" or not should_minimize(role, domain, quality, family=family):
         print("%s: skipping minimisation (role=%s, family=%s, domain=%s, quality=%s)" % (rel, role, family, domain, quality), flush=True)
         return False
     before = Path(rule_path).read_text(encoding="utf8")
@@ -459,7 +579,7 @@ def working_tree_rule_updates(new_literature=()):
     allowed = {os.path.relpath(f, ROOT).replace(os.sep, "/") for f in new_literature}
     allowed |= {f[:-5] + ".proof" for f in allowed if f.endswith(".json")}
     mod = subprocess.run(
-        ["git", "diff", "--name-only", "--diff-filter=AM", "--", "rules"],
+        ["git", "diff", "--name-only", "--no-renames", "--diff-filter=AM", "--", "rules"],
         cwd=ROOT, capture_output=True, text=True, check=True,
     ).stdout
     new = subprocess.run(
@@ -534,8 +654,11 @@ def main():
     args = ap.parse_args()
 
     files = smallest_first(changed_rule_files(args.base))
+    renamed = {f for f in files if trusted_negative_tag_rename(f, args.base)}
     copies = set()
     for path in files:
+        if path in renamed:
+            continue
         try:
             if validate_copied_rule(path, args.base):
                 copies.add(path)
@@ -543,7 +666,14 @@ def main():
             print("%s: invalid copy or rule data: %s" % (os.path.relpath(path, ROOT), exc), file=sys.stderr, flush=True)
             return 1
     if args.check_pending:
-        pending = [os.path.relpath(f, ROOT) for f in files if not has_matching_proof(f)]
+        pending = []
+        for f in files:
+            if not has_matching_proof(f):
+                pending.append(os.path.relpath(f, ROOT))
+                continue
+            data = json.loads(Path(f).read_text(encoding="utf8"))
+            if data.get("family") in ("embedded", "symmetric_embedded") and (data.get("embedding", {}).get("certificate", {}).get("status") != "proven"):
+                pending.append(os.path.relpath(f, ROOT))
         if pending:
             for p in pending:
                 print("pending proof: %s" % p, file=sys.stderr, flush=True)
@@ -561,7 +691,7 @@ def main():
     # A pure interpolation metadata update keeps the exact previously proved
     # rule, status, every non-interpolation field and the identical sidecar.
     # The trusted main blob, not a proof supplied by the PR, is the evidence.
-    metadata_only = [f for f in files if interpolation_metadata_only(f, args.base)]
+    metadata_only = [f for f in files if f in renamed or interpolation_metadata_only(f, args.base) or embedding_metadata_only(f, args.base)]
     proof_files = [f for f in files if f not in metadata_only]
     needs_prep = [f for f in proof_files if not is_proven_and_ready(f)]
     print("Changed rule files: %d (%d need preparation; %d retain exact trusted proofs)" %
@@ -677,13 +807,34 @@ def main():
             report.write_text(json.dumps(result, indent=1) + "\n", encoding="utf8")
         if args.summary:
             with open(args.summary, "a", encoding="utf8") as summary:
-                summary.write("\nRetained %d byte-identical strict proofs from the comparison revision (interpolation-only metadata).\n" % len(metadata_only))
+                summary.write("\nRetained %d strict proofs from the comparison revision (metadata-only edits or validated negative-tag renames).\n" % len(metadata_only))
+
+    # Scan affordable newly proven rules. The full stock scan is deliberately
+    # a separate resumable operation: do not make high-degree rule CI wait for
+    # a large dense lower-degree solve.
+    for path in editable:
+        finalize_rule_metadata(path)
+    scan_targets = [f for f in proof_files if has_matching_proof(f) and not
+                    json.loads(Path(f).read_text(encoding="utf8")).get("embedding")]
+    if scan_targets:
+        try:
+            subprocess.run([sys.executable, os.path.join(TOOLS, "add_embedding.py"),
+                            "--seconds", "8", "--max-work", "2e7"] + scan_targets,
+                           cwd=ROOT, timeout=15, check=False)
+        except (OSError, subprocess.TimeoutExpired):
+            print("Embedding scan deferred to the independent backfill.", flush=True)
+
+    # The upper proof now exists. Verify any proposed lower weights on the
+    # same exact upper nodes before publishing Embedded filter membership.
+    try:
+        embedding_updates = certify_embeddings([f for f in files if f not in renamed], metadata_only)
+    except (ValueError, KeyError, TypeError, OSError) as exc:
+        print("Shared-node embedding verification failed: " + str(exc), file=sys.stderr, flush=True)
+        return 1
 
     # Step 4: finalise metadata (symmetry and status 'proven') and run the full changed-rule check.
-    if needs_prep:
+    if needs_prep or embedding_updates:
         print("Step 4/4: Finalising metadata and running full check on changed rules...", flush=True)
-        for path in editable:
-            finalize_rule_metadata(path)
         rc = run_step([
             sys.executable, os.path.join(TOOLS, "build_atlas.py"),
             "--base", args.base, "--changed", "--jobs", str(args.jobs),
@@ -715,7 +866,7 @@ def main():
         except (OSError, subprocess.TimeoutExpired):
             print("Interpolation calculation deferred to the independent backfill.", flush=True)
     if args.changed_list:
-        updates = working_tree_rule_updates(new_literature + metric_targets)
+        updates = working_tree_rule_updates(new_literature + metric_targets + embedding_updates + scan_targets)
         Path(args.changed_list).write_text("\n".join(updates) + ("\n" if updates else ""), encoding="utf8")
         print("Updated/created files for commit: %d" % len(updates), flush=True)
     return 0

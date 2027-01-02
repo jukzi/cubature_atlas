@@ -1,0 +1,26 @@
+{
+ "id": "CA-P3-03-6-PI-EMB",
+ "family": "embedded",
+ "domain": "pyramid",
+ "dimension": 3,
+ "degree": 3,
+ "points": 6,
+ "quality": "PI",
+ "symmetry": "c4",
+ "status": "proven",
+ "origin": "found",
+ "author": "Cubature Atlas numerical search",
+ "method": "Exact rational shared-node witness: axial z=1/40,17/30 with high weights 128/663,9/26; four quarter-turns of (8/45,4/5,1/6), each weight 27/136. Both lower axial weights solved from volume 4/3 and first z moment 1/3; lower weights 152/195,36/65. Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Exact copy of rules/minimal_fully_symmetric/pyramid/CA-P3-03-6-PI-MSYM.json; nodes and weights unchanged. Orbit elimination with symmetry C4v from CA-P3-05-15-PI-SYM (15 -> 6 nodes): null-space ranking of orbit deletions and demotions, damped minimum-norm Gauss-Newton with affine scaling. C4v orbits cccaad (c centre line, a axis cross, d diagonals). Levenberg-Marquardt solve of the independent monomial moments scaled by their exact integrals from horizontal square slices.; the weights were then minimised in the L2 norm under all moment equations with a penalty for nodes outside the domain and the symmetry kept (tools/minimize_l2.py)",
+ "reproduce": {"script": "code/embedded_search.py", "seed": [0, 1536440319], "command": "python code/pyramid_symmetric.py --out results && OPENBLAS_NUM_THREADS=1 python code/pyramid_elim.py rules/fully_symmetric/pyramid/CA-P3-05-15-PI-SYM.json --degree 3 --moves axis --out /tmp/py3 --time-limit 12 && python code/embedded_search.py --domain pyramid --degree 3 --seed 1536440319 --tries 4 --seconds 175.0 --estimate 6 --out results && python -c \"from fractions import Fraction as F; print([[0,0,F(1,40),F(128,663)],[0,0,F(17,30),F(9,26)],*[list(p)+[F(1,6),F(27,136)] for p in [(F(8,45),F(4,5)),(-F(4,5),F(8,45)),(-F(8,45),-F(4,5)),(F(4,5),-F(8,45))]]); print([F(4,3)-(F(1,3)-F(4,3)*F(1,40))/(F(17,30)-F(1,40)),(F(1,3)-F(4,3)*F(1,40))/(F(17,30)-F(1,40))])\""},
+ "nodes": [
+  [0.0, 0.0, 0.025, 0.19306184012066366],
+  [0.0, 0.0, 0.5666666666666667, 0.34615384615384615],
+  [0.17777777777777778, 0.8, 0.16666666666666666, 0.19852941176470587],
+  [-0.8, 0.17777777777777778, 0.16666666666666666, 0.19852941176470587],
+  [-0.17777777777777778, -0.8, 0.16666666666666666, 0.19852941176470587],
+  [0.8, -0.17777777777777778, 0.16666666666666666, 0.19852941176470587]
+ ],
+ "embedding": {"degree": 1, "points": 2, "quality": "PI", "status": "found", "weights": [[0, 0.7794871794871795], [1, 0.5538461538461539]],
+ "certificate": {"status":"proven","proved":true,"sha":"e1a4b6d878d49739001fccecd6e49d5f69777e460cfb4df2554c89af6964efb0","stored_res_bound":5.0000000000000005e-17,"mode":"joint-rational-witness","dist":5.3846153846153854e-17}},
+ "interpolation": {"degree": 1, "condition": 1.303056318609653}
+}

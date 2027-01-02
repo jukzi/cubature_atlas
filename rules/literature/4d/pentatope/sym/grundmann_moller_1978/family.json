@@ -12,11 +12,12 @@
     "de": "Grundmann–Möller"
   },
   "description": {
-    "en": "Fully symmetric simplex formulas with positive and negative weights, all nodes inside.",
-    "de": "Vollsymmetrische Simplexregeln mit positiven und negativen Gewichten und inneren Knoten."
+    "en": "Fully symmetric simplex formulas with signed weights and interior nodes. Successive odd-degree rules share nodes for lower-degree error estimation.",
+    "de": "Vollsymmetrische Simplexregeln mit vorzeichenbehafteten Gewichten und inneren Knoten. Aufeinanderfolgende ungerade Grade teilen Knoten zur Fehlerschätzung."
   },
   "references": [
-    72
+    72,
+    173
   ],
   "author": "Grundmann–Möller"
 }

@@ -1,0 +1,33 @@
+{
+ "id": "CA-C3-18-451-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/cube/CA-C3-18-451-PI-TW.json",
+ "domain": "cube",
+ "degree": 18,
+ "points": 451,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "da79a91bdca9889e",
+ "stored": {
+  "res_bound": 8.737444095272324e-15,
+  "res_ok": true,
+  "margin_exact": 0.0006944487812657,
+  "minw_exact": 0.0004068150300510368,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 9.300598721433412e-16,
+  "kratio": 0.6666666733455164,
+  "mode": "full",
+  "equations": 1330,
+  "unknowns": 1804,
+  "dist": 1.51030027812631e-14,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 3.68,
+ "ok_stored": true,
+ "ok_exist": true
+}

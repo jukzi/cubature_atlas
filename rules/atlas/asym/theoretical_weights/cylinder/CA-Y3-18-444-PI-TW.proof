@@ -1,0 +1,35 @@
+{
+ "id": "CA-Y3-18-444-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/cylinder/CA-Y3-18-444-PI-TW.json",
+ "domain": "cylinder",
+ "degree": 18,
+ "points": 444,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "d3f89a656ad9d54f",
+ "stored": {
+  "res_bound": 1.989039501435477e-15,
+  "res_ok": true,
+  "margin_exact": 0.0005759826105103949,
+  "minw_exact": 0.000719179256577091,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "volume-krawczyk",
+  "dist": 1.0532193482540587e-12,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "equations": 1330,
+  "unknowns": 1776,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dx": 1.053219347200839e-12,
+  "dw": 4.836753618311656e-15
+ },
+ "seconds": 15.29,
+ "ok_stored": true,
+ "ok_exist": true
+}

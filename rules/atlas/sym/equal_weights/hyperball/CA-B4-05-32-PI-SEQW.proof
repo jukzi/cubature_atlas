@@ -1,0 +1,33 @@
+{
+ "id": "CA-B4-05-32-PI-SEQW",
+ "file": "rules/atlas/sym/equal_weights/hyperball/CA-B4-05-32-PI-SEQW.json",
+ "domain": "hyperball",
+ "degree": 5,
+ "points": 32,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "297504ec2f824f86",
+ "stored": {
+  "res_bound": 5.4595348415424056e-17,
+  "res_ok": true,
+  "margin_exact": 0.09639799639015512,
+  "minw_exact": 0.15421256876702122,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "orbit-krawczyk",
+  "dist": 4.515999069007924e-16,
+  "pos": true,
+  "neg": false,
+  "equations": 4,
+  "unknowns": 6,
+  "orbits": 3,
+  "dev": 9.151327419991534e-17,
+  "box": 6.360888546968234e-32,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.01,
+ "ok_stored": true,
+ "ok_exist": true
+}

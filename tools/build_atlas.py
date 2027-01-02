@@ -24,6 +24,7 @@ import json
 import math
 import multiprocessing
 import os
+from pathlib import Path
 import re
 import shutil
 import subprocess
@@ -52,7 +53,7 @@ import boundary_check
 import pyramid
 from rule_io import unpack_rule, content_sha
 from domain_order import DOMAINS, DOMAIN_ORDER
-from rule_paths import (INTERVAL_FOLDERS, domain_directory, domain_directories,
+from rule_paths import (negative_name_variants, compatible_family_tag, share_family_tag, INTERVAL_FOLDERS, domain_directory, domain_directories,
                         family_directory, family_directories, rule_files, rule_file, relocated_rule_path, legacy_redirect_folders, LITERATURE_HOMES, INTRINSIC_DIMENSION, ATLAS_FOLDERS)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -65,17 +66,18 @@ MIN_MAXN = 50
 
 SHELL_R = 0.5  # inner radius of the spherical shell (outer radius 1)
 TORUS_R = 2.0  # ring radius R of the torus surface; the tube radius is a = 1 (ratio R / a = 2)
-SYM = {"interval": "C1", "triangle": "T2", "square": "C2", "tetra": "T3", "cube": "C3", "pyramid": "P3", "sphere": "S2", "ball": "B3", "shell": "H3", "prism": "W3", "disk": "B2", "torus": "Q3", "cylinder": "Y3", "cone": "K3", "tesseract": "C4", "pentatope": "T4", "hyperball": "B4", "sphere3": "S3"}
-DIM = {"interval": 1, "triangle": 2, "square": 2, "tetra": 3, "cube": 3, "pyramid": 3, "sphere": 3, "ball": 3, "shell": 3, "prism": 3, "disk": 2, "torus": 3, "cylinder": 3, "cone": 3, "tesseract": 4, "pentatope": 4, "hyperball": 4, "sphere3": 4}
-VOL = {"interval": 2.0, "triangle": 0.5, "square": 4.0, "tetra": 1.0 / 6.0, "cube": 8.0, "pyramid": 4 / 3, "sphere": 4 * math.pi, "ball": 4 * math.pi / 3, "shell": 4 * math.pi / 3 * (1 - SHELL_R**3), "prism": 1.0, "disk": math.pi, "torus": 4 * math.pi ** 2 * TORUS_R, "cylinder": 2 * math.pi, "cone": math.pi / 3, "tesseract": 16.0, "pentatope": 1.0 / 24.0, "hyperball": math.pi**2 / 2, "sphere3": 2 * math.pi**2}
+SYM = {"interval": "C1", "triangle": "T2", "square": "C2", "tetra": "T3", "cube": "C3", "pyramid": "P3", "sphere": "S2", "ball": "B3", "shell": "H3", "prism": "W3", "disk": "B2", "torus": "Q3", "cylinder": "Y3", "cone": "K3", "tesseract": "C4", "pentatope": "T4", "hyperball": "B4", "sphere3": "S3", "line_gauss": "E1", "plane_gauss": "E2", "space_gauss": "E3", "hyperspace_gauss": "E4"}
+DIM = {"interval": 1, "triangle": 2, "square": 2, "tetra": 3, "cube": 3, "pyramid": 3, "sphere": 3, "ball": 3, "shell": 3, "prism": 3, "disk": 2, "torus": 3, "cylinder": 3, "cone": 3, "tesseract": 4, "pentatope": 4, "hyperball": 4, "sphere3": 4, "line_gauss": 1, "plane_gauss": 2, "space_gauss": 3, "hyperspace_gauss": 4}
+VOL = {"interval": 2.0, "triangle": 0.5, "square": 4.0, "tetra": 1.0 / 6.0, "cube": 8.0, "pyramid": 4 / 3, "sphere": 4 * math.pi, "ball": 4 * math.pi / 3, "shell": 4 * math.pi / 3 * (1 - SHELL_R**3), "prism": 1.0, "disk": math.pi, "torus": 4 * math.pi ** 2 * TORUS_R, "cylinder": 2 * math.pi, "cone": math.pi / 3, "tesseract": 16.0, "pentatope": 1.0 / 24.0, "hyperball": math.pi**2 / 2, "sphere3": 2 * math.pi**2, "line_gauss": math.pi ** 0.5, "plane_gauss": math.pi, "space_gauss": math.pi ** 1.5, "hyperspace_gauss": math.pi ** 2}
 BOX = {"interval", "square", "cube", "tesseract"}
+GAUSSIAN = {"line_gauss", "plane_gauss", "space_gauss", "hyperspace_gauss"}   # whole R^d with the weight exp(-|x|^2) in the integral
 ROLES = {"pi", "po", "literature", "own", "gauss"}
 QUALITIES = {"PI", "PO", "NI", "NO"}
 
 # Tolerances of the build check
 RES_TOL = 1e-11          # max |sum w x^a - int x^a| / volume over all monomials up to the degree
 INSIDE_TOL = 1e-12       # a node counts as inside if its distance to the domain is below this
-ID_RE = re.compile(r"^CA-(C1|T2|C2|T3|C3|P3|S2|B3|H3|Q3|Y3|K3|W3|B2|C4|T4|B4|S3)-(\d{2,})-(\d+)-(PI|PO|NI|NO)-([A-Za-z0-9]+)(-[a-z])?$")
+ID_RE = re.compile(r"^CA-(C1|T2|C2|T3|C3|P3|S2|B3|H3|Q3|Y3|K3|W3|B2|C4|T4|B4|S3|E1|E2|E3|E4)-(\d{2,})-(\d+)-(PI|PO|NI|NO)-([A-Za-z0-9]+)(-[a-z])?$")
 FAMILY_RE = re.compile(r"^[A-Za-z0-9_]+$")
 
 errors = []
@@ -141,59 +143,70 @@ def axial_moment(dom, t):
     return disk / (a + b + c + 3)       # z^(a+b+c+2) dz over [0, 1]
 
 
-def monomials(dom, n):
-    """Exponent tuples of total degree <= n and their exact integrals over the reference domain."""
-    key = (dom, n)
+def _round_monomials(dom, p):
+    """Complete lexicographic monomials, including the zero odd moments.
+
+    Generate the rectangular index arrays directly, without millions of
+    temporary Python tuples, and evaluate only even reference moments. The
+    scalar lgamma/exp formulas and operation order are unchanged.
+    """
+    d = DIM[dom]
+    prefixes = [()]
+    for _ in range(d - 1):
+        prefixes = [t + (k,) for t in prefixes for k in range(p - sum(t) + 1)]
+    prefix = np.asarray(prefixes, dtype=int).reshape(-1, d - 1)
+    counts = p + 1 - prefix.sum(axis=1)
+    offsets = np.cumsum(counts)
+    exps = np.empty((int(offsets[-1]), d), dtype=int)
+    for c in range(d - 1):
+        exps[:, c] = np.repeat(prefix[:, c], counts)
+    exps[:, -1] = np.arange(len(exps)) - np.repeat(offsets - counts, counts)
+    vals = np.zeros(len(exps))
+    even = np.flatnonzero(np.bitwise_or.reduce(exps, axis=1) % 2 == 0)
+    lg = [math.lgamma((a + 1) / 2) for a in range(p + 1)]
+    den = [math.lgamma(k / 2 + 2) if dom == "disk" else math.lgamma((k + d) / 2)
+           for k in range(p + 1)]
+    for i, t in zip(even, exps[even].tolist()):
+        k = sum(t)
+        v = math.exp(sum(lg[a] for a in t) - den[k])
+        if dom != "disk":
+            v *= 2.0
+        if dom in ("ball", "hyperball"):
+            v /= k + d
+        elif dom == "shell":
+            v = v * (1 - SHELL_R**(k + 3)) / (k + 3)
+        vals[i] = v
+    return exps, vals
+
+
+def monomials(dom, p):
+    """Exponent tuples of total degree <= p and their exact integrals over the reference domain."""
+    key = (dom, p)
     if key in _mono_cache:
         return _mono_cache[key]
+    if dom in ("disk", "ball", "shell", "sphere", "hyperball", "sphere3"):
+        out = _round_monomials(dom, p)
+        _mono_cache[key] = out
+        return out
     d = DIM[dom]
     exps = [()]
-    for _ in range(d):         # lexicographic order, without visiting the exponents above degree n
-        exps = [t + (k,) for t in exps for k in range(n - sum(t) + 1)]
+    for _ in range(d):         # lexicographic order, without visiting the exponents above degree p
+        exps = [t + (k,) for t in exps for k in range(p - sum(t) + 1)]
     vals = []
     for t in exps:
         if dom == "pyramid":
             v = float(pyramid.moment(*t))
-        elif dom in ("hyperball", "sphere3"):
-            if any(a % 2 for a in t):
-                v = 0.0
-            else:
-                v = 2 * math.exp(sum(math.lgamma((a + 1) / 2) for a in t) - math.lgamma((sum(t) + 4) / 2))
-                if dom == "hyperball":
-                    v /= sum(t) + 4
-        elif dom == "ball":
-            # volume integral of x^a y^b z^c over the unit ball: the surface integral divided by (a + b + c + 3)
-            if any(a % 2 for a in t):
-                v = 0.0
-            else:
-                v = 2.0 * math.exp(sum(math.lgamma((a + 1) / 2) for a in t) - math.lgamma((sum(t) + 3) / 2)) / (sum(t) + 3)
-        elif dom == "shell":
-            # angular integral times the radial integral of r^(k+2) over [SHELL_R, 1]
-            if any(a % 2 for a in t):
-                v = 0.0
-            else:
-                k = sum(t)
-                v = 2.0 * math.exp(sum(math.lgamma((a + 1) / 2) for a in t) - math.lgamma((k + 3) / 2)) * (1 - SHELL_R**(k + 3)) / (k + 3)
         elif dom == "torus":
             v = torus_moment(t)
         elif dom in ("cylinder", "cone"):
             v = axial_moment(dom, t)
-        elif dom == "sphere":
-            # surface integral of x^a y^b z^c over the unit sphere
-            if any(a % 2 for a in t):
-                v = 0.0
-            else:
-                v = 2.0 * math.exp(sum(math.lgamma((a + 1) / 2) for a in t) - math.lgamma((sum(t) + 3) / 2))
         elif dom == "prism":
             # triangle in (x, y), interval [-1,1] in z
             v = 0.0 if t[2] % 2 else 2.0 / (t[2] + 1)
             v *= math.factorial(t[0]) * math.factorial(t[1]) / math.factorial(t[0] + t[1] + 2)
-        elif dom == "disk":
-            # integral of x^a y^b over the unit disk = Gamma((a+1)/2) Gamma((b+1)/2) / Gamma((a+b)/2 + 2) (0 if a or b is odd)
-            if any(a % 2 for a in t):
-                v = 0.0
-            else:
-                v = math.exp(sum(math.lgamma((a + 1) / 2) for a in t) - math.lgamma(sum(t) / 2 + 2))
+        elif dom in GAUSSIAN:
+            # integral of x^a exp(-x^2) over R is Gamma((a + 1) / 2) for even a and 0 for odd a
+            v = 0.0 if any(a % 2 for a in t) else math.exp(sum(math.lgamma((a + 1) / 2) for a in t))
         elif dom in BOX:
             v = 1.0
             for a in t:
@@ -209,31 +222,44 @@ def monomials(dom, n):
     return out
 
 
-def moment_residual(dom, n, X, W):
-    """Largest absolute moment error over all monomials up to degree n, divided by the volume.
+def moment_residual(dom, p, X, W):
+    """Largest absolute moment error over all monomials up to degree p, divided by the volume.
 
     The moments of the last two coordinates come from one matrix product per power of the first one,
     so the cost is dominated by BLAS instead of one array product per monomial.
     """
-    exps, exact = monomials(dom, n)
+    exps, exact = monomials(dom, p)
     d = DIM[dom]
-    powers = [np.vstack([X[:, c] ** k for k in range(n + 1)]) for c in range(d)]
+    # Consecutive powers need one multiplication per node, not a separate
+    # general-purpose exponentiation for every degree. Store the rows
+    # directly in the contiguous arrays used by the BLAS contractions.
+    powers = []
+    for c in range(d):
+        power = np.empty((p + 1, len(X)), dtype=float)
+        power[0] = 1.0
+        for k in range(1, p + 1):
+            np.multiply(power[k - 1], X[:, c], out=power[k])
+        powers.append(power)
     if d == 1:
         got = powers[0] @ W
     elif d == 2:
         got = (powers[0] * W) @ powers[1].T
     elif d == 3:
-        got = np.zeros((n + 1,) * 3)
-        for i in range(n + 1):
-            m = n - i + 1      # the other two exponents add up to at most n - i
+        got = np.zeros((p + 1,) * 3)
+        for i in range(p + 1):
+            m = p - i + 1      # the other two exponents add up to at most p - i
             got[i, :m, :m] = (powers[1][:m] * (powers[0][i] * W)) @ powers[2][:m].T
     else:
-        got = np.zeros((n + 1,) * 4)
-        for i in range(n + 1):
-            for j in range(n - i + 1):
-                m = n - i - j + 1      # the last two exponents add up to at most n - i - j
+        got = np.zeros((p + 1,) * 4)
+        for i in range(p + 1):
+            for j in range(p - i + 1):
+                m = p - i - j + 1      # the last two exponents add up to at most p - i - j
                 got[i, j, :m, :m] = (powers[2][:m] * (powers[0][i] * powers[1][j] * W)) @ powers[3][:m].T
     err = np.abs(got[tuple(exps.T)] - exact)
+    if dom in GAUSSIAN:
+        # the nodes reach about sqrt(2 p), so compare each monomial relative to the integral of |x|^a (the Gaussian moment)
+        scale = np.exp(sum(np.vectorize(math.lgamma)((exps[:, c] + 1) / 2) for c in range(d)))
+        return float(np.max(err / scale)) / VOL[dom]
     if dom == "torus":
         # |x|, |y| reach R + 1 = 3, so compare each monomial relative to its size (as tools/torus_proof.py does); without
         # this, round-off of the stored doubles alone exceeds the tolerance from about degree 12 on
@@ -243,6 +269,8 @@ def moment_residual(dom, n, X, W):
 
 def margin(dom, X):
     """Distance of the nodes to the domain boundary (negative = outside)."""
+    if dom in GAUSSIAN:
+        return 1.0      # the domain is the whole space: every node is inside
     if dom == "pyramid":
         return float(min(pyramid.margin(*p) for p in X))
     if dom in ("ball", "hyperball"):
@@ -335,6 +363,57 @@ def stored_formula_interpolation(fams):
     return {key: {str(r["degree"]): r["interpolation"] for f in fams
                   if f["id"] == family for r in f["rules"]
                   if r["domain"] == "interval" and valid_interpolation(r.get("interpolation"))}
+            for family, key in FORMULA_FAMILIES.items()}
+
+
+def embedding_summary(rule):
+    info = rule.get("embedding")
+    if not isinstance(info, dict):
+        return None
+    from verify_embedding import valid_certificate
+    result = {k: info[k] for k in ("degree", "points", "quality", "status") if k in info}
+    if info.get("status") == "found":
+        result["shared"] = len(info.get("weights", []))
+        result["extra"] = len(info.get("extra_nodes", []))
+        result["evaluations"] = rule["points"] + result["extra"]
+    cert = info.get("certificate")
+    result["certified"] = bool(info.get("status") == "found" and
+                               isinstance(cert, dict) and cert.get("status") == "proven" and
+                               valid_certificate(rule, path=rule.get("_path")))
+    return result
+
+
+class _SiteRuleMetadata:
+    """One website-build snapshot, never part of the durable rule/proof cache.
+
+    Rules and family declarations are stable during site rendering. Keep the
+    compact summaries only; callers receive fresh containers for their payload.
+    """
+    def __init__(self):
+        self._summaries = {}
+        self._filters = {}
+
+    def embedding(self, rule):
+        key = id(rule)
+        if key not in self._summaries:
+            self._summaries[key] = embedding_summary(rule)
+        summary = self._summaries[key]
+        return dict(summary) if summary is not None else None
+
+    def filters(self, rule, family):
+        key = (id(rule), id(family))
+        if key not in self._filters:
+            summary = self.embedding(rule)
+            self._filters[key] = rule_filter_properties(
+                rule, family, _certified=bool(summary and summary["certified"]))
+        return {k: list(v) if isinstance(v, list) else v
+                for k, v in self._filters[key].items()}
+
+
+def stored_formula_embedding(fams, *, _metadata=None):
+    return {key: {str(r["degree"]): (_metadata.embedding(r) if _metadata else embedding_summary(r)) for f in fams
+                  if f["id"] == family for r in f["rules"]
+                  if r["domain"] == "interval" and isinstance(r.get("embedding"), dict)}
             for family, key in FORMULA_FAMILIES.items()}
 
 
@@ -434,13 +513,15 @@ def valid_family_filter(spec):
         return False
 
     def geometry(value):
-        return type(value) is int and 0 <= value <= 4
+        return type(value) is int and 0 <= value <= 5
 
     def weights(value):
         return (isinstance(value, list) and all(w in ("positive", "equal", "theoretical") for w in value)
                 and ("positive" in value or not value))
 
     if not geometry(spec.get("geometry")) or not weights(spec.get("weights")):
+        return False
+    if "embedded" in spec and type(spec["embedded"]) is not bool:
         return False
     for name, validator, extra in (("geometryByDomain", geometry, set()), ("weightsByDomain", weights, set()),
                                     ("productGeometry", geometry, {"default"}), ("geometryLimitByDomain", geometry, set())):
@@ -484,7 +565,7 @@ def load_families():
         tag = f.get("tag", "")
         if not re.match(r"^[A-Za-z0-9]+$", tag):
             err("rules/%s/family.json: tag must be alphanumeric" % fid)
-        if tag in tags and not {f["role"], tags[tag][1]} <= {"pi", "po"}:
+        if tag in tags and not share_family_tag(tag, fid, tags[tag][0]):
             err("rules/%s/family.json: tag %s already used by %s" % (fid, tag, tags[tag][0]))
         tags[tag] = (fid, role)
         q = f.get("quality")
@@ -716,7 +797,7 @@ def _check_rule_data(fam_id, fam_tag, fam_quality, dom, r, fn, require_proof=Tru
         return errs
     if r.get("points") != len(W):
         errs.append("%s: points=%s but %d nodes stored" % (where, r.get("points"), len(W)))
-    if m.group(1) != SYM[dom] or int(m.group(2)) != n or int(m.group(3)) != len(W) or m.group(5) != fam_tag:
+    if m.group(1) != SYM[dom] or int(m.group(2)) != n or int(m.group(3)) != len(W) or not compatible_family_tag(fam_id, m.group(4), m.group(5), fam_tag):
         errs.append("%s: id does not agree with domain/degree/points/family tag" % where)
     res = r["_decimal_res"] if fam_id in ("newton_cotes", "gauss_legendre") else moment_residual(dom, n, X, W)
     marg = margin(dom, X)
@@ -734,7 +815,24 @@ def _check_rule_data(fam_id, fam_tag, fam_quality, dom, r, fn, require_proof=Tru
         errs.append("%s: quality in the id is %s but the data give %s" % (where, m.group(4), q))
     if fam_quality and q != fam_quality:
         errs.append("%s: family %s holds %s rules, this rule is %s" % (where, fam_id, fam_quality, q))
-    if fam_id == "interpolation":
+    if r.get("embedding") is not None or fam_id in ("embedded", "symmetric_embedded"):
+        from embedding import validate
+        from verify_embedding import valid_certificate
+        errs.extend("%s: %s" % (where, e) for e in validate(r))
+        info = r.get("embedding") or {}
+        if fam_id in ("embedded", "symmetric_embedded") and (not isinstance(info, dict) or info.get("status") != "found"):
+            errs.append("%s: embedded family requires a smaller lower-degree rule sharing at least one node" % where)
+        if require_proof and fam_id in ("embedded", "symmetric_embedded") and not valid_certificate(r, path=r["_path"]):
+            errs.append("%s: missing verified shared-node embedding certificate" % where)
+        cert = info.get("certificate") if isinstance(info, dict) else None
+        if cert is not None and not isinstance(cert, dict):
+            errs.append("%s: malformed shared-node certificate" % where)
+        if require_proof and isinstance(cert, dict) and cert.get("status") == "proven" and not valid_certificate(r, path=r["_path"]):
+            errs.append("%s: invalid shared-node embedding certificate" % where)
+        if fam_id == "symmetric_embedded":
+            from symmetric_embedding import symmetric_embedding_errors
+            errs.extend("%s: %s" % (where, e) for e in symmetric_embedding_errors(r))
+    if fam_id in ("interpolation", "symmetric_interpolation"):
         from add_interpolation import interpolation_metrics, memory_budget, space_dimension, Unavailable
         try:
             info = interpolation_metrics(dom, X, memory_budget())
@@ -744,15 +842,21 @@ def _check_rule_data(fam_id, fam_tag, fam_quality, dom, r, fn, require_proof=Tru
                 errs.append("%s: missing interpolation degree and condition" % where)
         except (ValueError, Unavailable, np.linalg.LinAlgError) as exc:
             errs.append("%s: interpolation rank check failed: %s" % (where, exc))
-    if fam_id == "theoretical_weights":
+    if fam_id in ("theoretical_weights", "symmetric_theoretical_weights"):
         dev = theoretical_weight_deviation(dom, X, W)
         if dev is None:
             errs.append("%s: theoretical_weights has no theoretical weights on the domain %s" % (where, dom))
         elif dev > THEO_WEIGHT_TOL:
             errs.append("%s: weights differ from the theoretical weights by %.2e (relative to the largest weight, limit %.0e)" % (where, dev, THEO_WEIGHT_TOL))
-    if fam_id == "equal_weights":
+    if fam_id in ("equal_weights", "symmetric_equal_weights"):
         if float(W.max() - W.min()) > 1e-15 * float(W.max()):
-            errs.append("%s: equal_weights requires exactly equal weights (spread %.1e)" % (where, float(W.max() - W.min())))
+            errs.append("%s: %s requires exactly equal weights (spread %.1e)" % (where, fam_id, float(W.max() - W.min())))
+    if fam_id in ("symmetric_equal_weights", "symmetric_theoretical_weights", "symmetric_embedded", "symmetric_interpolation",
+                  "symmetric_pointcount_for_degree_n_PO", "symmetric_pointcount_for_degree_n_NI", "symmetric_pointcount_for_degree_n_NO"):
+        r.pop("_symkey", None)
+        r.pop("_symorder", None)
+        if not best_symmetric_rule(r):
+            errs.append("%s: %s requires full atlas symmetry" % (where, fam_id))
     if fam_id in ("boundary_collocated", "boundary_collocated_recursive"):
         if marg > INSIDE_TOL:
             errs.append("%s: boundary_collocated requires at least one node on the domain boundary (margin %.2e > %.0e)"
@@ -781,7 +885,7 @@ def _check_rule_data(fam_id, fam_tag, fam_quality, dom, r, fn, require_proof=Tru
         if fam_id == "minimal_fully_symmetric":
             if not best_symmetric_rule(r):
                 requirement = ("axial D2 symmetry with the required horizontal reflection" if dom in AXIAL_DOMAINS else
-                               "even dihedral symmetry D2 or stronger" if dom == "disk" else "full symmetry")
+                               "even dihedral symmetry D2 or stronger" if dom in ("disk", "plane_gauss") else "full symmetry")
                 errs.append("%s: %s requires %s, computed %s" % (where, fam_id, requirement, key))
         elif fam_id in ("boundary_collocated", "boundary_collocated_recursive") and not best_symmetric_rule(r):
             errs.append("%s: %s requires full symmetry, computed %s" % (where, fam_id, key))
@@ -805,6 +909,8 @@ def theoretical_weight_deviation(dom, X, W):
     sqrt(z ((1-z)^2 - x^2) ((1-z)^2 - y^2)) on the pyramid, sqrt(1 - r^2) on disk, ball and hyperball,
     sqrt((1-r)(r-1/2)) on the shell, sqrt((1-x^2-y^2)(1-z^2)) on the cylinder, sqrt((z^2-x^2-y^2)(1-z)) on the cone;
     constant on the closed surfaces sphere, torus and sphere3)."""
+    if dom in GAUSSIAN:
+        return math.inf        # no theoretical weight is defined for the Gaussian weight function
     if dom in ("sphere", "torus", "sphere3"):
         rho = np.ones(len(X))
     elif dom in ("disk", "ball", "hyperball"):
@@ -892,9 +998,10 @@ def check_unique(fams):
     seen = {}
     for f in fams:
         for r in f["rules"]:
-            if r["id"] in seen:
-                err("%s: id %s also used in %s" % (rel(r["_path"]), r["id"], seen[r["id"]]))
-            seen[r["id"]] = rel(r["_path"])
+            identity = negative_name_variants(r["id"], f.get("id"))[0]
+            if identity in seen:
+                err("%s: id %s also used in %s" % (rel(r["_path"]), r["id"], seen[identity]))
+            seen[identity] = rel(r["_path"])
 
 
 def changed_rule_paths(base):
@@ -1157,12 +1264,24 @@ def pts_files(fams):
     out = {}
     for key in sorted(by_key):
         rules = sorted(by_key[key], key=lambda r: r["id"])
-        ck = input_key("pts", key, *[r["id"] + ":" + rule_sha(r) for r in rules],
+        # Keep the lower weights and lower-only points in the same lazy chunk.
+        # The upper proof hash intentionally ignores embedding metadata, so hash
+        # the actual companion data separately to invalidate this display cache.
+        embedded = {}
+        for r in rules:
+            info = r.get("embedding") or {}
+            if info.get("status") == "found" and (info.get("certificate") or {}).get("status") == "proven":
+                embedded[r["id"]] = {"weights": info["weights"], "extra_nodes": info.get("extra_nodes", [])}
+        lower_key = json.dumps(embedded, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
+        ck = input_key("pts", key, *[r["id"] + ":" + rule_sha(r) for r in rules], lower_key,
                        version=point_format_version(LOW_DEG))
 
-        def make(rules=rules, version=ck):
+        def make(rules=rules, version=ck, embedded=embedded):
             points = {r["id"]: [list(p) + [w] for p, w in zip(r["nodes"], r["weights"])] for r in rules}
-            raw = json.dumps({"version": version, "points": points}, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
+            data = {"version": version, "points": points}
+            if embedded:
+                data["embedded"] = embedded
+            raw = json.dumps(data, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
             return gzip.compress(raw.encode("utf8"), compresslevel=6, mtime=0)
         out[key] = (ck, cached_blob(ck, make))
     return out
@@ -1184,10 +1303,20 @@ def family_text(f, key, lang):
 
 def boundary_flags(dom, nodes, weights, degree, symmetry):
     """(bc, rec) criteria of boundary_collocated (and, in 3D, boundary_collocated_recursive), see tools/boundary_check.py."""
+    flags = boundary_check.flags_without_nodes(dom, symmetry)
+    if flags is not None:
+        return flags
     Xr, Wr = np.array(nodes, dtype=float), np.array(weights, dtype=float)
-    bc = boundary_check.is_boundary_collocated(dom, Xr, Wr, degree, symmetry)
-    rec = boundary_check.is_recursive(dom, Xr, Wr, degree, symmetry) if bc else (False if dom in ("cube", "tetra", "tesseract", "pentatope") else None)
-    return bc, rec
+    return boundary_check.boundary_flags(dom, Xr, Wr, degree, symmetry)
+
+
+def rule_boundary_flags(r):
+    """Check cheap domain/symmetry conditions before requesting lazy nodes."""
+    dom, symmetry = r["domain"], r.get("symmetry")
+    flags = boundary_check.flags_without_nodes(dom, symmetry)
+    if flags is not None:
+        return flags
+    return boundary_flags(dom, r["nodes"], r["weights"], r["degree"], symmetry)
 
 
 def _boundary_flags_job(args):
@@ -1209,16 +1338,23 @@ def precompute_derived(fams, jobs=None):
         cache = {}
     with open(os.path.join(ROOT, "tools", "boundary_check.py"), "rb") as fh:
         version = hashlib.sha256(fh.read()).hexdigest()[:8]
+    started = time.perf_counter()
     todo, used = [], set()
+    cheap = 0
     for f in fams:
         for r in f["rules"]:
             key = "%s:%s" % (r["_sha"], version)
+            if key in used:
+                continue
             used.add(key)
             if key in cache:
-                r["_bc"], r["_rec"] = cache[key]
-            elif key not in {k for k, _ in todo}:
+                continue
+            flags = boundary_check.flags_without_nodes(r["domain"], r.get("symmetry"))
+            if flags is not None:
+                cache[key] = list(flags)
+                cheap += 1
+            else:
                 todo.append((key, r))
-    started = time.perf_counter()
     if todo:
         jobs = jobs or min(len(todo), os.cpu_count() or 1)
         args = [(r["domain"], r["nodes"], r["weights"], r["degree"], r.get("symmetry")) for _, r in todo]
@@ -1230,11 +1366,12 @@ def precompute_derived(fams, jobs=None):
             results = [_boundary_flags_job(a) for a in args]
         for (key, _), res in zip(todo, results):
             cache[key] = list(res)
-        for f in fams:
-            for r in f["rules"]:
-                if "_bc" not in r:
-                    r["_bc"], r["_rec"] = cache["%s:%s" % (r["_sha"], version)]
-    print("Derived rule data: %d cached, %d computed in %.2fs" % (len(used) - len(todo), len(todo), time.perf_counter() - started), flush=True)
+    for f in fams:
+        for r in f["rules"]:
+            r["_bc"], r["_rec"] = cache["%s:%s" % (r["_sha"], version)]
+    computed = cheap + len(todo)
+    print("Derived rule data: %d cached, %d computed in %.2fs (%d without nodes)" %
+          (len(used) - computed, computed, time.perf_counter() - started, cheap), flush=True)
     cache = {k: v for k, v in cache.items() if k in used}
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf8") as fh:
@@ -1263,7 +1400,7 @@ def rule_filter_base(rule):
         # LazyRule only hydrates on __getitem__, not when copied into dict.
         # The disk centre exception requires its actual point coordinates.
         symmetry_rule = {"domain": rule["domain"], "_symkey": rule["symmetry"]}
-        if rule["domain"] == "disk" or rule["domain"] in AXIAL_DOMAINS:
+        if rule["domain"] in ("disk", "plane_gauss") or rule["domain"] in AXIAL_DOMAINS:
             symmetry_rule["nodes"] = rule["nodes"]
         if rule["domain"] in AXIAL_DOMAINS:
             symmetry_rule["weights"] = rule["weights"]
@@ -1280,7 +1417,7 @@ def rule_filter_base(rule):
             # In 1D the facets are the two endpoints. The family-specific
             # multidimensional checker intentionally returns None for this case.
             if geometry >= 2 and rule["domain"] == "interval" and (                    np.any(np.abs(x[:, 0] + 1) <= INSIDE_TOL) and                    np.any(np.abs(x[:, 0] - 1) <= INSIDE_TOL)):
-                geometry = 4
+                geometry = 5
             with np.errstate(divide="ignore", invalid="ignore"):
                 deviation = theoretical_weight_deviation(rule["domain"], x, w)
             if np.isfinite(deviation) and deviation <= THEO_WEIGHT_TOL:
@@ -1288,26 +1425,54 @@ def rule_filter_base(rule):
     return {"geometry": geometry, "weights": weights}
 
 
-def rule_filter_properties(rule, family=None):
+def rule_filter_properties(rule, family=None, *, _certified=None):
     """Use compact cache predicates and add the independently cached facet flag."""
     filter_key = "_filter_axial_v1" if rule["domain"] in AXIAL_DOMAINS else "_filter_base_v3"
     base = rule.get(filter_key)
     if base is None:
         base = rule_filter_base(rule)
-    geometry = base["geometry"]
+    geometry = 5 if base["geometry"] == 4 else base["geometry"]
     # The metric alone is not a declaration of interpolation purpose.
     # Only the source family guarantee or its explicit literature bucket is.
     spec = (family or {}).get("filter") or {}
-    declared = spec.get("geometryByDomain", {}).get(rule["domain"], spec.get("geometry")) == 3
+    declared = spec.get("geometryByDomain", {}).get(rule["domain"], spec.get("geometry")) == 4
     path = rule.get("_path")
     if geometry >= 1 and (declared or (path and os.path.basename(os.path.dirname(os.path.dirname(path))) == "interpolation")):
-        geometry = max(geometry, 3)
+        geometry = max(geometry, 4)
     if geometry >= 2 and rule.get("_bc"):
-        geometry = 4
-    return {"geometry": geometry, "weights": list(base["weights"])}
+        geometry = 5
+    result = {"geometry": geometry, "weights": list(base["weights"])}
+    info = rule.get("embedding")
+    if geometry >= 1 and isinstance(info, dict) and info.get("status") == "found" and info.get("quality","").endswith("I"):
+        if _certified is None:
+            from verify_embedding import valid_certificate
+            cert = info.get("certificate")
+            _certified = bool(isinstance(cert, dict) and cert.get("status") == "proven" and
+                              valid_certificate(rule, path=rule.get("_path")))
+        result["embedded"] = _certified
+        if result["embedded"]:
+            ids, lower = zip(*info["weights"])
+            x = np.asarray(rule["nodes"], dtype=float)[list(ids)]
+            w = np.asarray(lower, dtype=float)
+            extra = np.asarray(info.get("extra_nodes", []), dtype=float)
+            if extra.size:
+                x = np.vstack((x, extra[:, :-1]))
+                w = np.concatenate((w, extra[:, -1]))
+            both = []
+            if np.all(w > 0) and "positive" in base["weights"]:
+                both.append("positive")
+                if "equal" in base["weights"] and np.ptp(w) <= 1e-15*w.max():
+                    both.append("equal")
+                if "theoretical" in base["weights"]:
+                    with np.errstate(divide="ignore", invalid="ignore"):
+                        dev = theoretical_weight_deviation(rule["domain"], x, w)
+                    if dev is not None and np.isfinite(dev) and dev <= THEO_WEIGHT_TOL:
+                        both.append("theoretical")
+            result["embeddedWeights"] = both
+    return result
 
 
-def payload(fams, texts, docs, stale_doc, lang, include_pts=True, pts_hashes=None, stored=None, formula_filters=None, formula_interpolation=None):
+def payload(fams, texts, docs, stale_doc, lang, include_pts=True, pts_hashes=None, stored=None, formula_filters=None, formula_interpolation=None, formula_embedding=None, *, _metadata=None):
     refs = load_json(os.path.join(ROOT, "content", "references.json"))
     lc = load_json(os.path.join(ROOT, "reference_data", "literature_counts.json"))["domains"]
     maxn = max_degree(fams, lc)
@@ -1353,18 +1518,24 @@ def payload(fams, texts, docs, stale_doc, lang, include_pts=True, pts_hashes=Non
             if "reference" in r:
                 entry["reference"] = r["reference"]
             if "_bc" not in r:   # normally filled by precompute_derived (build_site)
-                r["_bc"], r["_rec"] = boundary_flags(r["domain"], r["nodes"], r["weights"], r["degree"], r.get("symmetry"))
+                r["_bc"], r["_rec"] = rule_boundary_flags(r)
             if r["_bc"] is not None:
                 entry["bc"] = int(r["_bc"])
             if r["_rec"] is not None:
                 entry["rec"] = int(r["_rec"])
-            entry["filter"] = rule_filter_properties(r, f)
+            entry["filter"] = _metadata.filters(r, f) if _metadata else rule_filter_properties(r, f)
             if valid_interpolation(r.get("interpolation")):
                 entry["interpolation"] = r["interpolation"]
+            if isinstance(r.get("embedding"), dict):
+                info = r["embedding"]
+                entry["embedding"] = _metadata.embedding(r) if _metadata else embedding_summary(r)
+
             if include_pts:
+                if isinstance(r.get("embedding"), dict) and r["embedding"].get("status") == "found":
+                    entry["embedding"].update({k: r["embedding"][k] for k in ("weights","extra_nodes") if k in r["embedding"]})
                 entry["pts"] = [list(p) + [w] for p, w in zip(r["nodes"], r["weights"])]
             rules.setdefault(r["domain"], []).append(entry)
-        out_f.append({k: f[k] for k in ("id", "tag", "role", "name", "short", "description", "references", "tableOrder") if k in f} |
+        out_f.append({k: f[k] for k in ("id", "tag", "role", "name", "short", "description", "references", "tableOrder", "embeddedOnly") if k in f} |
                      {"quality": f.get("quality"), "filter": f.get("filter"),
                       "formula": FORMULA_FAMILIES.get(f["id"]), "rules": rules,
                       "folders": {d: rel(domain_directory(RULES, f["id"], d)) for d in rules},
@@ -1394,6 +1565,7 @@ def payload(fams, texts, docs, stale_doc, lang, include_pts=True, pts_hashes=Non
         "stored": stored or {},
         "formulaInterpolation": formula_interpolation if formula_interpolation is not None else stored_formula_interpolation(fams),
         "formulaFilters": formula_filters if formula_filters is not None else formula_filter_properties(fams),
+        "formulaEmbedding": formula_embedding if formula_embedding is not None else stored_formula_embedding(fams, _metadata=_metadata),
         "gl": stored_legendre(),
         "litcounts": lc,
         "links": links,
@@ -1525,9 +1697,44 @@ FAVICON = ('<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,'
 SITE_VERIFICATION = '<meta name="msvalidate.01" content="2EA467556359450A9027549C49FDC57F" />\n'
 
 
+def shared_page_assets(template):
+    """Externalize the invariant CSS and app script once across all languages.
+
+    Keep the small early theme script and per-page Atlas data inline. Stable
+    asset paths avoid 404s across deployments; content digests version the URLs.
+    The stylesheet lives beside the shared script, so font paths are relative
+    to the stylesheet, not to the language-specific HTML page.
+    """
+    styles = re.findall(r"<style>(.*?)</style>", template, re.S)
+    scripts = [m for m in re.finditer(r"<script>(.*?)</script>", template, re.S)
+               if "/*__ATLAS__*/null" in m[1]]
+    if not styles or len(scripts) != 1:
+        raise ValueError("expected shared styles and exactly one Atlas application script")
+    css = "\n".join(styles).replace("__FONT_DIR__", "../fonts/")
+    app = scripts[0][1].replace("var ATLAS=/*__ATLAS__*/null;",
+                                "var ATLAS=window.__atlasPageData;delete window.__atlasPageData;")
+    if "/*__ATLAS__*/null" in app:
+        raise ValueError("Atlas data placeholder was not removed")
+    assets = {}
+    urls = {}
+    for filename, body in (("atlas.css", css), ("atlas.js", app)):
+        raw = body.encode("utf8")
+        assets[filename] = raw
+        urls[filename] = "__ASSET_ROOT__assets/" + filename + "?v=" + hashlib.sha256(raw).hexdigest()[:32]
+    # Replace the main script first, while match offsets still refer to template.
+    m = scripts[0]
+    template = (template[:m.start()] +
+                '<script>window.__atlasPageData=/*__ATLAS__*/null;</script>\n'
+                '<script src="' + urls["atlas.js"] + '"></script>' + template[m.end():])
+    # Put all styles in the head in exactly their original cascade order.
+    style_link = '<link rel="stylesheet" href="' + urls["atlas.css"] + '">'
+    template = re.sub(r"<style>.*?</style>", lambda m: style_link, template, count=1, flags=re.S)
+    template = re.sub(r"<style>.*?</style>", "", template, flags=re.S)
+    return template, assets
+
+
 def page_html(template, data, lang, texts, home_source=None):
     t = texts[lang]
-    js = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     head = FAVICON + SITE_VERIFICATION + ('<title>%s</title>\n<meta name="description" content="%s">\n'
             '<link rel="canonical" href="%s">\n'
             '%s<link rel="alternate" hreflang="x-default" href="%s">\n') % (
@@ -1549,8 +1756,19 @@ def page_html(template, data, lang, texts, home_source=None):
     head += '<meta name="twitter:card" content="summary_large_image">\n'
     from home_static import initial_html
     out = initial_html(template, home_source if home_source is not None else data, t).replace("<!--__HEAD__-->", head)
+    from static_explanations import insert, insert_domains
+    out, static_doc = insert(out, dict(home_source if home_source is not None else data,
+                                       preview=data.get("preview", False)), lang, t)
+    out, static_domains = insert_domains(out, t)
+    # Only the rendered document is transferred; preserve the data input for downloads.
+    page_data = {k: v for k, v in data.items() if not static_doc or k not in ("doc", "docStale")}
+    if static_domains and lang in page_data.get("i18n", {}):
+        page_data["i18n"] = dict(page_data["i18n"])
+        page_data["i18n"][lang] = {k: v for k, v in page_data["i18n"][lang].items() if not k.startswith("domInfo_")}
+    js = json.dumps(page_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     out = out.replace("/*__ATLAS__*/null", js)
     out = out.replace("__FONT_DIR__", "fonts/" if lang == "en" else "../fonts/")
+    out = out.replace("__ASSET_ROOT__", "" if lang == "en" else "../")
     # Real relative links work on the deployed site, in previews, and without JavaScript.
     for target in LANGS:
         href = (("" if lang == "en" else "../") + LANG_DIRS[target]) or "./"
@@ -1566,7 +1784,7 @@ pre{background:#F5F3EE;border:1px solid #DDD8CE;border-radius:5px;padding:12px;o
 h1{font-family:Georgia,serif;font-weight:600;letter-spacing:-.01em}.ai{font:13.5px/1.55 system-ui,sans-serif;color:#5C5952;background:#F2EFE9;border:1px solid #DDD8CE;border-radius:5px;padding:10px 14px}"""
 
 
-def index_page(fams, lang, t):
+def index_page(fams, lang, t, *, _metadata=None):
     up = "../" if lang == "en" else "../../"
     parts = []
     for f in fams:
@@ -1580,8 +1798,14 @@ def index_page(fams, lang, t):
             label = "%s · %s %d · %d %s · %s" % (
                 t.get("dom_" + r["domain"], r["domain"]), t["rpDegree"],
                 r["degree"], r["points"], t["nodes"], weight)
-            parts.append('<li id="%s"><a target="_blank" rel="noopener" href="%s">%s</a> <small>(%s)</small></li>' % (
-                html.escape(r["id"], quote=True), html.escape(rule_url(r, lang), quote=True),
+            info = _metadata.embedding(r) if _metadata else embedding_summary(r)
+            if info and info["certified"]:
+                label += " · %s %d/%d (%d + %d %s)" % (t.get("qualityEmbedded", "Embedded"),
+                    info["degree"], r["degree"], r["points"], info["extra"], t["nodes"])
+            aliases = "".join('<span id="%s"></span>' % html.escape(alias, quote=True)
+                              for alias in negative_name_variants(r["id"], f["id"]) if alias != r["id"])
+            parts.append('<li id="%s">%s<a target="_blank" rel="noopener" href="%s">%s</a> <small>(%s)</small></li>' % (
+                html.escape(r["id"], quote=True), aliases, html.escape(rule_url(r, lang), quote=True),
                 html.escape(label), html.escape(r["id"])))
         parts.append("</ul>")
     return """<!doctype html><html lang="%s"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#FAF9F6">
@@ -1613,7 +1837,8 @@ def render_404(fams):
             if "id" not in r:
                 continue
             path = r.get("_path") or rule_file(RULES, family["id"], r["domain"], r["id"] + ".json")
-            by_id[r["id"]] = rel(path).removeprefix("rules/")
+            for alias in negative_name_variants(r["id"], family["id"]):
+                by_id[alias] = rel(path).removeprefix("rules/")
     for family in set(INTERVAL_FOLDERS) | set(LITERATURE_HOMES) | set(ATLAS_FOLDERS):
         folders.setdefault(family, {})
     for family, domain, folder in legacy_redirect_folders():
@@ -1627,13 +1852,13 @@ def render_404(fams):
         'var SRC=%s;\n'
         'var FOLDERS=%s;\n'
         'var RULE_PATHS=%s;\n'
-        'var nested=location.pathname.match(/^(?:\\/[^\\/]+)?\\/(?:(?:de|ru|zh)\\/)?rules\\/((?:literature\\/[1-4]d\\/[a-z0-9_]+|atlas\\/(?:sym|asym)\\/[A-Za-z0-9_]+|atlas\\/boundary_collocated)\\/(interval|triangle|square|tetra|cube|pyramid|sphere|ball|prism|disk|tesseract|pentatope|hyperball|sphere3|hypersphere))\\/(CA-[A-Za-z0-9-]+)\\.(?:html|json)$/);\n'
+        'var nested=location.pathname.match(/^(?:\\/[^\\/]+)?\\/(?:(?:de|ru|zh)\\/)?rules\\/((?:literature\\/[1-4]d\\/[a-z0-9_]+|atlas\\/(?:sym|asym)\\/[A-Za-z0-9_]+|atlas\\/boundary_collocated)\\/(interval|triangle|square|tetra|cube|pyramid|sphere|ball|prism|disk|shell|torus|cylinder|cone|tesseract|pentatope|hyperball|line_gauss|plane_gauss|space_gauss|hyperspace_gauss|sphere3|hypersphere))\\/(CA-[A-Za-z0-9-]+)\\.(?:html|json)$/);\n'
         'var newer=location.pathname.match(/^(?:\\/[^\\/]+)?\\/(?:(?:de|ru|zh)\\/)?rules\\/(literature\\/[1-4]d\\/[a-z0-9_]+\\/(?:sym|asym|interpolation)\\/[a-z0-9_]+)\\/(CA-[A-Za-z0-9-]+)\\.(?:html|json)$/);\n'
         'if(newer&&[newer[1],newer[1].replace("literature/3d/sphere3/","literature/3d/hypersphere/"),newer[1].replace("literature/3d/hypersphere/","literature/3d/sphere3/")].some(function(p){return RULE_PATHS[newer[2]]===p+"/"+newer[2]+".json";})){location.replace("https://github.com/jukzi/cubature_atlas/blob/main/rules/"+RULE_PATHS[newer[2]]);return;}\n'
         'if(nested){if(nested[2]==="hypersphere")nested[2]="sphere3";var target=RULE_PATHS[nested[3]];if(!target&&Object.values(FOLDERS).some(function(f){return f[nested[2]]===nested[1];}))target=nested[1]+"/"+nested[3]+".json";if(!target&&nested[1].startsWith("literature/")){var slug=nested[1].split("/")[2];var f=Object.values(FOLDERS).find(function(f){return f[nested[2]]&&f[nested[2]].endsWith("/"+slug);});if(f)target=f[nested[2]]+"/"+nested[3]+".json";}if(target){location.replace("https://github.com/jukzi/cubature_atlas/blob/main/rules/"+target);return;}}\n'
-        'var old=location.pathname.match(/^\\/(?:[^\\/]+\\/)?(?:(?:de|ru|zh)\\/)?rules\\/([a-z0-9_]+)\\/(interval|triangle|square|tetra|cube|pyramid|sphere|ball|prism|disk|tesseract|pentatope|hyperball|sphere3|hypersphere)\\/(CA-[A-Za-z0-9-]+)\\.(?:html|json)$/);\n'
+        'var old=location.pathname.match(/^\\/(?:[^\\/]+\\/)?(?:(?:de|ru|zh)\\/)?rules\\/([a-z0-9_]+)\\/(interval|triangle|square|tetra|cube|pyramid|sphere|ball|prism|disk|shell|torus|cylinder|cone|tesseract|pentatope|hyperball|line_gauss|plane_gauss|space_gauss|hyperspace_gauss|sphere3|hypersphere)\\/(CA-[A-Za-z0-9-]+)\\.(?:html|json)$/);\n'
         'if(old){if(old[2]==="hypersphere")old[2]="sphere3";var rev=old[1]==="fully_symmetric"?"9866147f5494dcb832a2e3290818e6aca39c4ee9":"main";var folder=(FOLDERS[old[1]]||{})[old[2]]||old[1]+"/"+old[2];var path=rev==="main"&&RULE_PATHS[old[3]]||folder+"/"+old[3]+".json";location.replace("https://github.com/jukzi/cubature_atlas/blob/"+rev+"/rules/"+path);return;}\n'
-        'var m=location.pathname.match(/^(\\/(?:[^\\/]+\\/)?(?:pr-preview\\/pr-\\d+\\/)?)((?:de|ru|zh)\\/)?(interval|triangle|square|tetra|cube|pyramid|sphere|ball|prism|disk|tesseract|pentatope|hyperball|sphere3|hypersphere)(?:\\/([^\\/]+)(?:\\/(\\d+))?)?\\/?$/);\n'
+        'var m=location.pathname.match(/^(\\/(?:[^\\/]+\\/)?(?:pr-preview\\/pr-\\d+\\/)?)((?:de|ru|zh)\\/)?(interval|triangle|square|tetra|cube|pyramid|sphere|ball|prism|disk|shell|torus|cylinder|cone|tesseract|pentatope|hyperball|line_gauss|plane_gauss|space_gauss|hyperspace_gauss|sphere3|hypersphere)(?:\\/([^\\/]+)(?:\\/(\\d+))?)?\\/?$/);\n'
         'if(!m)return;\n'
         'var base=m[1]+(m[2]||""),dom=m[3]==="hypersphere"?"sphere3":m[3],sc=m[4],n=m[5];\n'
         'var q=["dom="+dom];\n'
@@ -1692,7 +1917,7 @@ def write_rule_zips(fams):
     def members(f, keep):
         fj = os.path.join(family_directory(RULES, f["id"]), "family.json")
         return [(rel(fj), fj, file_sha(fj))] + \
-               [(rel(r["_path"]), r["_path"], rule_sha(r)) for r in f["rules"] if keep(r)]
+               [(rel(r["_path"]), r["_path"], file_sha(r["_path"])) for r in f["rules"] if keep(r)]
     pack("cubature_atlas_degree_up_to_%d.zip" % LOW_DEG, [m for f in fams for m in members(f, lambda r: r["degree"] <= LOW_DEG)])
     for f in fams:
         pack(zip_family_name(f["id"]), members(f, lambda r: True))
@@ -1707,30 +1932,61 @@ def write_data_downloads(fams, light):
     by_id = {r["id"]: r for f in fams for r in f["rules"]}
     meta = json.dumps([light["refs"], light["litcounts"]], sort_keys=True, ensure_ascii=False)
 
-    def pack(name, fams_part):
-        key = input_key("data", name, meta, json.dumps(fams_part, sort_keys=True, ensure_ascii=False),
-                        *[r["id"] + ":" + rule_sha(by_id[r["id"]]) for f in fams_part for rs in f["rules"].values() for r in rs])
+    import data_download
 
+    # The point serializer depends on the exact rule bytes, parser, runtime
+    # representation, and fragment format, not revision-specific metadata.
+    try:
+        fragment_source = inspect.getsource(data_download)
+    except (OSError, TypeError):
+        # Do not reuse fragments if the implementation cannot be fingerprinted.
+        fragment_source = os.urandom(16).hex()
+    version = hashlib.sha256((point_format_version(LOW_DEG) +
+                              fragment_source).encode("utf8")).hexdigest()
+
+    def get_point_fragment(rule):
+        key = input_key("download-point-fragment", rule["id"], rule_sha(rule), version=version)
+        return cached_blob(key, lambda: data_download.point_fragment(rule))
+
+    def pack(name, fams_part):
         def make():
             full_part = [f | {"rules": {d: [e | {"pts": [list(p) + [w] for p, w in zip(by_id[e["id"]]["nodes"], by_id[e["id"]]["weights"])]} for e in rs]
                                          for d, rs in f["rules"].items()}} for f in fams_part]
             raw = json.dumps({"families": full_part, "refs": light["refs"], "litcounts": light["litcounts"]}, ensure_ascii=False).encode("utf8")
             return gzip.compress(raw, compresslevel=6, mtime=0)
-        packed = cached_blob(key, make)
+        large = any(r["n"] >= data_download.LARGE_RULE for f in fams_part
+                    for rs in f["rules"].values() for r in rs)
+        if large:
+            # Keep only the reusable large fragments in the cache rather than
+            # retaining a second full compressed copy for each changing SHA.
+            packed = data_download.gzip_from_fragments(data_download.data_fragments(
+                fams_part, light["refs"], light["litcounts"], by_id, get_point_fragment))
+        else:
+            key = input_key("data", name, meta, json.dumps(fams_part, sort_keys=True, ensure_ascii=False),
+                            *[r["id"] + ":" + rule_sha(by_id[r["id"]]) for f in fams_part for rs in f["rules"].values() for r in rs])
+            packed = cached_blob(key, make)
         with open(os.path.join(SITE, "data", name), "wb") as fh:
             fh.write(packed)
         files.append((name, len(packed)))
 
+    def full_embedding(entry):
+        info = by_id[entry["id"]].get("embedding")
+        if not isinstance(info,dict) or info.get("status") != "found":
+            return entry
+        return entry | {"embedding": entry["embedding"] | {
+            k: info[k] for k in ("weights","extra_nodes") if k in info}}
+
     def part(f, keep):
-        return f | {"rules": {d: [r for r in rs if keep(r)] for d, rs in f["rules"].items()}}
+        return f | {"rules": {d: [full_embedding(r) for r in rs if keep(r)] for d, rs in f["rules"].items()}}
     pack("atlas-degree-up-to-%d.json.gz" % LOW_DEG, [part(f, lambda r: r["deg"] <= LOW_DEG) for f in light["families"]])
     for f in light["families"]:
-        pack("atlas-%s.json.gz" % f["id"], [f])
+        pack("atlas-%s.json.gz" % f["id"], [part(f, lambda r: True)])
     with open(os.path.join(SITE, "data", "index.html"), "w", encoding="utf8") as fh:
         fh.write(download_index("Cubature Atlas: data (JSON)", files))
 
 
-def build_site(fams, texts, docs, stale_doc, *, preview=False, stored=None, formula_filters=None, formula_interpolation=None):
+def build_site(fams, texts, docs, stale_doc, *, preview=False, stored=None, formula_filters=None, formula_interpolation=None, formula_embedding=None, _metadata=None):
+    _metadata = _SiteRuleMetadata() if _metadata is None else _metadata
     if os.path.exists(SITE):
         shutil.rmtree(SITE)
     os.makedirs(SITE)
@@ -1750,6 +2006,14 @@ def build_site(fams, texts, docs, stale_doc, *, preview=False, stored=None, form
                 shutil.copytree(src, os.path.join(SITE, name))
             else:
                 shutil.copy(src, os.path.join(SITE, name))
+    # PR previews are assembled by the publisher on main; keep the inline
+    # fallback until all deployed publishers can retain the shared assets.
+    if not preview:
+        template, assets = shared_page_assets(template)
+        asset_dir = Path(SITE) / "assets"
+        asset_dir.mkdir(exist_ok=True)
+        for filename, raw in assets.items():
+            (asset_dir / filename).write_bytes(raw)
     maxn = MIN_MAXN
     precompute_derived(fams)
     print("Preparing point data...", flush=True)
@@ -1770,7 +2034,7 @@ def build_site(fams, texts, docs, stale_doc, *, preview=False, stored=None, form
     for lang in LANGS:
         started = time.perf_counter()
         print("Building %s page..." % lang, flush=True)
-        data = payload(fams, texts, docs, stale_doc, lang, include_pts=False, pts_hashes=pts_hashes, stored=stored, formula_filters=formula_filters, formula_interpolation=formula_interpolation)
+        data = payload(fams, texts, docs, stale_doc, lang, include_pts=False, pts_hashes=pts_hashes, stored=stored, formula_filters=formula_filters, formula_interpolation=formula_interpolation, formula_embedding=formula_embedding, _metadata=_metadata)
         maxn = data["maxn"]
         if meta_url is None and "families" in data and "efficiencyReferences" in data:
             meta_digest, meta_packed = meta_file_payload(
@@ -1782,6 +2046,8 @@ def build_site(fams, texts, docs, stale_doc, *, preview=False, stored=None, form
             )
             meta_url = write_meta_file(meta_digest, meta_packed)
         page_data = strip_meta_for_page(data, lang, meta_url, nc_url=nc_url, ideas_url=ideas_url) if meta_url else data
+        if preview:
+            page_data = dict(page_data, preview=True)
         target = SITE if lang == "en" else os.path.join(SITE, lang)
         os.makedirs(target, exist_ok=True)
         with open(os.path.join(target, "index.html"), "w", encoding="utf8") as fh:
@@ -1799,7 +2065,7 @@ def build_site(fams, texts, docs, stale_doc, *, preview=False, stored=None, form
         base = SITE if lang == "en" else os.path.join(SITE, lang)
         os.makedirs(os.path.join(base, "rules"), exist_ok=True)
         with open(os.path.join(base, "rules", "index.html"), "w", encoding="utf8") as fh:
-            fh.write(index_page(fams, lang, t))
+            fh.write(index_page(fams, lang, t, _metadata=_metadata))
         urls.append(BASE_URL + LANG_DIRS[lang] + "rules/index.html")
     # The preview publisher only keeps the viewer, point chunks and rule index.
     if not preview:
@@ -1859,6 +2125,10 @@ def main():
     started = time.perf_counter()
     print("Checking rule metadata, proofs and translations...", flush=True)
     check_unique(fams)
+    if args.changed:
+        from embedded_economy import check_changed
+        for message in check_changed(ROOT, args.base, only):
+            err(message)
     if not args.numerical_only:
         attach_interval_proofs(fams, only, for_site=not args.check)
     check_references()
@@ -1891,10 +2161,19 @@ def main():
         started = time.perf_counter()
         print("Building site...", flush=True)
         # the fixed formula rules are far too large for the page: it computes them and only needs to know which are stored
+        metadata = _SiteRuleMetadata()
         site_fams = [f for f in fams if f["role"] != "gauss"]
+        for f in fams:
+            if f["role"] == "gauss":
+                eligible = [r for r in f["rules"] if
+                            (metadata.embedding(r) or {}).get("certified")]
+                if eligible:
+                    site_fams.append(dict(f, rules=eligible, embeddedOnly=True))
+
         n = build_site(site_fams, texts, docs, stale_doc, preview=args.preview,
                        stored=stored_formula_degrees(fams), formula_filters=formula_filter_properties(fams),
-                       formula_interpolation=stored_formula_interpolation(fams))
+                       formula_interpolation=stored_formula_interpolation(fams),
+                       formula_embedding=stored_formula_embedding(fams, _metadata=metadata), _metadata=metadata)
         print("site/ built: %d pages in the sitemap (%.2fs)" % (n, time.perf_counter() - started), flush=True)
 
 

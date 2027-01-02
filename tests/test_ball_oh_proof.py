@@ -54,8 +54,13 @@ class OctahedralBallProofTests(unittest.TestCase):
                 h=oh.add(h,oh.scale(oh.mul(E,p),c))
             self.assertEqual(oh.harmonic(a,b),oh.primitive(h))
 
+    def test_exact_basis_high_degree(self):
+        # Exhaustive high-degree construction on main; the unit tests retain
+        # exact low-degree orthogonality and the p=21/25 dimension checks.
+        self.assertEqual(len(oh.invariant_rows(51)), 640)
+
     def test_exact_basis(self):
-        for n,M in [(3,2),(9,11),(21,67),(25,102),(51,640)]:
+        for n,M in [(3,2),(9,11),(21,67),(25,102)]:
             rows=oh.invariant_rows(n)
             self.assertEqual(len(rows),M)
         for l,group in oh.harmonic_basis(25):

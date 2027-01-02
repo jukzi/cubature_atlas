@@ -58,6 +58,26 @@ class PrismTests(unittest.TestCase):
         res = verify_rigorous.prove("prism", 4, X.tolist(), W.tolist(), Xq, 0.0)
         self.assertTrue(res["proved"])
 
+    def test_certified_float_product_and_exact_fallback(self):
+        try:
+            import flint  # noqa: F401
+        except ImportError:
+            self.skipTest("python-flint is not installed")
+        import prism_proof
+        import prism_equal_sym_proof
+        from unittest.mock import patch
+        X, W = product_rule(5)
+        Xq = [list(map(Fraction, p)) for p in X]
+        Wq = list(map(Fraction, W))
+        with patch.object(prism_proof, "krawczyk_row_sums", side_effect=AssertionError("unexpected fallback")):
+            stored, fast = prism_proof.check(8, Xq, Wq)
+        with patch.object(prism_equal_sym_proof, "float_row_sums", return_value=np.full(165, np.inf)):
+            with patch.object(prism_proof, "krawczyk_row_sums", wraps=prism_proof.krawczyk_row_sums) as fallback:
+                _, exact = prism_proof.check(8, Xq, Wq, stored=stored)
+                self.assertTrue(fallback.called)
+        self.assertTrue(fast["proved"] and exact["proved"])
+        self.assertEqual(fast["dist"], exact["dist"])
+
     def test_orthogonal_basis_proof_at_a_high_degree(self):
         """The Legendre product proof fails from degree 13 on (ill-conditioned); the orthogonal basis of tools/prism_proof.py proves it."""
         try:

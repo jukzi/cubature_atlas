@@ -1,0 +1,32 @@
+{
+ "id": "CA-B3-08-43-PI-EMB",
+ "file": "rules/atlas/asym/embedded/ball/CA-B3-08-43-PI-EMB.json",
+ "domain": "ball",
+ "degree": 8,
+ "points": 43,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "6af05ec883d1ddd1",
+ "stored": {
+  "res_bound": 1.82851168209373e-14,
+  "res_ok": true,
+  "margin_exact": 1.7015416124088745e-05,
+  "minw_exact": 0.03144176265987616,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "ball-generic",
+  "dist": 5.194258608216356e-09,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "orbits": 43,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 15.23,
+ "ok_stored": true,
+ "ok_exist": true
+}

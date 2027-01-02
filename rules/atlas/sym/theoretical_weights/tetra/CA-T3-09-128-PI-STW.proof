@@ -1,0 +1,33 @@
+{
+ "id": "CA-T3-09-128-PI-STW",
+ "file": "rules/atlas/sym/theoretical_weights/tetra/CA-T3-09-128-PI-STW.json",
+ "domain": "tetra",
+ "degree": 9,
+ "points": 128,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "edc57f9fb8157ad2",
+ "stored": {
+  "res_bound": 6.7187977615730035e-15,
+  "res_ok": true,
+  "margin_exact": 0.006370990794446,
+  "minw_exact": 0.0003373860803727929,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.7755575615629006e-17,
+  "kratio": 0.6666666666666701,
+  "mode": "sym24",
+  "equations": 29,
+  "unknowns": 42,
+  "dist": 1.8596253703595528e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.3,
+ "ok_stored": true,
+ "ok_exist": true
+}

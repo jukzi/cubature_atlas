@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-15-80-PI-STW",
+ "file": "rules/atlas/sym/theoretical_weights/square/CA-C2-15-80-PI-STW.json",
+ "domain": "square",
+ "degree": 15,
+ "points": 80,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "2822eec2c57e539e",
+ "stored": {
+  "res_bound": 5.045830094026717e-15,
+  "res_ok": true,
+  "margin_exact": 0.0145718031529065,
+  "minw_exact": 0.005272828546114236,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 5.2483681519785667e-17,
+  "kratio": 0.6666666666684151,
+  "mode": "sym8",
+  "equations": 20,
+  "unknowns": 32,
+  "dist": 2.7932373450715406e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.05,
+ "ok_stored": true,
+ "ok_exist": true
+}

@@ -1,0 +1,33 @@
+{
+ "id": "CA-P3-09-75-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/pyramid/CA-P3-09-75-PI-TW.json",
+ "domain": "pyramid",
+ "degree": 9,
+ "points": 75,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "51636f70c5f653e4",
+ "stored": {
+  "res_bound": 6.3222905289650235e-15,
+  "res_ok": true,
+  "margin_exact": 0.003823417722734812,
+  "minw_exact": 0.0021461800901799435,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.6128770765765856e-16,
+  "kratio": 0.6666672694714588,
+  "mode": "full",
+  "equations": 220,
+  "unknowns": 300,
+  "dist": 3.2005257961094504e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.14,
+ "ok_stored": true,
+ "ok_exist": true
+}

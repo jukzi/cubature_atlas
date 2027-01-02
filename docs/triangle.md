@@ -60,7 +60,7 @@ Start with [SEARCH_PROMPT.md](SEARCH_PROMPT.md); solver lessons, the comparison 
 
 ### From other rules
 
-- C3 elimination from a higher degree (`code/triangle_orbit_elim.py <rule> --degree n --seconds 1200`): 82/1240, 83/1243, 88/1366, 90/1426, 92/1489. It stalls 30 to 80 nodes above Z, so the structured starts are better.
+- C3 elimination from a higher degree (`code/triangle_orbit_elim.py <rule> --degree p --seconds 1200`): 82/1240, 83/1243, 88/1366, 90/1426, 92/1489. It stalls 30 to 80 nodes above Z, so the structured starts are better.
 - PO to PI by moving the outer orbits into the largest gap worked once: 89/1368.
 - C3 orbit swapped for the centre (`code/triangle_orbit_swap.py`): only PO 70/853.
 - C3 versions of unsymmetric PO rules (`c3_from_rule.py`, removed, in git at a4dac57): PO 14/40, 18/64, 19/70 closer to the triangle; never fewer nodes.
@@ -91,6 +91,13 @@ Start with [SEARCH_PROMPT.md](SEARCH_PROMPT.md); solver lessons, the comparison 
 
 The same residual from independent runs (14/40, 16/51, 18/64) suggests that no such rule exists. The Möller lower bound at degree 13 is 31 (`code/triangle_moeller.py`).
 
+**Proven all-degree lower bound:** for total degree $2s+1$, $N\geq {s+2\choose2}+\lfloor(s+1)/2\rfloor$ (Rasputin 1983; Berens–Schmid 1992, [DOI](https://doi.org/10.1007/978-94-011-2646-5_3); Cools–Schmid 2003, Theorem 1, [DOI](https://doi.org/10.1016/S0885-064X(03)00013-X)). It is a necessary bound for any real weights and nodes, not an existence claim.
+
+For an explicit certificate, on $0\le x\le1$, $0\le y\le1-x$ write $t=y/(1-x)$ and choose the monic orthogonal basis $Q_{s,j}=(1-x)^jL_j(t)R_{s-j}^{(2j+1)}(x)$, $0\le j\le s$. Here $L_j$ is the shifted monic Legendre polynomial and $R_m^{(a)}$ is monic Jacobi for weight $(1-x)^a$. By the one-variable recurrence $tL_j=L_{j+1}+b_jL_j+c_jL_{j-1}$, with $c_j=\|L_j\|^2/\|L_{j-1}\|^2$, projections onto orthogonal degree $s+1$ are $xQ_{s,j}\mapsto Q_{s+1,j}$ and $yQ_{s,j}\mapsto Q_{s+1,j+1}-b_jQ_{s+1,j}+c_jQ_{s+1,j-1}$ (omit nonexistent terms). The norm factorizes as $\|Q_{s+1,j}\|^2=\|L_j\|^2 H(s+1-j,2j+1)$, where $H(m,a)=[(2m+a+1){2m+a\choose m}^2]^{-1}$.
+
+The skew top-degree commutator is tridiagonal in this basis up to congruence: its $(j,j+1)$ entry is $\|L_{j+1}\|^2[H(s+1-j,2j+1)-H(s-j,2j+3)]$. Each is nonzero because the denominator factors have common $2s+4$ and distinct successive binomial coefficients with upper index $2s+3$. A skew tridiagonal matrix of size $s+1$ with nonzero adjacent entries has rank $2\lfloor(s+1)/2\rfloor$ by the even leading principal determinant. Evaluation of $P_s$ at the nodes has nondegenerate exact moment Gram matrix, even for signed weights. Compress commuting diagonal coordinate operators to this subspace using its weight-orthogonal projection. Their commutator factors as the difference of two products through the complement of dimension $N-\dim P_s$; hence its rank is at most $2(N-\dim P_s)$. This proves the bound without assuming positive weights or interior nodes. Zero weights may be discarded, only strengthening the conclusion. Even-degree rules retain their stronger moment-rank bound.
+
+
 ### PI at higher degree
 
 - Shells: 48/409 (2.6e-3) needs an unsymmetric rule; C3 shells at 51 to 70 found nothing in twenty sessions of four hours, 68/805 stalled at 8.9e-3 (`shell_c3_search.py`). Use the ladder or the structured starts there.
@@ -109,6 +116,11 @@ The same residual from independent runs (14/40, 16/51, 18/64) suggests that no s
 - Rules near Z have nodes close to an edge (lambda about 3e-4), which cannot be pulled inward at N = Z. The double-word pass of `tools/verify_rigorous.py` proves them (15 to 28 minutes at degrees 115 to 126, 77 minutes at 146/3636).
 - With spare unknowns, `code/pull_triangle_inward.py --steps 8` made 98/1653 and 99/1689 provable; `code/pull_triangle_inside.py` helped at 99/1734.
 - `minimize_l2.py` changes nothing on nearly square C3 systems.
+
+## Proven boundary-node lower bound
+
+For positive fully symmetric boundary-collocated and recursive triangle rules of degree p, set m = floor((p+1)/2). Multiplying by the barycentric bubble xyz gives a degree p−3 cubature with Jacobi weight xyz solely on interior nodes: [Xu (2011), Theorem 2.1](https://doi.org/10.1137/100792263) requires at least m(m−1)/2 interior nodes for odd p, plus floor((m−1)/2) for even p (trivial for p ≤ 2). The same restriction applies with or without corner nodes.
+Each edge must integrate degree 2m; an edge with j nodes including k endpoints has degree at most 2j−k−1, by the nonnegative polynomial of degree 2j−k that vanishes at those nodes. Full D3 symmetry implies either no corners or all three. Hence at least 3(m+1) distinct boundary nodes: without corners there are m+1 per edge, or with corners m+2 per edge minus three double-counted corners. So N ≥ (m+2)(m+3)/2 for odd p, plus floor((m−1)/2) for even p. This necessary condition is used by `admissible_lower_bound`; it is not an existence claim or an empirical filter estimate. Xu's degree-five and degree-seven examples have Lobatto edge precision below the Atlas requirement and do not qualify as boundary-collocated.
 
 ## Literature
 
@@ -130,3 +142,42 @@ The same residual from independent runs (14/40, 16/51, 18/64) suggests that no s
 - Same-degree q151 closest-angle C3 pair mergers (`triangle_warm_degree.py --merge-remove`): 4366→4363→4354→4336→4333 (norm 8.87e-14); aggressive 20-orbit batch to4303 stalled at norm 1.32e-3, and batch to4312 reached 1.10e-5 after 250 s, not exact. Prefer small batches and resume from each converged rule. q250/11599 is full D3 hexagonal-lattice chunked-LM, not a C3 ring result; a separate full-D3 warm route is needed.
 
 - q151 follow-up: two nearest-angle merges from 4333 gave 4327 (norm 8.14e-13, stock PI check passed); single further merge to4324 failed at norm 8.71e-4/100 s. Resuming the independent 4312 checkpoint in log-barycentric/log-weight coordinates improved norm 1.10e-5→1.02e-6/150 s, not exact. Keep the warm checkpoints rather than restart either layout.
+
+- Embedded q4–8: K/H 3/7,6/9,6/14,9/18,11/23 fully shared PI with joint strict proofs. Smaller H best residual .1131,.05408,.05410,.0573,.009396; q7 K8/H18 .0350, q8 K10/H23 .04753. `code/embedded_layout_search.py`.
+
+- Embedded q11/13 K34/H56 fully shared (stock78/120), joint lower7.5e-17 distance4.379e-13; H55 .00107,K33 .0001431. q12/14 H66 K45 fits1.178e-14 but joint proof fails; H65 best8.226e-6. q15 H70/K43 .004802; do not repeat layouts.
+
+- Triangle q12/14 K43/H72, warm degree20/78 and degree15/46 retained upper coordinate assignment + positive NNLS (seed861), joint-certified pruning seed865 H78→72 and K46→43. H71 failed (three numerical fits not jointly certified, two visible best nonzero .0001190/.0003289); stock upper1.457e−16 margin1.2058e−5 minw1.2985e−4 sep.00321; strict lower residual4.56e−17 dist4.197e−13. Triangle q13/15 K51/H81 from degree21/85 + degree16/52 warm (seed862), H85→81 via cert gate seed866 and K52→51; H80 numeric best1.804e−15 but no joint proof. Stock upper5.551e−17, margin.001953 minw.000171 sep.006971, joint lower4.52e−17 dist1.525e−13. Triangle q14/16 H93/K57 from degree22/93 plus degree17/57 warm seed864, numerical moments6.74e−15 but joint not certifiable; H92/K57 numeric8.828e−16, K56/H93 8.001e−16 all joint failed (seed868). No submission q16.
+
+- Embedded upper q9–12 compact high-degree warm starts yielded K/H18/28,23/35,24/42,27/49 via high-only deletions. Smaller H27/34/41/48 fits failed .00008827/.0001329/.0003696/.002097; all four local strict upper and joint pass.
+
+- Theoretical weights q18: release the q19/112 chiral start and delete nodes in collapsed angles, 112→109→106→103→100→97→95. Further 94 yielded best orthogonal residual 2.522e-4; stock monomial residual 6.106e-16, density deviation 0, separation .01835. `facet_tw_warm_degree.py`.
+
+- q19 fixed-density warm run from q20/117: 117→114→111→108→105, versus old112 (seed1319; `facet_tw_warm_degree.py`). N104 failed7.19e-5. Stock residual2.22e-16, exact density, minimum separation .02479. q17 from q18/95 only reached existing85, N84 best2.35e-4; do not resubmit.
+
+- TW q20/115 from q21/129 with batched collapsed-angle deletion (`facet_tw_batch_warm.py`, seed1420), 129→124→119→117→116→115 (old117), smaller114 failed best4.125e-5. Stock residual2.498e-16, density0, separation .024785 margin .000347126; CI proof pending.
+
+- Embedded higher warm starts q14 H68/K45 best2.902e-9, q15 H74/K48 1.615e-12 invalid, q16 H85/K54 .0002683; no certified pair. Try genuinely different starts rather than repeating.
+
+- Embedded q14/16 H99/K63 warm numeric1.568e-15 but no strict joint proof; withheld. Pending high-precision verifier #3674 has separate certified q16–18 data, avoid duplicates.
+
+- Embedded q17/19 H98/K66 and H98/K70 warm source q25/117 and q23/100 respectively failed best .02169/.002108. q18/20 H108/K72 best .01849; try different paired layouts, not identical starts.
+
+- EQW q3 6→5 and TW q3 6→5 (seeds20262031/32); N4 best .20234/.03931. TW q6 16→15→14 from q7/18 (seed20262033), N13 best .001265 (seed20262035). Stock residuals≤6.94e-15, density deviation≤2.19e-16, sep≥.138; #3992. EQW q6 N18 .002211/N16 .0481 no gain.
+- Embedded q17/19 H76/K62 12 fits residual≤9.41e-14, but lower next-degree defect is below the exact-degree threshold; withheld. TW8/22 tie, N20/21 missed .00407/.00361.
+
+- Equal-weight warm degree reduction from q9/39 and q11/72 using `facet_tw_batch_warm.py`: q8 36→34 and q10 64→61 (seeds20262308/10), stock ≤1.67e-16; N33 and N60 failed best whitened .00112/.00131. At q12, near-coincident N102 candidates were withheld.
+
+- Embedded q17/19 next-degree defect: constrain normalized marginal Jacobi P18^(1,0) target while preserving original moments; H76/K62 target -1.1 failed .02086, H80/K65 target -.86 reached two numerical fits but near distinct-node collisions (.0006255/.0009783); not submitted (seeds2302/2305).
+
+- Embedded q17/19 defect-constrained warm solve (seed2527, H73/K65) merged U137→125 (13 shared); stock upper2.22e-16, lower2.176e-14, next-degree defect1.1164e-11, separation.002033, strict joint 381eq distance1.09315e-14. U124 failed3.207e-4; q18/20 fails exact lower-degree defect. `embedded_triangle_defect.py`.
+- EQW12 reduced to existing102, N101 .000288693; EQW14 N160 had near-collisions, mass fade toward159 stalled3.91455e-5. EQW6 N18 .002211.
+
+- Embedded q18/20 H80/K67/S5/U142, seed2620 with defect-constrained warm coalescence. U146→142; U141 failed best1.731e-4. Stock upper2.22e-16, lower5.55e-17, raw next moment9.73e-13 but orthonormal defect.98834; margin1.208e-7, separation .004285. Search now uses the same orthonormal next-degree recognition as the existing family validator; no rigorous criterion changed.
+
+- Full S3 triangle TW via orbit layouts (3-point mirrors, 6-point generic triples, optional centroid), fixed normalized sqrt(prod barycentrics), QR-whitened invariant moments. q4–11 N=9,12,18,21,27,33,39,45; stock residual <=1.97e-14, density <=5.88e-16; bounded deficitary smaller-layout searches best .000899–.0674. Seeds 34004–34010/34211; code/triangle_theoretical_orbits.py. No global minimality claim.
+
+- Symmetric TW q14/69: CI raw bound initially 1.3e-11; high-precision Newton polish of exact barycentric symmetric moments reduced it to 5.2e-15 without changing orbit type or count. The regular solver now performs this numerical polish before submission; CI still independently proves the exact stored rule.
+
+- Full S3 theoretical weights at p>=16 use the independent invariant projection of orthonormal Dubiner moments, avoiding ill-conditioned monomial whitening; batched orbit-local complex-step derivatives and the same exact-target high-precision polish preserve the residual gate. Parameter-count targets for p16–20 are N=87,96,108,117,129 (not proven lower bounds).
+- p16–20 full S3 TW all found at the parameter-count targets (seeds 37116–37120); p16 used the earlier invariant QR, p17–20 the stable Dubiner projection. Stock monomial residual <=4.45e-16 and projected residual <=1.95e-15 after polishing. No local rigorous proof.

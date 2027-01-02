@@ -6,7 +6,7 @@ import family_checks as checks
 
 def check(rule):
     checks.literature(rule)
-    checks.require(rule["domain"] in ('pentatope',), "domain outside this publication")
+    checks.require(rule["domain"] in ('triangle', 'tetra', 'pentatope'), "domain outside this publication")
     checks.full(rule)
 
 if __name__ == "__main__":

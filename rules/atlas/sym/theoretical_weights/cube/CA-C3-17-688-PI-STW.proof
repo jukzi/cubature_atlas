@@ -1,0 +1,33 @@
+{
+ "id": "CA-C3-17-688-PI-STW",
+ "file": "rules/atlas/sym/theoretical_weights/cube/CA-C3-17-688-PI-STW.json",
+ "domain": "cube",
+ "degree": 17,
+ "points": 688,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "266a83494a176906",
+ "stored": {
+  "res_bound": 1.0089138197961288e-14,
+  "res_ok": true,
+  "margin_exact": 0.00624337201272,
+  "minw_exact": 0.0009701966881417442,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.2462142286825992e-16,
+  "kratio": 0.6666666666858565,
+  "mode": "sym48",
+  "equations": 41,
+  "unknowns": 79,
+  "dist": 6.5458617187697035e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.45,
+ "ok_stored": true,
+ "ok_exist": true
+}

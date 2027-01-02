@@ -1,0 +1,34 @@
+{
+ "id": "CA-E4-10-213-NI-VZG",
+ "file": "rules/literature/4d/hyperspace_gauss/asym/vanzandt_gaussian_2019/CA-E4-10-213-NI-VZG.json",
+ "domain": "hyperspace_gauss",
+ "degree": 10,
+ "points": 213,
+ "quality": "NI",
+ "status": "proven",
+ "sha": "8995337ac4cb6bf2",
+ "stored": {
+  "res_bound": 3.5597807027040357e-17,
+  "res_ok": true,
+  "margin_exact": 1.0,
+  "minw_exact": -21.529702622963487,
+  "quality_exact": "NI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "gauss-weight-orbit-group",
+  "inside": true,
+  "outside": false,
+  "dist": 4.051485773487065e-13,
+  "equations": 1001,
+  "unknowns": 1001,
+  "group": 1,
+  "pos": false,
+  "neg": true,
+  "weights_proved": "N",
+  "quality_proved": "NI"
+ },
+ "seconds": 41.85,
+ "ok_stored": true,
+ "ok_exist": true
+}

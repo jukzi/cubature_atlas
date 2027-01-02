@@ -1,0 +1,33 @@
+{
+ "id": "CA-C3-08-56-PI-EMB",
+ "file": "rules/atlas/asym/embedded/cube/CA-C3-08-56-PI-EMB.json",
+ "domain": "cube",
+ "degree": 8,
+ "points": 56,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "bd90b191eb47e3f1",
+ "stored": {
+  "res_bound": 5.59337018946721e-15,
+  "res_ok": true,
+  "margin_exact": 9.4212250044e-06,
+  "minw_exact": 0.001814441301734971,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 3.38506704813006e-16,
+  "kratio": 0.6666666666927716,
+  "mode": "full",
+  "equations": 165,
+  "unknowns": 224,
+  "dist": 4.3661925456519234e-14,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.15,
+ "ok_stored": true,
+ "ok_exist": true
+}

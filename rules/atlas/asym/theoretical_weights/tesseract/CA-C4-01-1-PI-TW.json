@@ -16,5 +16,6 @@
  ],
  "symmetry": "full",
  "copied_from": "rules/literature/4d/tesseract/sym/pinkse_2026/CA-C4-01-1-PI-PK.json",
- "interpolation": {"degree": 0, "condition": 1.0}
+ "interpolation": {"degree": 0, "condition": 1.0},
+ "embedding": {"status":"not_applicable"}
 }

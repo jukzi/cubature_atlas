@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-19-105-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/triangle/CA-T2-19-105-PI-TW.json",
+ "domain": "triangle",
+ "degree": 19,
+ "points": 105,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "38f7c1ce107e930b",
+ "stored": {
+  "res_bound": 5.383841675353033e-15,
+  "res_ok": true,
+  "margin_exact": 0.000414423261243208,
+  "minw_exact": 7.445920876783229e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.6378228080014265e-16,
+  "kratio": 0.6666666667011428,
+  "mode": "full",
+  "equations": 210,
+  "unknowns": 315,
+  "dist": 2.538735373444112e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.52,
+ "ok_stored": true,
+ "ok_exist": true
+}

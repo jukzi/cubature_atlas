@@ -1,0 +1,27 @@
+{
+ "id": "CA-E2-04-7-PI-EMB",
+ "family": "embedded",
+ "domain": "plane_gauss",
+ "dimension": 2,
+ "degree": 4,
+ "points": 7,
+ "quality": "PI",
+ "symmetry": "none",
+ "status": "proven",
+ "origin": "found",
+ "author": "Cubature Atlas numerical search",
+ "method": "Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Original 32-digit numerical table; all coordinates and weights unchanged.",
+ "reproduce": {"script": "code/embedded_search.py", "seed": 892, "command": "python code/embedded_search.py --domain plane_gauss --degree 4 --seed 892 --tries 8 --seconds 16.0 --estimate 7 --out results"},
+ "nodes": [
+  [0.7573412556602628, 0.6860568994002162, 0.6574869876414071],
+  [-0.9341956125866541, 0.3024601581152564, 0.7319346473398807],
+  [0.22046375064367665, -0.972173436814323, 0.7044721930537596],
+  [-1.4336526446918842, -1.3100009262141339, 0.09683293940215165],
+  [-0.42142125989079304, 1.9631494515577883, 0.08606539435596305],
+  [1.9641519457663263, -0.6204509644008787, 0.07854145775088839],
+  [0.06530260491937913, 0.024213052847688293, 0.7862590340457425]
+ ],
+ "embedding": {"degree": 2, "points": 3, "weights": [[0, 1.017197121361253], [1, 1.0727991228218283], [2, 1.0515964094067118]], "status": "found", "quality": "PI",
+ "certificate": {"status":"proven","proved":true,"sha":"1de79cd3bd735fce5bbec497a9a4d6ea60498764576c9250acf1ab1b33b1cc4f","stored_res_bound":2.11345185404155e-14,"mode":"joint-krawczyk","dist":4.5010196555273857e-13,"equations":21}},
+ "interpolation": {"degree": 2, "condition": 3.0415906836989586}
+}

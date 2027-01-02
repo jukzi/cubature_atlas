@@ -1,0 +1,30 @@
+{
+ "id": "CA-C3-03-8-PI-STW",
+ "family": "symmetric_theoretical_weights",
+ "domain": "cube",
+ "dimension": 3,
+ "degree": 3,
+ "points": 8,
+ "quality": "PI",
+ "symmetry": "full",
+ "origin": "found",
+ "author": "Gemini (AI-assisted)",
+ "status": "proven",
+ "method": "Exact copy of rules/atlas/sym/PI/cube/CA-C3-03-8-PI-MSYM.json; nodes and weights unchanged. Full-symmetry orbit removal from CA-C3-03-9-PI-SYM (9 -> 8 nodes in 1 step(s)) using nullspace-ranked orbit deletion and geodesic-accelerated Levenberg-Marquardt (code/minimal_sym_elim.py). Reziproke Momentenleiter. Full symmetry, 3 angular rows per axis including cell centers, body-centered phase 0 closed under axis permutations, target degree 3. The moment ladder uses Levenberg-Marquardt with geodesic acceleration and square-root orbit weights. At stage k, degree-p moment residuals and derivatives use reciprocal scaling 1/max(1,p-k). The final stage uses all target moments without scaling.",
+ "reproduce": {"script": "code/minimal_sym_elim.py", "seed": 0, "command": "OPENBLAS_NUM_THREADS=1 python code/moment_ladder.py cube 3 --parity 0 --degree 3 --out results --reciprocal && OPENBLAS_NUM_THREADS=1 python code/minimal_sym_elim.py rules/fully_symmetric/cube/CA-C3-03-9-PI-SYM.json --degree 3 --out results --order efficiency --seed 0"},
+ "residual_reported": 4.440892098500626e-16,
+ "nodes": [
+  [0.5773502691896257, 0.5773502691896257, 0.5773502691896257, 0.9999999999999996],
+  [0.5773502691896257, 0.5773502691896257, -0.5773502691896257, 0.9999999999999996],
+  [0.5773502691896257, -0.5773502691896257, 0.5773502691896257, 0.9999999999999996],
+  [0.5773502691896257, -0.5773502691896257, -0.5773502691896257, 0.9999999999999996],
+  [-0.5773502691896257, 0.5773502691896257, 0.5773502691896257, 0.9999999999999996],
+  [-0.5773502691896257, 0.5773502691896257, -0.5773502691896257, 0.9999999999999996],
+  [-0.5773502691896257, -0.5773502691896257, 0.5773502691896257, 0.9999999999999996],
+  [-0.5773502691896257, -0.5773502691896257, -0.5773502691896257, 0.9999999999999996]
+ ],
+ "interpolation": {"condition": 1.0, "degree": 1},
+ "embedding": {"status": "found", "degree": 1, "points": 2, "quality": "PI", "weights": [[0, 3.9999999999999982], [7, 3.9999999999999987]],
+ "certificate": {"status":"proven","proved":true,"sha":"0bbe4e64a7b8b8d7a6bd54ee71fcd60974c2729cb532f9d389cdca00b6e386e7","stored_res_bound":3.8750000000000004e-16,"mode":"joint-central-krawczyk","dist":3.4500000142549584e-15,"equations":8}},
+ "copied_from": "rules/atlas/sym/PI/cube/CA-C3-03-8-PI-MSYM.json"
+}

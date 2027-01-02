@@ -1,0 +1,34 @@
+{
+ "id": "CA-S2-210-14880-PI-MPC",
+ "file": "rules/atlas/asym/PI/sphere/CA-S2-210-14880-PI-MPC.json",
+ "domain": "sphere",
+ "degree": 210,
+ "points": 14880,
+ "quality": "PI",
+ "status": null,
+ "sha": "1406b6831e414388",
+ "stored": {
+  "res_bound": 1.8109300043511718e-15,
+  "res_ok": true,
+  "margin_exact": -3.5492798433091544e-16,
+  "minw_exact": 0.0004895087983219774,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 8.184964142849503e-15,
+  "mode": "sym24",
+  "equations": 1856,
+  "unknowns": 1860,
+  "dist": 2.9458378265396486e-10,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 1403.38,
+ "ok_stored": true,
+ "ok_exist": true
+}

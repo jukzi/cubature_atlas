@@ -113,5 +113,6 @@
  ],
  "copied_from": "rules/papanicolopulos_2016/triangle/CA-T2-22-96-PI-PP16.json",
  "reference": 38,
- "interpolation": {"degree": 11, "condition": 5.559875561261954}
+ "interpolation": {"degree": 11, "condition": 5.559875561261954},
+ "embedding": {"status":"no_reduction","degree":20,"points":96}
 }

@@ -1,0 +1,21 @@
+{
+ "id": "CA-C4-01-1-PI-STW",
+ "family": "symmetric_theoretical_weights",
+ "domain": "tesseract",
+ "dimension": 4,
+ "degree": 1,
+ "points": 1,
+ "quality": "PI",
+ "origin": "literature",
+ "status": "proven",
+ "author": "Pinkse",
+ "source": "J. Pinkse: Positive weight Hermite and Legendre quadrature rules, arXiv:2609.26840 (2026), data doi:10.5281/zenodo.22881864 (CC BY 4.0); author package quadriceps-py, rules.bin, family Le,d=4,source_id=0, sha256 887a93c7c75087bdb93f419e12f38bb76ddca1d9a8aa269e553612ef64703eec.",
+ "method": "Exact copy of rules/atlas/asym/PI/tesseract/CA-C4-01-1-PI-MPC.json; nodes and weights unchanged. Exact copy of rules/literature/4d/pinkse_2026/tesseract/CA-C4-01-1-PI-PK.json; nodes and weights unchanged. Published binary64 values transformed from [0,1]^4 to [-1,1]^4; weights multiplied by 16, no refit.",
+ "nodes": [
+  [0.0, 0.0, 0.0, 0.0, 16.0]
+ ],
+ "symmetry": "full",
+ "copied_from": "rules/atlas/asym/PI/tesseract/CA-C4-01-1-PI-MPC.json",
+ "interpolation": {"degree": 0, "condition": 1.0},
+ "embedding": {"status": "not_applicable"}
+}

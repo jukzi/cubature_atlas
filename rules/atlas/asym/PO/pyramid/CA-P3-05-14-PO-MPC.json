@@ -102,5 +102,6 @@
   "seed": 42,
   "strategy": "Reflection x -> -x, four generic pairs and six plane nodes, deterministic random restart 10; analytic Legendre moment least_squares (LM)."
  },
- "interpolation": {"condition": 1.62993992438741, "degree": 2}
+ "interpolation": {"condition": 1.62993992438741, "degree": 2},
+ "embedding": {"status":"no_reduction","degree":3,"points":14}
 }

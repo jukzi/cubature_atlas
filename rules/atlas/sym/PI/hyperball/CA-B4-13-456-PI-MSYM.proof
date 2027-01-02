@@ -1,0 +1,33 @@
+{
+ "id": "CA-B4-13-456-PI-MSYM",
+ "file": "rules/atlas/sym/PI/hyperball/CA-B4-13-456-PI-MSYM.json",
+ "domain": "hyperball",
+ "degree": 13,
+ "points": 456,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "6275ff4454bf30ad",
+ "stored": {
+  "res_bound": 4.009446932405266e-16,
+  "res_ok": true,
+  "margin_exact": 0.01493658797029103,
+  "minw_exact": 0.004546368248247459,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "orbit-krawczyk",
+  "dist": 8.753605466683644e-13,
+  "pos": true,
+  "neg": false,
+  "equations": 27,
+  "unknowns": 30,
+  "orbits": 13,
+  "dev": 1.7738513340448509e-13,
+  "box": 7.609785855414479e-36,
+  "quality_proved": "PI"
+ },
+ "seconds": 2.44,
+ "ok_stored": true,
+ "ok_exist": true
+}

@@ -446,5 +446,6 @@
  "author": "Cubature Atlas numerical search",
  "method": "{'grid': 'staggered Lambert disk', 'step': 0.19179305497880142, 'aspect': 1.0, 'phase': [np.float64(0.7191648388447707), np.float64(0.45110275180164183)], 'N': 394} folded to full octahedral chamber, harmonic continuation allowed; delete-a10; demote-2-bl; delete-a31; faded and removed a2; full signed-permutation harmonic projection, positive log masses and constrained orbit parameters, analytical Jacobian and genuine orbit deletion/demotion/fade trials. Exact copy of rules/lebedev_laikov_1999/sphere/CA-S2-31-350-PI-LEB.json; nodes and weights unchanged. Nodes and weights from scipy.integrate.lebedev_rule (SciPy 1.18.1) as returned, unchanged; imported by code/import_sphere_literature.py.",
  "reproduce": {"script": "code/sphere_grid_search.py", "seed": 42, "command": "python code/sphere_grid_search.py --degree 33 --family minimal_fully_symmetric --mode full --grid auto --points 395 --seed 42 --tries 4 --seconds 175.0 --out DIR --from-rule 'C:\\projekte\\claude\\cubature_atlas\\rules\\minimal_fully_symmetric\\sphere\\CA-S2-31-350-PI-MSYM.json'"},
- "interpolation": {"degree": 19, "condition": 164.37381722815877}
+ "interpolation": {"degree": 19, "condition": 164.37381722815877},
+ "embedding": {"status":"no_reduction","degree":31,"points":432}
 }

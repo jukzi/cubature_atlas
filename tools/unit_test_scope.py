@@ -1,8 +1,8 @@
 """Run relevant existing tests for an isolated website or domain-proof change.
 
-Search/core changes and unknown diffs always use the full suite.
-All tests still run after changes reach main and on manual workflow runs.
-The runner does not create parallel jobs or delete tests.
+Search/core changes and unknown diffs always use the full unit subset.
+The explicit integration manifest routes end-to-end tests to main.
+The default local run still includes every existing test.
 """
 import argparse
 from pathlib import Path
@@ -157,29 +157,76 @@ def select_scope(paths, tests_dir):
     return "Full", None
 
 
-def run_tests(base=None):
+def iter_cases(suite):
+    """Flatten discovery without running or dropping a test case."""
+    for test in suite:
+        if isinstance(test, unittest.TestSuite):
+            yield from iter_cases(test)
+        else:
+            yield test
+
+
+def integration_ids(tests_dir):
+    """Explicit, versioned classification; unlisted new tests are units."""
+    ids = []
+    for line in (tests_dir / "integration-tests.txt").read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if line and not line.startswith("#"):
+            ids.append(line)
+    if len(set(ids)) != len(ids):
+        raise ValueError("duplicate integration test ID in manifest")
+    return set(ids)
+
+
+def partition_cases(cases, integrations):
+    """Reject stale IDs and preserve every discovered test exactly once."""
+    names = [case.id() for case in cases]
+    if len(set(names)) != len(names):
+        raise ValueError("duplicate discovered test ID")
+    unknown = integrations - set(names)
+    if unknown:
+        raise ValueError("unknown integration test IDs: " + ", ".join(sorted(unknown)))
+    units = [case for case in cases if case.id() not in integrations]
+    integration = [case for case in cases if case.id() in integrations]
+    return units, integration
+
+
+def run_tests(base=None, kind="all"):
     tests_dir = ROOT / "tests"
-    scope, files = select_scope(changed_paths(base), tests_dir)
+    scope, files = select_scope(changed_paths(base), tests_dir) if base else ("Full", None)
     loader = unittest.TestLoader()
-    if files is None:
-        print("Full unit test suite (numerical/core/unknown change or main).", flush=True)
-        suite = loader.discover(str(tests_dir), pattern="test_*.py")
-    else:
-        print(scope + " change: running", len(files), "existing test modules.", flush=True)
-        print(", ".join(files), flush=True)
-        sys.path.insert(0, str(tests_dir))
-        suite = unittest.TestSuite(loader.loadTestsFromName(Path(name).stem) for name in files)
-    if suite.countTestCases() == 0:
-        raise RuntimeError("no tests discovered")
-    result = unittest.TextTestRunner(verbosity=2, durations=20).run(suite)
+    cases = list(iter_cases(loader.discover(str(tests_dir), pattern="test_*.py")))
+    # Discovery errors must never be hidden by scope or integration filtering.
+    if loader.errors:
+        for error in loader.errors:
+            print(error, file=sys.stderr)
+        return 1
+    units, integrations = partition_cases(cases, integration_ids(tests_dir))
+    print(f"Discovered {len(units)} unit and {len(integrations)} integration tests.", flush=True)
+    selected = cases if kind == "all" else units if kind == "unit" else integrations
+    if files is not None:
+        modules = {Path(name).stem for name in files}
+        selected = [case for case in selected if case.id().split(".", 1)[0] in modules]
+    if not selected:
+        # A PR changing only integration tests still runs the unit suite.
+        # An otherwise empty selection is an error, not a green run.
+        if kind == "unit" and files is not None:
+            scope, selected = "Full", units
+        else:
+            raise RuntimeError("no tests selected")
+    print(f"{scope}: running {len(selected)} {kind} tests.", flush=True)
+    result = unittest.TextTestRunner(verbosity=2, durations=20).run(unittest.TestSuite(selected))
     return 0 if result.wasSuccessful() else 1
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", help="exact first parent of the tested PR merge commit")
+    parser.add_argument("--suite", choices=("all", "unit", "integration"), default="all")
     args = parser.parse_args()
-    return run_tests(args.base)
+    if args.base and args.suite == "integration":
+        parser.error("integration tests are not selected per PR")
+    return run_tests(args.base, args.suite)
 
 
 if __name__ == "__main__":

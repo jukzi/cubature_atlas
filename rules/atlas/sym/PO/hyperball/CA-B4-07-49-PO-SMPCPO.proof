@@ -1,0 +1,33 @@
+{
+ "id": "CA-B4-07-49-PO-SMPCPO",
+ "file": "rules/atlas/sym/PO/hyperball/CA-B4-07-49-PO-SMPCPO.json",
+ "domain": "hyperball",
+ "degree": 7,
+ "points": 49,
+ "quality": "PO",
+ "status": "proposed",
+ "sha": "14643ebd1c917f3c",
+ "stored": {
+  "res_bound": 3.027826434126299e-17,
+  "res_ok": true,
+  "margin_exact": -0.03848745356496848,
+  "minw_exact": 0.0327854372199327,
+  "quality_exact": "PO"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "orbit-krawczyk",
+  "dist": 2.889393323836886e-16,
+  "pos": true,
+  "neg": false,
+  "equations": 7,
+  "unknowns": 7,
+  "orbits": 4,
+  "dev": 5.855135031588277e-17,
+  "box": 3.2084351508582115e-31,
+  "quality_proved": "PO"
+ },
+ "seconds": 0.05,
+ "ok_stored": true,
+ "ok_exist": true
+}

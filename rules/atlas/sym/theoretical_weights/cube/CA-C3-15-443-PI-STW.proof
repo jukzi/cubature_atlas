@@ -1,0 +1,33 @@
+{
+ "id": "CA-C3-15-443-PI-STW",
+ "file": "rules/atlas/sym/theoretical_weights/cube/CA-C3-15-443-PI-STW.json",
+ "domain": "cube",
+ "degree": 15,
+ "points": 443,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "1fec2e78e630788a",
+ "stored": {
+  "res_bound": 8.845580977712446e-15,
+  "res_ok": true,
+  "margin_exact": 0.0055631358675949,
+  "minw_exact": 0.0010100402542097303,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.0334492516245975e-16,
+  "kratio": 0.666666666673514,
+  "mode": "sym48",
+  "equations": 31,
+  "unknowns": 57,
+  "dist": 9.876116301318701e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.22,
+ "ok_stored": true,
+ "ok_exist": true
+}

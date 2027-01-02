@@ -1,0 +1,33 @@
+{
+ "id": "CA-P3-12-118-PI-MSYM",
+ "file": "rules/atlas/sym/PI/pyramid/CA-P3-12-118-PI-MSYM.json",
+ "domain": "pyramid",
+ "degree": 12,
+ "points": 118,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "ad085faf92ec609f",
+ "stored": {
+  "res_bound": 6.617796602672379e-15,
+  "res_ok": true,
+  "margin_exact": 0.008821918275276992,
+  "minw_exact": 0.0007255236468361295,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 7.882763049492482e-17,
+  "kratio": 0.6666670660062112,
+  "mode": "sym8",
+  "equations": 84,
+  "unknowns": 84,
+  "dist": 1.2621094505241478e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.1,
+ "ok_stored": true,
+ "ok_exist": true
+}

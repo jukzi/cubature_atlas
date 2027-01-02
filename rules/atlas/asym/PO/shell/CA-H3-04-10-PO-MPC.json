@@ -1,0 +1,29 @@
+{
+ "id": "CA-H3-04-10-PO-MPC",
+ "domain": "shell",
+ "family": "minimal_pointcount_for_degree_n_PO",
+ "dimension": 3,
+ "degree": 4,
+ "points": 10,
+ "quality": "PO",
+ "symmetry": "none",
+ "origin": "found",
+ "status": "proven",
+ "author": "ChatGPT (AI-assisted)",
+ "method": "Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Orbit search under a finite symmetry group of order 2 with Levenberg-Marquardt on the invariant moment equations (code/orbit_domain_search.py).",
+ "reproduce": {"script": "code/quality_reduce_asym.py", "seed": [1, 2067852994], "command": "python code/orbit_domain_search.py --domain shell --degrees 4 --seed 1 --min-points 11 --out out && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\shell\\CA-H3-04-11-PI-MPC.json' --degree 4 --seconds 20.0 --seed 2067852994 --steps 20 --tries 12 --out results"},
+ "nodes": [
+  [0.6386651013033561, -0.4435012614535375, -0.5890158934622315, 0.22269038081726375],
+  [-0.6147412859665903, -0.48190544477837144, -0.664674156405004, 0.17880794513332476],
+  [-0.08177662445811557, -0.31424818640894503, 0.9952789627977072, 0.16304496176957126],
+  [0.6771979631005175, -0.09897295620689271, 0.34745859947377, 0.49813801051120626],
+  [-0.7121709720125347, -0.07471671591277786, 0.2454456194148476, 0.5124393357915342],
+  [-0.5798017254065189, 0.7370429741266069, -0.30787516767299583, 0.2117033055596736],
+  [0.5993639677027727, 0.6798059476977008, -0.26005998313227624, 0.25673432326328033],
+  [-0.011810375530534408, -0.7520294130167158, 0.0889728934135611, 0.5119221365059288],
+  [-0.010819100784052831, 0.14746490225932746, -0.6200428014162486, 0.6085781137799232],
+  [-0.01968621085637917, 0.5755582502642482, 0.5041086682813608, 0.5011329160563759]
+ ],
+ "embedding": {"degree":2,"status":"no_reduction","points":10,"reason":"numerically full column rank at degree 2"},
+ "interpolation": {"degree": 2, "condition": 1.9319882165788098}
+}

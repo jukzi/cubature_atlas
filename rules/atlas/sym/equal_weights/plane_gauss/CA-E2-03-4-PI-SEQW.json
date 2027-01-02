@@ -1,0 +1,25 @@
+{
+ "id": "CA-E2-03-4-PI-SEQW",
+ "family": "symmetric_equal_weights",
+ "domain": "plane_gauss",
+ "dimension": 2,
+ "degree": 3,
+ "points": 4,
+ "quality": "PI",
+ "status": "proven",
+ "symmetry": "d4",
+ "origin": "literature",
+ "author": "J. R. Van Zandt",
+ "source": "J. R. Van Zandt, Efficient Cubature Rules, Electronic Transactions on Numerical Analysis 51 (2019), 219-239, DOI 10.1553/etna_vol51s219, problem E_n^{r^2} (weight exp(-r^2) over R^d), table of the ancillary file quad.txt of arXiv:1712.07309.",
+ "method": "Exact copy of rules/atlas/asym/equal_weights/plane_gauss/CA-E2-03-4-PI-EQW.json; nodes and weights unchanged. Exact copy of rules/literature/2d/plane_gauss/sym/vanzandt_gaussian_2019/CA-E2-03-4-PI-VZG.json; nodes and weights unchanged. Original 32-digit numerical table; all coordinates and weights unchanged.",
+ "nodes": [
+  [1.0000000000000000000000000000000, 0.0000000000000000000000000000000, 0.78539816339744830961566084581991],
+  [-1.0000000000000000000000000000000, 0.0000000000000000000000000000000, 0.78539816339744830961566084581991],
+  [0.0000000000000000000000000000000, 1.0000000000000000000000000000000, 0.78539816339744830961566084581983],
+  [0.0000000000000000000000000000000, -1.0000000000000000000000000000000, 0.78539816339744830961566084581983]
+ ],
+ "interpolation": {"degree": 1, "condition": 1.0},
+ "embedding": {"degree": 1, "status": "found", "points": 2, "quality": "PI", "weights": [[0, 1.570796326794897], [1, 1.5707963267948963]],
+ "certificate": {"status":"proven","proved":true,"sha":"3a81e792c0e52e38d78492f00821c901ee0984588528e5b56e688c566e511def","stored_res_bound":1.2571098548761661e-16,"mode":"joint-central-krawczyk","dist":4.1153735720833126e-16,"equations":5}},
+ "copied_from": "rules/atlas/asym/equal_weights/plane_gauss/CA-E2-03-4-PI-EQW.json"
+}

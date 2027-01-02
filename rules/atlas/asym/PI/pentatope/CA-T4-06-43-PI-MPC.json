@@ -58,5 +58,6 @@
   [0.05052450534449629, 0.05406994504158467, 0.24307299358795875, 0.5945524976046006, 0.0008404829798802244]
  ],
  "source": "Start rule: Warm start: A. Slobodkins and J. Tausch, Computers & Mathematics with Applications 144 (2023), 229–236, DOI 10.1016/j.camwa.2023.06.001; author archive 2024-03-19: https://github.com/arkslobodkins/gen-quad/blob/994f84ff4a39a5dbd5815345f7adf00e3fff2acf/ComputedRules/SIMPLEX/T4/quad_simplex_deg6_dim4.txt",
- "interpolation": {"degree": 3, "condition": 7.201353126674255}
+ "interpolation": {"degree": 3, "condition": 7.201353126674255},
+ "embedding": {"status":"no_reduction","degree":4,"points":43}
 }

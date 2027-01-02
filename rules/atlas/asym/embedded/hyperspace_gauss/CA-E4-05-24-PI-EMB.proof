@@ -1,0 +1,34 @@
+{
+ "id": "CA-E4-05-24-PI-EMB",
+ "file": "rules/atlas/asym/embedded/hyperspace_gauss/CA-E4-05-24-PI-EMB.json",
+ "domain": "hyperspace_gauss",
+ "degree": 5,
+ "points": 24,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "505b307ca3aa3681",
+ "stored": {
+  "res_bound": 9.923291329671576e-16,
+  "res_ok": true,
+  "margin_exact": 1.0,
+  "minw_exact": 0.045538103441159744,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "gauss-weight-orbit-group",
+  "inside": true,
+  "outside": false,
+  "dist": 8.718493042938929e-14,
+  "equations": 46,
+  "unknowns": 46,
+  "group": 2,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.25,
+ "ok_stored": true,
+ "ok_exist": true
+}

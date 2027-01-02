@@ -43,8 +43,11 @@ assert.strictEqual(centreBin4('sphere3',[0,0,0,1,1e99],10),0); // ignore weight
 // Exercise viewer entry with a real rule and histogram rendering.
 var visA=true,visC=false,dirtyA=false,dirtyC=false,ptxtDirty=false,CERT={};
 const degSteps=()=>{},clearHover=()=>{hov.i=-1},srcButtons=()=>{},figTitles=()=>{},rowFacts=()=>'',renderPtxt=()=>{};
-const weightHist=()=>{};
+const weightHist=()=>{},upperViewRule=viewRule,embeddedViewRule=r=>r,embeddedToggleFocused=()=>false,bindEmbeddedToggle=()=>{},chooseViewerEmbedded=()=>{};
 eval(read('var degreeRangeState=new WeakMap();','var comparisonRules='));
+const quality={geometry:2,weights:1},fmt=String;eval(read('function pairDegree(', 'function qualityForDomain('));
+eval(read('function embeddedDegreeHtml(', 'function embeddedNodeButton('));
+eval(read('function hasEmbeddedView(', 'function embeddedViewRule('));
 eval(read('function viewer(){','/* ---------- dancing polynomial'));
 for(const [dom,pts] of Object.entries({
   tesseract:[radiusHalf,radius1,[0,0,0,1.01,1]],

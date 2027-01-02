@@ -2539,5 +2539,6 @@
   [0.45500843001568947, 0.04499156998431051, 0.04499156998431051, 8.803322439520911e-05]
  ],
  "copied_from": "rules/literature/3d/tetra/sym/vandergalien_2026/CA-T3-37-2524-PI-VG.json",
- "interpolation": {"condition": 12258.601793997328, "degree": 22}
+ "interpolation": {"condition": 12258.601793997328, "degree": 22},
+ "embedding": {"status":"unavailable","degree":35}
 }

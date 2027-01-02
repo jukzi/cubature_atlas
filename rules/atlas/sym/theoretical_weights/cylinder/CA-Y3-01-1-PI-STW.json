@@ -1,0 +1,21 @@
+{
+ "id": "CA-Y3-01-1-PI-STW",
+ "family": "symmetric_theoretical_weights",
+ "domain": "cylinder",
+ "dimension": 3,
+ "degree": 1,
+ "points": 1,
+ "quality": "PI",
+ "status": "proven",
+ "symmetry": "g4",
+ "origin": "found",
+ "author": "Claude (AI-assisted)",
+ "nodes": [
+  [0.0, 0.0, 0.0, 6.283185307179586]
+ ],
+ "method": "Exact copy of rules/atlas/asym/PI/cylinder/CA-Y3-01-1-PI-MPC.json; nodes and weights unchanged. Levenberg-Marquardt in the orbit parameters of rules invariant under rotations by 2 pi/1, z -> -z, deterministic start.",
+ "reproduce": {"script": "code/rotsolve.py", "seed": null, "command": "OPENBLAS_NUM_THREADS=1 python code/rotsolve.py cylinder 1 --out results"},
+ "interpolation": {"degree": 0, "condition": 1.0},
+ "embedding": {"status": "not_applicable"},
+ "copied_from": "rules/atlas/asym/PI/cylinder/CA-Y3-01-1-PI-MPC.json"
+}

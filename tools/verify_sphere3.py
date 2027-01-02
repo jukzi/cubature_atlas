@@ -245,6 +245,12 @@ def prove_design(n, Xq, Wq):
         result = prove_stoyanova(n, Xq, Wq)
         if result is not None:
             return result
+    # Recognize regular Hopf-fiber products before dense S3 proofs.
+    # The original S2 interval proof and an all-node enclosure are required.
+    from sphere3_hopf_proof import prove_hopf
+    hopf = prove_hopf(n, Xq, Wq)
+    if hopf is not None:
+        return hopf
     # For fully matched signed-permutation starts the invariant fixed-node
     # problem may be square even when the unrestricted dense system is huge.
     if n >= 12:
@@ -293,6 +299,29 @@ def prove_design(n, Xq, Wq):
     out = prove_antipodal(n, Xq, Wq)
     if out.get("proved"):
         return out
+    from sphere3_free_proof import prove_free
+    free = prove_free(n, Xq, Wq)
+    if free.get("proved"):
+        return free
     from sphere3_interpolatory_proof import prove_interpolatory
-    return prove_interpolatory(n, Xq, Wq) or out
+    result = prove_interpolatory(n, Xq, Wq)
+    if result is not None:
+        return result
+    from sphere3_antipodal_proof import prove_equal_free
+    result = prove_equal_free(n, Xq, Wq)
+    if result.get("proved"):
+        return result
+    # Fixed equal weights admit a complete orthogonal basis in Hopf
+    # coordinates, with three exact chart variables per node. In particular
+    # this avoids the old dense Cartesian norm-equation workspace limit.
+    from sphere3_equal_free_hopf import prove_equal_hopf
+    try:
+        orthogonal = prove_equal_hopf(n, Xq, Wq)
+    except (ArithmeticError, ValueError):
+        return result
+    if orthogonal.get("proved"):
+        return orthogonal
+    if orthogonal.get("reason") not in ("not an equal-weight candidate", "unequal weights"):
+        return orthogonal
+    return out
 

@@ -24,8 +24,8 @@ class EfficiencyReferences(unittest.TestCase):
         self.assertEqual(kind,"mclaren")
         self.assertGreater(100*value/156,100)
         self.assertEqual(e.reference("sphere",21,1,0),e.reference("sphere",21,0,1))
-        self.assertEqual(e.mathematical_reference("triangle",21,3,1),e.reference("triangle",21,0,1))
-        self.assertAlmostEqual(e.reference("triangle",21,3,1)[0],86.02)
+        self.assertEqual(e.mathematical_reference("triangle",21,4,1),e.reference("triangle",21,0,1))
+        self.assertAlmostEqual(e.reference("triangle",21,4,1)[0],86.02)
 
     def test_published_symmetric_and_equal_weight_estimates(self):
         self.assertEqual(e.reference("triangle",21,2,1),(85,"worku"))
@@ -38,15 +38,15 @@ class EfficiencyReferences(unittest.TestCase):
         self.assertEqual(e.reference("triangle",21,0,3),(126,"fixed"))
         self.assertEqual(e.reference("sphere",21,0,3),e.reference("sphere",21,0,2))
         self.assertEqual(e.reference("ball",21,2,3),e.reference("ball",21,2,2))
-        self.assertEqual(e.reference("interval",21,4,1),(12,"boundary"))
-        self.assertEqual(e.reference("triangle",21,4,3),(None,"incompatible"))
-        self.assertGreater(e.reference("triangle",21,4,1)[0],85)
+        self.assertEqual(e.reference("interval",21,5,1),(12,"boundary"))
+        self.assertEqual(e.reference("triangle",21,5,3),(None,"incompatible"))
+        self.assertGreater(e.reference("triangle",21,5,1)[0],85)
 
     def test_fixed_lower_envelope_factor_and_floor(self):
         for dom,q,g,w,expected in [
-            ("sphere",21,3,1,484), ("disk",11,3,1,78),
-            ("triangle",21,4,1,107), ("cube",21,4,1,1061),
-            ("tetra",21,4,1,965), ("cube",21,0,2,2284),
+            ("sphere",21,4,1,484), ("disk",11,4,1,78),
+            ("triangle",21,5,1,107), ("cube",21,5,1,1061),
+            ("tetra",21,5,1,965), ("cube",21,0,2,2284),
             ("tetra",21,0,2,5545), ("sphere",21,0,2,232),
         ]:
             with self.subTest(dom=dom,g=g,w=w):
@@ -56,18 +56,18 @@ class EfficiencyReferences(unittest.TestCase):
                 self.assertEqual(math.ceil(value-1e-10),expected)
                 self.assertGreaterEqual(value,e.dimension(dom,q//2))
         self.assertEqual(e.reference("cube",3,0,2),e.mathematical_reference("cube",3,0,2))
-        self.assertEqual(e.applicable_factor("cube",21,4,2),2.16)
-        self.assertEqual(e.reference("triangle",21,4,3),(None,"incompatible"))
+        self.assertEqual(e.applicable_factor("cube",21,5,2),2.16)
+        self.assertEqual(e.reference("triangle",21,5,3),(None,"incompatible"))
 
     def test_every_domain_and_filter_has_a_finite_or_explicitly_incompatible_target(self):
         data=e.build_tables({d:23 for d in e.DIM})
         for d,rows in data.items():
             self.assertEqual(len(rows),23)
             for row in rows:
-                self.assertEqual(len(row),12)
+                self.assertEqual(len(row),15)
                 for entry in row:
                     val,kind=entry[:2]
-                    if kind=="incompatible":
+                    if kind=="incompatible" or (kind=="embedded" and val is None):
                         self.assertIsNone(val)
                     else:
                         self.assertTrue(math.isfinite(val) and val>=1)
@@ -81,7 +81,7 @@ class EfficiencyReferences(unittest.TestCase):
 const assert=require('assert');
 const DOM={sphere:{dim:3},triangle:{dim:2},square:{dim:2}};
 const ATLAS={efficiencyReferences:"""+json.dumps(tables)+"""};
-const qualityForDomain=(x,d)=>({geometry:Math.min(x.geometry,d==='sphere'?3:4),weights:x.weights});
+const qualityForDomain=(x,d)=>({geometry:Math.min(x.geometry,d==='sphere'?4:5),weights:x.weights});
 let quality={geometry:0,weights:1};
 const t=String,fmt=String,dec=(n,d)=>n.toFixed(d),escA=String;
 """+helpers+"""
@@ -94,13 +94,13 @@ quality={geometry:0,weights:2};
 assert.equal(efficiencyReference('triangle',21).count,575);
 assert.equal(efficiencyReference('triangle',21).factor,1.22);
 assert.ok(efficiencyRefCell('triangle',21).includes('575'));
-quality={geometry:3,weights:1};
+quality={geometry:4,weights:1};
 assert.equal(efficiencyReference('sphere',21).count,484);
 assert.equal(efficiencyReference('triangle',21).count,87);
 assert.ok(efficiencyRefText(efficiencyReference('sphere',21)).includes('effEmpiricalFactor'));
 quality={geometry:0,weights:3};
 assert.equal(efficiencyReference('triangle',21).count,126);
-quality.geometry=4;
+quality.geometry=5;
 assert.equal(efficiencyReference('triangle',21).count,null);
 assert.ok(efficiencyRefCell('triangle',21).includes('–'));
 """

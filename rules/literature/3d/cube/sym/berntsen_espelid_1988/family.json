@@ -1,0 +1,23 @@
+{
+  "id": "berntsen_espelid_1988",
+  "tag": "BE88",
+  "role": "literature",
+  "quality": "PI",
+  "name": {
+    "en": "Berntsen–Espelid (1988)",
+    "de": "Berntsen–Espelid (1988)"
+  },
+  "short": {
+    "en": "Berntsen–Espelid",
+    "de": "Berntsen–Espelid"
+  },
+  "description": {
+    "en": "Fully symmetric embedded cube pairs with interior nodes, positive upper weights and signed lower weights. The smaller formula shares nodes with the larger rule for adaptive error estimation.",
+    "de": "Vollsymmetrische eingebettete Würfelpaare mit inneren Knoten, positiven Gewichten der höheren und vorzeichenbehafteten Gewichten der niedrigeren Regel. Gemeinsame Knoten unterstützen die adaptive Fehlerschätzung."
+  },
+  "author": "J. Berntsen and T. O. Espelid",
+  "references": [
+    171,
+    173
+  ]
+}

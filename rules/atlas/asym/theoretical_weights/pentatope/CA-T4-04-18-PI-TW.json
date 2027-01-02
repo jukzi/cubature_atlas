@@ -31,5 +31,6 @@
  "origin": "found",
  "method": "Remove low-weight nodes from rules/atlas/asym/theoretical_weights/pentatope/CA-T4-04-20-PI-TW.json and refit. Least squares on scaled monomial moments with density-normalized weights and interior coordinates.",
  "reproduce": {"script": "code/reduce_theoretical_4d.py", "seed": 0, "command": "python code/theoretical_4d.py pentatope 4 20 0 && python code/reduce_theoretical_4d.py rules/atlas/asym/theoretical_weights/pentatope/CA-T4-04-20-PI-TW.json --steps 5 --attempts 3 --out results"},
- "interpolation": {"degree": 2, "condition": 2.2313002165718507}
+ "interpolation": {"degree": 2, "condition": 2.2313002165718507},
+ "embedding": {"status":"found","degree":2,"points":15,"quality":"PI","weights":[[0,0.0021826358648269167],[1,0.007573272978161631],[2,0.0014826139527988709],[3,0.005523605500219569],[4,0.004489537982062757],[5,0.0012211558179201455],[6,0.0006665164675355053],[7,0.0007097152223865282],[10,0.000576576093617468],[11,0.003639679651389616],[12,0.0007995956529511339],[14,0.005358145724596087],[15,0.00141622877519103],[16,0.004237798168814095],[17,0.001789588814195313]],"certificate":{"status":"proven","proved":true,"sha":"caf7d4c5baf3b7cfc89b1e9e3e6c9738ab181276479c8261caa4e31c2cf7bc80","stored_res_bound":1.810751375293997e-17,"mode":"upper-box-lower-weights","dist":5.909849022619142e-13,"equations":15,"proof_sha":"f6f9f207ca2a2ac23ee3d594b77b67c39d50e6d15ae25b39fc5c652c1cfaf5e5"}}
 }

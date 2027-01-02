@@ -561,5 +561,6 @@
   [-0.0325242745940989, -0.11720164736724208, -0.9925754104432228, 0.02301533079552962]
  ],
  "copied_from": "rules/literature/2d/sphere/asym/womersley_2018/CA-S2-32-546-PI-WOM.json",
- "interpolation": {"degree": 22, "condition": 35.165088703157366}
+ "interpolation": {"degree": 22, "condition": 35.165088703157366},
+ "embedding": {"status":"no_reduction","degree":30,"points":546}
 }

@@ -1,0 +1,33 @@
+{
+ "id": "CA-T3-09-220-PI-SINTP",
+ "file": "rules/atlas/sym/interpolation/tetra/CA-T3-09-220-PI-SINTP.json",
+ "domain": "tetra",
+ "degree": 9,
+ "points": 220,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "08723d9267e83697",
+ "stored": {
+  "res_bound": 7.503008722879275e-15,
+  "res_ok": true,
+  "margin_exact": 0.0005847534225739,
+  "minw_exact": 0.0005056085165585589,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 4.1633363423443537e-17,
+  "kratio": 0.666666666666671,
+  "mode": "sym24",
+  "equations": 36,
+  "unknowns": 71,
+  "dist": 8.396069603455738e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.34,
+ "ok_stored": true,
+ "ok_exist": true
+}

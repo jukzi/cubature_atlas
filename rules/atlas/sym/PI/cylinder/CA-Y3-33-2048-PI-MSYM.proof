@@ -1,0 +1,36 @@
+{
+ "id": "CA-Y3-33-2048-PI-MSYM",
+ "file": "rules/atlas/sym/PI/cylinder/CA-Y3-33-2048-PI-MSYM.json",
+ "domain": "cylinder",
+ "degree": 33,
+ "points": 2048,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "a578ed5818af4eee",
+ "stored": {
+  "res_bound": 4.132251597416463e-17,
+  "res_ok": true,
+  "margin_exact": 0.0,
+  "minw_exact": 0.00011145259981492882,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "volume-krawczyk-axial",
+  "dist": 1.4170173964262212e-12,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "equations": 525,
+  "unknowns": 558,
+  "rotation_order": 4,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dx": 1.4070173950092035e-12,
+  "dw": 2.0166054733626934e-15
+ },
+ "seconds": 28.42,
+ "ok_stored": true,
+ "ok_exist": true
+}

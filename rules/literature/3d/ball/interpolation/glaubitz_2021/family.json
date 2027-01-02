@@ -1,0 +1,28 @@
+{
+  "id": "glaubitz_2021",
+  "tag": "GL21",
+  "role": "literature",
+  "quality": "PI",
+  "name": {
+    "en": "Glaubitz 2021 positive interpolatory formulas",
+    "de": "Glaubitz 2021 positive Interpolationsregeln"
+  },
+  "short": {
+    "en": "Glaubitz",
+    "de": "Glaubitz"
+  },
+  "description": {
+    "en": "Positive interpolatory cubature with one node per dimension of the total-degree polynomial space. The nodes support polynomial reconstruction from scattered experimental observations.",
+    "de": "Positive interpolatorische Kubatur mit einem Knoten pro Dimension des Polynomraums vom Gesamtgrad. Die Knoten erlauben die Polynomrekonstruktion aus verstreuten experimentellen Messdaten."
+  },
+  "author": "Jan Glaubitz",
+  "references": [
+    244
+  ],
+  "filter": {
+    "geometry": 4,
+    "weights": [
+      "positive"
+    ]
+  }
+}

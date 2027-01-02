@@ -751,5 +751,6 @@
   [0.00438963533514846, 0.00312029163448524, 0.9892776651582587, 1.9877601675403357e-06]
  ],
  "copied_from": "rules/literature/3d/tetra/asym/slobodkins_tausch_2023/CA-T3-24-736-PI-SLT.json",
- "interpolation": {"condition": 177.85906817197517, "degree": 14}
+ "interpolation": {"condition": 177.85906817197517, "degree": 14},
+ "embedding": {"status":"unavailable","degree":22}
 }

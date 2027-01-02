@@ -5,7 +5,7 @@ make_readme_gif.py
 ==================
 
 Records figure A of the atlas page (default view: interval, Gauss-Legendre,
-n = 2, "dancing" polynomial) as an animated GIF for the README.
+p = 3 with N = 2, "dancing" polynomial) as an animated GIF for the README.
 
 How it works
 ------------

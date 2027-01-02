@@ -1,0 +1,34 @@
+{
+ "id": "CA-B2-15-70-PI-STW",
+ "file": "rules/atlas/sym/theoretical_weights/disk/CA-B2-15-70-PI-STW.json",
+ "domain": "disk",
+ "degree": 15,
+ "points": 70,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "0788747a6731f3ff",
+ "stored": {
+  "res_bound": 4.0027469050877287e-16,
+  "res_ok": true,
+  "margin_exact": 0.008589922693391872,
+  "minw_exact": 0.010957223332810606,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.2153681037500331e-15,
+  "mode": "d2",
+  "equations": 36,
+  "unknowns": 55,
+  "dist": 4.1952410266512836e-15,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.02,
+ "ok_stored": true,
+ "ok_exist": true
+}

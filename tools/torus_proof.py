@@ -553,6 +553,12 @@ def check(n, Xq, Wq):
     minw = min(Wq)
     quality = ("P" if minw > 0 else "N") + ("I" if marg >= -INSIDE_TOL else "O")
     base = dict(margin_exact=marg, minw_exact=float(minw), quality_exact=quality)
+    from surface_proof_scope import exterior_surface_reason
+    reason = exterior_surface_reason("torus", n, quality)
+    if reason:
+        res = stored_residual(n, Xf, Wf)
+        return dict(res_bound=res, res_ok=bool(res <= RES_TOL), **base), dict(
+            proved=False, mode="torus-surface-scope", reason=reason)
     try:
         ex = prove(n, Xq, Wq)
     except (ArithmeticError, ValueError, ZeroDivisionError) as e:

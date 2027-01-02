@@ -33,5 +33,6 @@
  "method": "Projected damped Newton iteration on Gram-scaled moments with seeded random starts.",
  "reproduce": {"script": "code/gap_search.py", "seed": 42, "command": "OPENBLAS_NUM_THREADS=1 python code/gap_search.py prism 5 EQW 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 --out results --tries 2"},
  "symmetry": "none",
- "interpolation": {"degree": 2, "condition": 1.0000000000000062}
+ "interpolation": {"degree": 2, "condition": 1.0000000000000062},
+ "embedding": {"status":"no_reduction","degree":3,"points":19}
 }

@@ -1,0 +1,33 @@
+{
+ "id": "CA-C4-08-144-NI-SMPC",
+ "file": "rules/atlas/sym/NI/tesseract/CA-C4-08-144-NI-SMPC.json",
+ "domain": "tesseract",
+ "degree": 8,
+ "points": 144,
+ "quality": "NI",
+ "status": "proposed",
+ "sha": "5975ec7e4bb85f3f",
+ "stored": {
+  "res_bound": 2.311824293751934e-16,
+  "res_ok": true,
+  "margin_exact": 0.0808055537958156,
+  "minw_exact": -2.496810555998381,
+  "quality_exact": "NI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "orbit-krawczyk",
+  "dist": 3.6470333028914817e-16,
+  "pos": false,
+  "neg": true,
+  "equations": 12,
+  "unknowns": 13,
+  "orbits": 6,
+  "dev": 3.6470333028914817e-16,
+  "box": 1.2460173462825708e-42,
+  "quality_proved": "NI"
+ },
+ "seconds": 0.18,
+ "ok_stored": true,
+ "ok_exist": true
+}

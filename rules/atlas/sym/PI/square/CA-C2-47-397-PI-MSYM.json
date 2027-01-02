@@ -414,5 +414,6 @@
  ],
  "copied_from": "rules/diallo_worku_2026/square/CA-C2-47-397-PI-DW.json",
  "reference": 30,
- "interpolation": {"degree": 25, "condition": 54.703315611441326}
+ "interpolation": {"degree": 25, "condition": 54.703315611441326},
+ "embedding": {"status":"no_reduction","degree":45,"points":397}
 }

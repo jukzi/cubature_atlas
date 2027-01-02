@@ -68,5 +68,6 @@
  "method": "Neighboring atlas starts and projected Newton fits with normalized weights. Refit after closest-pair merging and low-mass deletions.; the weights were then minimised in the L2 norm under all moment equations with a penalty for nodes outside the domain and the symmetry kept (tools/minimize_l2.py)",
  "reproduce": {"script": "rules/atlas/asym/PO/search.py", "seed": 956230712, "command": "python rules/atlas/asym/PO/search.py --domain tetra --degree 9 --seed 956230712 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto"},
  "residual_reported": 2.4098146006264626e-16,
- "interpolation": {"degree": 4, "condition": 3.8162036111071633}
+ "interpolation": {"degree": 4, "condition": 3.8162036111071633},
+ "embedding": {"status":"no_reduction","degree":7,"points":53}
 }

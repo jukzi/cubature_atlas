@@ -1,0 +1,33 @@
+{
+ "family": "minimal_fully_symmetric",
+ "domain": "cone",
+ "dimension": 3,
+ "degree": 4,
+ "points": 12,
+ "quality": "PI",
+ "symmetry": "g4",
+ "origin": "found",
+ "status": "proven",
+ "author": "ChatGPT (AI-assisted)",
+ "method": "D2 degree continuation of CA-K3-05-15-PI-MSYM followed by mass-preserving orbit splitting and weighted centroid merging and bounded orthonormal collapsed Jacobi refit. Exact copy of rules/atlas/asym/PI/cone/CA-K3-05-15-PI-MPC.json; nodes and weights unchanged. Bounded rotational D4 orbit search with analytic invariant-moment Jacobian, whitened moment basis, positive orbit masses and interior radii and heights.",
+ "reproduce": {"script": "code/cone_sym_continue.py", "seed": 20261325, "command": "python code/round_volume_search.py --domain cone --degree 5 --min-n 14 --max-n 33 --starts 2 --seconds 70 --seed 20261325 --out cone5 && python code/cone_sym_continue.py --from-rule source/CA-K3-05-15-PI-MSYM.json --degree 4 --k 2 --target 15 --seconds 15 --out cone4b"},
+ "nodes": [
+  [0.3772931707962806, 0.37729317079627084, 0.660985880051069, 0.11047712844296737],
+  [-0.37729317079628066, -0.37729317079627084, 0.660985880051069, 0.11047712844296737],
+  [0.3772931707962806, -0.37729317079627084, 0.660985880051069, 0.11047712844296737],
+  [-0.37729317079628055, 0.3772931707962709, 0.660985880051069, 0.11047712844296737],
+  [0.7075442488349062, 0.3216863957515433, 0.948456994654729, 0.04702873886858174],
+  [-0.7075442488349063, -0.32168639575154306, 0.948456994654729, 0.04702873886858174],
+  [0.7075442488349062, -0.3216863957515433, 0.948456994654729, 0.04702873886858174],
+  [-0.7075442488349063, 0.32168639575154323, 0.948456994654729, 0.04702873886858174],
+  [0.0, 0.7772393461932776, 0.948456994654718, 0.061833499308078625],
+  [0.0, -0.7772393461932776, 0.948456994654718, 0.061833499308078625],
+  [0.0, 0.0, 0.8762709619775041, 0.1885998466022474],
+  [0.0, 0.0, 0.3081439598613906, 0.10490723673208159]
+ ],
+ "residual_reported": 8.099812588793757e-14,
+ "id": "CA-K3-04-12-PI-MSYM",
+ "embedding": {"degree":2,"status":"found","points":10,"quality":"PI","weights":[[0,0.1856726098685871],[1,0.18567260986858694],[2,0.035281647017314156],[3,0.03528164701731417],[6,0.09405747773716877],[7,0.0940574777371687],[8,0.06183349930807409],[9,0.06183349930807407],[10,0.1885998466022456],[11,0.10490723673206362]],
+ "certificate": {"status":"proven","proved":true,"sha":"9fc0fc6380979fe9bbd079cd2dff6a410807f26a7ab5be87fde2ae1132a929f4","stored_res_bound":5.062599829949026e-16,"mode":"upper-box-lower-weights","dist":4.90781946443426e-08,"equations":10,"proof_sha":"9592410c0ef0d0e3602f3e5946969b139ffee61f579ad63582d42dfa3330c8b8"}},
+ "interpolation": {"degree": 2, "condition": 2.0025759730854387}
+}

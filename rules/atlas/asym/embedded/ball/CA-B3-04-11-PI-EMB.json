@@ -1,0 +1,31 @@
+{
+ "id": "CA-B3-04-11-PI-EMB",
+ "family": "embedded",
+ "domain": "ball",
+ "dimension": 3,
+ "degree": 4,
+ "points": 11,
+ "quality": "PI",
+ "symmetry": "none",
+ "status": "proven",
+ "origin": "found",
+ "author": "Cubature Atlas numerical search",
+ "method": "Joint Cartesian high precision Newton correction, QR-selected coordinates. Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Projected damped Newton iteration on Gram-scaled moments with seeded random starts.",
+ "reproduce": {"script": "code/embedded_layout_search.py", "seed": [42, 2026123104], "command": "OPENBLAS_NUM_THREADS=1 python code/gap_search.py ball 4 EQW 11 12 13 14 15 --out results --tries 2 && python code/embedded_layout_search.py --domain ball --degree 4 --high 11 --low 4 5 6 7 8 9 --seed 2026123104 --seconds 60 --out results/ball4 && python code/embedded_axial_polish.py results/ball4/CA-B3-04-11-PI-EMB.json --out final/ball/CA-B3-04-11-PI-EMB.json"},
+ "nodes": [
+  [0.3977497243095527, -0.07454388708034988, -0.0834214133035898, 0.7885257598731561],
+  [-0.08136469293229369, 0.35608085866563455, -0.7958448786602786, 0.3109272018756767],
+  [-0.9474469818776149, 0.17756487689413844, 0.19871130368638457, 0.1790316250166446],
+  [-0.11976831206659803, -0.8606456574094766, 0.10829342482691864, 0.3109272018756767],
+  [0.25344274670828576, 0.49476121814813906, 0.6765803523686931, 0.3109272018756767],
+  [0.7587059479639792, 0.5723608116498743, -0.2264261654618721, 0.2205223732759445],
+  [0.45672258398398086, -0.5243653389259546, -0.686254978274296, 0.2205223732759445],
+  [-0.26448089262652313, 0.6765716538321251, -0.003583903320702243, 0.5422946981472423],
+  [-0.2917478515908625, -0.18731650911990436, 0.6383634593238561, 0.5422946981472423],
+  [-0.5294645283891821, -0.2857809704495793, -0.4070733838059044, 0.5422946981472423],
+  [0.7276316970206834, -0.4121522613929462, 0.50515646042951, 0.2205223732759445]
+ ],
+ "embedding": {"degree": 2, "points": 5, "weights": [[0, 1.3822241183732162], [1, 0.7286866478289805], [2, 0.6205061429262331], [3, 0.7286866478289805], [4, 0.7286866478289805]], "status": "found", "quality": "PI",
+ "certificate": {"status":"proven","proved":true,"sha":"c48f00a672ff4e2c833f10f80860c902f95abdac8bafb31129dfd15b73ab5f6f","stored_res_bound":4.40740282560385e-17,"mode":"joint-krawczyk","dist":9.816681625497142e-16,"equations":45}},
+ "interpolation": {"degree": 2, "condition": 1.945590162524127}
+}

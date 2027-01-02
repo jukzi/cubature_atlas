@@ -1,0 +1,33 @@
+{
+ "id": "CA-T3-08-59-PI-EMB",
+ "file": "rules/atlas/asym/embedded/tetra/CA-T3-08-59-PI-EMB.json",
+ "domain": "tetra",
+ "degree": 8,
+ "points": 59,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "b80cf0c3cb8012ad",
+ "stored": {
+  "res_bound": 1.211463547358387e-13,
+  "res_ok": true,
+  "margin_exact": 1.1163878686755037e-06,
+  "minw_exact": 7.837780173711115e-08,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 8.98822764223491e-17,
+  "kratio": 0.6666666719938437,
+  "mode": "full",
+  "equations": 165,
+  "unknowns": 236,
+  "dist": 1.2005537055296447e-11,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.18,
+ "ok_stored": true,
+ "ok_exist": true
+}

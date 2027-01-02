@@ -1,0 +1,32 @@
+{
+ "id": "CA-W3-14-749-PI-EQW",
+ "file": "rules/atlas/asym/equal_weights/prism/CA-W3-14-749-PI-EQW.json",
+ "domain": "prism",
+ "degree": 14,
+ "points": 749,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "2aae53c09bb3e2d1",
+ "stored": {
+  "res_bound": 1.006579963656559e-14,
+  "res_ok": true,
+  "margin_exact": 4.632910044134979e-06,
+  "minw_exact": 0.0013351134846461949,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "prism-orthogonal",
+  "dist": 1.027532474752001e-13,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "equations": 680,
+  "unknowns": 2996,
+  "seconds": 2.8,
+  "quality_proved": "PI"
+ },
+ "seconds": 5.57,
+ "ok_stored": true,
+ "ok_exist": true
+}

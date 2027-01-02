@@ -1,0 +1,33 @@
+{
+ "id": "CA-C3-11-159-PI-STW",
+ "file": "rules/atlas/sym/theoretical_weights/cube/CA-C3-11-159-PI-STW.json",
+ "domain": "cube",
+ "degree": 11,
+ "points": 159,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "42b0e29311ac7540",
+ "stored": {
+  "res_bound": 6.938568549933879e-15,
+  "res_ok": true,
+  "margin_exact": 0.0157659231325395,
+  "minw_exact": 0.007670353034204586,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 4.791883757847517e-17,
+  "kratio": 0.6666666666671033,
+  "mode": "sym48",
+  "equations": 16,
+  "unknowns": 26,
+  "dist": 6.053955275974378e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.07,
+ "ok_stored": true,
+ "ok_exist": true
+}

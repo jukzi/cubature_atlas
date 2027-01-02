@@ -1,0 +1,35 @@
+{
+ "id": "CA-Q3-19-724-PI-INTP",
+ "file": "rules/atlas/asym/interpolation/torus/CA-Q3-19-724-PI-INTP.json",
+ "domain": "torus",
+ "degree": 19,
+ "points": 724,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "38d127e3340ec085",
+ "stored": {
+  "res_bound": 1.185133325356359e-15,
+  "res_ok": true,
+  "margin_exact": -6.661338147750939e-16,
+  "minw_exact": 0.0004906072966190152,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "torus-orbit-group",
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dist": 9.922692451630791e-12,
+  "equations": 724,
+  "unknowns": 724,
+  "group": 1,
+  "order_m": 1
+ },
+ "seconds": 11.53,
+ "ok_stored": true,
+ "ok_exist": true
+}

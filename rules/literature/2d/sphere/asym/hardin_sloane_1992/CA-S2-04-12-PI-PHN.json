@@ -28,5 +28,6 @@
  "reference": 67,
  "status": "proven",
  "reproduce": {"script": "code/import_nonsymmetric_polyhedra.py", "seed": null, "command": "python code/import_nonsymmetric_polyhedra.py --author-data author-data --out candidates"},
- "interpolation": {"degree": 2, "condition": 1.0000000000000004}
+ "interpolation": {"degree": 2, "condition": 1.0000000000000004},
+ "embedding": {"status":"found","degree":2,"points":8,"quality":"PI","weights":[[0,1.047197551196598],[1,1.0471975511965979],[3,2.3416049103469088],[4,1.4471914228180405],[6,1.4471914228180403],[7,1.4471914228180405],[9,1.4471914228180407],[10,2.341604910346909]],"certificate":{"status":"proven","proved":true,"sha":"3387cffb940e11d37bb0cbf7fe069321e9542251a56726c4eab22deb0aa18448","stored_res_bound":2.1853162784558885e-16,"mode":"joint-surface-krawczyk","dist":6.000649787382721e-15,"equations":34,"antipodal":false}}
 }

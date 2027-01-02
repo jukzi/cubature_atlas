@@ -1,0 +1,34 @@
+{
+ "id": "CA-E3-23-597-PI-PK",
+ "file": "rules/literature/3d/space_gauss/sym/pinkse_2026/CA-E3-23-597-PI-PK.json",
+ "domain": "space_gauss",
+ "degree": 23,
+ "points": 597,
+ "quality": "PI",
+ "status": null,
+ "sha": "eaaa93d202fce0e6",
+ "stored": {
+  "res_bound": 1.0874602000312808e-58,
+  "res_ok": true,
+  "margin_exact": 1.0,
+  "minw_exact": 3.550948399287813e-11,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "gauss-weight-orbit-group",
+  "inside": true,
+  "outside": false,
+  "dist": 3.076797144804627e-14,
+  "equations": 83,
+  "unknowns": 83,
+  "group": 48,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 3.77,
+ "ok_stored": true,
+ "ok_exist": true
+}

@@ -1,0 +1,34 @@
+{
+ "id": "CA-B2-17-98-PI-EMB",
+ "file": "rules/atlas/asym/embedded/disk/CA-B2-17-98-PI-EMB.json",
+ "domain": "disk",
+ "degree": 17,
+ "points": 98,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "ff72dedf5dcfcd80",
+ "stored": {
+  "res_bound": 6.201009025864349e-16,
+  "res_ok": true,
+  "margin_exact": 0.009208286746566263,
+  "minw_exact": 0.00038700300065977304,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.6076658480756964e-15,
+  "mode": "full",
+  "equations": 171,
+  "unknowns": 294,
+  "dist": 4.200328169614159e-14,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.25,
+ "ok_stored": true,
+ "ok_exist": true
+}

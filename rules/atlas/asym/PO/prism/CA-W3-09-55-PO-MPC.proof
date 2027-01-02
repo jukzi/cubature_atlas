@@ -1,0 +1,33 @@
+{
+ "id": "CA-W3-09-55-PO-MPC",
+ "file": "rules/atlas/asym/PO/prism/CA-W3-09-55-PO-MPC.json",
+ "domain": "prism",
+ "degree": 9,
+ "points": 55,
+ "quality": "PO",
+ "status": "proposed",
+ "sha": "f48232c080dff250",
+ "stored": {
+  "res_bound": 5.5965768284683844e-15,
+  "res_ok": true,
+  "margin_exact": -0.0945473769157608,
+  "minw_exact": 0.0010421553982686393,
+  "quality_exact": "PO"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.289551339600541e-16,
+  "kratio": 0.6668773555757239,
+  "mode": "full",
+  "equations": 220,
+  "unknowns": 220,
+  "dist": 1.3132281604035332e-12,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PO"
+ },
+ "seconds": 0.09,
+ "ok_stored": true,
+ "ok_exist": true
+}

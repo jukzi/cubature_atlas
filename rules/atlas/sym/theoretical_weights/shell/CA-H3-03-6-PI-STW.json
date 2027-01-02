@@ -1,0 +1,28 @@
+{
+ "id": "CA-H3-03-6-PI-STW",
+ "family": "symmetric_theoretical_weights",
+ "domain": "shell",
+ "dimension": 3,
+ "degree": 3,
+ "points": 6,
+ "quality": "PI",
+ "origin": "literature",
+ "reference": 148,
+ "status": "proven",
+ "symmetry": "full",
+ "author": "D. Mustard",
+ "source": "D. Mustard, Numerical integration over the n-dimensional spherical shell, Math. Comp. 18 (1964), 578–589, Table II; explicitly listed as S_n-shell:3-1 (attributed to Mustard) in A. H. Stroud, Approximate Calculation of Multiple Integrals (1971), §8.5, p. 293. Mathematical formula independently evaluated; original publication copyright.",
+ "method": "Exact copy of rules/atlas/asym/PI/shell/CA-H3-03-6-PI-MPC.json; nodes and weights unchanged. Six axis nodes ±sqrt(93/140)*e_i, i=1,2,3, for the atlas shell r_inner=1/2, r_outer=1. Each weight is V/6=7*pi/36. This is the original explicit 2n-node construction, not a numerically refitted rule.",
+ "nodes": [
+  [-0.8150372471769093, 0, 0, 0.6108652381980153],
+  [0.8150372471769093, 0, 0, 0.6108652381980153],
+  [0, -0.8150372471769093, 0, 0.6108652381980153],
+  [0, 0.8150372471769093, 0, 0.6108652381980153],
+  [0, 0, -0.8150372471769093, 0.6108652381980153],
+  [0, 0, 0.8150372471769093, 0.6108652381980153]
+ ],
+ "interpolation": {"degree": 1, "condition": 1.0000000000000004},
+ "embedding": {"status": "found", "degree": 1, "points": 2, "quality": "PI", "weights": [[0, 1.8325957145940448], [1, 1.8325957145940448]],
+ "certificate": {"status":"proven","proved":true,"sha":"dce396fa72b1676368718d0bc486f2d85cca18640dc225482cf2d205d8aecf45","stored_res_bound":6.852410847119598e-16,"mode":"joint-central-krawczyk","dist":5.023079521898001e-15,"equations":8}},
+ "copied_from": "rules/atlas/asym/PI/shell/CA-H3-03-6-PI-MPC.json"
+}

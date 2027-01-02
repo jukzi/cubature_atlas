@@ -1,0 +1,34 @@
+{
+ "id": "CA-H3-05-16-PI-EMB",
+ "file": "rules/atlas/asym/embedded/shell/CA-H3-05-16-PI-EMB.json",
+ "domain": "shell",
+ "degree": 5,
+ "points": 16,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "0e7ce03accad7481",
+ "stored": {
+  "res_bound": 1.2210542333405606e-16,
+  "res_ok": true,
+  "margin_exact": 0.025750146229442272,
+  "minw_exact": 0.031132422131145927,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "shell-orbit-group",
+  "dist": 1.7232724315032025e-15,
+  "equations": 22,
+  "unknowns": 22,
+  "group": 2,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 1.54,
+ "ok_stored": true,
+ "ok_exist": true
+}

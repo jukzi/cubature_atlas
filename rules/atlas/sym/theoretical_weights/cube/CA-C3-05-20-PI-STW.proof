@@ -1,0 +1,33 @@
+{
+ "id": "CA-C3-05-20-PI-STW",
+ "file": "rules/atlas/sym/theoretical_weights/cube/CA-C3-05-20-PI-STW.json",
+ "domain": "cube",
+ "degree": 5,
+ "points": 20,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "122caa5da7045bc3",
+ "stored": {
+  "res_bound": 4.936743706457684e-15,
+  "res_ok": true,
+  "margin_exact": 0.0026128403320675,
+  "minw_exact": 0.08765340064306854,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 5.4812259067988164e-17,
+  "kratio": 0.6666666666666812,
+  "mode": "sym48",
+  "equations": 4,
+  "unknowns": 6,
+  "dist": 3.878794995224426e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.02,
+ "ok_stored": true,
+ "ok_exist": true
+}

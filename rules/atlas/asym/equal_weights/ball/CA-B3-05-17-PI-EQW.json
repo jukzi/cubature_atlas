@@ -31,5 +31,6 @@
  "method": "Projected damped Newton iteration on Gram-scaled moments with seeded random starts.",
  "reproduce": {"script": "code/gap_search.py", "seed": 42, "command": "OPENBLAS_NUM_THREADS=1 python code/gap_search.py ball 5 EQW 14 15 16 17 18 --central --out /tmp/extrares --tries 5"},
  "symmetry": "central",
- "interpolation": {"degree": 2, "condition": 1.0000000000000067}
+ "interpolation": {"degree": 2, "condition": 1.0000000000000067},
+ "embedding": {"status":"found","degree":3,"points":9,"quality":"PI","weights":[[1,0.5425327425944262],[2,0.15180235705756576],[5,0.5425327425944259],[7,0.542532742594426],[9,0.5425327425944262],[10,0.1518023570575659],[13,0.5425327425944259],[15,0.5425327425944263],[16,0.6299890351047019]],"certificate":{"status":"proven","proved":true,"sha":"0a5a6f0f3fc37dffbddd3531dbb5b42a33f9cc60af23557ce42adf355a73ff10","stored_res_bound":2.2073601508804234e-16,"mode":"joint-central-krawczyk","dist":9.85564556855778e-14,"equations":29}}
 }

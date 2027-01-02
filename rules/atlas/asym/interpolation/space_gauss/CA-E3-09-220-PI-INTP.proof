@@ -1,0 +1,34 @@
+{
+ "id": "CA-E3-09-220-PI-INTP",
+ "file": "rules/atlas/asym/interpolation/space_gauss/CA-E3-09-220-PI-INTP.json",
+ "domain": "space_gauss",
+ "degree": 9,
+ "points": 220,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "873228cf5c5f4fb4",
+ "stored": {
+  "res_bound": 1.310320514836839e-15,
+  "res_ok": true,
+  "margin_exact": 1.0,
+  "minw_exact": 1.7205944420025883e-07,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "gauss-weight-orbit-group",
+  "inside": true,
+  "outside": false,
+  "dist": 3.349469495714117e-13,
+  "equations": 220,
+  "unknowns": 220,
+  "group": 1,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 1.19,
+ "ok_stored": true,
+ "ok_exist": true
+}

@@ -42,5 +42,6 @@
   "seed": null,
   "command": "OPENBLAS_NUM_THREADS=1 python code/rotsolve.py cone 2 --equal --out results"
  },
- "interpolation": {"degree": 1, "condition": 1.0000000000000036}
+ "interpolation": {"degree": 1, "condition": 1.0000000000000036},
+ "embedding": {"status":"not_applicable"}
 }

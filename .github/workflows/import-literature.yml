@@ -1,0 +1,73 @@
+name: Daily literature import
+
+# Once a day (and by hand): tools/import_literature_rules.py copies proven literature rules into the atlas
+# families when they are better than the best rule of the family for that domain and degree (fewer nodes, or
+# the same nodes and a smaller sum of squared weights) and really meet the conditions of the family (the
+# family's own check.py is applied to the copy, not just its name). The copies are exact (copied_from, source,
+# license and reference are kept), the literature files stay unchanged. CI writes the proofs on the pull request.
+#
+# The pull request is labelled no-auto-merge: a person reviews the table of copies. While such a pull request
+# is still open, the job does nothing, so no second pull request with the same files appears.
+#
+# Token: with the optional secret AUTO_SEARCH_TOKEN the pull request also starts the normal checks (and CI
+# can add the proofs); with the default GITHUB_TOKEN it does not (a GitHub rule).
+
+on:
+  schedule:
+    - cron: "47 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: import-literature
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ secrets.AUTO_SEARCH_TOKEN || secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-search.txt
+      - run: python -m pip install -r requirements-search.txt
+      - name: Copy better literature rules and open a pull request
+        run: |
+          set -euo pipefail
+          open=$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" --jq '[.[] | select(.head.ref | startswith("ai/literature-daily-"))] | length')
+          if [ "$open" != "0" ]; then
+            echo "A literature import pull request is still open; nothing to do."
+            exit 0
+          fi
+          python3 tools/import_literature_rules.py --apply --base origin/main --report "$RUNNER_TEMP/report.md"
+          cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
+          if [ -z "$(git status --porcelain rules)" ]; then
+            echo "No better literature rule."
+            exit 0
+          fi
+          branch="ai/literature-daily-$(date -u +%Y%m%d)-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add -A rules
+          git commit -m "Copy better literature rules into the atlas families" -m "Co-Authored-By: Claude <noreply@anthropic.com>"
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$branch"
+          {
+            echo "Daily import by \`tools/import_literature_rules.py\` (workflow Daily literature import). Exact copies, literature files unchanged; proofs come from CI."
+            echo
+            cat "$RUNNER_TEMP/report.md"
+          } > "$RUNNER_TEMP/body.md"
+          url=$(gh pr create --base main --head "$branch" --title "Copy better literature rules ($(date -u +%Y-%m-%d))" --body-file "$RUNNER_TEMP/body.md")
+          gh pr edit "$url" --add-label no-auto-merge || echo "label could not be set"

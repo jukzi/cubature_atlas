@@ -1,0 +1,22 @@
+{
+  "id": "dobrodeev_1970",
+  "tag": "DO70",
+  "role": "literature",
+  "quality": "NO",
+  "name": {
+    "en": "Dobrodeev 1970 (literature)",
+    "de": "Dobrodeev 1970 (Literatur)"
+  },
+  "short": {
+    "en": "Dobrodeev",
+    "de": "Dobrodeev"
+  },
+  "description": {
+    "en": "Fully symmetric cubature on the four-dimensional unit ball. Negative weights and exterior nodes are permitted to reduce the point count.",
+    "de": "Vollsymmetrische Kubatur auf dem vierdimensionalen Einheitsball. Negative Gewichte und äußere Knoten sind zulässig, um die Knotenzahl zu verringern."
+  },
+  "references": [
+    232
+  ],
+  "author": "L. N. Dobrodeev"
+}

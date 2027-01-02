@@ -1,0 +1,33 @@
+{
+ "id": "CA-W3-07-69-PI-SEQW",
+ "file": "rules/atlas/sym/equal_weights/prism/CA-W3-07-69-PI-SEQW.json",
+ "domain": "prism",
+ "degree": 7,
+ "points": 69,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "a144b806414d2606",
+ "stored": {
+  "res_bound": 5.687309044773688e-15,
+  "res_ok": true,
+  "margin_exact": 0.01057410287526358,
+  "minw_exact": 0.014492753623188406,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "prism-d3h-variable",
+  "dist": 4.3198615463869915e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "seconds": 0.03,
+  "equations": 17,
+  "unknowns": 36,
+  "orbits": 13,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.03,
+ "ok_stored": true,
+ "ok_exist": true
+}

@@ -1,0 +1,33 @@
+{
+ "id": "CA-S3-16-599-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/hypersphere/CA-S3-16-599-PI-TW.json",
+ "domain": "sphere3",
+ "degree": 16,
+ "points": 599,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "9b9b17d5e770ba89",
+ "stored": {
+  "res_bound": 1.2507356261792902e-14,
+  "res_ok": true,
+  "margin_exact": -2.1772553946234544e-16,
+  "minw_exact": 0.03295360401031505,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "equal-free-sphere3-hopf-krawczyk",
+  "dist": 4.0723877641389486e-10,
+  "pos": true,
+  "neg": false,
+  "equations": 1784,
+  "unknowns": 1797,
+  "exact_normalized_weight": "1/599",
+  "box": 8.499211530907838e-12,
+  "defect": 0.0002990287389471924,
+  "quality_proved": "PI"
+ },
+ "seconds": 20.65,
+ "ok_stored": true,
+ "ok_exist": true
+}

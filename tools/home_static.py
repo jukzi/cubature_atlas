@@ -26,7 +26,7 @@ def rule_spec(rule):
         return rule["filter"]
     q = rule.get("q", "")
     return {
-        "geometry": (4 if rule.get("bc") else 2 if (rule.get("sym") or [""])[0] == "full" else 1)
+        "geometry": (5 if rule.get("bc") else 2 if (rule.get("sym") or [""])[0] == "full" else 1)
         if q.endswith("I") else 0,
         "weights": ["positive"] if q.startswith("P") else [],
     }
@@ -42,6 +42,8 @@ def family_spec(family, domain):
 
 
 def matches(spec, geometry=GEOMETRY, weights=WEIGHTS):
+    if geometry == 3:
+        return spec.get("geometry",0) >= 1 and bool(spec.get("embedded")) and (weights is None or weights in spec.get("embeddedWeights", []))
     return spec.get("geometry", 0) >= geometry and (weights is None or weights in spec.get("weights", []))
 
 
@@ -52,7 +54,7 @@ def family_matches(family, domain, rules, geometry=GEOMETRY, weights=WEIGHTS):
 
 
 def domain_limit(data, domain):
-    return min([4] + [(family.get("filter") or {}).get("geometryLimitByDomain", {}).get(domain, 4)
+    return min([5] + [(family.get("filter") or {}).get("geometryLimitByDomain", {}).get(domain, 5)
                       for family in data.get("families", [])])
 
 
@@ -61,7 +63,7 @@ def geometry_limits(data):
     for _, domains in GROUPS:
         for domain in domains:
             lim = domain_limit(data, domain)
-            if lim < 4:
+            if lim < 5:
                 limits[domain] = lim
     return limits
 
@@ -72,12 +74,14 @@ def family_source(family, domain, rules, geometry=GEOMETRY, weights=WEIGHTS):
         return "found"
     if role == "po":
         return "out"
+    if geometry == 3 and family.get("formula"):
+        return "f:" + family["id"]
     if family.get("formula"):
         return family["formula"]
     if role == "literature":
         # The browser only offers named literature-family selectors on
         # the interval, and only if every stored member satisfies the filter.
-        if set(family.get("rules", {})) <= {"interval"} and family_matches(family, domain, rules, geometry, weights):
+        if set(family.get("rules", {})) <= {"interval"} and (geometry == 3 or family_matches(family, domain, rules, geometry, weights)):
             return "f:" + family["id"]
         return "lit"
     return "f:" + family["id"]
@@ -122,15 +126,21 @@ def gauss_count(domain, degree):
         return ((m + 1) // 2) * (2*m)**2
     if domain == "hyperball":
         return ((m + 1) // 2)**2 * (2*m)**2
-    if domain in ("tesseract", "pentatope"):
+    if domain in ("tesseract", "pentatope", "hyperspace_gauss"):
         return m**4
+    if domain == "line_gauss":
+        return m
+    if domain == "plane_gauss":
+        return m * m
+    if domain == "space_gauss":
+        return m**3
     raise ValueError(domain)
 
 
 def formula_candidates(data, domain, n, geometry=GEOMETRY, weights=WEIGHTS):
     # Only stored interval formula families are represented on Home.
     # Multidimensional Gauss products are intentionally not candidates.
-    if domain != "interval":
+    if domain != "interval" or geometry == 3:
         return
     stored = data.get("stored", {})
     filters = dict(data.get("formulaFilters", {}))
@@ -165,10 +175,10 @@ def best_table(data, geometry=GEOMETRY, weights=WEIGHTS):
                 continue
             candidates = []
             for family in data.get("families", []):
-                if domain != "interval" and family.get("formula") == "gauss":
+                if (family.get("embeddedOnly") and geometry != 3) or (domain != "interval" and family.get("formula") == "gauss"):
                     continue
                 rules = family.get("rules", {}).get(domain, [])
-                if family.get("role") == "literature":
+                if geometry == 3 or family.get("role") == "literature":
                     selected = [r for r in rules if matches(rule_spec(r), geometry, weights)]
                 else:
                     selected = rules if family_matches(family, domain, rules, geometry, weights) else []
@@ -176,14 +186,16 @@ def best_table(data, geometry=GEOMETRY, weights=WEIGHTS):
                     continue
                 src = family_source(family, domain, rules, geometry, weights)
                 label = family_short_label(family, data.get("lang", "en"))
-                candidates.extend(dict(id=r["id"], n=r["n"], deg=r["deg"], src=src, label=label)
+                candidates.extend(dict(id=r["id"], n=r["n"], deg=r["deg"], src=src, label=label, lower=(r.get("embedding") or {}).get("points"),
+                                       evaluations=(r.get("embedding") or {}).get("evaluations",r["n"]),
+                                       shared=(r.get("embedding") or {}).get("shared"), extra=(r.get("embedding") or {}).get("extra",0))
                                   for r in selected if r.get("id") and r.get("n", 0) > 0)
 
             for n in range(1, MAX_DEGREE+1):
-                eligible = [r for r in candidates if r["deg"] >= n]
+                eligible = [r for r in candidates if (r["deg"] == n if geometry == 3 else r["deg"] >= n)]
                 eligible.extend(formula_candidates(data, domain, n, geometry, weights))
                 if eligible:
-                    best[domain, n] = min(eligible, key=_rank_rule)
+                    best[domain, n] = min(eligible, key=(lambda r: (r["evaluations"], r.get("lower") or r["n"], *_rank_rule(r)[1:])) if geometry == 3 else _rank_rule)
     return best
 
 
@@ -199,19 +211,19 @@ def home_matrix_payload(data, lang):
     home_rules = []
     home_matrix = {}
     families = data.get("families", [])
-    for g in range(5):
+    for g in range(6):
         for w_idx, w_name in enumerate(WEIGHT_NAMES):
             combo = {}
             for _, domains in GROUPS:
                 for domain in domains:
-                    if g > limits.get(domain, 4):
+                    if g > limits.get(domain, 5):
                         continue
                     candidates = []
                     for family in families:
-                        if domain != "interval" and family.get("formula") == "gauss":
+                        if (family.get("embeddedOnly") and g != 3) or (domain != "interval" and family.get("formula") == "gauss"):
                             continue
                         rules = family.get("rules", {}).get(domain, [])
-                        if family.get("role") == "literature":
+                        if g == 3 or family.get("role") == "literature":
                             selected = [r for r in rules if matches(rule_spec(r), g, w_name)]
                         else:
                             selected = rules if family_matches(family, domain, rules, g, w_name) else []
@@ -220,7 +232,9 @@ def home_matrix_payload(data, lang):
                         src = family_source(family, domain, rules, g, w_name)
                         label = family_short_label(family, lang)
                         candidates.extend(
-                            {"id": r["id"], "n": r["n"], "deg": r["deg"], "src": src, "label": label}
+                            {"id": r["id"], "n": r["n"], "deg": r["deg"], "src": src, "label": label, "lower": (r.get("embedding") or {}).get("points"),
+                             "evaluations":(r.get("embedding") or {}).get("evaluations",r["n"]),
+                             "shared":(r.get("embedding") or {}).get("shared"), "extra":(r.get("embedding") or {}).get("extra",0)}
                             for r in selected if r.get("id") and r.get("n", 0) > 0
                         )
                     if not candidates:
@@ -228,12 +242,14 @@ def home_matrix_payload(data, lang):
                     row = []
                     has_any = False
                     for n in range(1, MAX_DEGREE + 1):
-                        eligible = [r for r in candidates if r["deg"] >= n]
+                        eligible = [r for r in candidates if (r["deg"] == n if g == 3 else r["deg"] >= n)]
                         if not eligible:
                             row.append(-1)
                             continue
-                        best = min(eligible, key=_rank_rule)
+                        best = min(eligible, key=(lambda r: (r["evaluations"], r.get("lower") or r["n"], *_rank_rule(r)[1:])) if g == 3 else _rank_rule)
                         key = (best["n"], best["deg"], best["src"], best["id"], best["label"])
+                        if g == 3:
+                            key += (best["lower"],best["evaluations"],best["shared"] if best["shared"] is not None else best["lower"],best["extra"])
                         idx = rule_index.get(key)
                         if idx is None:
                             idx = len(home_rules)
@@ -254,12 +270,12 @@ def home_matrix_payload(data, lang):
 
 def domain_href(domain):
     return "./?" + urlencode(dict(tab="stats", dom=domain, geometry=str(GEOMETRY),
-                                  weights="1", qualityVersion="2"))
+                                  weights="1", qualityVersion="3"))
 
 
 def home_href(domain, rule):
     query = dict(tab="rule", dom=domain, n=str(rule["deg"]), src=rule["src"],
-                 geometry=str(GEOMETRY), weights="1", qualityVersion="2")
+                 geometry=str(GEOMETRY), weights="1", qualityVersion="3")
     if rule["id"]:
         query["rule"] = rule["id"]
     return "./?" + urlencode(query)
@@ -280,7 +296,10 @@ def render_matrix(data, t):
                          (domain, ' class="home-group-end"' if last else "", esc(domain_href(domain)),
                           esc(label+" · "+t.get("domGoStats", "Overview")), esc(label)))
             columns.append((domain, label, last))
-    chunks = ["<thead>", *top, "</tr>", *names, "</tr></thead><tbody>"]
+    # The shared fixed-layout columns cover the degree and every domain.
+    # The browser preserves this group when a filter replaces the rows.
+    chunks = ['<colgroup><col span="%d"></colgroup>' % (len(columns)+1),
+              "<thead>", *top, "</tr>", *names, "</tr></thead><tbody>"]
     for degree in range(1, MAX_DEGREE+1):
         chunks.append('<tr><th scope="row">%d</th>' % degree)
         for domain, label, last in columns:
@@ -307,9 +326,39 @@ def render_matrix(data, t):
 EMPTY_TRANSLATION = re.compile(r'(<(?P<tag>[a-zA-Z0-9:-]+)\b[^>]*\bdata-i="(?P<key>[^"]+)"[^>]*>)(</(?P=tag)>)')
 
 
+def initial_header(template, t):
+    """Render the localized workspace menu before the shared app script loads."""
+    def render_nav(match):
+        nav = EMPTY_TRANSLATION.sub(
+            lambda m: m[1]+esc(t.get(m["key"], ""))+m[4], match.group())
+        nav = nav.replace('data-i-label="workspaceLabel"',
+                          'data-i-label="workspaceLabel" aria-label="'+esc(t["workspaceLabel"])+'"', 1)
+        # The static homepage is the visible panel. showWorkspace restores the
+        # actual URL-selected tab and its keyboard state when JS initializes.
+        def select_tab(button):
+            selected = button["workspace"] == "home"
+            return button[0][:-1] + (' aria-selected="%s" tabindex="%s">' %
+                                     ("true" if selected else "false", "0" if selected else "-1"))
+        return re.sub(r'<button\b[^>]*data-workspace-tab="(?P<workspace>[^"]+)"[^>]*>', select_tab, nav)
+
+    template = re.sub(r'<nav\b[^>]*id="workspaces"[^>]*>.*?</nav>', render_nav, template, count=1, flags=re.S)
+    # These bars have no controls until the app initializes; don't flash the
+    # empty domain strip and filter punctuation above the static homepage.
+    for bar in ("tabbar", "quality-filters"):
+        template = re.sub(r'(<div\b[^>]*id="'+bar+r'"[^>]*)(>)', r'\1 hidden\2', template, count=1)
+    return template
+
+
 def initial_html(template, data, t):
     # Fill text directly at build time, before the script payload is inserted.
     # JS applyLang still replaces it when a view is initialized.
+    template = initial_header(template, t)
+    # Keep the global footer's bibliography link visible to crawlers and
+    # readers before JavaScript, in every generated language.
+    template = re.sub(r"<footer>.*?</footer>",
+                      lambda footer: EMPTY_TRANSLATION.sub(
+                          lambda m: m[1]+esc(t.get(m["key"], ""))+m[4], footer.group()),
+                      template, count=1, flags=re.S)
     match = re.search(r'<section id="atlas-home"[^>]*>.*?</section>(?=\s*<section id="gebiete")', template, re.S)
     if not match:
         return template

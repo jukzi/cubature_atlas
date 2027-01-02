@@ -1,0 +1,26 @@
+{
+ "id": "CA-C2-03-4-PI-SEQW",
+ "family": "symmetric_equal_weights",
+ "domain": "square",
+ "dimension": 2,
+ "degree": 3,
+ "points": 4,
+ "quality": "PI",
+ "symmetry": "full",
+ "origin": "found",
+ "method": "Exact copy of rules/atlas/asym/PI/square/CA-C2-03-4-PI-MPC.json; nodes and weights unchanged. Generic deterministic equilibrium-start solver with point-count ladder (domain=cube, dim=2, symmetry=full) with fold-free geodesic-accelerated Cholesky LM, smooth boundary hinge pull, and minimum-norm Gauss-Newton end-stage; weights L2-minimised with tools/minimize_l2.py",
+ "author": "Claude (Anthropic), commissioned and directed by Joerg Kubitz",
+ "reproduce": {"script": "code/cubature_generic.py", "seed": null, "command": "python code/cubature_generic.py --dim 2 --degree 3 --domain cube"},
+ "status": "proven",
+ "residual_reported": 0.0,
+ "nodes": [
+  [-0.5773502691896257, 0.5773502691896257, 1.0],
+  [-0.5773502691896257, -0.5773502691896257, 1.0],
+  [0.5773502691896257, 0.5773502691896257, 1.0],
+  [0.5773502691896257, -0.5773502691896257, 1.0]
+ ],
+ "interpolation": {"degree": 1, "condition": 1.0000000000000002},
+ "embedding": {"status": "found", "degree": 1, "points": 2, "quality": "PI", "weights": [[0, 1.999999999999999], [3, 1.9999999999999991]],
+ "certificate": {"status":"proven","proved":true,"sha":"e5f94f001284ad0da4bd810dd20aeaffdfbc8361a642168d807cdea0c5cc4605","stored_res_bound":4.750000000000001e-16,"mode":"joint-central-krawczyk","dist":1.9500000188036393e-15,"equations":5}},
+ "copied_from": "rules/atlas/asym/PI/square/CA-C2-03-4-PI-MPC.json"
+}

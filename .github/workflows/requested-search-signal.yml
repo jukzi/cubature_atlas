@@ -1,0 +1,20 @@
+name: Requested search signal
+
+# No checkout, secrets, or executable PR data. The trusted workflow_run on
+# main resolves this signal to the exact open PR, then checks the test merge.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "rules/atlas/**/search.jsonl"
+
+permissions: {}
+
+jobs:
+  signal:
+    if: github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: echo "Requested search data changed; notify the trusted search workflow."

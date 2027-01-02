@@ -1,0 +1,36 @@
+{
+ "id": "CA-K3-20-465-PO-MPC",
+ "file": "rules/atlas/asym/PO/cone/CA-K3-20-465-PO-MPC.json",
+ "domain": "cone",
+ "degree": 20,
+ "points": 465,
+ "quality": "PO",
+ "status": "proposed",
+ "sha": "0898bf6da923e086",
+ "stored": {
+  "res_bound": 1.339628854353012e-16,
+  "res_ok": true,
+  "margin_exact": -0.05029698678402239,
+  "minw_exact": 3.3258021991049036e-05,
+  "quality_exact": "PO"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "volume-krawczyk-axial",
+  "dist": 5.916385270799197e-13,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "equations": 1771,
+  "unknowns": 1860,
+  "rotation_order": 1,
+  "weights_proved": "P",
+  "quality_proved": "PO",
+  "dx": 5.816385264882811e-13,
+  "dw": 3.615579805983818e-15
+ },
+ "seconds": 102.84,
+ "ok_stored": true,
+ "ok_exist": true
+}

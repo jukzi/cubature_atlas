@@ -1,0 +1,29 @@
+{
+ "id": "CA-E2-05-9-PI-EMB",
+ "family": "embedded",
+ "domain": "plane_gauss",
+ "dimension": 2,
+ "degree": 5,
+ "points": 9,
+ "quality": "PI",
+ "symmetry": "d2",
+ "status": "proven",
+ "origin": "found",
+ "author": "Cubature Atlas numerical search",
+ "method": "Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Original 32-digit numerical table; all coordinates and weights unchanged.",
+ "reproduce": {"script": "code/embedded_search.py", "seed": [44, 9812], "command": "python code/embedded_layout_search.py --domain plane_gauss --degree 5 --high 10 --low 5 6 7 --seed 44 --seconds 15 --out results && python code/embedded_search.py --domain plane_gauss --degree 5 --seed 9812 --tries 8 --seconds 15.0 --estimate 9 --out results"},
+ "nodes": [
+  [0.6381230765171787, -1.1663517019241012, 0.3274929077009954],
+  [-0.6381230765171789, 1.1663517019241012, 0.3274929077009953],
+  [0.7325331683157676, 0.40077647097817887, 0.37550904338108154],
+  [-0.7325331683157679, -0.40077647097817887, 0.37550904338108215],
+  [2.217890243137259e-16, 1.8017464592611154e-16, 1.1848607596465985],
+  [-1.6253788462295984, 0.09791934618585262, 0.13768199794476],
+  [-0.7940319158913076, -1.4216039915089238, 0.1376819979447601],
+  [1.6253788462295984, -0.09791934618585245, 0.13768199794476013],
+  [0.7940319158913074, 1.4216039915089238, 0.1376819979447602]
+ ],
+ "embedding": {"degree": 3, "points": 4, "weights": [[0, 0.4443359505043781], [1, 0.44433595050437796], [2, 1.1264603762905185], [3, 1.1264603762905185]], "status": "found", "quality": "PI",
+ "certificate": {"status":"proven","proved":true,"sha":"e43bba8e4e18a8906171c05640477fa3f32c48adc209550c976fbccb4d0f97d4","stored_res_bound":1.280590496081751e-16,"mode":"joint-central-krawczyk","dist":3.5199858201587123e-15,"equations":13}},
+ "interpolation": {"degree": 2, "condition": 2.3311777441423382}
+}

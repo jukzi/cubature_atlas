@@ -1,26 +1,26 @@
 {
  "id": "CA-B2-07-16-PI-EQW",
- "file": "rules/equal_weights/disk/CA-B2-07-16-PI-EQW.json",
+ "file": "rules/atlas/asym/equal_weights/disk/CA-B2-07-16-PI-EQW.json",
  "domain": "disk",
  "degree": 7,
  "points": 16,
  "quality": "PI",
  "status": "proposed",
- "sha": "12bed5d5be3a350a",
+ "sha": "7caf16cb4e5cbd09",
  "stored": {
-  "res_bound": 2.1126945007190686e-13,
+  "res_bound": 2.164011481314104e-14,
   "res_ok": true,
-  "margin_exact": 0.11192616602288341,
+  "margin_exact": 0.11192616602288463,
   "minw_exact": 0.19634954084936207,
   "quality_exact": "PI"
  },
  "exist": {
   "proved": true,
-  "r": 2.2729714549832544e-14,
-  "mode": "c8",
+  "r": 3.586531672860477e-16,
+  "mode": "d8",
   "equations": 4,
-  "unknowns": 6,
-  "dist": 2.384959662643577e-14,
+  "unknowns": 4,
+  "dist": 1.4918714331600715e-15,
   "pos": true,
   "neg": false,
   "inside": true,
@@ -28,7 +28,7 @@
   "weights_proved": "P",
   "quality_proved": "PI"
  },
- "seconds": 0.0,
+ "seconds": 0.06,
  "ok_stored": true,
  "ok_exist": true
 }

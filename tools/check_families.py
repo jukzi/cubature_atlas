@@ -6,7 +6,7 @@ import subprocess
 import sys
 
 import family_checks as checks
-from rule_paths import family_directories, family_directory, path_identity, rule_files
+from rule_paths import family_directories, family_directory, literature_folders, path_identity, rule_files
 
 
 def changed(base):
@@ -23,10 +23,19 @@ def changed(base):
 def verify(paths):
     """Load each checker once and select it by directory, never by JSON input."""
     groups = defaultdict(list)
+    family_homes = {}
+    family_leaves = defaultdict(list)
+    for family, domain, leaf in literature_folders(checks.RULES):
+        family_leaves[family].append((domain, leaf))
+    folder_leaves = {}
     for path in paths:
         if path.is_relative_to(checks.ROOT):
             family, _, _ = path_identity(path.relative_to(checks.ROOT).as_posix())
-            folder = family_directory(checks.RULES, family)
+            if family not in family_homes:
+                family_homes[family] = family_directory(checks.RULES, family,
+                    literature_leaves=family_leaves[family])
+            folder = family_homes[family]
+            folder_leaves[folder] = family_leaves[family]
         else:
             folder = path.parent.parent
         groups[folder].append(path)
@@ -36,7 +45,8 @@ def verify(paths):
         if not script.is_file():
             raise FileNotFoundError(f"missing checker: {script}")
         check = runpy.run_path(str(script))["check"]
-        failed |= checks.run(folder, sorted(groups[folder]), check)
+        failed |= checks.run(folder, sorted(groups[folder]), check,
+                             literature_leaves=folder_leaves.get(folder))
     return failed
 
 

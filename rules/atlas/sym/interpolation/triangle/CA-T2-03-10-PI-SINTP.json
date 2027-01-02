@@ -1,0 +1,31 @@
+{
+ "id": "CA-T2-03-10-PI-SINTP",
+ "family": "symmetric_interpolation",
+ "domain": "triangle",
+ "dimension": 2,
+ "degree": 3,
+ "points": 10,
+ "quality": "PI",
+ "origin": "literature",
+ "method": "Exact copy of rules/literature/2d/triangle/sym/worku_hicken_zingg_sbp_2024/CA-T2-03-10-PI-WHS.json; nodes and weights unchanged. taken from the literature (printed numbers read from the data table, weights scaled to the domain volume), moment equations re-checked by the build",
+ "author": "Worku–Hicken–Zingg",
+ "source": "Z. A. Worku, J. E. Hicken, D. W. Zingg: Quadrature rules on triangles and tetrahedra for multidimensional summation-by-parts operators. J. Sci. Comput. 101(1) (2024), article 24, doi:10.1007/s10915-024-02656-5, arXiv:2311.15576; triangle rules with the Legendre-Gauss facet rule on the edges; data: github.com/OptimalDesignLab/SummationByParts.jl (MIT license), mapped from the simplex with vertex coordinates -1 and 1 to the unit simplex (weights divided by 2^d); the build re-checks the moment equations. Data file: github.com/OptimalDesignLab/SummationByParts.jl (commit ed2a9bc), file quadrature_data/tri/expanded/tri_lg_q<degree>_n<N>_ext.dat. Retrieved 2026-12-29.",
+ "status": "proven",
+ "symmetry": "full",
+ "nodes": [
+  [0.5, 0.0, 0.049999999999999996],
+  [0.5, 0.5, 0.049999999999999996],
+  [0.0, 0.5, 0.049999999999999996],
+  [0.8872983346207417, 0.0, 0.020833333333333336],
+  [0.1127016653792583, 0.0, 0.020833333333333336],
+  [0.1127016653792583, 0.8872983346207417, 0.020833333333333336],
+  [0.8872983346207417, 0.1127016653792583, 0.020833333333333336],
+  [0.0, 0.1127016653792583, 0.020833333333333336],
+  [0.0, 0.8872983346207417, 0.020833333333333336],
+  [0.33333333333333337, 0.33333333333333337, 0.22500000000000003]
+ ],
+ "interpolation": {"degree": 3, "condition": 5.014392608084781},
+ "embedding": {"status": "found", "degree": 1, "points": 1, "quality": "PI", "weights": [[9, 0.4999999999999999]],
+ "certificate": {"status":"proven","proved":true,"sha":"e254bc5fcbe19e532cfbfe28a282a1589cb1ea87d84a9710e75da40dd484bbab","stored_res_bound":2.0000000000000002e-16,"mode":"joint-krawczyk","dist":1.2800000030550054e-14,"equations":13}},
+ "copied_from": "rules/literature/2d/triangle/sym/worku_hicken_zingg_sbp_2024/CA-T2-03-10-PI-WHS.json"
+}

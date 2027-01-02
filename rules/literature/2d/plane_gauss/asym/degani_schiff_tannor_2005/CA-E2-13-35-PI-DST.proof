@@ -1,0 +1,34 @@
+{
+ "id": "CA-E2-13-35-PI-DST",
+ "file": "rules/literature/2d/plane_gauss/asym/degani_schiff_tannor_2005/CA-E2-13-35-PI-DST.json",
+ "domain": "plane_gauss",
+ "degree": 13,
+ "points": 35,
+ "quality": "PI",
+ "status": null,
+ "sha": "bf44896bb168b51c",
+ "stored": {
+  "res_bound": 3.969363195671008e-30,
+  "res_ok": true,
+  "margin_exact": 1.0,
+  "minw_exact": 7.972123172161567e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "gauss-weight-orbit-group",
+  "inside": true,
+  "outside": false,
+  "dist": 4.935411738416506e-16,
+  "equations": 49,
+  "unknowns": 49,
+  "group": 2,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.04,
+ "ok_stored": true,
+ "ok_exist": true
+}

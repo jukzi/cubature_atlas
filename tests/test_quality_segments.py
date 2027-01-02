@@ -14,8 +14,8 @@ import build_atlas as atlas
 class QualitySegments(unittest.TestCase):
     def test_interval_formula_capabilities(self):
         configs = atlas.formula_filter_properties(atlas.load_families())
-        self.assertEqual(configs['lob']['geometry'], 4)
-        self.assertEqual(configs['cc']['geometry'], 4)
+        self.assertEqual(configs['lob']['geometry'], 5)
+        self.assertEqual(configs['cc']['geometry'], 5)
         self.assertEqual(configs['gauss']['geometry'], 2)
         self.assertEqual(configs['nc']['geometry'], 2)
         if shutil.which('node'):
@@ -25,7 +25,7 @@ const html=fs.readFileSync('site_template/index.html','utf8');
 const cut=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
 const ATLAS={families:[]};
 const FORMULA_FILTERS=JSON.parse(process.argv[1]), QUALITY_WEIGHTS=[null,'positive','equal','theoretical'];
-let quality={geometry:4,weights:1};
+let quality={geometry:5,weights:1};
 eval(cut('function qualityGeometryLimit(', 'function familyFilterSpec('));
 eval(cut('function formulaFilterMatch(', 'function filterFamilyRules('));
 assert(formulaFilterMatch('lob','interval'));
@@ -53,8 +53,8 @@ const config=JSON.parse(process.argv[1]),r=(id,g,w)=>({id,filter:{geometry:g,wei
 const pat={id:'patterson',role:'literature',filter:config.p,rules:{interval:[r('one',2,['positive','equal','theoretical']),r('five',2,['positive'])]}};
 const mix={id:'mixed',role:'literature',rules:{interval:[r('a',2,['positive','theoretical']),r('b',2,['positive'])]}};
 const full={id:'full',role:'literature',rules:{interval:[r('only',2,['positive','theoretical'])]}};
-const round={id:'sphere-lit',role:'literature',rules:{sphere:[r('s',3,['positive'])]}};
-const lob={id:'lob',role:'gauss',formula:'lob',filter:{geometry:4,weights:['positive']},rules:{interval:[r('lob1',4,['positive'])]}};
+const round={id:'sphere-lit',role:'literature',rules:{sphere:[r('s',4,['positive'])]}};
+const lob={id:'lob',role:'gauss',formula:'lob',filter:{geometry:5,weights:['positive']},rules:{interval:[r('lob1',5,['positive'])]}};
 const ATLAS={families:[pat,mix,full,round,lob,{filter:{geometryLimitByDomain:config.limits},rules:{}}]},location={search:''};
 eval(cut('var QUALITY_LABELS=','var PTS_BASE='));
 quality={geometry:2,weights:3};applyQualityData();
@@ -64,9 +64,9 @@ const LANGS=['en'],T={en:{srcLitB:'Literature'}},ruleCatalog={interval:[{rule:pa
 eval(cut('var LITERATURE_GROUP=', 'function storedSelection('));
 assert.deepStrictEqual(displayedCatalog('interval').map(item=>item.family.id),['literature','full']);
 assert.strictEqual(displayedCatalog('interval')[0].source,pat);
-quality={geometry:4,weights:1};applyQualityData();
-assert.deepStrictEqual(qualityForDomain(quality,'sphere'),{geometry:3,weights:1});
-assert.equal(qualityGeometryLimit('interval'),4);assert.equal(qualityGeometryLimit('sphere3'),3);assert.equal(qualityGeometryLimit('hyperball'),4);
+quality={geometry:5,weights:1};applyQualityData();
+assert.deepStrictEqual(qualityForDomain(quality,'sphere'),{geometry:4,weights:1});
+assert.equal(qualityGeometryLimit('interval'),5);assert.equal(qualityGeometryLimit('sphere3'),4);assert.equal(qualityGeometryLimit('hyperball'),5);
 assert.equal(round.rules.sphere.length,1);assert.equal(namedFamilyMatch(round,'sphere'),true);
 assert.equal(namedFamilyMatch(pat,'interval'),false);assert.equal(lob.rules.interval.length,1);
 quality={geometry:2,weights:1};applyQualityData();assert.equal(namedFamilyMatch(pat,'interval'),true);assert.equal(pat.rules.interval.length,2);
@@ -85,7 +85,7 @@ for(const axis of ['geometry','weights']) {
   assert(markup.includes('id="quality-'+axis+'" role="radiogroup" aria-labelledby="quality-'+axis+'-label"'));
 }
 eval(cut('var QUALITY_LABELS=', 'var QUALITY_WEIGHTS='));
-const ATLAS={families:[{filter:{geometryLimitByDomain:{sphere:3,disk:3,ball:3,sphere3:3,hyperball:3}}}]};
+const ATLAS={families:[{filter:{geometryLimitByDomain:{sphere:4,disk:4,ball:4,sphere3:4,hyperball:4}}}]};
 eval(cut('function qualityGeometryLimit(', 'function qualityMatches('));
 const quality={geometry:2,weights:1},st={dom:'triangle'};let workspace='rule',dataDomain=null,focus=null,called=[];
 const groups={'#quality-geometry':{dataset:{},children:[],append(el){this.children.push(el)}},'#quality-weights':{dataset:{},children:[],append(el){this.children.push(el)}}};
@@ -96,19 +96,20 @@ eval(cut('function renderQualityControls(){','function changeQuality('));
 renderQualityControls(); const geo=groups['#quality-geometry'].children, wt=groups['#quality-weights'].children;
 assert.deepStrictEqual(geo.map(b=>b.textContent),QUALITY_LABELS.geometry);
 assert.deepStrictEqual(wt.map(b=>b.textContent),QUALITY_LABELS.weights);
-assert.deepStrictEqual(geo.map(b=>b.attrs['aria-checked']),['false','false','true','false','false']);
+assert.deepStrictEqual(geo.map(b=>b.attrs['aria-checked']),['false','false','true','false','false','false']);
 assert.deepStrictEqual(wt.map(b=>b.tabIndex),[-1,0,-1,-1]);
-geo[4].onclick();assert.deepStrictEqual(called.pop(),['geometry',4]);assert.equal(geo[4].attrs['aria-checked'],'true');
+geo[3].onclick();assert.deepStrictEqual(called.pop(),['geometry',3]);assert.equal(geo[3].attrs['aria-checked'],'true');
+geo[5].onclick();assert.deepStrictEqual(called.pop(),['geometry',5]);assert.equal(geo[5].attrs['aria-checked'],'true');
 const key=k=>({key:k,preventDefault(){}});
-geo[4].onkeydown(key('ArrowRight'));assert.strictEqual(focus,geo[0]);assert.equal(quality.geometry,0);
+geo[5].onkeydown(key('ArrowRight'));assert.strictEqual(focus,geo[0]);assert.equal(quality.geometry,0);
 wt[1].onkeydown(key('End'));assert.strictEqual(focus,wt[3]);assert.equal(quality.weights,3);
 wt[3].onkeydown(key('Home'));assert.strictEqual(focus,wt[0]);assert.equal(quality.weights,0);
-assert.equal(geo.length,5);assert.equal(wt.length,4);assert.strictEqual(geo[0].attrs.role,'radio');
-quality.geometry=4;st.dom='sphere';renderQualityControls();
-assert.equal(geo[4].hidden,true);assert.equal(geo[3].attrs['aria-checked'],'true');assert.equal(groups['#quality-geometry'].dataset.count,'4');
-geo[3].onkeydown(key('ArrowRight'));assert.strictEqual(focus,geo[0]);
-quality.geometry=4;st.dom='triangle';renderQualityControls();assert.equal(geo[4].hidden,false);assert.equal(geo[4].attrs['aria-checked'],'true');
-workspace='data';dataDomain='hyperball';renderQualityControls();assert.equal(geo[4].hidden,true);assert.equal(geo[3].attrs['aria-checked'],'true');
+assert.equal(geo.length,6);assert.equal(wt.length,4);assert.strictEqual(geo[0].attrs.role,'radio');
+quality.geometry=5;st.dom='sphere';renderQualityControls();
+assert.equal(geo[5].hidden,true);assert.equal(geo[4].attrs['aria-checked'],'true');assert.equal(groups['#quality-geometry'].dataset.count,'5');
+geo[4].onkeydown(key('ArrowRight'));assert.strictEqual(focus,geo[0]);
+quality.geometry=5;st.dom='triangle';renderQualityControls();assert.equal(geo[5].hidden,false);assert.equal(geo[5].attrs['aria-checked'],'true');
+workspace='data';dataDomain='hyperball';renderQualityControls();assert.equal(geo[5].hidden,true);assert.equal(geo[4].attrs['aria-checked'],'true');
 
 """
         subprocess.run(['node','-e',script],cwd=ROOT,check=True)

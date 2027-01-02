@@ -20,7 +20,7 @@
   ],
   "author": "Geevers, Mulder and van der Vegt",
   "filter": {
-    "geometry": 3,
+    "geometry": 4,
     "weights": [
       "positive"
     ]

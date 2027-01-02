@@ -942,5 +942,6 @@
   [0.004930975312117, 0.841213666590701, 0.076927679048591, 4.6995672129687796e-05]
  ],
  "author": "OpenAI (AI-assisted)",
- "interpolation": {"condition": 79.32471955161088, "degree": 15}
+ "interpolation": {"condition": 79.32471955161088, "degree": 15},
+ "embedding": {"status":"unavailable","degree":19}
 }

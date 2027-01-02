@@ -1,0 +1,29 @@
+{
+ "id": "CA-Y3-04-10-PO-MPC",
+ "domain": "cylinder",
+ "family": "minimal_pointcount_for_degree_n_PO",
+ "dimension": 3,
+ "degree": 4,
+ "points": 10,
+ "quality": "PO",
+ "symmetry": "none",
+ "origin": "found",
+ "status": "proven",
+ "author": "ChatGPT (AI-assisted)",
+ "method": "Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Levenberg-Marquardt in the orbit parameters of rules invariant under rotations by 2 pi/2, deterministic start.",
+ "reproduce": {"script": "code/quality_reduce_asym.py", "seed": 1204070866, "command": "OPENBLAS_NUM_THREADS=1 python code/rotsolve.py cylinder 4 --out results && python code/quality_reduce_asym.py --from-rule rules/atlas/asym/PI/cylinder/CA-Y3-04-11-PI-MPC.json --degree 4 --seconds 5 --seed 1204070866 --out results"},
+ "nodes": [
+  [0.23925131223211038, 0.6456413803533986, -0.6320273471170855, 0.8083182595925229],
+  [-0.30830069178574615, -0.6996416698216591, -0.1382258931374063, 0.9272296403435352],
+  [-0.6092608218360033, -0.2349203790063131, -1.1470623485079061, 0.24738135080639795],
+  [-0.11161406530280468, 0.9602675221806953, 0.7837029645817318, 0.28738778615866223],
+  [0.5002923281499065, -0.8602308612643315, 0.8302238674051501, 0.2472347075127558],
+  [0.8787903194430248, 0.2894384443046239, 0.3638432886348237, 0.5005062295671714],
+  [-0.8836142336667553, -0.2710803094034654, 0.9034058598278112, 0.2646802097669876],
+  [-0.6579380292722599, 0.3715785035826027, -0.18160684822291273, 0.946271631741617],
+  [0.5709532857343825, -0.39116639136228454, -0.6149167814549519, 0.823667093381012],
+  [0.07958403435554334, 0.01554642143662318, 0.6090474890525228, 1.2305083983089256]
+ ],
+ "embedding": {"degree":2,"status":"no_reduction","points":10,"reason":"numerically full column rank at degree 2"},
+ "interpolation": {"degree": 2, "condition": 2.230938364722504}
+}

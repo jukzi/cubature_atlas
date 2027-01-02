@@ -1,0 +1,30 @@
+{
+ "id": "CA-S3-14-1240-PI-INTP",
+ "file": "rules/atlas/asym/interpolation/hypersphere/CA-S3-14-1240-PI-INTP.json",
+ "domain": "sphere3",
+ "degree": 14,
+ "points": 1240,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "d658cc8e86eafbd6",
+ "stored": {
+  "res_bound": 1.1214987272190162e-14,
+  "res_ok": true,
+  "margin_exact": -4.521646146907902e-16,
+  "minw_exact": 0.00030671362337251405,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "arb-sphere3-interpolatory",
+  "dist": 4.596698120131126e-14,
+  "pos": true,
+  "neg": false,
+  "equations": 1240,
+  "unknowns": 1240,
+  "quality_proved": "PI"
+ },
+ "seconds": 29.79,
+ "ok_stored": true,
+ "ok_exist": true
+}

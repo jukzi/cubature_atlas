@@ -13,12 +13,16 @@ and never checks out or runs code of the pull request.
 A pull request is merged (method rebase, guarded by its head commit) only if all of these hold:
     - it is open, not a draft, targets main and does not carry the label no-auto-merge;
     - its branch is in this repository (no fork) and its author is in AUTO_MERGE_AUTHORS;
-    - every changed file is a rule file rules/<family>/<domain>/<name>.json or its proof <name>.proof
-      (added, modified or deleted; family.json, code, tools, texts and workflows are excluded);
+    - every changed file is a rule/proof or a completed canonical Atlas search.jsonl ledger;
+      unrelated JSON, family metadata, code, tools, texts and workflows are excluded;
+    - search ledger rows cannot be removed; a new request or retry must be completed,
+      and every listed result must be a newly added proven rule in the same PR;
+      ledger PRs may contain only listed rules and their matching proofs;
     - no changed path belongs to a literature family on main, including the old path of a rename;
     - it adds at least one new rule file (.json) or improves at least one, and every other modified rule
       file is an improvement too; deleting superseded rules in the same pull request is fine, but a pull
-      request that only deletes rules or changes their metadata is left to a person;
+      request that only deletes rules or changes their metadata is left to a person; a completed
+      ledger-only search without a new rule is also eligible;
     - a modified rule file is an improvement if, compared with the file on main, domain and degree are
       the same, the quality is not worse (PI before PO) and it has fewer nodes, or the same number of
       nodes and a smaller sum of squared weights (the head of the pull request counts, that is after
@@ -39,7 +43,8 @@ import subprocess
 import sys
 import threading
 
-from rule_paths import family_directories, path_identity
+from rule_paths import ATLAS_FOLDERS, family_directories, path_identity, physical_domain
+from search_request_schema import parse_ledger, request_key, validate_ledger
 
 RULE_FILE = re.compile(r"^rules/(?:literature/[1-4]d/[A-Za-z0-9_.-]+/(?:sym|asym|interpolation)/[A-Za-z0-9_.-]+|literature/[1-4]d/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+|atlas/(?:sym|asym)/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+|atlas/boundary_collocated/[A-Za-z0-9_.-]+|[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)/[A-Za-z0-9_.-]+\.(json|proof)$")
 REQUIRED_CHECKS = ["build", "check", "proofs"]
@@ -137,21 +142,38 @@ def gh_api_pages(path, key=None):
         page += 1
 
 
-def read_blob(repo, blob_sha):
-    """Return the parsed JSON of a git blob (the blob API also serves files larger than 1 MB)."""
+def read_text_blob(repo, blob_sha):
+    """Return UTF-8 text from a git blob, including files larger than 1 MB."""
     blob = gh_api("repos/" + repo + "/git/blobs/" + blob_sha)
-    return json.loads(base64.b64decode(blob["content"]).decode("utf-8"))
+    return base64.b64decode(blob["content"]).decode("utf-8")
 
 
-def read_main_rule(repo, path):
-    """Return the parsed rule file on main, or None if main has no such file."""
+def read_blob(repo, blob_sha):
+    """Return the parsed JSON of a git blob."""
+    return json.loads(read_text_blob(repo, blob_sha))
+
+
+def main_blob_sha(repo, path):
+    """Return the blob SHA on main, or None if main has no such path."""
     try:
         meta = gh_api("repos/" + repo + "/contents/" + path + "?ref=" + BASE_BRANCH)
     except RuntimeError as err:
         if "404" in str(err):
             return None
         raise
-    return read_blob(repo, meta["sha"])
+    return meta["sha"]
+
+
+def read_main_rule(repo, path):
+    """Return the parsed rule file on main, or None if main has no such file."""
+    sha = main_blob_sha(repo, path)
+    return None if sha is None else read_blob(repo, sha)
+
+
+def read_main_ledger(repo, path):
+    """Return parsed JSONL rows on main, or None for a missing ledger."""
+    sha = main_blob_sha(repo, path)
+    return None if sha is None else parse_ledger(read_text_blob(repo, sha))
 
 
 def sum_w2(rule):
@@ -169,6 +191,19 @@ def improvement_problem(old, new):
         return "quality worse: " + str(old.get("quality")) + " -> " + str(new.get("quality"))
     old_n = len(old["nodes"])
     new_n = len(new["nodes"])
+    if (old.get("family") == new.get("family")
+            and new.get("family") in ("embedded", "symmetric_embedded")):
+        def pair_cost(rule):
+            info = rule.get("embedding") or {}
+            return (len(rule["nodes"]) + len(info.get("extra_nodes", [])),
+                    info.get("points", float("inf")))
+        a, b = pair_cost(old), pair_cost(new)
+        if b < a:
+            return None
+        if b > a:
+            return "more embedded evaluations or lower-rule nodes: %s -> %s" % (a,b)
+        # At equal pair cost keep normal weight-quality tie breaker.
+        old_n = new_n = a[0]
     if new_n < old_n:
         return None
     if new_n > old_n:
@@ -178,6 +213,83 @@ def improvement_problem(old, new):
     if new_s < old_s * (1.0 - SUM_W2_REL_MARGIN):
         return None
     return "same " + str(new_n) + " nodes and sum of w^2 not smaller: %.17g -> %.17g" % (old_s, new_s)
+
+
+def is_search_path(name):
+    """Recognize only canonical Atlas search ledgers, not aliases or arbitrary JSON."""
+    if not name.startswith("rules/atlas/") or not name.endswith("/search.jsonl"):
+        return False
+    try:
+        family, domain, _ = path_identity(name)
+    except ValueError:
+        return False
+    folder = ATLAS_FOLDERS.get(family)
+    return (folder is not None and domain not in ("interval", "line_gauss")
+            and name == f"rules/{folder}/{physical_domain(domain)}/search.jsonl")
+
+
+def ledger_completed_rows(old, new):
+    """Validate terminal state and one current request per degree."""
+    previous = {request_key(row): row for row in validate_ledger(old)}
+    current = {request_key(row): row for row in validate_ledger(new)}
+    if any(row["status"] != "searched" for row in current.values()):
+        raise ValueError("search ledger contains an outstanding requested entry")
+    if not previous.keys() <= current.keys():
+        raise ValueError("search ledger entries were deleted")
+    completed = []
+    for degree, after in current.items():
+        before = previous.get(degree)
+        if before == after:
+            continue
+        if before is not None and before["status"] == "searched":
+            # A user can request a retry with the same or different parameters
+            # on the branch. A new CI run distinguishes it from editing the
+            # already-completed record on main.
+            if before.get("run_id") == after.get("run_id"):
+                raise ValueError("changed search outcome lacks a new CI run_id")
+        completed.append(after)
+    if not completed:
+        raise ValueError("no newly completed search request")
+    if any(type(row.get("run_id")) is not int or row["run_id"] <= 0 for row in completed):
+        raise ValueError("newly completed request lacks a positive CI run_id")
+    return completed
+
+
+def found_problem(row, name, filename, changed_rules, files_by_name, repo):
+    """Match one relative result filename to the new rule and proof in this PR."""
+    folder = name.rsplit("/", 1)[0] + "/"
+    family, domain, _ = path_identity(name)
+    rule_name = folder + filename
+    if rule_name not in changed_rules or files_by_name[rule_name]["status"] != "added":
+        return "listed result is not a newly added rule in this pull request"
+    rule = read_blob(repo, files_by_name[rule_name]["sha"])
+    if not isinstance(rule, dict):
+        return "added rule is not an object"
+    rule_id = rule_name.rsplit("/", 1)[-1][:-5]
+    if files_by_name.get(rule_name[:-5] + ".proof", {}).get("status") not in ("added", "modified"):
+        return "found result has no added or modified .proof in this pull request"
+    if (rule.get("id") != rule_id or rule.get("family") != family
+            or rule.get("domain") != domain or rule.get("degree") != row["degree"]):
+        return "found rule ID, family, domain or degree disagrees with search request"
+    if rule.get("status") != "proven":
+        return "found rule is not proven"
+    nodes = rule.get("nodes")
+    if not isinstance(nodes, list) or not nodes:
+        return "found rule has no nodes"
+    count = len(nodes)
+    if rule.get("points") != count:
+        return "found rule node count disagrees with rule metadata"
+    if family in ("embedded", "symmetric_embedded"):
+        embedding = rule.get("embedding")
+        if not isinstance(embedding, dict):
+            return "found embedded rule lacks embedding metadata"
+        extra = embedding.get("extra_nodes", [])
+        if not isinstance(extra, list):
+            return "found embedded rule has invalid lower-only nodes"
+        count += len(extra)
+    if count > row["max_points"]:
+        return f"found rule has {count} evaluations above search cap {row['max_points']}"
+    return None
 
 
 def file_problems(files, repo=None):
@@ -192,7 +304,18 @@ def file_problems(files, repo=None):
     new_rules = set()
     modified_rules = {}
     present = set()
+    ledgers = {}
+    files_by_name = {f["filename"]: f for f in files}
     for f in files:
+        name = f["filename"]
+        old_name = f.get("previous_filename", "")
+        if (name.endswith(("/search.json", "/search.jsonl"))
+                or old_name.endswith(("/search.json", "/search.jsonl"))):
+            if not is_search_path(name) or old_name or f["status"] not in ("added", "modified"):
+                problems.append("not an added/modified canonical search ledger: " + name)
+            else:
+                ledgers[name] = f
+            continue
         names = [f["filename"]]
         if f.get("previous_filename"):
             names.append(f["previous_filename"])
@@ -229,8 +352,41 @@ def file_problems(files, repo=None):
             new_rules.add(name)
         else:
             problems.append("modified rule is not better than on main (" + reason + "): " + name)
+    listed_rules = set()
+    for name, change in sorted(ledgers.items()):
+        if repo is None:
+            problems.append("search ledger not compared with main: " + name)
+            continue
+        try:
+            old = read_main_ledger(repo, name)
+            if change["status"] == "added" and old is not None:
+                raise ValueError("added ledger already exists on main")
+            if change["status"] == "modified" and old is None:
+                raise ValueError("modified ledger does not exist on main")
+            if old is None:
+                old = []
+            rows = ledger_completed_rows(old, parse_ledger(read_text_blob(repo, change["sha"])))
+            for row in rows:
+                for filename in row["result"]:
+                    rule_path = name.rsplit("/", 1)[0] + "/" + filename
+                    if rule_path in listed_rules:
+                        raise ValueError("rule listed by more than one completed request")
+                    listed_rules.add(rule_path)
+                    reason = found_problem(row, name, filename, new_rules, files_by_name, repo)
+                    if reason is not None:
+                        problems.append(reason + ": " + rule_path)
+        except (ValueError, KeyError, TypeError) as err:
+            problems.append("invalid search ledger (" + str(err) + "): " + name)
+    if ledgers:
+        listed_proofs = {name[:-5] + ".proof" for name in listed_rules}
+        allowed = set(ledgers) | listed_rules | listed_proofs
+        for path in sorted(files_by_name.keys() - allowed):
+            problems.append("unlisted rule or proof in search-ledger PR: " + path)
     if not new_rules and not problems:
-        problems.append("no new or improved rule file")
+        if not ledgers:
+            problems.append("no new or improved rule file")
+        elif len(ledgers) != len(files):
+            problems.append("ledger-only completion cannot change unrelated rule or proof files")
     for name in sorted(new_rules):
         proof = name[:-len(".json")] + ".proof"
         if proof not in present:

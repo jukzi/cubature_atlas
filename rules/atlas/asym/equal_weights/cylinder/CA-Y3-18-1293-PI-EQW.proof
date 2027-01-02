@@ -1,0 +1,36 @@
+{
+ "id": "CA-Y3-18-1293-PI-EQW",
+ "file": "rules/atlas/asym/equal_weights/cylinder/CA-Y3-18-1293-PI-EQW.json",
+ "domain": "cylinder",
+ "degree": 18,
+ "points": 1293,
+ "quality": "PI",
+ "status": "numerical",
+ "sha": "dd531725bba6f430",
+ "stored": {
+  "res_bound": 6.677140764604444e-17,
+  "res_ok": true,
+  "margin_exact": 0.005654910569290128,
+  "minw_exact": 0.004859385388383284,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "volume-krawczyk-axial",
+  "dist": 1.2107697541938331e-11,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "equations": 447,
+  "unknowns": 1293,
+  "rotation_order": 3,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dx": 1.2097697529830632e-11,
+  "dw": 0.0
+ },
+ "seconds": 6.61,
+ "ok_stored": true,
+ "ok_exist": true
+}

@@ -1,0 +1,35 @@
+{
+ "id": "CA-Y3-12-455-PI-INTP",
+ "file": "rules/atlas/asym/interpolation/cylinder/CA-Y3-12-455-PI-INTP.json",
+ "domain": "cylinder",
+ "degree": 12,
+ "points": 455,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "41318f5e3a9a487b",
+ "stored": {
+  "res_bound": 5.846723496614593e-16,
+  "res_ok": true,
+  "margin_exact": 0.02373675529121133,
+  "minw_exact": 0.00024048478705156158,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "volume-fixed-node-arb",
+  "dist": 7.144423413098779e-15,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "equations": 455,
+  "unknowns": 455,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dx": 0.0,
+  "dw": 7.144423413098779e-15
+ },
+ "seconds": 1.97,
+ "ok_stored": true,
+ "ok_exist": true
+}

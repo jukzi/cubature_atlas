@@ -1,0 +1,29 @@
+{
+ "id": "CA-C2-05-9-PI-EMB",
+ "family": "embedded",
+ "domain": "square",
+ "dimension": 2,
+ "degree": 5,
+ "points": 9,
+ "quality": "PI",
+ "symmetry": "central",
+ "status": "proven",
+ "origin": "found",
+ "author": "Cubature Atlas numerical search",
+ "method": "Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: carried over unchanged from CA-C2-05-8-PI-SYM (already minimal; the generic full-symmetry solver finds no smaller fully symmetric rule). Diallo–Worku orbit pattern evaluated in closed form. Axis nodes at radius sqrt(7/15) carry weight 40/49. Diagonal nodes with coordinate magnitude sqrt(7/9) carry weight 9/49.",
+ "reproduce": {"script": "code/embedded_layout_search.py", "seed": 421, "command": "python code/embedded_layout_search.py --domain square --degree 5 --high 9 --low 4 5 6 --seed 421 --seconds 12 --out results"},
+ "nodes": [
+  [0.35479690551641285, -0.7808042930729395, 0.579255802660461],
+  [-0.3547969055164125, 0.7808042930729402, 0.5792558026604621],
+  [0.710818939151804, 0.32299561135988775, 0.5683302232476087],
+  [-0.710818939151804, -0.3229956113598863, 0.5683302232476088],
+  [0.0, -2.886579864025407e-15, 0.8309990293861763],
+  [-0.9911441744154801, 0.5488431361950079, 0.20560620858155085],
+  [-0.6725051201128263, -0.91177432846519, 0.23130825081730844],
+  [0.9911441744154796, -0.5488431361950064, 0.20560620858155146],
+  [0.6725051201128276, 0.9117743284651905, 0.2313082508173074]
+ ],
+ "embedding": {"degree": 3, "points": 4, "weights": [[0, 0.9063682757162573], [1, 0.9063682757162562], [2, 1.0936317242837428], [3, 1.0936317242837437]], "status": "found", "quality": "PI",
+ "certificate": {"status":"proven","proved":true,"sha":"1276e8a88bed61f03ec0564cf3e9c43e4191a4076a50be577f0e695d7604ee7e","stored_res_bound":2.065631973584378e-15,"mode":"joint-central-krawczyk","dist":6.633187534225496e-14,"equations":13}},
+ "interpolation": {"degree": 2, "condition": 1.8228530178298852}
+}

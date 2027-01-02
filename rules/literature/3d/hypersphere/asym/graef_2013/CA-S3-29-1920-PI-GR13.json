@@ -13455,5 +13455,6 @@
  ],
  "symmetry": "g8",
  "reference": 116,
- "interpolation": {"degree": 15, "condition": 2.658081390985059}
+ "interpolation": {"degree": 15, "condition": 2.658081390985059},
+ "embedding": {"status":"unavailable","degree":27}
 }

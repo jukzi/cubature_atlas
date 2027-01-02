@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-46-379-PI-CR",
+ "file": "rules/literature/2d/triangle/sym/pihlajamaa_2026/CA-T2-46-379-PI-CR.json",
+ "domain": "triangle",
+ "degree": 46,
+ "points": 379,
+ "quality": "PI",
+ "status": null,
+ "sha": "f5f1cb4889b777cd",
+ "stored": {
+  "res_bound": 2.957400450285565e-14,
+  "res_ok": true,
+  "margin_exact": 0.000827686960366,
+  "minw_exact": 3.693564748062209e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.1102230246251906e-16,
+  "kratio": 0.6666666666666976,
+  "mode": "sym6",
+  "equations": 274,
+  "unknowns": 274,
+  "dist": 2.2204481586740636e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 1.44,
+ "ok_stored": true,
+ "ok_exist": true
+}

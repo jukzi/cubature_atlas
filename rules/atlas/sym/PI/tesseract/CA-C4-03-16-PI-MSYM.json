@@ -31,5 +31,6 @@
   [-0.5773502691896257, 0.5773502691896257, -0.5773502691896257, 0.5773502691896257, 1.0]
  ],
  "copied_from": "rules/literature/4d/frontin_2021/tesseract/CA-C4-03-16-PI-FR.json",
- "interpolation": {"degree": 1, "condition": 1.0}
+ "interpolation": {"degree": 1, "condition": 1.0},
+ "embedding": {"status":"found","degree":1,"points":2,"quality":"PI","weights":[[0,8.0],[9,8.000000000000002]],"certificate":{"status":"proven","proved":true,"sha":"e0d11d561dd36cae8b2ab2baddc6ab70a723f88647651ab7b9095e4d94020d55","stored_res_bound":1.2500000000000003e-16,"mode":"joint-central-krawczyk","dist":3.000000013872433e-15,"equations":12}}
 }

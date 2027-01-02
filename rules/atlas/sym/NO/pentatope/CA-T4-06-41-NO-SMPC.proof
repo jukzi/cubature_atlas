@@ -1,0 +1,33 @@
+{
+ "id": "CA-T4-06-41-NO-SMPC",
+ "file": "rules/atlas/sym/NO/pentatope/CA-T4-06-41-NO-SMPC.json",
+ "domain": "pentatope",
+ "degree": 6,
+ "points": 41,
+ "quality": "NO",
+ "status": "proposed",
+ "sha": "0225898850a8628d",
+ "stored": {
+  "res_bound": 1.2400000000000002e-16,
+  "res_ok": true,
+  "margin_exact": -0.05359837626725984,
+  "minw_exact": -0.006518771521795223,
+  "quality_exact": "NO"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "orbit-krawczyk",
+  "dist": 9.682593953250485e-17,
+  "pos": false,
+  "neg": true,
+  "equations": 10,
+  "unknowns": 10,
+  "orbits": 5,
+  "dev": 9.682593953250485e-17,
+  "box": 1.960995594536289e-42,
+  "quality_proved": "NO"
+ },
+ "seconds": 0.23,
+ "ok_stored": true,
+ "ok_exist": true
+}

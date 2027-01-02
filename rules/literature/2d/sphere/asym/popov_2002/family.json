@@ -1,0 +1,22 @@
+{
+  "id": "popov_2002",
+  "tag": "P02",
+  "role": "literature",
+  "quality": "PI",
+  "name": {
+    "en": "Popov (2002), octahedral rotations O",
+    "de": "Popov (2002), Oktaeder-Drehungen O"
+  },
+  "short": {
+    "en": "Popov 2002",
+    "de": "Popov 2002"
+  },
+  "description": {
+    "en": "Positive sphere cubature invariant under proper octahedral rotations.",
+    "de": "Positive Kugeloberflächenregeln mit Oktaeder-Drehungen."
+  },
+  "references": [
+    193
+  ],
+  "author": "A. S. Popov"
+}

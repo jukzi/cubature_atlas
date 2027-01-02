@@ -1,0 +1,22 @@
+{
+  "id": "pihlajamaa_2026",
+  "tag": "CR",
+  "role": "literature",
+  "quality": "PI",
+  "name": {
+    "en": "CubatureRules.jl 2026 (symmetric, literature)",
+    "de": "CubatureRules.jl 2026 (symmetrisch, Literatur)"
+  },
+  "short": {
+    "en": "CubatureRules.jl",
+    "de": "CubatureRules.jl"
+  },
+  "description": {
+    "en": "Fully symmetric positive interior rules for the triangle, square, disk and ball from the seed tables of the Julia package CubatureRules.jl (I. Pihlajamaa and contributors, MIT licence, Copyright (c) 2026, https://github.com/IlianPihlajamaa/CubatureRules.jl, src/data/*_seeds.toml). The package's own searches found them (its PROVENANCE.toml states that no published table was consulted). Only the rules with fewer nodes than the fully symmetric rules of the atlas at the time of the import are stored (code/import_cubaturerules_seeds.py); orbits expanded unchanged, weights scaled to the domain volume.",
+    "de": "Voll symmetrische positive Innenregeln für Dreieck, Quadrat, Kreisscheibe und Kugel aus den Seed-Tabellen des Julia-Pakets CubatureRules.jl (I. Pihlajamaa und Mitwirkende, MIT-Lizenz, Copyright (c) 2026, https://github.com/IlianPihlajamaa/CubatureRules.jl, src/data/*_seeds.toml). Die eigenen Suchen des Pakets haben sie gefunden (laut PROVENANCE.toml wurde keine veröffentlichte Tabelle benutzt). Gespeichert sind nur die Regeln mit weniger Knoten als die voll symmetrischen Regeln des Atlas zum Zeitpunkt des Imports (code/import_cubaturerules_seeds.py); Orbits unverändert ausgeklappt, Gewichte auf das Gebietsvolumen skaliert."
+  },
+  "references": [
+    177
+  ],
+  "author": "Pihlajamaa"
+}

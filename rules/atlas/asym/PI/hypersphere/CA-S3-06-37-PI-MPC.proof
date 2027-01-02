@@ -1,0 +1,30 @@
+{
+ "id": "CA-S3-06-37-PI-MPC",
+ "file": "rules/atlas/asym/PI/hypersphere/CA-S3-06-37-PI-MPC.json",
+ "domain": "sphere3",
+ "degree": 6,
+ "points": 37,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "978f804c3e45d29e",
+ "stored": {
+  "res_bound": 5.910910158016026e-16,
+  "res_ok": true,
+  "margin_exact": -4.584756710176513e-16,
+  "minw_exact": 0.49911267296704587,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "free-weighted-sphere3-krawczyk",
+  "dist": 1.1352280564023542e-12,
+  "pos": true,
+  "neg": false,
+  "equations": 140,
+  "unknowns": 148,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.5,
+ "ok_stored": true,
+ "ok_exist": true
+}

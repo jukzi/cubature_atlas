@@ -189,5 +189,6 @@
  "_margin": 0.0003683459140951806,
  "_minw": 0.004447474783533776,
  "_q": "PI",
- "interpolation": {"condition": 4.91285407150633, "degree": 7}
+ "interpolation": {"condition": 4.91285407150633, "degree": 7},
+ "embedding": {"status":"no_reduction","degree":12,"points":169}
 }

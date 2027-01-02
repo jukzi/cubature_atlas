@@ -1,0 +1,36 @@
+{
+ "id": "CA-K3-45-6618-PI-MSYM",
+ "file": "rules/atlas/sym/PI/cone/CA-K3-45-6618-PI-MSYM.json",
+ "domain": "cone",
+ "degree": 45,
+ "points": 6618,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "b72610a5cd438f36",
+ "stored": {
+  "res_bound": 4.063558890772709e-17,
+  "res_ok": true,
+  "margin_exact": -1.219024881038422e-13,
+  "minw_exact": 1.8218818938297392e-10,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "volume-krawczyk-axial",
+  "dist": 2.374315729178866e-11,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "equations": 1728,
+  "unknowns": 2463,
+  "rotation_order": 6,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dx": 2.3733157268045498e-11,
+  "dw": 2.5733886599137342e-18
+ },
+ "seconds": 394.62,
+ "ok_stored": true,
+ "ok_exist": true
+}

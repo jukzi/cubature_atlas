@@ -2089,5 +2089,6 @@
  "author": "Cubature Atlas numerical search",
  "method": "Inverse volume-equal Lambert BCC clipped lattice, start N=2229; removed/demoted orbit 2229→2213; removed/demoted orbit 2213→2189; removed/demoted orbit 2189→2165; removed/demoted orbit 2165→2141; removed/demoted orbit 2141→2129; removed/demoted orbit 2129→2117; removed/demoted orbit 2117→2093; removed/demoted orbit 2093→2075; harmonic-degree separated invariant harmonic/radial Jacobi basis, positive log-mass interior damped Gauss-Newton; actual complete orbit removal/demotion trials.",
  "reproduce": {"script": "code/ball_harmonic_search.py", "seed": 42, "command": "python code/ball_harmonic_search.py --degree 35 --family minimal_pointcount_for_degree_n_PI --starter auto --seed 42 --tries 4 --seconds 175.0 --out DIR --sphere-family 'C:\\projekte\\claude\\cubature_atlas\\rules\\minimal_fully_symmetric' --start-points 2003"},
- "interpolation": {"degree": 19, "condition": 16.958795825845296}
+ "interpolation": {"degree": 19, "condition": 16.958795825845296},
+ "embedding": {"status":"unavailable","degree":33}
 }

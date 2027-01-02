@@ -90,5 +90,6 @@
  ],
  "copied_from": "rules/chuluunbaatar_2022/triangle/CA-T2-19-73-PI-CH.json",
  "reference": 25,
- "interpolation": {"degree": 10, "condition": 4.891931845721287}
+ "interpolation": {"degree": 10, "condition": 4.891931845721287},
+ "embedding": {"status":"no_reduction","degree":17,"points":73}
 }

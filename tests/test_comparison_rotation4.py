@@ -27,6 +27,7 @@ const sides=[a,b].map(cv=>({querySelector:q=>q==='canvas'?cv:{}}));
 const comparisonSides=sides,markHist=()=>{},activeBins=()=>null,exteriorNodes=()=>[],getComputedStyle=()=>({getPropertyValue:()=> '#333'});
 const I=[[1,0,0],[0,1,0],[0,0,1]],rotYP=()=>I;
 const comparisonRules=[{pts:[[0,0,0,.8,1]]},{pts:[[0,0,0,-.8,1]]}];
+const comparisonDisplayRules=comparisonRules;
 let st={dom:'hyperball',size:true,pair:['left','right'],phase4:.123};
 const saved=st,hov={i:-1,pin:true},window={devicePixelRatio:1},cssv=()=> '#333';
 const zoomCtx=()=>1,lastCol=p=>p.at(-1),OVERLAY_COLORS=['blue','red'],OV_SECOND=100000;

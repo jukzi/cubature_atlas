@@ -20,5 +20,6 @@
   [0.1183503419072274, 0.1183503419072274, 0.1183503419072274, 0.1183503419072274, 0.008333333333333333]
  ],
  "copied_from": "rules/literature/4d/pentatope/sym/frontin_2021/CA-T4-02-5-PI-FR.json",
- "interpolation": {"degree": 1, "condition": 1.0000000000000002}
+ "interpolation": {"degree": 1, "condition": 1.0000000000000002},
+ "embedding": {"status":"not_applicable"}
 }

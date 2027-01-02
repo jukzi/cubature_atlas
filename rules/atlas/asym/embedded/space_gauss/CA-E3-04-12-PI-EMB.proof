@@ -1,0 +1,34 @@
+{
+ "id": "CA-E3-04-12-PI-EMB",
+ "file": "rules/atlas/asym/embedded/space_gauss/CA-E3-04-12-PI-EMB.json",
+ "domain": "space_gauss",
+ "degree": 4,
+ "points": 12,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "17296da1a76fbfe7",
+ "stored": {
+  "res_bound": 3.1861489150242465e-14,
+  "res_ok": true,
+  "margin_exact": 1.0,
+  "minw_exact": 0.0203370858338518,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "gauss-weight-orbit-group",
+  "inside": true,
+  "outside": false,
+  "dist": 2.0143297556306984e-13,
+  "equations": 35,
+  "unknowns": 35,
+  "group": 1,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.24,
+ "ok_stored": true,
+ "ok_exist": true
+}

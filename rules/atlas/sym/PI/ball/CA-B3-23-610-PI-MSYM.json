@@ -625,5 +625,6 @@
   [0.8154310342691027, 0.5115466685532529, 0.16476181014990324, 0.0037959697935122327]
  ],
  "copied_from": "rules/minimal_pointcount_for_degree_n_PI/ball/CA-B3-23-610-PI-MPC.json",
- "interpolation": {"degree": 12, "condition": 16.307211979681327}
+ "interpolation": {"degree": 12, "condition": 16.307211979681327},
+ "embedding": {"status":"unavailable","degree":21}
 }

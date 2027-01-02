@@ -258,6 +258,35 @@ def check_prism_pyramid(table):
         actual=table[dom][k]["val"]
         assert abs(arb(actual)-expected)<=abs(expected)*arb("1e-16")+arb("1e-19"),(dom,k,actual,expected)
 
+GAUSS_DOMAINS = {"line_gauss": 1, "plane_gauss": 2, "space_gauss": 3, "hyperspace_gauss": 4}
+
+def gauss_weight_references():
+    """Exact integrals of the Examples functions against the weight exp(-|x|^2) over R^d (closed formulas, 60 digits).
+
+    The functions are separable, so every value is a product or sum of one-dimensional integrals:
+    wcos = 1 + cos(a.x), wpole = prod 1/(1+x_i^2), wbell = exp(-4 sum (x_i-w_i)^2), wabs = prod (1+|x_i|), wpoly = sum x_i^8.
+    """
+    out = {}
+    with ctx.workdps(60):
+        pi = arb.pi()
+        a_all = [arb(1), pi, arb(2), arb("1.5")]
+        w_all = [arb("0.35"), arb("0.6"), arb("0.5"), arb("0.4")]
+        for dom, d in GAUSS_DOMAINS.items():
+            a, w = a_all[:d], w_all[:d]
+            pid = pi ** (arb(d) / 2)
+            wcos = pid * (1 + (-sum(v * v for v in a) / 4).exp())
+            lorentz = pi * arb(1).exp() * arb(1).erfc()
+            wpole = lorentz ** d
+            wbell = arb(1)
+            for wi in w:
+                c = arb(4)
+                wbell *= (pi / (1 + c)).sqrt() * (c * c * wi * wi / (1 + c) - c * wi * wi).exp()
+            wabs = (pi.sqrt() + 1) ** d
+            wpoly = d * arb(105) / 16 * pid
+            out[dom] = {k: {"val": float(v), "src": "A"} for k, v in
+                        (("wcos", wcos), ("wpole", wpole), ("wbell", wbell), ("wabs", wabs), ("wpoly", wpoly))}
+    return out
+
 def generate():
     ctx.dps=60
     if np.finfo(L).eps>=1e-18:
@@ -298,6 +327,7 @@ def generate():
         ):
             result[dom] = {"quad4":{"val":float(quad),"src":"A"},
                            "poly4":{"val":float(poly),"src":"A"}}
+    result.update(gauss_weight_references())
     check_round_domains(result)
     check_shell_cylinder(result)
     check_prism_pyramid(result)

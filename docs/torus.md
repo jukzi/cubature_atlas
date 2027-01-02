@@ -5,3 +5,25 @@
 - Degree 17 EQW: original meridional powers lost numerical rank; equivalent Chebyshev span retains 272 nonconstant independent equations, orthonormal through q31 (sampled Gram error below 4e-15). New q17/274, Fourier residual 8.484e-14 and stock 3.375e-15; repeated 268–272 fits failed (best 8.320e-5 at 272). At q51 the Fourier Gram error rises to 2.23e-5; further weighted orthogonalization needed, do not claim high-degree accuracy.
 
 - D2h warm product and plane demotion q17 360→232→208, q19 400→280→260; both below heuristic counts, stock residuals <2e-16. Further q17/204 and q19/256 fits failed .0014321/.00400049. Azimuth count must round up rather than down (`torus_d2h_warm.py`).
+
+- Embedded q4/6: H32 fully shared K12–17, three separate compact high/low warm starts each; all missed within65s (best whitened infinity norm0.002576 at K15). Next try symmetry-based layouts, not identical unrestricted starts.
+
+- Embedded q4/6: C3 azimuth orbit system with only frequencies divisible by 3 (seed20261231006) reduced 36→33 total nodes, then shared lower support 24→21. Rational stereographic torus-chart 220-bit QR Newton refinement; stock residuals <8.0e-17, rigorous upper2.7e-17, joint lower2.654e-17 and distance2.046e-13. H30/K24 failed .0881; H33/K18 failed .0521. `embedded_orbit_pairs.py`, `embedded_torus_polish.py`.
+- Torus EQW q20: release q21/422 antipodal rule into all Fourier meridian-parity blocks (801 independent nonconstant equations), balanced single/pair deletion, damped minimum-norm Newton: 422→421→420→419→418→416→414→412→410→408→406→404→402→401; seeds2026123107/108/109, deletion jitter .3 in last stage. First N401 missed .00014395; N400 .00018142; q20/401 stock residual1.10614e-15, minsep .218894. `torus_equal_release.py`; TW copies exact because density constant.
+- Antipodal q19/344 attempts N342/340/338/336/334 whitened norms .0005787/.0009136/.0015368/.0027358/.0033573; q21/422 attempts N420/418/416/414 .0005254/.0006279/.0013564/.0017426, unchanged proven sources exact-copied to TW.
+- Weighted unrestricted degree 20: release q21/296 PI into both meridian parities, fit log weights and angles by damped minimum-norm Newton in Fourier-orthogonal moments; 296→290→284→278→274→270→268, stock residual1.80e-16, separation.15485, minimum weight.0744. N267 stalled at Fourier norm.0011325. `code/torus_weighted_release.py`.
+- Interpolatory q4/34,q6/74,q8/130,q16/514,q20/802: two staggered azimuth/meridian product quadratures with 2+cos(v) Jacobian, QR basis selection and positive simplex pivots then square Fourier-orthogonal solve. N exactly the quotient-space dimension 2q²+2; stock residual ≤5.49e-16, surface deviation ≤6.67e-16. `code/round_interpolation_eliminate.py`.
+
+- Embedded q2/4 K10→9 at fixed H12 from existing PI metadata (H11 best .05164); q5/7 K18/H42 from H43, joint lower residual1.34e-16 distance1.53e-12, H41 failed joint proof and K17 at H42 stalled2.25e-8. q3/5 smaller K13 at H16 best3.54e-9, no certificate; q6/8 H55 K27 best .03607, q7/9 H70 K35 best .02321. Existing warm seed and certificate pruning scripts.
+
+- Even q10/102, q12/146, q14/198, q16/258 and q18/326 EQW (and constant-density TW) from proven next odd 112/160/212/274/344 by Fourier parity release and balanced thinning, seed2026123110. Further point-count q10/101 norm7.845e-5, q12/145 3.887e-5, q14/197 9.980e-5, q16/257 7.937e-5, q18/325 3.032e-5 failed. Stock residual ≤1.36e-14, minsep≥.26667. Existing `torus_equal_release.py`.
+
+- Kuijlaars (1995), Theorem 8, proves Θ(n²) order of the minimum equal-weight node count on the Euclidean torus surface for fixed radius ratio; general lower bound n²/8 (weaker than half-degree quotient rank) and constructive upper order. DOI 10.1090/S0025-5718-1995-1250771-6. No explicit finite node tuple.
+
+- Fully D2h embedded q1/3 K2/H8/U8: two equatorial axis pairs (rho=3 and1, masses11/36 and19/112) and y/z-plane orbit rho51/23,z=+-sqrt(504)/23,mass529/1008. Exact second moments, lower outer-equator pair; H10 alternative eliminated, H6 4+2 layout inconsistent (x-axis outer equator mass11/36 forces remaining rho²=99/25, incompatible with required z² moment). Stock upper1.80e-16, lower0, next-degree defect.6944; proof pending.
+
+- D2h fixed-weight mixed generic/plane/axis orbits, area-stratified meridian CDF and analytic orthogonal Fourier Jacobian found EQW q3/12, q5/32, q7/60; q3/10, q5/30, q7/58 missed (best norms .03327/.000983/.001104). Seeds31003/31005/31007; numerical residuals <=2.21e-16; no nonexistence claim.
+
+- High-degree D2h equal-weight fits: prioritize generic orbits and tighter optimizer termination for p>=17; p17/320 (38 generic, 4 plane) and p19/398 (45 generic,9 plane,1 axis), stock residual <=1.08e-15, minsep >=.198. p19/396 missed .002463. No minimality claim.
+
+- Angular surface witnesses cannot certify exterior cubature. For positive weights and degree p≥8, exactness for the square of the defining quartic (x²+y²+z²+3)²−16(x²+y²) forces every node onto the torus. This does not exclude signed ambient rules or positive exterior rules at lower degrees; those need a genuine ambient witness.

@@ -1,0 +1,36 @@
+{
+ "id": "CA-K3-12-605-PI-SEQW",
+ "file": "rules/atlas/sym/equal_weights/cone/CA-K3-12-605-PI-SEQW.json",
+ "domain": "cone",
+ "degree": 12,
+ "points": 605,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "139ff7919f4807bc",
+ "stored": {
+  "res_bound": 9.468530025394654e-17,
+  "res_ok": true,
+  "margin_exact": 0.0053509002353325785,
+  "minw_exact": 0.0017309050433001614,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "volume-krawczyk-axial",
+  "dist": 3.145583050438224e-14,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "equations": 139,
+  "unknowns": 485,
+  "rotation_order": 2,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dx": 2.1455830472926398e-14,
+  "dw": 2.168404344971009e-19
+ },
+ "seconds": 0.85,
+ "ok_stored": true,
+ "ok_exist": true
+}

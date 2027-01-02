@@ -1,0 +1,36 @@
+{
+ "id": "CA-K3-18-628-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/cone/CA-K3-18-628-PI-TW.json",
+ "domain": "cone",
+ "degree": 18,
+ "points": 628,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "7856220a7eccf9f1",
+ "stored": {
+  "res_bound": 3.438006400831423e-16,
+  "res_ok": true,
+  "margin_exact": 0.00038873393793376065,
+  "minw_exact": 0.00012832663453363338,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "volume-krawczyk-axial",
+  "dist": 6.207842995326001e-14,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "equations": 670,
+  "unknowns": 1256,
+  "rotation_order": 2,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dx": 5.207842989118156e-14,
+  "dw": 3.7880966017876554e-16
+ },
+ "seconds": 13.49,
+ "ok_stored": true,
+ "ok_exist": true
+}

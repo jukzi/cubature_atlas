@@ -1,0 +1,22 @@
+{
+  "id": "bannai_bannai_2005",
+  "tag": "BB05",
+  "role": "literature",
+  "name": {
+    "en": "Bannai and Bannai 2005 (Gaussian weight, literature)",
+    "de": "Bannai und Bannai 2005 (Gauß-Gewicht, Literatur)"
+  },
+  "short": {
+    "en": "Bannai and Bannai 2005",
+    "de": "Bannai und Bannai 2005"
+  },
+  "description": {
+    "en": "Tight Gaussian designs consisting of two regular triangles on concentric circles.",
+    "de": "Straffe Gauß-Designs aus zwei regelmäßigen Dreiecken auf konzentrischen Kreisen."
+  },
+  "author": "Eiichi Bannai, Etsuko Bannai",
+  "references": [
+    205
+  ],
+  "quality": "PI"
+}

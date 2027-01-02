@@ -631,5 +631,6 @@
   [0.9712429424890556, 0.9265857892231797, 0.7391096367543142, 0.4034523460903896, 0.007865050348430935]
  ],
  "copied_from": "rules/literature/4d/tesseract/asym/slobodkins_tausch_2023/CA-C4-14-616-PI-SLT.json",
- "interpolation": {"degree": 8, "condition": 20.425088207665933}
+ "interpolation": {"degree": 8, "condition": 20.425088207665933},
+ "embedding": {"status":"unavailable","degree":12}
 }

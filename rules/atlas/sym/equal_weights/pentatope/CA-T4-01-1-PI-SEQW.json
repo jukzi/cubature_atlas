@@ -1,0 +1,21 @@
+{
+ "id": "CA-T4-01-1-PI-SEQW",
+ "family": "symmetric_equal_weights",
+ "domain": "pentatope",
+ "dimension": 4,
+ "degree": 1,
+ "points": 1,
+ "quality": "PI",
+ "origin": "literature",
+ "status": "proven",
+ "symmetry": "full",
+ "author": "Williams et al.",
+ "source": "D. M. Williams, C. V. Frontin, E. A. Miller, D. L. Darmofal, A family of symmetric, optimized quadrature rules for pentatopes, Computers and Mathematics with Applications 80 (2020) 1405-1420, https://doi.org/10.1016/j.camwa.2020.07.004, Section 4",
+ "method": "Exact copy of rules/atlas/asym/PI/pentatope/CA-T4-01-1-PI-MPC.json; nodes and weights unchanged. Exact copy of rules/literature/4d/williams_2020/pentatope/CA-T4-01-1-PI-WI.json; nodes and weights unchanged. Published orbit parameters (32 digits), expanded to all permutations, per-node weights w/24 for the atlas pentatope (volume 1/24), rounded once to binary64. Imported by code/import_williams_2020.py.",
+ "nodes": [
+  [0.2, 0.2, 0.2, 0.2, 0.041666666666666664]
+ ],
+ "copied_from": "rules/atlas/asym/PI/pentatope/CA-T4-01-1-PI-MPC.json",
+ "interpolation": {"degree": 0, "condition": 1.0},
+ "embedding": {"status": "not_applicable"}
+}

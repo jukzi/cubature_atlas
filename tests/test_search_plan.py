@@ -1,4 +1,4 @@
-"""Regression tests for the five-family planning table."""
+"""Regression tests for the six-family planning table."""
 from collections import defaultdict
 from pathlib import Path
 import sys
@@ -16,6 +16,37 @@ def record(family, domain, degree, count):
 
 
 class SearchPlanTests(unittest.TestCase):
+    def test_gaussian_equal_weight_tail_bound(self):
+        for dom, bound in (("plane_gauss", 4472), ("space_gauss", 9337),
+                           ("hyperspace_gauss", 17538)):
+            estimate, label = planner.forecast("equal_weights", dom, 13, [])
+            self.assertGreaterEqual(estimate, bound)
+            self.assertIn("certified Gaussian minimum", label)
+
+    def test_triangle_moeller_floor(self):
+        for family in ("symmetric", "equal_weights", "theoretical_weights", "embedded"):
+            for degree, bound in ((9, 17), (11, 24), (13, 31), (19, 60)):
+                self.assertEqual(planner.lower_bound(family, "triangle", degree), bound)
+
+    def test_spherical_positive_floor(self):
+        for family in ("symmetric", "equal_weights", "symmetric_equal_weights",
+                       "theoretical_weights", "embedded"):
+            self.assertGreaterEqual(planner.lower_bound(family, "sphere", 8), 26)
+            for degree,bound in ((4,15),(5,21),(6,32),(7,41),(8,59),
+                                 (9,73),(10,97),(12,149),(13,178)):
+                self.assertGreaterEqual(planner.lower_bound(family,"sphere3",degree),bound)
+            self.assertEqual(planner.lower_bound(family, "sphere3", 11), 120)
+            self.assertGreaterEqual(planner.lower_bound(family, "sphere", 19), 115)
+            self.assertGreaterEqual(planner.lower_bound(family, "sphere3", 19), 485)
+            self.assertGreaterEqual(planner.forecast(family, "sphere3", 19, [])[0], 485)
+
+    def test_circular_proven_floor(self):
+        for family in ("symmetric", "equal_weights", "symmetric_equal_weights"):
+            for domain in ("disk", "plane_gauss"):
+                self.assertEqual(planner.lower_bound(family, domain, 9), 18)
+                self.assertEqual(planner.lower_bound(family, domain, 13), 32)
+                self.assertGreaterEqual(planner.forecast(family, domain, 9, [])[0], 18)
+
     def test_exact_interpolatory_dimensions(self):
         for dom, q, count in (("triangle", 4, 15), ("tetra", 3, 20),
                               ("sphere", 5, 36), ("sphere3", 3, 30),
@@ -35,6 +66,13 @@ class SearchPlanTests(unittest.TestCase):
             self.assertFalse(planner.meaningful("boundary-collocated", dom, 3))
         self.assertTrue(planner.meaningful("boundary-collocated", "ball", 3))
 
+    def test_surface_symmetric_embedding_requires_exact_lower_degree(self):
+        for dom in ("sphere", "sphere3"):
+            self.assertFalse(planner.meaningful("symmetric_embedded", dom, 3))
+            self.assertTrue(planner.meaningful("embedded", dom, 3))
+            self.assertTrue(planner.meaningful("symmetric_embedded", dom, 5))
+        self.assertTrue(planner.meaningful("symmetric_embedded", "ball", 3))
+
     def test_calibration_and_structural_minimum(self):
         self.assertGreaterEqual(planner.forecast("symmetric", "shell", 1, [])[0], 6)
         self.assertGreaterEqual(planner.forecast("symmetric", "sphere3", 1, [])[0], 8)
@@ -52,7 +90,7 @@ class SearchPlanTests(unittest.TestCase):
             ("boundary_collocated", "triangle"): [record("boundary_collocated", "triangle", 7, 22)],
             ("equal_weights", "torus"): [record("equal_weights", "torus", 3, 8)],
         })
-        meta = {"boundary_collocated": {"filter": {"geometry": 4}}}
+        meta = {"boundary_collocated": {"filter": {"geometry": 5}}}
         cover = planner.category_coverage(cat, meta, 20)
         self.assertEqual(cover["symmetric", "triangle"][7], 22)
         self.assertEqual(cover["interpolation", "triangle"][7], 22)
@@ -65,6 +103,37 @@ class SearchPlanTests(unittest.TestCase):
             exact = planner.plan(maximum=7, families=("interpolation",),
                                  domains=("triangle",), exact_family=True, copies=False)
             self.assertTrue(any(j.degree == 1 and j.cover == 22 for j in exact))
+
+    def test_embedded_is_exact_degree_and_independent_geometry(self):
+        cat = defaultdict(list, {
+            ("embedded", "triangle"): [record("embedded", "triangle", 7, 18)],
+            ("interpolation", "triangle"): [record("interpolation", "triangle", 5, 21)],
+        })
+        meta = {"embedded": {"filter": {"geometry": 1, "embedded": True}},
+                "interpolation": {"filter": {"geometry": 4}}}
+        cover = planner.category_coverage(cat, meta, 9)
+        self.assertEqual(cover["embedded", "triangle"][7], 18)
+        self.assertNotIn(5, cover["embedded", "triangle"])
+        self.assertNotIn(7, cover["symmetric", "triangle"])
+        with patch.object(planner,"inventory",return_value=(cat,meta)):
+            jobs = planner.plan(maximum=7,families=("embedded",),
+                                domains=("triangle",),coverage_only=True,copies=False)
+        self.assertEqual({j.degree for j in jobs},{3,4,5,6})
+
+    def test_partial_pair_total_cost(self):
+        import json
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/"pair.json"
+            path.write_text(json.dumps({"points":12,"embedding":{"extra_nodes":[[0,0,1],[1,1,1]]}}))
+            row = planner.Record("embedded","triangle",7,12,path,False)
+            self.assertEqual(planner.best_by_degree([row]),{7:14})
+            cat = defaultdict(list,{
+                ("embedded","triangle"): [row],
+                ("PI","triangle"): [record("PI","triangle",7,13)],
+            })
+            with patch.object(planner,"embedded_record",return_value=13):
+                self.assertEqual(planner.category_coverage(cat,{},10)["embedded","triangle"][7],13)
 
     def test_hyperball_boundary_solver_capability(self):
         with patch.object(planner, "inventory", return_value=(defaultdict(list), {})), \

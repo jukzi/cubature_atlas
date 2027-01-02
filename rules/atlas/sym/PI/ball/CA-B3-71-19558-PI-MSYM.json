@@ -19572,5 +19572,7 @@
   [0.7375460314605726, 0.6711269741158351, -0.0445732337780023, 3.8214679254255155e-05],
   [0.7375460314605726, 0.6711269741158351, 0.0445732337780023, 3.8214679254255155e-05]
  ],
- "copied_from": "rules/atlas/asym/PI/ball/CA-B3-71-19558-PI-MPC.json"
+ "copied_from": "rules/atlas/asym/PI/ball/CA-B3-71-19558-PI-MPC.json",
+ "embedding": {"status":"unavailable","degree":69},
+ "interpolation": {"degree": 45, "condition": 277.9488580469061}
 }

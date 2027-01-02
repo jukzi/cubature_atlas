@@ -19,9 +19,12 @@ inclusive and configurable (default 51). Use `--exact-family` to see additional
 gaps in the canonical Atlas family even when another family already covers
 the filter, and `--improvements` to include material savings in existing exact
 degrees. `--coverage-only` excludes all cells covered by a higher or equal
-degree. All five families have PI quality in this search plan. Interval
-numerical search remains disabled; closed surfaces (sphere, hypersphere,
-torus) have no boundary facets. The symmetry and boundary degree parity rules
+degree. All six families have PI quality in this search plan. Interval and Gaussian-line
+numerical searches remain disabled; closed surfaces (sphere, hypersphere,
+torus) and whole Gaussian spaces have no boundary facets. Gaussian R²/R³/R⁴
+support symmetric, interpolatory, embedded and equal-weight searches; the
+separate PI and NI free searches visit both even and odd degrees. No exterior,
+boundary-collocated or theoretical-weight Gaussian jobs are scheduled. The symmetry and boundary degree parity rules
 omit redundant even degrees only when symmetry makes the next odd moments
 automatic. In particular simplex, cone and deliberately interpolatory
 families retain even degrees.
@@ -48,6 +51,9 @@ mathematical impossibility.
   [efficiency_reference.md](efficiency_reference.md); shell uses the ball's
   octahedral model without a centre, axial domains use the finite reflection
   groups and the independent even monomials (including the torus quotient).
+  Gaussian spaces use the signed-permutation parity count as the initial
+  scale (the origin at degree one and the 2d axes at degree three), then
+  calibrate from observed family data.
 * Boundary starts account for surface nodes, remaining interior bubble
   moment rank, and the loss of free coordinates on each boundary. In boxes
   the union of Lobatto facet grids counts shared edges/corners only once.

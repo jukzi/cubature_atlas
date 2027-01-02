@@ -47,6 +47,24 @@ class OrbitDomainProof(unittest.TestCase):
         for key in RULES:
             self.assertFalse(self.check(key, 1.001)[1]["proved"], key)
 
+    def test_block_row_selection_matches_scalar_ill_conditioned(self):
+        import numpy as np
+        from flint import arb, ctx
+        rng = np.random.default_rng(42)
+        base = rng.normal(size=(72, 96))
+        with ctx.workprec(400):
+            rows = []
+            for i, a in enumerate(base):
+                row = [arb(float(v))*arb(10)**(-i//3) for v in a]
+                if i:
+                    row = [(x+y).mid() for x, y in zip(row, rows[-1])]
+                rows.append(row)
+            q = od.orthonormal_rows(rows)
+            ref = od._orthonormal_rows_scalar(rows)
+            np.testing.assert_allclose(q@q.T, np.eye(len(q)), atol=1e-12)
+            np.testing.assert_allclose(q.T@q, ref.T@ref, atol=1e-12)
+            self.assertIsNone(od.orthonormal_rows(rows[:-1]+[rows[-2]]))
+
     def test_precise_path_proves_without_the_float_attempt(self):
         with patch.object(od, "krawczyk", return_value=None):
             self.test_rules_are_proved()

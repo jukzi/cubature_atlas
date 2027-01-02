@@ -94,7 +94,7 @@ def gallery(t, name):
     for ax, (domain, label, rule_id) in zip(axs, EXAMPLES):
         r = example_rule(domain, rule_id)
         draw_rule(ax, r, t, t["atlas"])
-        ax.set_title("%s, degree %d\n%d nodes" % (label, r["degree"], r["points"]), color=t["ink"], fontsize=11, pad=6)
+        ax.set_title("%s, p = %d\nN = %d nodes" % (label, r["degree"], r["points"]), color=t["ink"], fontsize=11, pad=6)
     fig.text(0.5, 0.02, "Marker area proportional to the weight. Every rule integrates all polynomials up to its degree exactly.", ha="center", color=t["ink2"], fontsize=9)
     fig.subplots_adjust(left=0.01, right=0.99, top=0.84, bottom=0.1, wspace=0.08)
     fig.savefig(os.path.join(OUT, "readme_gallery_%s.png" % name), dpi=150, facecolor=t["bg"])
@@ -107,7 +107,7 @@ def outside(t, name):
     draw_rule(ax, r, t, t["atlas"], outside_color=t["po"])
     ax.set_xlim(-1.3, 1.45)
     ax.set_ylim(-1.3, 1.45)
-    ax.set_title("Square, degree 8: 15 nodes,\none of them outside", color=t["ink"], fontsize=10)
+    ax.set_title("Square, p = 8: N = 15 nodes,\none of them outside", color=t["ink"], fontsize=10)
     fig.subplots_adjust(left=0.02, right=0.98, top=0.86, bottom=0.02)
     fig.savefig(os.path.join(OUT, "readme_outside_%s.png" % name), dpi=150, facecolor=t["bg"])
     plt.close(fig)

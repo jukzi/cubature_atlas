@@ -1,0 +1,34 @@
+{
+ "id": "CA-E2-07-56-PI-SEQW",
+ "file": "rules/atlas/sym/equal_weights/plane_gauss/CA-E2-07-56-PI-SEQW.json",
+ "domain": "plane_gauss",
+ "degree": 7,
+ "points": 56,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "eb26c4fd91e7367a",
+ "stored": {
+  "res_bound": 1.3435195401771577e-16,
+  "res_ok": true,
+  "margin_exact": 1.0,
+  "minw_exact": 0.05609986881410345,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "gauss-weight-orbit-group",
+  "inside": true,
+  "outside": false,
+  "dist": 5.867731932487818e-15,
+  "equations": 6,
+  "unknowns": 6,
+  "group": 8,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.01,
+ "ok_stored": true,
+ "ok_exist": true
+}

@@ -49,7 +49,7 @@ def evaluate(c,exps,mult,free,radius=F(0),residual=False):
     import flint
     N=len(c)//5; M=len(exps); unk=set(free)
     C=[_aq(v) + (flint.arb(0,_aq(radius)) if i in unk and radius else 0) for i,v in enumerate(c)]
-    k=sum(exps[0]); P=[]
+    k=max(map(sum,exps)); P=[]
     for j in range(N):
         p=[]
         for i in range(4):
@@ -176,3 +176,32 @@ def prove_antipodal(n,Xq,Wq):
             v=prove_orbits(*s,Xq,Wq,mode+'-mirror')
             if v.get('proved'):return v
     return out
+
+def prove_equal_free(n,Xq,Wq):
+    """Certify fixed equal weights and unrestricted points on the unit S³.
+
+    Each singleton has four Cartesian variables and an exact norm equation.
+    The constant moment is identically one because all normalized weights
+    are fixed to 1/N. The remaining monomials with exponent of x4 at most
+    one span the quotient by x1²+x2²+x3²+x4²-1. Thus the retained
+    equations imply every polynomial moment through n, for both parities.
+    """
+    mode = "equal-free-sphere3-krawczyk"
+    fail = lambda reason: dict(proved=False, mode=mode, reason=reason)
+    N = len(Xq)
+    if n < 2 or not N or len(Wq) != N:
+        return fail("not an equal-weight candidate")
+    w = F(1,N)
+    if any(abs(v-w)>F(1,10**12) for v in Wq):
+        return fail("weights do not match exact equal mass")
+    M = math.comb(n+4,4)-math.comb(n+2,4)-1+N
+    if M>4*N or M*max(M,5*N)>MAX_DENSE_ENTRIES:
+        return fail("equal-free dense proof system exceeds workspace budget")
+    a = [(i,j,k,l) for l in range(2) for i in range(n-l+1)
+         for j in range(n-l-i+1) for k in range(n-l-i-j+1)
+         if i+j+k+l]
+    if len(a)+N != M:
+        return fail("incorrect quotient dimension")
+    groups = [[(i,(1,1,1,1))] for i in range(N)]
+    c = [v for p in Xq for v in [*p,w]]
+    return prove_orbits(groups,c,a,set(range(4,5*N,5)),Xq,Wq,mode)

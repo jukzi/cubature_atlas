@@ -64,5 +64,6 @@
   [0.7343215205929391, 0.7343215205929391, 0.0, 0.0, 0.0327854372199327]
  ],
  "copied_from": "rules/literature/4d/hyperball/sym/stroud_ball_1967/CA-B4-07-49-PO-ST67B.json",
- "interpolation": {"degree": 3, "condition": 2.413688136214312}
+ "interpolation": {"degree": 3, "condition": 2.413688136214312},
+ "embedding": {"status":"no_reduction","degree":5,"points":49}
 }

@@ -4074,5 +4074,6 @@
   [-1.0, 0.0, 0.0, 0.0036500014723067323],
   [1.0, 0.0, 0.0, 0.0036500014723067453]
  ],
- "interpolation": {"degree": 57, "condition": 128036807886.10478}
+ "interpolation": {"degree": 57, "condition": 128036807886.10478},
+ "embedding": {"status":"unavailable","degree":53}
 }

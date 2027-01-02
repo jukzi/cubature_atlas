@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-38-394-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/square/CA-C2-38-394-PI-TW.json",
+ "domain": "square",
+ "degree": 38,
+ "points": 394,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "263918269b180f58",
+ "stored": {
+  "res_bound": 1.2642322136553282e-14,
+  "res_ok": true,
+  "margin_exact": 0.0012438573967345,
+  "minw_exact": 0.0002727848510128037,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 3.342821907427873e-16,
+  "kratio": 0.666666669957531,
+  "mode": "full",
+  "equations": 780,
+  "unknowns": 1182,
+  "dist": 3.0073247663967536e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 2.36,
+ "ok_stored": true,
+ "ok_exist": true
+}

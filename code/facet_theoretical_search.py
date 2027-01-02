@@ -27,27 +27,27 @@ def starter(dom,count,seed):
     angles[:,radial]=2*np.arcsin(u[:,radial])
     return angles.clip(.004,np.pi-.004)
 
-def arrays(B,p):
-    X,rho,F=evaluate(B,p,False);w=VOL[B.name]*rho/rho.sum()
+def arrays(B,p,equal=False):
+    X,rho,F=evaluate(B,p,equal);w=VOL[B.name]*rho/rho.sum()
     r=w@F-B.T
     return X,w,F,r,rho
 
-def residual_jac(B,p):
-    X,w,F,r,rho=arrays(B,p)
-    J=np.empty((len(r),len(p),3))
+def residual_jac(B,p,equal=False):
+    X,w,F,r,rho=arrays(B,p,equal)
+    J=np.empty((len(r),len(p),p.shape[1]))
     avg=w@F/VOL[B.name]
-    for axis in range(3):
+    for axis in range(p.shape[1]):
         q=p.astype(complex);q[:,axis]+=1e-25j
-        _,g,V=evaluate(B,q,False)
+        _,g,V=evaluate(B,q,equal)
         J[:,:,axis]=(V.imag.T*w+(F.T-avg[:,None])*g.imag*VOL[B.name]/rho.sum())*1e25
     return r,J.reshape(len(r),-1)
 
-def fit(B,p,deadline,iterations=220):
+def fit(B,p,deadline,iterations=220,equal=False):
     floor=.02 if B.name=="pyramid" else .003
     p=p.copy().clip(floor,np.pi-floor);lam=1e-3
     for _ in range(iterations):
         if time.monotonic()>=deadline:break
-        r,J=residual_jac(B,p);cost=r@r
+        r,J=residual_jac(B,p,equal);cost=r@r
         if max(abs(r))<2e-14:break
         scale=1/np.maximum(np.linalg.norm(J,axis=0),.005)
         A=J*scale;H=A@A.T;diag=np.mean(np.diag(H))
@@ -55,17 +55,17 @@ def fit(B,p,deadline,iterations=220):
             try:step=-scale*(A.T@cho_solve(cho_factor(H+lam*diag*np.eye(len(r))),r))
             except np.linalg.LinAlgError:lam*=5;continue
             q=(p+step.reshape(p.shape)*min(1.,.5/max(1e-100,np.max(abs(step))))).clip(floor,np.pi-floor)
-            tr=arrays(B,q)[3]
+            tr=arrays(B,q,equal)[3]
             if tr@tr<cost:
                 p=q;lam=max(1e-13,lam/4);break
             lam*=5
         else:break
-    return p,float(max(abs(arrays(B,p)[3])))
+    return p,float(max(abs(arrays(B,p,equal)[3])))
 
-def valid(B,degree,p):
-    X,W,*_=arrays(B,p)
+def valid(B,degree,p,equal=False):
+    X,W,*_=arrays(B,p,equal)
     sep=cKDTree(X).query(X,k=2)[0][:,1].min();margin=atlas.margin(B.name,X)
-    mono=atlas.moment_residual(B.name,degree,X,W);dev=atlas.theoretical_weight_deviation(B.name,X,W)
+    mono=atlas.moment_residual(B.name,degree,X,W);dev=0 if equal else atlas.theoretical_weight_deviation(B.name,X,W)
     if atlas.quality(W.min(),margin)!="PI" or sep<1e-5 or mono>atlas.RES_TOL or dev>atlas.THEO_WEIGHT_TOL:
         print("Rejected fitted geometry/density",len(W),"spacing",sep,"margin",margin,"mono",mono,"density",dev,flush=True)
         return None

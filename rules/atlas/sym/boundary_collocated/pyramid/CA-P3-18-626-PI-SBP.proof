@@ -1,0 +1,34 @@
+{
+ "id": "CA-P3-18-626-PI-SBP",
+ "file": "rules/atlas/sym/boundary_collocated/pyramid/CA-P3-18-626-PI-SBP.json",
+ "domain": "pyramid",
+ "degree": 18,
+ "points": 626,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "70225f1d029f1ab0",
+ "stored": {
+  "res_bound": 9.86247722211736e-15,
+  "res_ok": true,
+  "margin_exact": -1e-16,
+  "minw_exact": 1.222068525437105e-07,
+  "quality_exact": "PO"
+ },
+ "exist": {
+  "proved": true,
+  "r": 3.407500264424345e-14,
+  "kratio": 0.6666670509239295,
+  "mode": "sym8",
+  "equations": 220,
+  "unknowns": 369,
+  "dist": 5.582849543456984e-10,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "basis": "pyramid-jacobi"
+ },
+ "seconds": 1.8,
+ "ok_stored": true,
+ "ok_exist": true
+}

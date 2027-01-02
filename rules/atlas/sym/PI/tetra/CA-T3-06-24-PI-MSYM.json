@@ -40,5 +40,6 @@
   [0.6030056647916492, 0.2696723314583158, 0.06366100187501753, 0.008035714285714285]
  ],
  "copied_from": "rules/literature/3d/tetra/sym/chuluunbaatar_2022/CA-T3-06-24-PI-CH.json",
- "interpolation": {"condition": 2.3205461159376184, "degree": 3}
+ "interpolation": {"condition": 2.3205461159376184, "degree": 3},
+ "embedding": {"status":"no_reduction","degree":4,"points":24}
 }

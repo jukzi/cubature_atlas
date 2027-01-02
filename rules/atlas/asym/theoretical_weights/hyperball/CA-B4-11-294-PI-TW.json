@@ -308,5 +308,6 @@
  ],
  "method": "Continue central source through density exponent from equal masses to normalized sqrt(1-r^2), then delete pairs with exact Gram-scaled analytic Jacobian and damped dual Newton. Release cyclic rotations to antipodal pairs and remove pairs by minimum-norm Newton. Equal weights with cyclic complex-plane rotation orbits, invariant complex moments, projected minimum-norm Newton and stratified volume starts.",
  "reproduce": {"script": "code/hyperball_tw_fast_continue.py", "seed": 334, "command": "python code/hyperball_cyclic_equal.py --degree 11 --group 10 --frequency 3 --orbits 40 --min-orbits 30 --seed 412 --tries 2 --seconds 130 --out results && python code/hyperball_cyclic_pair_reduce.py --source results/CA-B4-11-310-PI-EQW.json --group 10 --minimum 294 --seed 334 --seconds 65 --out results && python code/hyperball_tw_fast_continue.py --degree 11 --source rules/atlas/asym/equal_weights/hyperball/CA-B4-11-300-PI-EQW.json --seed 20261230 --seconds 115 --out results"},
- "interpolation": {"degree": 6, "condition": 10.560055694743651}
+ "interpolation": {"degree": 6, "condition": 10.560055694743651},
+ "embedding": {"status":"no_reduction","degree":9,"points":294}
 }

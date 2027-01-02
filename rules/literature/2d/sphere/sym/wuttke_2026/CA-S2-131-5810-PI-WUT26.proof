@@ -1,0 +1,35 @@
+{
+ "id": "CA-S2-131-5810-PI-WUT26",
+ "file": "rules/literature/2d/sphere/sym/wuttke_2026/CA-S2-131-5810-PI-WUT26.json",
+ "domain": "sphere",
+ "degree": 131,
+ "points": 5810,
+ "quality": "PI",
+ "status": "numerical",
+ "sha": "3b60b8a81a399320",
+ "stored": {
+  "res_bound": 5.34985316166214e-30,
+  "res_ok": true,
+  "margin_exact": -1.5364121440865808e-34,
+  "minw_exact": 0.00012233799035138155,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "sym48-arb-invariant",
+  "equations": 385,
+  "unknowns": 385,
+  "r": 2.477050336072867e-33,
+  "dist": 6.192625840182168e-34,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "precision_bits": 2144
+ },
+ "seconds": 98.37,
+ "ok_stored": true,
+ "ok_exist": true
+}

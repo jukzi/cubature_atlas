@@ -1,0 +1,28 @@
+{
+ "id": "CA-B4-03-8-PI-EMB",
+ "family": "embedded",
+ "domain": "hyperball",
+ "dimension": 4,
+ "degree": 3,
+ "points": 8,
+ "quality": "PI",
+ "symmetry": "g2",
+ "status": "proven",
+ "origin": "found",
+ "author": "Cubature Atlas numerical search",
+ "method": "Exact antipodal expansion from a joint even-orthogonal-moment fit. Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Exact copy of rules/literature/4d/hyperball/sym/stroud_1971/CA-B4-03-8-PI-ST.json; nodes and weights unchanged. Hammer–Stroud 11-n (S_n:3-1), axis rule; no numerical fitting. Exact analytical parameters evaluated then rounded once, or published decimal parameters preserved to their stated precision.",
+ "reproduce": {"script": "code/embedded_four_central.py", "seed": 625, "command": "python code/embedded_four_central.py --domain hyperball --degree 3 --high 8 --low 2 --seed 625 --seconds 12.0 --out results"},
+ "nodes": [
+  [-0.003435583245612292, 0.7222953089885125, 0.0558858246519479, -0.0287725118329158, 0.7822985091879738],
+  [0.003435583245612292, -0.7222953089885125, -0.0558858246519479, 0.0287725118329158, 0.7822985091879738],
+  [0.8570292283740693, 0.0040760687397883655, 8.467458785042453e-06, 7.065173174089368e-06, 0.5598702785743871],
+  [-0.8570292283740693, -0.0040760687397883655, -8.467458785042453e-06, -7.065173174089368e-06, 0.5598702785743871],
+  [0.00023086166000093721, -0.05070488375450026, 0.8028117091046879, 0.2864227366826282, 0.5640168462127524],
+  [-0.00023086166000093721, 0.05070488375450026, -0.8028117091046879, -0.2864227366826282, 0.5640168462127524],
+  [-0.0002609973153309923, 0.05407048056165218, -0.2840383473941842, 0.8057007327047712, 0.5612154662972263],
+  [0.0002609973153309923, -0.05407048056165218, 0.2840383473941842, -0.8057007327047712, 0.5612154662972263]
+ ],
+ "embedding": {"degree": 1, "points": 2, "weights": [[0, 2.4674011002723395], [1, 2.4674011002723395]], "status": "found", "quality": "PI",
+ "certificate": {"status":"proven","proved":true,"sha":"0c21a79b233c7564bca42adf9a00806af4c7f444c9841a4e719a0d6d386942da","stored_res_bound":6.270104310681108e-17,"mode":"joint-central-krawczyk","dist":3.797705009777627e-14,"equations":12}},
+ "interpolation": {"degree": 1, "condition": 1.1820682291076978}
+}

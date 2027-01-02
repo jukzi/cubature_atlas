@@ -49,8 +49,10 @@ DIM = {'interval': 1, 'triangle': 2, 'square': 2, 'disk': 2,
        'tetra': 3, 'cube': 3, 'pyramid': 3, 'prism': 3, 'sphere': 3,
        'ball': 3, 'pentatope': 4, 'tesseract': 4, 'hyperball': 4,
        'hypersphere': 4, 'sphere3': 4, 'shell': 3, 'torus': 3,
-       'cylinder': 3, 'cone': 3}
+       'cylinder': 3, 'cone': 3,
+       'line_gauss': 1, 'plane_gauss': 2, 'space_gauss': 3, 'hyperspace_gauss': 4}
 BOX = {'interval', 'square', 'cube', 'tesseract'}
+HERMITE = {'line_gauss', 'plane_gauss', 'space_gauss', 'hyperspace_gauss'}   # R^d with the weight exp(-|x|^2)
 SIMPLEX = {'triangle', 'tetra', 'pentatope'}
 SURFACE = {'sphere', 'sphere3', 'hypersphere'}
 RADIAL = {'disk', 'ball', 'hyperball'} | SURFACE
@@ -125,6 +127,27 @@ def selected_indices(degree, d, columns):
 def box_basis(domain, degree, x, columns=None):
     tabs = [np.polynomial.legendre.legvander(c, degree)
             * np.sqrt((2*np.arange(degree+1)+1)/2) for c in x.T]
+    idxs = selected_indices(degree, x.shape[1], columns)
+    B = np.empty((len(x), len(idxs)), order='F')
+    for col, idx in enumerate(idxs):
+        v = np.ones(len(x))
+        for axis, k in enumerate(idx):
+            v *= tabs[axis][:, k]
+        B[:, col] = v
+    return B
+
+
+def hermite_basis(domain, degree, x, columns=None):
+    """Tensor products of the orthonormal Hermite polynomials (weight exp(-x^2))."""
+    tabs = []
+    for c in x.T:
+        t = np.empty((len(c), degree + 1))
+        t[:, 0] = math.pi ** -0.25
+        if degree:
+            t[:, 1] = math.sqrt(2) * c * t[:, 0]
+        for k in range(1, degree):
+            t[:, k + 1] = math.sqrt(2 / (k + 1)) * c * t[:, k] - math.sqrt(k / (k + 1)) * t[:, k - 1]
+        tabs.append(t)
     idxs = selected_indices(degree, x.shape[1], columns)
     B = np.empty((len(x), len(idxs)), order='F')
     for col, idx in enumerate(idxs):
@@ -254,6 +277,101 @@ def radial_basis(domain, degree, x, columns=None):
                     B[:, out] = radial*h
                     out += 1
                 col += 1
+    return B
+
+
+def cone_basis(degree, x):
+    """Homogenized disk basis times the correctly weighted vertical Jacobi.
+
+    In the cone (x,y) = z*(u,v). A degree-l disk basis polynomial is
+    homogenized by z^l, including at the apex. The volume Jacobian z^2
+    then leaves the vertical Jacobi weight z^(2*l+2).
+    """
+    z = x[:,2]
+    z2 = z*z
+    r2 = np.sum(x[:,:2]**2,axis=1)
+    harmonics = solid_harmonics(degree,x[:,:2])
+    B = np.empty((len(x),space_dimension('cone',degree)),order='F')
+    col = 0
+    for l in range(degree+1):
+        nv = degree-l+1
+        vertical = np.column_stack([
+            special.eval_jacobi(j,0,2*l+2,2*z-1)*math.sqrt(2*j+2*l+3)
+            for j in range(nv)
+        ])
+        for k in range(l//2+1):
+            h = l-2*k
+            # z^(2*k) P_k^(0,h)(2*r^2/z^2-1), with no division by z.
+            radial = hom_jacobi(k,h,z2-2*r2,z2)[-1]
+            radial *= (-1)**k*math.sqrt(2*(2*k+h+1))
+            for harmonic in harmonics[h]:
+                B[:,col:col+nv] = (radial*harmonic)[:,None]*vertical
+                col += nv
+    assert col == B.shape[1]
+    return B
+
+
+def cylinder_basis(degree, x):
+    """Product of normalized disk and interval polynomials; total degree."""
+    disk = radial_basis('disk',degree,x[:,:2])
+    vertical = np.polynomial.legendre.legvander(x[:,2],degree)
+    vertical *= np.sqrt((2*np.arange(degree+1)+1)/2)
+    B = np.empty((len(x),space_dimension('cylinder',degree)),order='F')
+    col = j = 0
+    for l in range(degree+1):
+        nv = degree-l+1
+        for _ in range(l+1):
+            B[:,col:col+nv] = disk[:,j,None]*vertical[:,:nv]
+            j += 1
+            col += nv
+    assert col == B.shape[1] and j == disk.shape[1]
+    return B
+
+
+@lru_cache(maxsize=8)
+def shell_radial_factors(degree):
+    """Orthogonal radial polynomials on the shell 1/2 <= r <= 1.
+
+    Factor a small weighted Legendre-Vandermonde for each angular degree
+    l. The Legendre coordinate ranges over [-1,1] in r^2; its degree-k
+    polynomial has degree 2*k in r. Gauss-Legendre with degree+2 radial
+    nodes exactly integrates products of total degree <= 2*degree plus
+    the r^2 Jacobian. QR avoids monomials and squared-conditioning.
+    """
+    t, w = special.roots_legendre(degree+2)
+    radius = (3+t)/4
+    s = (8*radius**2-5)/3
+    factors = []
+    for l in range(degree+1):
+        k = (degree-l)//2
+        B = np.polynomial.legendre.legvander(s,k)
+        B *= (np.sqrt(w/4)*radius**(l+1))[:,None]
+        R, = linalg.qr(B,mode='r',check_finite=False)
+        R = np.asfortranarray(R[:k+1])
+        if np.any(np.diag(R)==0) or not np.isfinite(R).all():
+            raise Unavailable('invalid shell radial factor')
+        # Choose the sign of the constant basis function consistently.
+        R *= np.sign(np.diag(R))[:,None]
+        factors.append(R)
+    return factors
+
+
+def shell_basis(degree,x):
+    """Normalized solid harmonics times shell radial polynomials."""
+    r2 = np.sum(x*x,axis=1)
+    s = (8*r2-5)/3
+    harmonics = solid_harmonics(degree,x)
+    factors = shell_radial_factors(degree)
+    B = np.empty((len(x),space_dimension('shell',degree)),order='F')
+    col = 0
+    for l,R in enumerate(factors):
+        nv = len(R)
+        radial = np.polynomial.legendre.legvander(s,nv-1)
+        radial = linalg.solve_triangular(R.T,radial.T,lower=True,check_finite=False).T
+        for harmonic in harmonics[l]:
+            B[:,col:col+nv] = harmonic[:,None]*radial
+            col += nv
+    assert col == B.shape[1]
     return B
 
 
@@ -388,7 +506,15 @@ def evaluation_matrix(domain, degree, x, columns=None, swapped=False):
     if domain in GENERAL:
         if columns is not None:
             raise ValueError('general basis does not use symmetry blocks')
+        if domain == 'cone':
+            return cone_basis(degree,x)
+        if domain == 'cylinder':
+            return cylinder_basis(degree,x)
+        if domain == 'shell':
+            return shell_basis(degree,x)
         return general_basis(domain, degree, x)
+    if domain in HERMITE:
+        return hermite_basis(domain, degree, x, columns)
     if domain in BOX:
         return box_basis(domain, degree, x, columns)
     if domain in RADIAL:
@@ -459,7 +585,7 @@ def sign_reduction(domain, x):
     and orbit rows in each block differ only by a sign. They collapse with
     sqrt(multiplicity) factors without altering its singular values.
     """
-    if domain in BOX or domain in RADIAL:
+    if domain in BOX or domain in RADIAL or domain in HERMITE:
         candidates = tuple(range(x.shape[1]))
     elif domain == 'pyramid':
         candidates = (0,1)
@@ -573,7 +699,7 @@ def singular_values(domain, degree, x, budget, reduction=None):
 
 def tensor_cap(domain, x):
     """Exact cartesian-product geometry implies a polynomial vanishes at cap+1."""
-    if domain not in BOX or x.shape[1] == 1:
+    if (domain not in BOX and domain not in HERMITE) or x.shape[1] == 1:
         return None
     counts = [len(np.unique(v)) for v in x.T]
     if math.prod(counts) != len(x) or len(np.unique(x,axis=0)) != len(x):

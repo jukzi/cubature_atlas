@@ -350,5 +350,6 @@
   [0.01864147733237176, 0.9654563930131538, 0.9665113169211308, 0.00021793168339710967]
  ],
  "copied_from": "rules/literature/3d/prism/asym/slobodkins_tausch_2023/CA-W3-18-335-PI-SLT.json",
- "interpolation": {"degree": 10, "condition": 15.36389408995075}
+ "interpolation": {"degree": 10, "condition": 15.36389408995075},
+ "embedding": {"status":"no_reduction","degree":16,"points":335}
 }

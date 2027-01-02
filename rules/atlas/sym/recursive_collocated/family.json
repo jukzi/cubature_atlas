@@ -3,7 +3,7 @@
   "tag": "SBR",
   "role": "own",
   "tableOrder": 50,
-  "filter": {"geometry": 4, "weights": ["positive"]},
+  "filter": {"geometry": 5, "weights": ["positive"]},
   "quality": "PI",
   "name": {
     "en": "Recursively boundary-collocated rules (SBR)",

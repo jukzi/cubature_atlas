@@ -24,6 +24,9 @@ import numpy as np
 
 TOL = 1e-12          # same as INSIDE_TOL in build_atlas.py
 BOX = ("interval", "square", "cube", "tesseract")
+NO_BOUNDARY = frozenset(("interval", "line_gauss", "plane_gauss", "space_gauss",
+                         "hyperspace_gauss", "sphere", "torus", "sphere3"))
+RECURSIVE = frozenset(("cube", "tetra", "tesseract", "pentatope"))
 
 
 def facet_degree(dom, n):
@@ -461,6 +464,21 @@ def axial_facets(dom, X):
     return out
 
 
+def _distinct_facets(faces):
+    """Reuse a completed check only for byte-identical ordered facet arrays.
+
+    No sorting, approximate equality or symmetry assumption is involved.
+    Keeping point order, dtype and shape fixed also preserves the numerical
+    behaviour of the facet quadrature solver.
+    """
+    seen = set()
+    for P in faces:
+        key = (P.dtype.str, P.shape, P.tobytes())
+        if key not in seen:
+            seen.add(key)
+            yield P
+
+
 def facets_have_rules(dom, X, d):
     """Every facet of the domain carries a positive rule of degree d on the nodes that lie on it."""
     if dom == "pyramid":
@@ -473,47 +491,74 @@ def facets_have_rules(dom, X, d):
     if dom in ("cylinder", "cone"):
         return all(has_positive_rule(P, kind, 2, d) for P, kind in axial_facets(dom, X))
     fs, kind, k = facets(dom, X)
-    return all(has_positive_rule(P, kind, k, d) for P in fs)
+    return all(has_positive_rule(P, kind, k, d) for P in _distinct_facets(fs))
 
 
 def edges_of_faces_have_rules(dom, X, d):
     """3D: every edge of every face carries a positive rule of degree d (with the nodes of the face on that edge)."""
     fs, kind, k = facets(dom, X)
     sub = "square" if dom == "cube" else "triangle"
-    return all(facets_have_rules(sub, P, d) for P in fs)
+    return all(facets_have_rules(sub, P, d) for P in _distinct_facets(fs))
+
+
+def flags_without_nodes(dom, symmetry):
+    """Resolve the same flags without coordinates when the old test short-circuits.
+
+    None means actual node/weight checks are still required. Axial symmetry
+    must always be tested on the nodes, not inferred from the symmetry label.
+    """
+    if dom in NO_BOUNDARY:
+        return None, None
+    if dom in ("cylinder", "cone"):
+        return None
+    symmetric = symmetry == "full"
+    if dom == "disk":
+        # The group of the disk is infinite: even dihedral groups count.
+        symmetric = symmetry[:1] == "d" and symmetry[1:].isdigit() and int(symmetry[1:]) % 2 == 0
+    if not symmetric:
+        return False, False if dom in RECURSIVE else None
+    return None
 
 
 def is_boundary_collocated(dom, X, W, n, symmetry):
     """None where the family does not exist (interval, sphere and unsupported round domains)."""
-    if dom in ("interval", "sphere", "torus", "sphere3"):
-        return None
-    symmetric = symmetry == "full"
-    if dom == "disk":
-        # the group of the disk is infinite: even dihedral groups count, as for the best symmetric rules
-        symmetric = symmetry[:1] == "d" and symmetry[1:].isdigit() and int(symmetry[1:]) % 2 == 0
+    flags = flags_without_nodes(dom, symmetry)
+    if flags is not None:
+        return flags[0]
+    symmetric = True
     if dom in ("cylinder", "cone"):
         import atlas_symmetry
         symmetric = atlas_symmetry.axial_best_symmetric({"domain": dom, "nodes": X, "weights": W})
     return bool(symmetric and W.min() > 0 and facets_have_rules(dom, X, facet_degree(dom, n)))
 
 
-def is_recursive(dom, X, W, n, symmetry):
-    """Check all lower-dimensional traces of a 3D or 4D collocated rule."""
+def _recursive_after_boundary(dom, X, n, symmetry):
+    """Check recursive traces after boundary collocation has already passed."""
     if dom in ("tesseract", "pentatope"):
-        if not is_boundary_collocated(dom, X, W, n, symmetry):
-            return False
         sub = "cube" if dom == "tesseract" else "tetra"
         degree = facet_degree(dom, n)
         # Volume weights restricted to a facet are not its quadrature weights.
         # Only positivity is needed here, since each trace solves for its own.
         return all(is_recursive(sub, P, np.ones(len(P)), degree, symmetry)
-                   for P in facets(dom, X)[0])
-    if dom not in ("cube", "tetra"):
-        return None
+                   for P in _distinct_facets(facets(dom, X)[0]))
     V = np.array(list(itertools.product((-1.0, 1.0), repeat=3))) if dom == "cube" else np.array([[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1.0]])
     corners = all(np.abs(X - v).max(1).min() <= TOL for v in V)     # Gauss-Lobatto edges contain the vertices
-    return bool(is_boundary_collocated(dom, X, W, n, symmetry) and corners
-                and edges_of_faces_have_rules(dom, X, edge_degree(facet_degree(dom, n))))
+    return bool(corners and edges_of_faces_have_rules(dom, X, edge_degree(facet_degree(dom, n))))
+
+
+def is_recursive(dom, X, W, n, symmetry):
+    """Check all lower-dimensional traces of a 3D or 4D collocated rule."""
+    if dom not in RECURSIVE:
+        return None
+    return bool(is_boundary_collocated(dom, X, W, n, symmetry)
+                and _recursive_after_boundary(dom, X, n, symmetry))
+
+
+def boundary_flags(dom, X, W, n, symmetry):
+    """Compute both flags, sharing the top-level facet quadrature test."""
+    bc = is_boundary_collocated(dom, X, W, n, symmetry)
+    rec = bool(bc and _recursive_after_boundary(dom, X, n, symmetry)) if dom in RECURSIVE else None
+    return bc, rec
 
 
 def has_corners(dom, X):

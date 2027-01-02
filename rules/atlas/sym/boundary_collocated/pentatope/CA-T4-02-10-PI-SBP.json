@@ -23,5 +23,6 @@
  ],
  "method": "Mixed-integer orbit selection with independent positive trace weights.",
  "reproduce": {"script": "code/collocated_4d.py", "seed": null, "command": "python code/collocated_4d.py pentatope --degree 2 --out results"},
- "interpolation": {"degree": 1, "condition": 1.7853571071357122}
+ "interpolation": {"degree": 1, "condition": 1.7853571071357122},
+ "embedding": {"status":"not_applicable"}
 }

@@ -34,12 +34,21 @@ jobs:
         if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
         with:
           fetch-depth: ${{ github.event_name == 'pull_request' && 2 || 1 }}
+      - name: Classify intermediate data-only PR
+        id: stage
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        run: |
+          python3 tools/pr_stage.py --base HEAD^1 >> "$GITHUB_OUTPUT"
+      - name: Defer intermediate or ledger-only preview
+        if: steps.stage.outputs.stage == 'search_pending' || steps.stage.outputs.stage == 'rule_pending' || steps.stage.outputs.stage == 'ledger_only'
+        run: echo "Preview deferred until the search/proof commit, or no website data changed." >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/setup-python@v6
+        if: steps.stage.outputs.stage == 'normal' || steps.stage.outputs.stage == ''
         with:
           python-version: "3.12"
       - name: Check for rules awaiting interval proofs
         id: pending
-        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && steps.stage.outputs.stage == 'normal'
         run: |
           python tools/checkout_pending.py --base HEAD^1
           out=$(python tools/prepare_pr_rules.py --base HEAD^1 --check-pending)
@@ -48,30 +57,40 @@ jobs:
             echo "Skipping site preview until Interval proofs minimises the proposed rule(s) and commits their .proof file(s)." >> "$GITHUB_STEP_SUMMARY"
           fi
       - name: Materialize full tree before building the preview
-        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && steps.pending.outputs.pending != 'true'
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && steps.pending.outputs.pending != 'true' && (steps.stage.outputs.stage == 'normal' || steps.stage.outputs.stage == '')
         run: |
           if [ "$(git config --bool core.sparseCheckout || true)" = true ]; then
             git sparse-checkout disable
           fi
       - name: Detect changed rule files
-        if: github.event_name == 'pull_request' && steps.pending.outputs.pending != 'true'
+        if: github.event_name == 'pull_request' && steps.pending.outputs.pending != 'true' && (steps.stage.outputs.stage == 'normal' || steps.stage.outputs.stage == '')
         id: rules
         run: |
           paths=$(git diff --name-only --no-renames --diff-filter=AM HEAD^1 HEAD -- ':(glob)rules/*/*/CA-*.json' ':(glob)rules/literature/*d/*/*/CA-*.json' ':(glob)rules/literature/*d/*/*/*/CA-*.json' ':(glob)rules/atlas/*/*/CA-*.json' ':(glob)rules/atlas/*/*/*/CA-*.json')
           if [ -n "$paths" ]; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
+      - name: Detect PRs that only touch rule JSON and proof files
+        if: github.event_name == 'pull_request' && steps.pending.outputs.pending != 'true' && (steps.stage.outputs.stage == 'normal' || steps.stage.outputs.stage == '')
+        id: rulesonly
+        run: |
+          # Such PRs get only the rule images in a comment, no live preview site.
+          other=$(git diff --name-only --no-renames HEAD^1 HEAD | grep -Ev '^rules/.*\.(json|proof)$|^rules/atlas/(sym|asym)/[A-Za-z0-9_-]+/[A-Za-z0-9_-]+/search\.jsonl$' || true)
+          if [ -z "$other" ] && [ -n "$(git diff --name-only HEAD^1 HEAD)" ]; then
+            echo "only=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/cache@v5
-        if: steps.pending.outputs.pending != 'true'
+        if: steps.pending.outputs.pending != 'true' && (steps.stage.outputs.stage == 'normal' || steps.stage.outputs.stage == '')
         with:
           path: ~/.cache/pip
-          key: ${{ runner.os }}-pip-3.12-numpy-scipy${{ steps.rules.outputs.changed == 'true' && '-matplotlib' || '' }}
+          key: ${{ runner.os }}-pip-3.12-numpy-scipy-flint${{ steps.rules.outputs.changed == 'true' && '-matplotlib' || '' }}-${{ hashFiles('requirements-search.txt') }}
           restore-keys: |
+            ${{ runner.os }}-pip-3.12-numpy-scipy-flint${{ steps.rules.outputs.changed == 'true' && '-matplotlib' || '' }}-
             ${{ runner.os }}-pip-3.12-
-      - if: steps.pending.outputs.pending != 'true'
-        run: pip install numpy scipy
+      - if: steps.pending.outputs.pending != 'true' && (steps.stage.outputs.stage == 'normal' || steps.stage.outputs.stage == '')
+        run: pip install numpy scipy "python-flint>=0.9.0,<1"
       - name: Restore derived rule data and cached site files
-        if: steps.pending.outputs.pending != 'true'
+        if: steps.pending.outputs.pending != 'true' && (steps.stage.outputs.stage == 'normal' || steps.stage.outputs.stage == '')
         uses: actions/cache/restore@v5
         with:
           path: .cache/atlas
@@ -88,21 +107,21 @@ jobs:
           path: .cache/atlas
           key: atlas-derived-${{ github.sha }}
       - name: Build preview website
-        if: github.event_name == 'pull_request' && steps.pending.outputs.pending != 'true'
+        if: github.event_name == 'pull_request' && steps.pending.outputs.pending != 'true' && (steps.stage.outputs.stage == 'normal' || steps.stage.outputs.stage == '') && steps.rulesonly.outputs.only != 'true'
         run: python -u tools/build_atlas.py --site-only --preview
       - name: Render new or changed rules
-        if: steps.pending.outputs.pending != 'true' && steps.rules.outputs.changed == 'true'
+        if: steps.pending.outputs.pending != 'true' && (steps.stage.outputs.stage == 'normal' || steps.stage.outputs.stage == '') && steps.rules.outputs.changed == 'true'
         run: |
           pip install matplotlib
           python tools/render_pr_rules.py --base HEAD^1 --out site/rule-images
       - name: Measure selected preview bytes
-        if: github.event_name == 'pull_request' && steps.pending.outputs.pending != 'true'
+        if: github.event_name == 'pull_request' && steps.pending.outputs.pending != 'true' && (steps.stage.outputs.stage == 'normal' || steps.stage.outputs.stage == '')
         id: preview
         run: |
           name=$(python -c 'from pathlib import Path; from tools.assemble_pages import preview_artifact_name; print(preview_artifact_name(Path("site")))')
           echo "artifact=$name" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v6
-        if: github.event_name == 'pull_request' && steps.pending.outputs.pending != 'true'
+        if: github.event_name == 'pull_request' && steps.pending.outputs.pending != 'true' && (steps.stage.outputs.stage == 'normal' || steps.stage.outputs.stage == '')
         with:
           name: ${{ steps.preview.outputs.artifact }}
           path: site

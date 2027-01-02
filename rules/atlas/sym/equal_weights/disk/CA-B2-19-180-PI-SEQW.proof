@@ -1,0 +1,34 @@
+{
+ "id": "CA-B2-19-180-PI-SEQW",
+ "file": "rules/atlas/sym/equal_weights/disk/CA-B2-19-180-PI-SEQW.json",
+ "domain": "disk",
+ "degree": 19,
+ "points": 180,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "383864a9cd5cf623",
+ "stored": {
+  "res_bound": 2.2329124186351065e-13,
+  "res_ok": true,
+  "margin_exact": 0.022352489971862344,
+  "minw_exact": 0.017453292519943295,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 3.4555293371725707e-16,
+  "mode": "d20",
+  "equations": 10,
+  "unknowns": 18,
+  "dist": 1.9420041354219215e-15,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 1.09,
+ "ok_stored": true,
+ "ok_exist": true
+}

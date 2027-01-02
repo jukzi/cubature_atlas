@@ -1,0 +1,34 @@
+{
+ "id": "CA-E2-11-1156-PI-EQW",
+ "file": "rules/atlas/asym/equal_weights/plane_gauss/CA-E2-11-1156-PI-EQW.json",
+ "domain": "plane_gauss",
+ "degree": 11,
+ "points": 1156,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "91aaa7141660bc92",
+ "stored": {
+  "res_bound": 5.969881873976274e-16,
+  "res_ok": true,
+  "margin_exact": 1.0,
+  "minw_exact": 0.002717640703797399,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "gauss-weight-orbit-group",
+  "inside": true,
+  "outside": false,
+  "dist": 1.12749470325255e-13,
+  "equations": 36,
+  "unknowns": 36,
+  "group": 2,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.59,
+ "ok_stored": true,
+ "ok_exist": true
+}

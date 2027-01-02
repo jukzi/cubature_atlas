@@ -1,0 +1,33 @@
+{
+ "id": "CA-P3-10-71-PO-MPC",
+ "file": "rules/atlas/asym/PO/pyramid/CA-P3-10-71-PO-MPC.json",
+ "domain": "pyramid",
+ "degree": 10,
+ "points": 71,
+ "quality": "PO",
+ "status": "proposed",
+ "sha": "386b4940b0221336",
+ "stored": {
+  "res_bound": 6.0475499466929565e-15,
+  "res_ok": true,
+  "margin_exact": -0.2689785058585436,
+  "minw_exact": 8.294663496123434e-05,
+  "quality_exact": "PO"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.5770642721128695e-16,
+  "kratio": 0.66666919116156,
+  "mode": "sym2",
+  "equations": 161,
+  "unknowns": 161,
+  "dist": 8.833452799153091e-14,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PO"
+ },
+ "seconds": 0.13,
+ "ok_stored": true,
+ "ok_exist": true
+}

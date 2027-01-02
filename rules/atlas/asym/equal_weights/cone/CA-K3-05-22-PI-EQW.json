@@ -150,5 +150,6 @@
   "seed": null,
   "command": "OPENBLAS_NUM_THREADS=1 python code/rotsolve.py cone 5 --equal --out results"
  },
- "interpolation": {"degree": 2, "condition": 1.0000000000000313}
+ "interpolation": {"degree": 2, "condition": 1.0000000000000313},
+ "embedding": {"status":"found","degree":3,"points":15,"quality":"PI","weights":[[6,0.07355026600591451],[7,0.0735502660059146],[8,0.07355026600591451],[9,0.10339694115920135],[10,0.10339694115920128],[11,0.10339694115920141],[12,0.07970618405623821],[13,0.07970618405623843],[14,0.07970618405623808],[15,0.0285815181412185],[16,0.028581518141218395],[17,0.02858151814121854],[19,0.06997685365343455],[20,0.10948846829576886],[21,0.01202750115967651]],"certificate":{"status":"proven","proved":true,"sha":"e823ef74f27a03003f7250b303dff31acf20db26da4f667a58acc55591f9b660","stored_res_bound":1.582656331158835e-16,"mode":"joint-krawczyk","dist":1.7344966871403447e-13,"equations":76}}
 }

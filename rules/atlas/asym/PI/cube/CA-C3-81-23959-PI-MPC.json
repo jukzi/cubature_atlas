@@ -143772,5 +143772,7 @@
    0.0,
    0.0012133729180684003
   ]
- ]
+ ],
+ "embedding": {"status":"unavailable","degree":79},
+ "interpolation": {"degree": 49, "condition": 16714.52329818013}
 }

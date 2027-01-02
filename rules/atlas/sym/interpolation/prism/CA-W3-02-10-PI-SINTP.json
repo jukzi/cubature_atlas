@@ -1,0 +1,29 @@
+{
+ "domain": "prism",
+ "degree": 2,
+ "dimension": 3,
+ "points": 10,
+ "quality": "PI",
+ "symmetry": "full",
+ "status": "proven",
+ "origin": "found",
+ "author": "Cubature Atlas numerical search",
+ "method": "Analytic positive symmetric orbit layout with independent complete polynomial rank measurement.",
+ "reproduce": {"script": "code/symmetric_interpolation_search.py", "seed": 42, "command": "python code/symmetric_interpolation_search.py --domain prism --degree 2 --seed 42 --seconds 30 --tries 20 --out results"},
+ "interpolation": {"degree": 2, "condition": 15.392997392581684},
+ "nodes": [
+  [0.3333333333333333, 0.3333333333333333, 0.0, 0.2425],
+  [0.125, 0.75, 0.0, 0.07888888888888888],
+  [0.75, 0.125, 0.0, 0.07888888888888888],
+  [0.125, 0.125, 0.0, 0.07888888888888888],
+  [0.15, 0.7, 0.8, 0.08680555555555554],
+  [0.7, 0.15, 0.8, 0.08680555555555554],
+  [0.15, 0.15, 0.8, 0.08680555555555554],
+  [0.15, 0.7, -0.8, 0.08680555555555554],
+  [0.7, 0.15, -0.8, 0.08680555555555554],
+  [0.15, 0.15, -0.8, 0.08680555555555554]
+ ],
+ "family": "symmetric_interpolation",
+ "id": "CA-W3-02-10-PI-SINTP",
+ "embedding": {"status":"not_applicable"}
+}

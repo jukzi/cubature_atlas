@@ -35,19 +35,22 @@ def _tables(T,S,degree,lam):
     return v,dt,ds
 
 _tables_fast=compiled(_tables)
+# Bind the callee once rather than passing a process-specific Numba dispatcher
+# as an argument; the resulting kernel signature is reusable across workers.
+_tables_impl = _tables_fast if _tables_fast is not None else _tables
 
-def _basis_kernel(X,degree,rows,norm,tables):
+def _basis_kernel(X,degree,rows,norm):
     M=len(rows);N=len(X)
     F=np.empty((M,N));J=np.empty((M,N,3))
     for p in range(N):
         x,y,z=X[p]
-        av,at,ass=tables(x,1-y*y-z*z,degree,.5)
+        av,at,ass=_tables_impl(x,1-y*y-z*z,degree,.5)
         bv=np.zeros((degree+1,degree+1));bt=np.zeros_like(bv);bs=np.zeros_like(bv)
         cv=np.zeros_like(bv);ct=np.zeros_like(bv)
         for i in range(degree+1):
-            v,dt,ds=tables(y,1-z*z,degree-i,i+1.)
+            v,dt,ds=_tables_impl(y,1-z*z,degree-i,i+1.)
             bv[i,:degree-i+1]=v;bt[i,:degree-i+1]=dt;bs[i,:degree-i+1]=ds
-            v,dt,ds=tables(z,1.,degree-i,i+1.5)
+            v,dt,ds=_tables_impl(z,1.,degree-i,i+1.5)
             cv[i,:degree-i+1]=v;ct[i,:degree-i+1]=dt
         for r in range(M):
             i,j,k=rows[r]
@@ -74,8 +77,8 @@ class System:
         self.norm=np.array([math.exp(.5*(math.log(VOLUME)-logh(i,.5)-logh(j,i+1.)-logh(k,i+j+1.5))) for i,j,k in self.rows])
     def values_grad(self,X):
         if _basis_fast is None or _tables_fast is None:
-            return _basis_kernel(X,self.degree,self.rows,self.norm,_tables)
-        return _basis_fast(X,self.degree,self.rows,self.norm,_tables_fast)
+            return _basis_kernel(X,self.degree,self.rows,self.norm)
+        return _basis_fast(X,self.degree,self.rows,self.norm)
     def eval(self,p):
         scale=1/np.sqrt(1+np.sum(p*p,axis=1))
         X=p*scale[:,None]

@@ -576,7 +576,7 @@ class SimplexDoubleWordBudget(unittest.TestCase):
         command = [sys.executable, "-c", "import verify_rigorous as vr; print(vr.SIMPLEX_DW_PAIRS)"]
         env.pop("VR_SIMPLEX_DW_PAIRS", None)
         result = subprocess.run(command, env=env, check=True, capture_output=True, text=True)
-        self.assertEqual(result.stdout.strip(), "150000000")
+        self.assertEqual(result.stdout.strip(), "None")
         for budget in (0, 100_962_688):
             env["VR_SIMPLEX_DW_PAIRS"] = str(budget)
             result = subprocess.run(command, env=env, check=True, capture_output=True, text=True)
@@ -586,6 +586,55 @@ class SimplexDoubleWordBudget(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("VR_SIMPLEX_DW_PAIRS must be nonnegative", result.stderr)
 
+    def test_large_tetrahedra_admitted_with_ram_not_pair_cap(self):
+        from unittest.mock import patch
+
+        sys.path.insert(0, os.path.join(ROOT, "code"))
+        import search_memory
+
+        for degree, points, invariants in ((79, 22578, 7398), (81, 24208, 7959)):
+            # Count A4-invariant polynomials independently from the Hilbert
+            # series; one linear barycentric constraint for each free orbit.
+            count = sum(1 for extra in (0, 6)
+                        for i in range(degree // 2 + 1)
+                        for j in range(degree // 3 + 1)
+                        for k in range(degree // 4 + 1)
+                        if 2*i + 3*j + 4*k + extra <= degree)
+            self.assertEqual(count, invariants)
+            self.assertGreater(invariants * points, 150_000_000)
+            orbits = (points + 11) // 12
+            par = SimpleNamespace(dom="tetra", mode="sym", idx=range(invariants),
+                                  cons=range(orbits), const=range(points),
+                                  u0=np.ones(5 * orbits))
+            with patch.object(vr, "JOBS", 4), patch.object(vr, "SIMPLEX_DW_PAIRS", None):
+                # The helper halves physical RAM (including container limits).
+                with patch.object(search_memory, "available_ram_bytes", return_value=16 << 30):
+                    self.assertEqual(vr.simplex_dw_retry_jobs(par, degree), 4)
+                    with patch.object(vr, "SIMPLEX_DW_PAIRS", 150_000_000):
+                        self.assertEqual(vr.simplex_dw_retry_jobs(par, degree), 0)
+                with patch.object(search_memory, "available_ram_bytes", return_value=4 << 30):
+                    self.assertEqual(vr.simplex_dw_retry_jobs(par, degree), 0)
+                    # Explicit work budget cannot bypass the RAM guard.
+                    with patch.object(vr, "SIMPLEX_DW_PAIRS", 1_000_000_000):
+                        self.assertEqual(vr.simplex_dw_retry_jobs(par, degree), 0)
+                if degree == 79:
+                    with patch.object(search_memory, "available_ram_bytes", return_value=10 << 30):
+                        self.assertEqual(vr.simplex_dw_retry_jobs(par, degree), 1)
+
+    def test_memory_is_checked_again_after_float_failure(self):
+        from fractions import Fraction
+        from unittest.mock import patch
+
+        sys.path.insert(0, os.path.join(ROOT, "code"))
+        import search_memory
+
+        args = "tetra", 1, [[.25] * 3], [1 / 6], [[Fraction(1, 4)] * 3], 0.
+        with patch.object(search_memory, "available_ram_bytes", side_effect=[16 << 30, 0]), patch.object(vr, "SIMPLEX_DW_PAIRS", None), patch.object(vr, "krawczyk", return_value=dict(proved=False, reason="test float miss", kratio=2.)), patch.object(vr, "refine_low") as retry:
+            result = vr.prove(*args)
+        retry.assert_not_called()
+        self.assertFalse(result["proved"])
+        self.assertIn("available-memory budget", result["reason"])
+
     def test_existing_centroid_proof_unchanged(self):
         from fractions import Fraction
         from unittest.mock import patch
@@ -593,7 +642,7 @@ class SimplexDoubleWordBudget(unittest.TestCase):
         args = "tetra", 1, [[.25] * 3], [1 / 6], [[Fraction(1, 4)] * 3], 0.
         with patch.object(vr, "SIMPLEX_DW_PAIRS", 100_000_000):
             old = vr.prove(*args)
-        with patch.object(vr, "SIMPLEX_DW_PAIRS", 150_000_000):
+        with patch.object(vr, "SIMPLEX_DW_PAIRS", None):
             new = vr.prove(*args)
         self.assertTrue(old["proved"])
         self.assertEqual(old, new)
@@ -601,6 +650,9 @@ class SimplexDoubleWordBudget(unittest.TestCase):
     def test_only_failed_float_pass_at_or_under_budget_retries(self):
         from fractions import Fraction
         from unittest.mock import patch
+
+        sys.path.insert(0, os.path.join(ROOT, "code"))
+        import search_memory
 
         args = "tetra", 1, [[.25] * 3], [1 / 6], [[Fraction(1, 4)] * 3], 0.
         actual_krawczyk = vr.krawczyk
@@ -615,7 +667,7 @@ class SimplexDoubleWordBudget(unittest.TestCase):
                     return dict(proved=False, reason="test float pass miss", kratio=2.)
                 return actual_krawczyk(*args, **kwargs)
 
-            with patch.object(vr, "SIMPLEX_DW_PAIRS", budget), patch.object(vr, "krawczyk", side_effect=first_failure), patch.object(vr, "refine_low", wraps=vr.refine_low) as retry:
+            with patch.object(search_memory, "available_ram_bytes", return_value=16 << 30), patch.object(vr, "SIMPLEX_DW_PAIRS", budget), patch.object(vr, "krawczyk", side_effect=first_failure), patch.object(vr, "refine_low", wraps=vr.refine_low) as retry:
                 result = vr.prove(*args)
             self.assertEqual(retry.called, retries)
             self.assertEqual(result["proved"], retries)

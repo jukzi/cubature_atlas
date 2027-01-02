@@ -1,0 +1,27 @@
+{
+ "id": "CA-E3-03-7-PI-SEMB",
+ "family": "symmetric_embedded",
+ "domain": "space_gauss",
+ "dimension": 3,
+ "degree": 3,
+ "points": 7,
+ "quality": "PI",
+ "symmetry": "full",
+ "nodes": [
+  [0.0, 0.0, 0.0, 2.784163998415854],
+  [0.0, 0.0, -1.7320508075688772, 0.464027333069309],
+  [0.0, 0.0, 1.7320508075688772, 0.464027333069309],
+  [0.0, -1.7320508075688772, 0.0, 0.464027333069309],
+  [0.0, 1.7320508075688772, 0.0, 0.464027333069309],
+  [-1.7320508075688772, 0.0, 0.0, 0.464027333069309],
+  [1.7320508075688772, 0.0, 0.0, 0.464027333069309]
+ ],
+ "status": "proven",
+ "origin": "found",
+ "author": "Cubature Atlas numerical search",
+ "method": "Joint positive B_d signed-permutation orbit Hermite fit with independently weighted lower support on complete shared orbits.",
+ "reproduce": {"script": "code/gaussian_symmetric_embedded_joint.py", "seed": 3301, "command": "python code/gaussian_symmetric_embedded_joint.py --dim 3 --degree 3 --cap 80 --seconds 90 --seed 3301 --out results"},
+ "embedding": {"degree": 1, "points": 1, "status": "found", "quality": "PI", "weights": [[0, 5.568327996831708]],
+ "certificate": {"status":"proven","proved":true,"sha":"915201695062a936722f9042775dac95c0bc7a8c527c25bf64a81cfec31289c8","stored_res_bound":4.989802020188421e-18,"mode":"joint-signed-permutation-krawczyk","equations":3,"unknowns":4,"high_orbits":2,"low_orbits":1,"dist":7.560734092778073e-16}},
+ "interpolation": {"degree": 1, "condition": 1.3093073414159546}
+}

@@ -1,0 +1,33 @@
+{
+ "id": "CA-C4-15-3876-PI-INTP",
+ "file": "rules/atlas/asym/interpolation/tesseract/CA-C4-15-3876-PI-INTP.json",
+ "domain": "tesseract",
+ "degree": 15,
+ "points": 3876,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "8cfdef1c5142a761",
+ "stored": {
+  "res_bound": 2.0623856250000004e-15,
+  "res_ok": true,
+  "margin_exact": 9.996761696e-07,
+  "minw_exact": 5.98485884203976e-06,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "singleton-krawczyk",
+  "dist": 1.408863473704455e-10,
+  "pos": true,
+  "neg": false,
+  "equations": 3876,
+  "unknowns": 19380,
+  "orbits": 3876,
+  "dev": 1.408863473704455e-10,
+  "box": 1.6357631395725308e-38,
+  "quality_proved": "PI"
+ },
+ "seconds": 448.0,
+ "ok_stored": true,
+ "ok_exist": true
+}

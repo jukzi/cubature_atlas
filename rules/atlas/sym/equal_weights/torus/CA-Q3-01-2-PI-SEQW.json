@@ -1,0 +1,22 @@
+{
+ "id": "CA-Q3-01-2-PI-SEQW",
+ "family": "symmetric_equal_weights",
+ "domain": "torus",
+ "dimension": 3,
+ "degree": 1,
+ "points": 2,
+ "quality": "PI",
+ "status": "proven",
+ "symmetry": "g8",
+ "origin": "found",
+ "author": "Claude (AI-assisted)",
+ "method": "Exact copy of rules/atlas/asym/PI/torus/CA-Q3-01-2-PI-MPC.json; nodes and weights unchanged. Orbit search under a finite symmetry group of order 8 with Levenberg-Marquardt on the invariant moment equations (code/orbit_domain_search.py).",
+ "reproduce": {"script": "code/orbit_domain_search.py", "seed": 1, "command": "python code/orbit_domain_search.py --domain torus --degrees 1 --seed 1 --min-points 2 --out out"},
+ "nodes": [
+  [3.0, 0.0, 0.0, 39.478417604357425],
+  [-3.0, 3.6739403974420594e-16, 0.0, 39.478417604357425]
+ ],
+ "interpolation": {"degree": 0, "condition": 1.0},
+ "embedding": {"status": "not_applicable"},
+ "copied_from": "rules/atlas/asym/PI/torus/CA-Q3-01-2-PI-MPC.json"
+}

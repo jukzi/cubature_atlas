@@ -198,5 +198,6 @@
  ],
  "copied_from": "rules/worku_hicken_zingg_2024/triangle/CA-T2-31-181-PI-WHZ.json",
  "reference": 28,
- "interpolation": {"degree": 17, "condition": 80.89220915301937}
+ "interpolation": {"degree": 17, "condition": 80.89220915301937},
+ "embedding": {"status":"no_reduction","degree":29,"points":181}
 }

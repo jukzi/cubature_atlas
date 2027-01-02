@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-34-319-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/square/CA-C2-34-319-PI-TW.json",
+ "domain": "square",
+ "degree": 34,
+ "points": 319,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "7711c20bf4328def",
+ "stored": {
+  "res_bound": 1.0153573619603356e-14,
+  "res_ok": true,
+  "margin_exact": 0.0037086368499568,
+  "minw_exact": 0.0004046306351389048,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 6.099464550828008e-16,
+  "kratio": 0.6666666712766758,
+  "mode": "full",
+  "equations": 630,
+  "unknowns": 957,
+  "dist": 2.7728530607856584e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 1.1,
+ "ok_stored": true,
+ "ok_exist": true
+}

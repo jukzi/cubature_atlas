@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-18-108-PI-STW",
+ "file": "rules/atlas/sym/theoretical_weights/triangle/CA-T2-18-108-PI-STW.json",
+ "domain": "triangle",
+ "degree": 18,
+ "points": 108,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "aac038dad544a84c",
+ "stored": {
+  "res_bound": 5.613286117163399e-15,
+  "res_ok": true,
+  "margin_exact": 8.167260656334236e-05,
+  "minw_exact": 4.4543834763626e-06,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 8.362308346989058e-17,
+  "kratio": 0.6666666666682509,
+  "mode": "sym6",
+  "equations": 60,
+  "unknowns": 82,
+  "dist": 3.5424021633913485e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.2,
+ "ok_stored": true,
+ "ok_exist": true
+}

@@ -1,0 +1,19 @@
+{
+  "id": "hemker_1973",
+  "tag": "HEM73",
+  "role": "literature",
+  "name": {
+    "en": "Hemker (1973)",
+    "de": "Hemker (1973)"
+  },
+  "short": {
+    "en": "Hemker",
+    "de": "Hemker"
+  },
+  "description": {
+    "en": "Rational, fully symmetric nested triangle rules of successive degrees. Reusing the nodes of the lower rule allows estimating integration errors without further evaluations.",
+    "de": "Rationale, vollsymmetrische geschachtelte Dreiecksregeln aufeinanderfolgender Grade. Die Knoten der niedrigeren Regel werden zur Fehlerschätzung ohne zusätzliche Funktionsauswertungen wiederverwendet."
+  },
+  "author": "P. W. Hemker",
+  "references": [174]
+}

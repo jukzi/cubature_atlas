@@ -1,0 +1,23 @@
+{
+ "id": "CA-K3-02-4-PI-STW",
+ "domain": "cone",
+ "family": "symmetric_theoretical_weights",
+ "dimension": 3,
+ "degree": 2,
+ "points": 4,
+ "quality": "PI",
+ "origin": "found",
+ "status": "proven",
+ "author": "ChatGPT (AI-assisted)",
+ "method": "D2 horizontal reflected polygon orbits [2, 2]; analytic collapsed Zernike-Jacobi moments and normalized theoretical-density derivative, orbit deletion and demotion.",
+ "reproduce": {"script": "code/cone_theoretical_orbits.py", "seed": 40445, "command": "python code/cone_theoretical_orbits.py --degrees 2 10 --seconds 50 --seed 40445 --out results"},
+ "nodes": [
+  [3.593545308369195e-17, 0.5868704855752959, 0.9704636970338788, 0.22803701298598142],
+  [-1.0780635925107584e-16, -0.5868704855752959, 0.9704636970338788, 0.22803701298598142],
+  [0.5154906788722899, 0.0, 0.5799039682971598, 0.29556176261231737],
+  [-0.5154906788722899, 6.31294009871246e-17, 0.5799039682971598, 0.29556176261231737]
+ ],
+ "symmetry": "g4",
+ "embedding": {"status":"not_applicable"},
+ "interpolation": {"degree": 1, "condition": 1.1384696360740405}
+}

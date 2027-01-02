@@ -1,0 +1,33 @@
+{
+ "id": "CA-C4-13-1541-PI-EQW",
+ "file": "rules/atlas/asym/equal_weights/tesseract/CA-C4-13-1541-PI-EQW.json",
+ "domain": "tesseract",
+ "degree": 13,
+ "points": 1541,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "7abca3d4ea100b48",
+ "stored": {
+  "res_bound": 9.851810057117213e-16,
+  "res_ok": true,
+  "margin_exact": 6.626e-13,
+  "minw_exact": 0.010382868267358857,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "orbit-krawczyk",
+  "dist": 3.0398570538045495e-10,
+  "pos": true,
+  "neg": false,
+  "equations": 1036,
+  "unknowns": 3851,
+  "orbits": 771,
+  "dev": 3.0398570538045495e-10,
+  "box": 6.384207967791107e-30,
+  "quality_proved": "PI"
+ },
+ "seconds": 41.58,
+ "ok_stored": true,
+ "ok_exist": true
+}

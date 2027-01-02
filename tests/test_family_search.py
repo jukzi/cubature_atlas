@@ -281,6 +281,44 @@ class SearchTests(unittest.TestCase):
         self.assertEqual(run.call_count, 1)
         self.assertIn("moment_ladder.py", run.call_args.args[0][1])
 
+    def test_solver_output_is_bounded_and_preserves_start_and_tail(self):
+        message = "\n".join(f"fit {i} residual {1/(i+1):.3g}" for i in range(1000))
+        result = search.solver_diagnostic(message.encode())
+        self.assertIn("fit 0 residual", result)
+        self.assertIn("fit 999 residual", result)
+        self.assertIn("lines omitted", result)
+        self.assertLessEqual(len(result), 8000)
+        self.assertLessEqual(len(search.solver_diagnostic("x"*50000)), 8000)
+        self.assertEqual(search.solver_diagnostic(None), "")
+
+    def test_solver_timeout_reports_progress_for_unlisted_specialist(self):
+        import io
+        from contextlib import redirect_stdout, redirect_stderr
+        folder = self.family("minimal_fully_symmetric")
+        job = search.Search(folder, "disk", 15, SimpleNamespace(tries=1, timeout=1), self.root)
+        expired = search.subprocess.TimeoutExpired("disk_theoretical_orbits.py", 1,
+            output=b"N=80 best residual 2.8e-5\n", stderr=b"warning\n")
+        out, err = io.StringIO(), io.StringIO()
+        with patch.object(search.subprocess, "run", side_effect=expired) as run, redirect_stdout(out), redirect_stderr(err):
+            job.run("disk_theoretical_orbits.py")
+        self.assertTrue(job.timed_out)
+        self.assertIn("N=80 best residual 2.8e-5", out.getvalue())
+        self.assertIn("timed out", err.getvalue())
+        self.assertIn("warning", err.getvalue())
+        self.assertEqual(run.call_args.kwargs["env"]["PYTHONUNBUFFERED"], "1")
+
+    def test_solver_nonfit_reports_progress_for_unlisted_specialist(self):
+        import io
+        from contextlib import redirect_stdout
+        folder = self.family("minimal_fully_symmetric")
+        job = search.Search(folder, "disk", 15, SimpleNamespace(tries=1, timeout=1), self.root)
+        result = subprocess.CompletedProcess([], 0, stdout="N=80 best residual 2.8e-5", stderr="")
+        out = io.StringIO()
+        with patch.object(search.subprocess, "run", return_value=result), redirect_stdout(out):
+            job.run("disk_theoretical_orbits.py")
+        self.assertFalse(job.timed_out)
+        self.assertIn("N=80 best residual 2.8e-5", out.getvalue())
+
     def test_elimination_can_save_before_hard_timeout(self):
         folder = self.family("minimal_fully_symmetric")
         options = SimpleNamespace(tries=1, timeout=180)
@@ -329,8 +367,8 @@ class SearchTests(unittest.TestCase):
         from efficiency_reference import reference
         from math import ceil
         for family, geometry, weights in [
-            ("equal_weights",0,2), ("boundary_collocated",4,1),
-            ("boundary_collocated_recursive",4,1),
+            ("equal_weights",0,2), ("boundary_collocated",5,1),
+            ("boundary_collocated_recursive",5,1),
         ]:
             with self.subTest(family=family):
                 expected=ceil(reference("cube",21,geometry,weights)[0]-1e-10)
@@ -675,7 +713,18 @@ class SearchTests(unittest.TestCase):
                 try:
                     os.chdir(script.parent)
                     output = io.StringIO()
-                    with (patch.object(sys, "argv", [str(script), "--max-degree", "1", "--dry-run"]),
+                    if (script.parent / "search.jsonl").is_file():
+                        # Domain wrappers have an explicit bounded single-request interface,
+                        # unlike the family/global scheduler. The real bounded search is
+                        # exercised by test_domain_search and the search-request tests.
+                        from rule_paths import path_identity, domain_directory
+                        family, domain, name = path_identity(script.relative_to(search.ROOT).as_posix())
+                        self.assertEqual(name, "search.py")
+                        self.assertEqual(domain_directory(search.RULES, family, domain), script.parent)
+                        argv = [str(script), "--help"]
+                    else:
+                        argv = [str(script), "--max-degree", "1", "--dry-run"]
+                    with (patch.object(sys, "argv", argv),
                           patch.object(sys, "path", list(sys.path)),
                           contextlib.redirect_stdout(output),
                           self.assertRaises(SystemExit) as result):
@@ -702,6 +751,21 @@ class SearchTests(unittest.TestCase):
             self.assertEqual(search.main(folder, args), 0)
         result, = search.catalog(folder, "triangle")
         self.assertEqual(result.count, 1)
+
+    def test_negative_reduction_dispatch_only_in_canonical_catalog(self):
+        import quality_reduction_search as reduction
+        family = search.PI[:-2]+"NI"
+        official = search.family_directory(search.RULES, family)
+        isolated = self.family(family)
+        args = ["--domain", "tetra", "--degree", "3", "--dry-run"]
+        with patch.object(reduction, "run_missing_family", return_value=0) as run:
+            self.assertEqual(search.main(official, args), 0)
+            domains, mode, quality, options = run.call_args.args
+            self.assertEqual((domains, mode, quality), (["tetra"], "asym", "NI"))
+            self.assertTrue(options.dry_run)
+            run.reset_mock()
+            self.assertEqual(search.main(isolated, args), 0)
+            run.assert_not_called()
 
     def test_fresh_signed_default_seed_and_explicit_replay(self):
         folder = self.family(search.PI[:-2]+"NI")
@@ -957,6 +1021,44 @@ class SearchTests(unittest.TestCase):
         self.assertEqual(search.admissible_lower_bound("minimal_fully_symmetric","sphere",1,"PI")[0],6)
         self.assertEqual(search.admissible_lower_bound("foo","square",4,"PO")[0],6)
 
+    def test_triangle_moeller_all_degrees(self):
+        from moeller_bound import structural_ranks
+        for s in (1, 2, 3, 4, 5, 6, 9):
+            ranks, _, size = structural_ranks("triangle", s)
+            self.assertEqual(size, s+1)
+            self.assertEqual(ranks[(0, 1)], 2*((s+1)//2))
+        for quality in ("PI", "PO", "NI", "NO"):
+            for family in (search.PI, "equal_weights", "minimal_fully_symmetric"):
+                for degree, bound in ((5, 7), (7, 12), (9, 17), (11, 24),
+                                      (13, 31), (19, 60), (51, 364), (101, 1351)):
+                    with self.subTest(quality=quality, family=family, degree=degree):
+                        low, reason = search.admissible_lower_bound(family, "triangle", degree, quality)
+                        self.assertEqual(low, bound)
+                        if degree >= 7 or quality in ("PI", "PO"):
+                            self.assertIn("triangle Möller commutator rank", reason)
+                        even, _ = search.admissible_lower_bound(family, "triangle", degree+1, quality)
+                        self.assertGreaterEqual(even, search.size("triangle", (degree+1)//2))
+        self.assertEqual(search.admissible_lower_bound("minimal_fully_symmetric", "triangle", 3, "PI")[0], 6)
+        self.assertNotIn("triangle Möller", search.admissible_lower_bound(search.PI, "tetra", 9, "PI")[1])
+
+    def test_circular_moeller_gap(self):
+        for domain, kmax in (("disk", 20), ("plane_gauss", 25)):
+            for quality in ("PI", "PO", "NI", "NO"):
+                for family in (search.PI, "equal_weights", "minimal_fully_symmetric"):
+                    for k in range(2, kmax+1):
+                        degree = 4*k+1
+                        low, reasons = search.admissible_lower_bound(family, domain, degree, quality)
+                        self.assertEqual(low, k*(2*k+4)+2)
+                        self.assertIn("Verlinden–Cools circular Möller gap", reasons)
+                        self.assertGreaterEqual(search.admissible_lower_bound(family, domain, degree+1, quality)[0], low)
+                    next_degree = 4*(kmax+1)+1
+                    self.assertEqual(search.admissible_lower_bound(family, domain, next_degree, quality)[0], (kmax+1)*(2*(kmax+1)+4)+1)
+                    self.assertEqual(search.admissible_lower_bound(family, domain, 5, quality)[0], 7)
+        # Other radially symmetric dimensions and measures are not covered.
+        for domain, degree in (("square", 9), ("ball", 9), ("space_gauss", 9), ("hyperball", 9), ("hyperspace_gauss", 9)):
+            _, reasons = search.admissible_lower_bound(search.PI, domain, degree, "PI")
+            self.assertNotIn("Verlinden–Cools circular Möller gap", reasons)
+
     def test_round_volume_parity_bounds(self):
         for quality in ("PI", "NI", "PO", "NO"):
             # Only interior shell rules exclude the origin.
@@ -971,8 +1073,8 @@ class SearchTests(unittest.TestCase):
     def test_positive_sphere_global_bounds(self):
         for family in (search.PI, "equal_weights", "minimal_fully_symmetric"):
             for degree, minimum in ((2, 4), (3, 6), (4, 10), (5, 12),
-                                    (6, 18), (7, 22), (8, 25), (9, 32),
-                                    (11, 44), (51, 750)):
+                                    (6, 18), (7, 22), (8, 26), (9, 32),
+                                    (11, 44), (51, 752)):
                 with self.subTest(family=family, degree=degree):
                     expected = max(6, minimum) if family == "minimal_fully_symmetric" else minimum
                     self.assertEqual(search.admissible_lower_bound(family, "sphere", degree, "PI")[0], expected)
@@ -980,6 +1082,212 @@ class SearchTests(unittest.TestCase):
             # Signed/exterior rules have different hypotheses.
             self.assertEqual(search.admissible_lower_bound(search.PI, "sphere", 6, quality)[0],
                              16 + int(quality != "PO"))
+
+    def test_no_tight_even_spherical_design_bound(self):
+        for family in (search.PI, "equal_weights", "symmetric_equal_weights",
+                       "theoretical_weights", "embedded", "minimal_fully_symmetric"):
+            for domain, degree, minimum in (
+                    ("sphere", 8, 26), ("sphere3", 6, 31), ("sphere3", 8, 56)):
+                with self.subTest(family=family, domain=domain, degree=degree):
+                    low, reason = search.admissible_lower_bound(family, domain, degree, "PI")
+                    self.assertGreaterEqual(low, minimum)
+                    self.assertIn("Bannai--Damerell", reason)
+        # Tight 4-design exclusion is a separate theorem; this result
+        # does not change hypotheses for low degrees or other domains.
+        for domain in ("sphere", "sphere3"):
+            _, reason = search.admissible_lower_bound(search.PI, domain, 4, "PI")
+            self.assertNotIn("Bannai--Damerell", reason)
+            for degree in (6, 8, 250):
+                for quality in ("NI", "NO", "PO"):
+                    low, reason = search.admissible_lower_bound(search.PI, domain, degree, quality)
+                    self.assertEqual(low, search.size(domain, degree//2) + int(quality != "PO"))
+                    self.assertNotIn("Bannai--Damerell", reason)
+            # Even if the Yudin root computation fails (or its finite
+            # certification budget is reached), the exact theorem remains.
+            with patch("spherical_lower_bound.certified_bound",
+                       side_effect=lambda n, d: search.size(domain, n//2)):
+                low, _ = search.admissible_lower_bound(search.PI, domain, 1000, "PI")
+                self.assertGreaterEqual(low, search.size(domain, 500)+1)
+        for domain in ("disk", "ball", "hyperball", "torus"):
+            _, reason = search.admissible_lower_bound(search.PI, domain, 8, "PI")
+            self.assertNotIn("Bannai--Damerell", reason)
+
+    def test_yudin_spherical_bound_scope(self):
+        for family in (search.PI, "equal_weights", "symmetric_equal_weights",
+                       "theoretical_weights", "embedded", "minimal_fully_symmetric"):
+            for domain, degree, minimum in (
+                    ("sphere", 19, 115), ("sphere", 101, 2863),
+                    ("sphere3", 9, 71), ("sphere3", 11, 120),
+                    ("sphere3", 13, 178), ("sphere3", 19, 485),
+                    ("sphere3", 101, 56774)):
+                with self.subTest(family=family, domain=domain, degree=degree):
+                    low, reason = search.admissible_lower_bound(family, domain, degree, "PI")
+                    self.assertGreaterEqual(low, minimum)
+                    if domain == "sphere3" and degree == 11:
+                        self.assertIn("Andreev", reason)
+                    elif domain == "sphere3" or degree == 101:
+                        self.assertIn("Yudin", reason)
+        for domain in ("sphere", "sphere3"):
+            for quality in ("NI", "NO", "PO"):
+                for degree in (19, 101):
+                    low, reason = search.admissible_lower_bound(search.PI, domain, degree, quality)
+                    self.assertNotIn("Yudin", reason)
+                    self.assertEqual(low, search.size(domain, degree//2) + int(quality != "PO"))
+        for domain in ("disk", "ball", "hyperball", "torus"):
+            _, reason = search.admissible_lower_bound(search.PI, domain, 19, "PI")
+            self.assertNotIn("Yudin", reason)
+
+    def test_s3_tight_odd_and_polynomial_bounds(self):
+        from fractions import Fraction as Q
+        from spherical_lower_bound import s3_polynomial_bound
+        # Independent exact polynomial expansion, not a sampled positivity
+        # test. Factors L have the displayed nonnegative linear factors;
+        # the remaining factor is the square of a real polynomial.
+        cases = (
+            (4, (12,8,-1,-1), ((4,-3),), Q(72,5), 15),
+            (6, (6,4,-2,-1,0), ((4,-3),), Q(784,25), 32),
+            (8, (60,40,-35,-20,2,1), ((4,-3),), Q(36864,635), 59),
+            (9, (120,20,-80,-12,8,1), ((1,1),(4,-3)), Q(69312,961), 73),
+            (10, (300,200,-250,-149,38,18,0), ((4,-3),), Q(1577536,16419), 97),
+            (12, (1176,812,-1217,-787,279,168,-5,-4), ((29,-21),),
+             Q(729432064,4927075), 149),
+        )
+        def multiply(a,b):
+            c = [0]*(len(a)+len(b)-1)
+            for i,ai in enumerate(a):
+                for j,bj in enumerate(b):
+                    c[i+j] += ai*bj
+            return c
+        # Monomial-basis U recurrence, independent of the existing
+        # Andreev certificate which uses multiplication in the U basis.
+        U = [[1], [0,2]]
+        for k in range(2,16):
+            u = [0]+[2*c for c in U[-1]]
+            for j,c in enumerate(U[-2]):
+                u[j] -= c
+            U.append(u)
+        for degree,poly,factors,ratio,bound in cases:
+            with self.subTest(degree=degree):
+                f = multiply(poly[::-1],poly[::-1])
+                for a,b in factors:
+                    self.assertGreaterEqual(a,abs(b))
+                    f = multiply(f,(a,b))
+                f1 = sum(f)
+                rem = list(map(Q,f)); coeff = [Q(0)]*len(f)
+                for j in range(len(f)-1,-1,-1):
+                    coeff[j] = rem[j]/U[j][-1]
+                    for k,c in enumerate(U[j]):
+                        rem[k] -= coeff[j]*c
+                self.assertTrue(all(c==0 for c in rem))
+                self.assertGreater(coeff[0],0)
+                self.assertEqual(coeff[degree+1:-1], [0,0])
+                self.assertLess(coeff[-1],0)
+                self.assertEqual(f1/coeff[0],ratio)
+                self.assertEqual(sum((j+1)*c for j,c in enumerate(coeff)),f1)
+                self.assertEqual((ratio.numerator+ratio.denominator-1)//ratio.denominator,bound)
+                self.assertEqual(s3_polynomial_bound(degree),bound)
+        self.assertEqual(s3_polynomial_bound(3),0)
+        self.assertEqual(s3_polynomial_bound(1000),149)
+        # Tight p=5 has m=10 lines; a Seidel eigenvalue of multiplicity
+        # >=m-4 forces its conjugate to have the same multiplicity.
+        self.assertGreater(2*(10-4),10)
+        # Tight p=7 has m=20 lines, t²=0 or3/8 for other lines.
+        self.assertEqual((Q(20,4)-1)/Q(3,8),Q(32,3))
+        self.assertNotEqual(((Q(20,4)-1)/Q(3,8)).denominator,1)
+        # The parity kernels follow directly from the S³ harmonic kernels.
+        self.assertEqual([1+3*U[2][0],3*U[2][1],3*U[2][2]],[-2,0,12])
+        self.assertEqual([4*U[3][0],2*U[1][1]+4*U[3][1],
+                          4*U[3][2],4*U[3][3]],[0,-12,0,32])
+        expected = ((4,15),(5,21),(6,32),(7,41),(8,59),
+                    (9,73),(10,97),(11,120),(12,149),(13,178),(19,485))
+        for family in (search.PI,"equal_weights","symmetric_equal_weights",
+                       "theoretical_weights","embedded","minimal_fully_symmetric"):
+            for degree,count in expected:
+                self.assertGreaterEqual(search.admissible_lower_bound(family,"sphere3",degree,"PI")[0],count)
+        for degree,count in expected:
+            self.assertEqual(search.admissible_lower_bound(search.PI,"sphere3",degree,"PI")[0],count)
+            for quality in ("NI","NO","PO"):
+                low,why=search.admissible_lower_bound(search.PI,"sphere3",degree,quality)
+                self.assertEqual(low,search.size("sphere3",degree//2)+int(quality!="PO"))
+                self.assertNotIn("Boyvalenkov",why)
+                self.assertNotIn("no tight positive S3",why)
+        for dom in ("sphere","ball","hyperball","disk","torus","hyperspace_gauss"):
+            _,why=search.admissible_lower_bound(search.PI,dom,9,"PI")
+            self.assertNotIn("Boyvalenkov",why)
+            self.assertNotIn("no tight positive S3",why)
+
+    def test_andreev_s3_exact_certificate_and_scope(self):
+        from fractions import Fraction as Q
+        # Multiply the explicitly nonnegative factors in the Chebyshev U
+        # basis, using t U_j=(U_{j+1}+U_{j-1})/2 and U_{-1}=0.
+        def times_t(c):
+            out = [Q(0)]*(len(c)+1)
+            for i, a in enumerate(c):
+                out[i+1] += a/2
+                if i:
+                    out[i-1] += a/2
+            return out
+
+        def multiply(c, factor):
+            out = [Q(0)]*(len(c)+len(factor)-1)
+            for a in factor:
+                for j, b in enumerate(c):
+                    out[j] += a*b
+                c = times_t(c)
+            return out
+
+        factors = ([1, 1], [0, 0, 1], [-Q(1,4), 0, 1],
+                   [-Q(1,4), 0, 1], [1, 0, -12, 0, 16],
+                   [1, 0, -12, 0, 16], [Q(6,5), 0, -1])
+        c = [Q(1)]
+        for factor in factors:
+            c = multiply(c, factor)
+        self.assertEqual(len(c), 18)
+        self.assertEqual(c[12:], [Q(0), -Q(11,2560), -Q(11,1280),
+                                  -Q(1,160), -Q(1,256), -Q(1,512)])
+        self.assertEqual(c[0], Q(3,64))
+        f1 = sum((j+1)*a for j, a in enumerate(c))
+        self.assertEqual(f1, Q(45,8))
+        self.assertEqual(f1/c[0], 120)
+        low, reason = search.admissible_lower_bound(search.PI, "sphere3", 11, "PI")
+        self.assertEqual(low, 120)
+        self.assertIn("Andreev", reason)
+        self.assertGreaterEqual(search.admissible_lower_bound(search.PI, "sphere3", 12, "PI")[0], 140)
+        self.assertNotIn("Andreev", search.admissible_lower_bound(search.PI, "sphere3", 10, "PI")[1])
+        for quality in ("NI", "NO", "PO"):
+            self.assertNotIn("Andreev", search.admissible_lower_bound(search.PI, "sphere3", 11, quality)[1])
+        for domain in ("sphere", "ball", "hyperball", "disk"):
+            self.assertNotIn("Andreev", search.admissible_lower_bound(search.PI, domain, 11, "PI")[1])
+
+    def test_yudin_certified_arithmetic_and_fallback(self):
+        import spherical_lower_bound as bound
+        from flint import fmpq
+        # Exact root for degree 2 is 1/sqrt(ambient+2).
+        for ambient in (3, 4):
+            a = bound._root_lower(2, ambient, fmpq)
+            self.assertIsNotNone(a)
+            self.assertLessEqual(a*a*(ambient+2), 1)
+        self.assertEqual(bound.certified_bound(0, 3), 1)
+        self.assertEqual(bound.certified_bound(1, 4), 2)
+        self.assertEqual(bound.certified_bound(51, 3), 752)
+        self.assertEqual(bound.certified_bound(101, 4), 56774)
+        self.assertGreaterEqual(bound.certified_bound(201, 4), bound.certified_bound(200, 4))
+        # Rational cap values test exact integer transitions independently
+        # of floating candidate roots. Synthetic brackets exercise rounding,
+        # not claims about the true root for the degree below.
+        for endpoint, expected in ((fmpq(3, 5), 5),
+                                   (fmpq(3, 5)-fmpq(1, 10**12), 5),
+                                   (fmpq(3, 5)+fmpq(1, 10**12), 6)):
+            bound._yudin.cache_clear()
+            with patch.object(bound, "_root_lower", return_value=endpoint):
+                self.assertEqual(bound.certified_bound(2, 3), expected)
+        bound._yudin.cache_clear()
+        with patch.object(bound, "_root_lower", return_value=None):
+            self.assertEqual(bound.certified_bound(51, 3), bound.dgs_bound(51, 3))
+        bound._yudin.cache_clear()
+        with patch.dict(sys.modules, {"flint": None}):
+            self.assertEqual(bound.certified_bound(51, 3), bound.dgs_bound(51, 3))
+        bound._yudin.cache_clear()
 
     def test_impossible_caps_skip_without_solver_failure(self):
         opts = SimpleNamespace(tries=4, seed=42, timeout=30)

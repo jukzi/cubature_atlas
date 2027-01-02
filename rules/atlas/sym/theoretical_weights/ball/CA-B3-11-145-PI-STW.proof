@@ -1,0 +1,38 @@
+{
+ "id": "CA-B3-11-145-PI-STW",
+ "file": "rules/atlas/sym/theoretical_weights/ball/CA-B3-11-145-PI-STW.json",
+ "domain": "ball",
+ "degree": 11,
+ "points": 145,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "2866fd73db2c537f",
+ "stored": {
+  "res_bound": 3.2259506458245982e-16,
+  "res_ok": true,
+  "margin_exact": 0.003912749340609589,
+  "minw_exact": 0.005716229685742062,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "ball-cartesian-central",
+  "dist": 4.0345514904345e-13,
+  "r": 6.724234398787107e-14,
+  "equations": 161,
+  "unknowns": 289,
+  "free": 128,
+  "orbits": 73,
+  "contraction": 5.416025676168923e-10,
+  "ratio": 0.5000000000983718,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.8,
+ "ok_stored": true,
+ "ok_exist": true
+}

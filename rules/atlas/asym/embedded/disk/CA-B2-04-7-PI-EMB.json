@@ -1,0 +1,27 @@
+{
+ "id": "CA-B2-04-7-PI-EMB",
+ "family": "embedded",
+ "domain": "disk",
+ "dimension": 2,
+ "degree": 4,
+ "points": 7,
+ "quality": "PI",
+ "symmetry": "none",
+ "status": "proven",
+ "origin": "found",
+ "author": "Cubature Atlas numerical search",
+ "method": "Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Symmetric orbit search on the unit disk (code/disk_search.py): group D_5, deterministic ring start, bounded Levenberg-Marquardt on the invariant Zernike equations",
+ "reproduce": {"script": "code/embedded_layout_search.py", "seed": 443, "command": "python code/disk_search.py --degree 4 --k 5 && python code/embedded_layout_search.py --domain disk --degree 4 --high 7 --low 3 4 5 6 --seed 443 --seconds 14 --out results"},
+ "nodes": [
+  [-0.6592841802627357, -0.319555015142966, 0.5311257462408527],
+  [0.5724247789699957, -0.39864998240856664, 0.6243994559408743],
+  [0.04436112374022021, 0.6908150472953948, 0.6373335135762854],
+  [-0.7959764836591428, 0.5317370243227056, 0.23971609556799606],
+  [-0.07814037641712406, -0.9686764856230133, 0.22728460412344376],
+  [-0.09537804481459564, -0.06636995049475329, 0.6021069538052817],
+  [0.8241875928412232, 0.39703808204233354, 0.279626284335045]
+ ],
+ "embedding": {"degree": 2, "points": 3, "weights": [[0, 0.9982550518717208], [1, 1.066259518948659], [2, 1.077078082769412]], "status": "found", "quality": "PI",
+ "certificate": {"status":"proven","proved":true,"sha":"949a985e4a3c58701fc049b16e2d28967feb2523fba3a413c82484680eab2e95","stored_res_bound":4.0743548528105076e-14,"mode":"joint-krawczyk","dist":3.586746534273069e-12,"equations":21}},
+ "interpolation": {"degree": 2, "condition": 1.6518482631644964}
+}

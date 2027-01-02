@@ -1,0 +1,5 @@
+{"degree":9,"max_points":140,"seconds":600,"seed":39209,"status":"searched","result":["CA-B3-09-93-PI-SEMB.json"],"run_id":53136766307,"result_seconds":2}
+{"degree":11,"max_points":216,"seconds":720,"seed":39211,"status":"searched","result":["CA-B3-11-145-PI-SEMB.json"],"run_id":53136766307,"result_seconds":1}
+{"degree":13,"max_points":300,"seconds":1020,"seed":39213,"status":"searched","result":[],"run_id":53136766307,"result_seconds":1}
+{"degree":17,"max_points":672,"seconds":300,"seed":42717,"status":"searched","result":[],"run_id":53152029083,"result_seconds":1}
+{"degree":19,"max_points":1092,"seconds":300,"seed":42719,"status":"searched","result":[],"run_id":53152029083,"result_seconds":1}

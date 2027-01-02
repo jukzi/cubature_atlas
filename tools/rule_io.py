@@ -101,13 +101,29 @@ def write_rule(path, rule):
 
 def content_sha(text):
     """Hash the exact stored decimal values in the existing proof canonical form."""
-    data = unpack_rule(json.loads(text, parse_float=str, parse_int=str))
+    data = unpack_rule(json.loads(text, parse_float=_Number, parse_int=_Number))
     return exact_content_sha(data)
 
 
 def exact_content_sha(data):
     """Hash unpacked rule data parsed with exact decimal tokens (strings)."""
     core = {key: data.get(key) for key in ('domain', 'degree', 'quality', 'nodes', 'weights')}
+    # A projective proof is bound to the exact witness as well as the decimals.
+    # Its coefficients are tagged strings ('q:...'), so numeric-token parsing
+    # cannot confuse a malformed numeric coefficient with a valid one.
+    if 'projective_sphere_witness' in data:
+        core['projective_sphere_witness'] = data['projective_sphere_witness']
+    # New algebraic certificates are bound together with the numerical input.
+    # Existing rules keep their original hashes. Preserve the JSON token type
+    # (a number must not collide with a string in a declarative witness).
+    if 'gaussian_sign_orbit_witness' in data:
+        def ordered(value):
+            if isinstance(value, dict):
+                return {k: ordered(value[k]) for k in sorted(value)}
+            if isinstance(value, list):
+                return [ordered(v) for v in value]
+            return value
+        core['gaussian_sign_orbit_witness'] = _compact(ordered(data['gaussian_sign_orbit_witness']))
     blob = json.dumps(core, sort_keys=True, separators=(',', ':'))
     return hashlib.sha256(blob.encode('utf8')).hexdigest()[:16]
 

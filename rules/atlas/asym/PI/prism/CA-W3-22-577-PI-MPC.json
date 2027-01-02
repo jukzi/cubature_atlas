@@ -592,5 +592,6 @@
   [0.03952015351574745, 0.9478515491217765, 0.9968072571151718, 8.333781650026756e-05]
  ],
  "copied_from": "rules/literature/3d/prism/asym/slobodkins_tausch_2023/CA-W3-22-577-PI-SLT.json",
- "interpolation": {"degree": 13, "condition": 161.96916575032216}
+ "interpolation": {"degree": 13, "condition": 161.96916575032216},
+ "embedding": {"status":"unavailable","degree":20}
 }

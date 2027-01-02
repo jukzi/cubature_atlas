@@ -1,0 +1,34 @@
+{
+ "id": "CA-S2-79-2196-PI-MSYM",
+ "file": "rules/atlas/sym/PI/sphere/CA-S2-79-2196-PI-MSYM.json",
+ "domain": "sphere",
+ "degree": 79,
+ "points": 2196,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "8bc8b1959f2d5f32",
+ "stored": {
+  "res_bound": 1.012431471886843e-15,
+  "res_ok": true,
+  "margin_exact": -2.738454516851609e-16,
+  "minw_exact": 0.0027814246858613215,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 3.66075564469262e-15,
+  "mode": "sym48",
+  "equations": 147,
+  "unknowns": 150,
+  "dist": 5.475080183738006e-13,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 16.98,
+ "ok_stored": true,
+ "ok_exist": true
+}

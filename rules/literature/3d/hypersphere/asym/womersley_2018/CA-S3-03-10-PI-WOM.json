@@ -1,0 +1,30 @@
+{
+ "id": "CA-S3-03-10-PI-WOM",
+ "family": "womersley_2018",
+ "domain": "sphere3",
+ "dimension": 4,
+ "degree": 3,
+ "points": 10,
+ "quality": "PI",
+ "status": "proven",
+ "origin": "literature",
+ "symmetry": "g4",
+ "author": "R. S. Womersley",
+ "source": "R. S. Womersley: Efficient Spherical Designs with Good Geometric Properties. In: Contemporary Computational Mathematics, Springer (2018) 1243-1285, doi:10.1007/978-3-319-72456-0_57; point file sds003.00010 of https://web.maths.unsw.edu.au/~rsw/Sphere/EffSphDes/S3SD.html (numerical antipodal spherical design on S^3, equal weights 2 pi^2/N).",
+ "method": "Published point file refined by minimum-norm Gauss-Newton steps on the coordinates (the file is a design to about 1e-9); largest coordinate shift 2.5e-11; equal weights 2 pi^2/N.",
+ "nodes": [
+  [1.0, -2.0404827467470024e-11, 7.2637655764870374e-12, -4.175639310038812e-12, 1.9739208802178716],
+  [0.2499999999802432, -0.9682458365569555, -9.412314720441796e-12, 1.0029841393455034e-12, 1.9739208802178716],
+  [0.24999999999995481, 0.32274861216826434, 0.9128709291808355, 1.0672170684543573e-11, 1.9739208802178716],
+  [0.2500000000065999, 0.32274861218247203, -0.4564354645713425, -0.7905694150500203, 1.9739208802178716],
+  [0.2500000000132022, 0.3227486121858147, -0.4564354645928172, 0.7905694150341693, 1.9739208802178716],
+  [-1.0, 2.0404827467470024e-11, -7.2637655764870374e-12, 4.175639310038812e-12, 1.9739208802178716],
+  [-0.2499999999802432, 0.9682458365569555, 9.412314720441796e-12, -1.0029841393455034e-12, 1.9739208802178716],
+  [-0.24999999999995481, -0.32274861216826434, -0.9128709291808355, -1.0672170684543573e-11, 1.9739208802178716],
+  [-0.2500000000065999, -0.32274861218247203, 0.4564354645713425, 0.7905694150500203, 1.9739208802178716],
+  [-0.2500000000132022, -0.3227486121858147, 0.4564354645928172, -0.7905694150341693, 1.9739208802178716]
+ ],
+ "embedding": {"degree":1,"status":"found","points":2,"quality":"PI","weights":[[0,9.86960440108936],[5,9.86960440108936]],
+ "certificate": {"status":"proven","proved":true,"sha":"34138b772580417431de281a90d72d50e3c5dc3ba227aa4b66c71acd123decf8","stored_res_bound":1.399413241778645e-16,"mode":"joint-surface-krawczyk","dist":2.7623310362123974e-15,"equations":11,"antipodal":true}},
+ "interpolation": {"degree": 1, "condition": 1.0000000000000009}
+}

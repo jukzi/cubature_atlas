@@ -1,0 +1,107 @@
+name: Apply measured embedded-rule metadata
+
+# One sequential job reads the portable report. Each PR contains existing
+# rule JSONs from just one domain, with their original proofs untouched.
+# Normal PR CI independently recertifies claims; do not run proofs here.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "tools/embedding_backfill.py"
+      - "tools/embedding_known.jsonl.gz"
+      - ".github/workflows/embedding-backfill.yml"
+  workflow_dispatch:
+    inputs:
+      domain:
+        description: "Domain to apply (all processes each domain sequentially)"
+        default: all
+        type: choice
+        options:
+          - all
+          - interval
+          - triangle
+          - square
+          - disk
+          - sphere
+          - torus
+          - tetra
+          - cube
+          - pyramid
+          - prism
+          - cone
+          - cylinder
+          - shell
+          - ball
+          - sphere3
+          - tesseract
+          - pentatope
+          - hyperball
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: embedding-metadata-backfill
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      GH_TOKEN: ${{ secrets.AUTO_SEARCH_TOKEN || github.token }}
+      SELECTION: ${{ inputs.domain || 'all' }}
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+      NUMBA_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 1
+          token: ${{ secrets.AUTO_SEARCH_TOKEN || github.token }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-search.txt
+      - name: Install numerical dependencies
+        run: python -m pip install -r requirements-search.txt
+      - name: Apply exact matching observations and open domain PRs sequentially
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          domains="interval triangle square disk sphere torus tetra cube pyramid prism cone cylinder shell ball sphere3 tesseract pentatope hyperball"
+          for domain in $domains; do
+            if [[ "$SELECTION" != all && "$SELECTION" != "$domain" ]]; then
+              continue
+            fi
+            heads=$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --limit 1000 --json headRefName --jq '.[].headRefName')
+            if printf '%s\n' "$heads" | grep -q "^ai/embedding-backfill-${domain}-"; then
+              echo "Skip $domain: backfill PR already open."
+              continue
+            fi
+            git fetch --no-tags --depth=1 origin +refs/heads/main:refs/remotes/origin/main
+            git checkout --detach origin/main
+            python tools/embedding_backfill.py apply --domain "$domain"
+            if git diff --quiet -- rules; then
+              echo "$domain: no matching new metadata."
+              continue
+            fi
+            python tools/embedding_backfill.py verify-diff
+            git diff --check
+            branch="ai/embedding-backfill-${domain}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+            git checkout -b "$branch"
+            git add -u -- rules
+            git commit -m "Embedded-rule metadata: $domain" \
+              -m "Metadata only; exact stored coordinates, upper weights, original metadata and strict proof sidecars remain unchanged." \
+              -m "Co-Authored-By: ChatGPT <noreply@openai.com>"
+            git push origin "$branch"
+            gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$branch" \
+              --title "Embedded-rule metadata: $domain" \
+              --body "Apply measured lower-degree companion metadata only to exact matching upper rules and proofs. Existing coordinates, weights, other metadata and all original proof sidecars remain unchanged. Found numerical companions without a shared-node certificate remain numerical observations; normal PR CI independently certifies every claimed proof. No source rule is refitted. Unavailable observations can be retried separately."
+          done

@@ -15,6 +15,9 @@ import cubature_atlas as C
 from rule_io import load_rule, write_rule
 import build_atlas as atlas
 
+import os
+BLOCKED=bool(int(os.environ.get('PRISM_BLOCKED','0')))
+
 class CompactSystem(o.System):
     def __init__(self,n):
         super().__init__(n)
@@ -101,6 +104,32 @@ def augment(rows,n,rng,kind):
         rows[i,4]-=w
         rows=np.vstack([rows,[*b,height,w]])
     return rows
+
+
+def snap_orbits(rows, tol=1e-4):
+    """Rows (a <= b <= c, z, w): move orbits that lie within tol of a symmetry plane, axis or the midplane onto it and
+    remove orbits of negligible weight. Returns (rows, changed)."""
+    rows = rows.copy()
+    changed = False
+    small = rows[:, 4] < 2e-3 * rows[:, 4].mean()
+    for r in rows:
+        a, b, c, z, w = r
+        if c - a < 3 * tol:
+            r[:3] = 1 / 3
+        elif b - a < tol:
+            m = (a + b) / 2
+            r[:3] = (m, m, 1 - 2 * m)
+        elif c - b < tol:
+            m = (b + c) / 2
+            r[:3] = (1 - 2 * m, m, m)
+        if 0 < z < tol:
+            r[3] = 0.
+        if not np.array_equal(r[:4], [a, b, c, z]):
+            changed = True
+    if small.any():
+        rows = rows[~small]
+        changed = True
+    return rows, changed
 
 def workspace_bytes(system, rows, variables):
     """Estimate largest fitting temporaries, not just a nominal dense matrix."""
@@ -193,6 +222,85 @@ class Fit:
         print('end residual',np.linalg.norm(r),'max',np.max(abs(r)),flush=True)
         return v if np.max(abs(r))<1e-13 else None
 
+    # ---- blockwise (memory-light) variant: J is never stored, only G=A A^T ----
+    BLOCK=150
+    def _offsets(self):
+        if getattr(self,'_off',None) is None:
+            w=[M.shape[1]-1+int(h) for M,h in zip(self.M,self.h)]
+            self._off=self.N+np.r_[0,np.cumsum(w)].astype(int)
+        return self._off
+    def _blocks(self):
+        return [(i,min(i+self.BLOCK,self.N)) for i in range(0,self.N,self.BLOCK)]
+    def eval_value(self,v):
+        B,z,w,_=self.decode(v,False)
+        r=-self.target.copy()
+        for i0,i1 in self._blocks():
+            F=self.s.evaluate(B[i0:i1],z[i0:i1],False)
+            r+=F@w[i0:i1]
+        return r
+    def _jblock(self,B,z,w,ds,i0,i1):
+        off=self._offsets()
+        F,G,H=self.s.evaluate(B[i0:i1],z[i0:i1])
+        m=(i1-i0)+off[i1]-off[i0]
+        J=np.empty((self.s.K,m))
+        J[:,:i1-i0]=F*w[i0:i1]
+        p=i1-i0
+        for i in range(i0,i1):
+            D,dz=ds[i]
+            k=D.shape[1]
+            J[:,p:p+k]=w[i]*G[:,i-i0,:]@D
+            p+=k
+            if dz is not None:
+                J[:,p]=w[i]*H[:,i-i0]*dz
+                p+=1
+        idx=np.r_[np.arange(i0,i1),np.arange(off[i0],off[i1])]
+        return J,idx
+    def solve_blocked(self,v,deadline,max_iters=180,log=True):
+        from scipy.linalg.blas import dsyrk
+        v=v.copy();mu=1e-6
+        r=self.eval_value(v)
+        K=self.s.K
+        for it in range(max_iters):
+            if time.monotonic()>deadline:break
+            if log and it%15==0:print('step',it,'norm',np.linalg.norm(r),'max',np.max(abs(r)),flush=True)
+            if np.max(abs(r))<1e-13:return v
+            B,z,w,ds=self.decode(v)
+            G=np.zeros((K,K),order='F')
+            scale=np.empty(len(v))
+            for i0,i1 in self._blocks():
+                J,idx=self._jblock(B,z,w,ds,i0,i1)
+                sc=1/np.maximum(np.linalg.norm(J,axis=0),.005)
+                scale[idx]=sc
+                J*=sc
+                G=dsyrk(1.,J,beta=1.,c=G,lower=0,overwrite_c=1)
+                del J
+            diag=np.maximum(np.diag(G).copy(),1e-8)
+            f=np.linalg.norm(r);success=False
+            for retry in range(8):
+                H=G.copy(order='F');H.flat[::K+1]+=mu*diag
+                try:y=cho_solve(cho_factor(H,lower=False,overwrite_a=True,check_finite=False),-r,check_finite=False)
+                except np.linalg.LinAlgError:mu*=10;continue
+                del H
+                step=np.zeros(len(v))
+                for i0,i1 in self._blocks():
+                    J,idx=self._jblock(B,z,w,ds,i0,i1)
+                    J*=scale[idx]
+                    step[idx]=scale[idx]*(J.T@y)
+                    del J
+                step*=min(1.,2./max(1e-30,np.max(abs(step))))
+                for t in (1.,.5,.25,.125):
+                    vv=v+t*step
+                    if np.max(abs(vv))>24:continue
+                    rr=self.eval_value(vv)
+                    if np.linalg.norm(rr)<f:
+                        v=vv;r=rr;mu=max(1e-14,mu*.25);success=True;break
+                if success:break
+                mu*=10
+            del G
+            if not success:break
+        print('end residual',np.linalg.norm(r),'max',np.max(abs(r)),flush=True)
+        return v if np.max(abs(r))<1e-13 else None
+
 def bounded_fit(system, trial, deadline, label):
     n = count(trial)
     fit = Fit(system, trial)
@@ -200,6 +308,8 @@ def bounded_fit(system, trial, deadline, label):
     print(f"Compact prism {label}: {n} nodes, {len(trial)} orbits, "
           f"{system.K} equations, {len(fit.v)} variables, workspace {mem/2**20:.1f} MiB",
           flush=True)
+    if BLOCKED:
+        mem = 8 * (2 * system.K ** 2 + 30 * Fit.BLOCK * system.K * 4)
     if mem > workspace_budget_bytes():
         print("Compact prism workspace estimate exceeds half of available RAM; skipping layout.", flush=True)
         return None
@@ -216,7 +326,7 @@ def bounded_fit(system, trial, deadline, label):
         f = min(1., fraction + step)
         fit.target = (1-f)*initial + f*target
         print("Moment continuation stage", f, flush=True)
-        vv = fit.solve(v, deadline, max_iters=100)
+        vv = (fit.solve_blocked if BLOCKED else fit.solve)(v, deadline, max_iters=100)
         if vv is None:
             step *= .5
             if step < .03:
@@ -233,7 +343,18 @@ def bounded_fit(system, trial, deadline, label):
     if len(W) != n or W.min() <= 0 or atlas.margin("prism", X) <= 0:
         return None
     if cKDTree(X).query(X, k=2)[0][:,1].min() < 1e-6:
-        return None
+        # Nearly coincident nodes: an orbit lies next to a symmetry plane, its images almost coincide. Snap such orbits
+        # onto the plane (smaller orbit, fewer nodes), drop orbits of vanishing weight, and fit the new layout.
+        if getattr(bounded_fit, "depth", 0) >= 3:
+            return None
+        snapped, changed = snap_orbits(out)
+        if not changed:
+            return None
+        bounded_fit.depth = getattr(bounded_fit, "depth", 0) + 1
+        try:
+            return bounded_fit(system, snapped, deadline, label + " snapped")
+        finally:
+            bounded_fit.depth -= 1
     if atlas.rule_symmetry_key(dict(domain="prism", nodes=X, weights=W)) != "full":
         return None
     residual = atlas.moment_residual("prism", system.n, X, W)

@@ -1,0 +1,24 @@
+{
+ "id": "CA-T4-01-5-PI-INTP",
+ "family": "interpolation",
+ "domain": "pentatope",
+ "dimension": 4,
+ "degree": 1,
+ "points": 5,
+ "quality": "PI",
+ "symmetry": "none",
+ "status": "proven",
+ "origin": "found",
+ "author": "Cubature Atlas numerical search",
+ "method": "Positive support reduction from mixed exact Duffy Gauss-Jacobi product measures, using QR basis selection and successive simplex pivots followed by a square orthogonal polynomial solve.",
+ "reproduce": {"script": "code/four_interpolation_eliminate.py", "seed": 2501, "command": "python code/four_interpolation_eliminate.py --domain pentatope --degree 1 --seed 2501 --tries 4 --products 3 --seconds 30 --out results"},
+ "interpolation": {"degree": 1, "condition": 2.1784773804911413},
+ "nodes": [
+  [0.3635778997207177, 0.4652567166808377, 0.05909535130732391, 0.042152919433881275, 0.005296348407425256],
+  [0.28832317288118325, 0.1557775976582435, 0.06763454392918562, 0.018122621426272523, 0.003223437432122266],
+  [0.3635778997207177, 0.059095351307323886, 0.4652567166808377, 0.042152919433881275, 0.0045264315638637075],
+  [0.39125633533725096, 0.011887379729029438, 0.09358914263669249, 0.46415355391174973, 0.00730503325676532],
+  [0.04571599128463883, 0.2351679908241763, 0.23516799082417628, 0.2097167700307132, 0.02131541600649012]
+ ],
+ "embedding": {"status":"not_applicable"}
+}

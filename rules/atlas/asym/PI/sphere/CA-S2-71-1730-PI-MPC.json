@@ -1746,5 +1746,6 @@
  ],
  "copied_from": "rules/lebedev_laikov_1999/sphere/CA-S2-71-1730-PI-LEB.json",
  "reference": 40,
- "interpolation": {"degree": 38, "condition": 17099832.19347108}
+ "interpolation": {"degree": 38, "condition": 17099832.19347108},
+ "embedding": {"status":"unavailable","degree":69}
 }

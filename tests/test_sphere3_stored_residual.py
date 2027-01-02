@@ -1,4 +1,4 @@
-"""Conservative S³ stored moment acceleration and exact fallback tests."""
+"""Conservative S³ and B⁴ stored moment acceleration and exact fallback tests."""
 from fractions import Fraction as F
 from pathlib import Path
 import random
@@ -12,11 +12,12 @@ from sphere3_stored_residual import exact_antipodal_representatives,stored_bound
 
 class StoredResidualTests(unittest.TestCase):
     def assert_encloses(self,n,x,w):
-        e=verify_4d.stored_residual('sphere3',n,x,w,normalized=True)
-        b=stored_bound(n,x,w)
-        self.assertIsNotNone(b)
-        self.assertGreaterEqual(b,e)
-        self.assertLess(float(b-e),1e-10)
+        for dom in ('sphere3','hyperball'):
+            e=verify_4d.stored_residual(dom,n,x,w,normalized=True)
+            b=stored_bound(n,x,w,surface=dom=='sphere3')
+            self.assertIsNotNone(b)
+            self.assertGreaterEqual(b,e)
+            self.assertLess(float(b-e),1e-10)
 
     def test_exact_antipodal_pairs(self):
         x=[(F(1),F(0),F(0),F(0)),(F(-1),F(0),F(0),F(0)),
@@ -49,15 +50,15 @@ class StoredResidualTests(unittest.TestCase):
 
     def test_borderline_and_fail_use_exact_gate(self):
         x=[(F(1),F(0),F(0),F(0))]
-        w=[verify_4d.radial_volume_scale(True)[2]]
-        # Force a loose upper bound and verify that the exact computation
-        # is consulted; the invalid stored rule is not accepted.
-        with patch("sphere3_stored_residual.stored_bound",return_value=F(1,10)):
-            with patch.object(verify_4d,"stored_residual",wraps=verify_4d.stored_residual) as exact:
-                stored,proof=verify_4d.radial_check("sphere3",13,x,w)
-        self.assertTrue(exact.called)
-        self.assertFalse(stored["res_ok"])
-        self.assertFalse(proof["proved"])
+        for dom in ('sphere3','hyperball'):
+            w=[verify_4d.radial_volume_scale(dom=='sphere3')[2]]
+            # Force an upper bound just above the normalized tolerance.
+            with patch("sphere3_stored_residual.stored_bound",return_value=F(1001,10**14)):
+                with patch.object(verify_4d,"stored_residual",wraps=verify_4d.stored_residual) as exact:
+                    stored,proof=verify_4d.radial_check(dom,13,x,w)
+            self.assertTrue(exact.called)
+            self.assertFalse(stored["res_ok"])
+            self.assertFalse(proof["proved"])
 
 
 if __name__=="__main__":unittest.main()

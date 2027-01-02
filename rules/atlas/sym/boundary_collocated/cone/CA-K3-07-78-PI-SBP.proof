@@ -1,0 +1,35 @@
+{
+ "id": "CA-K3-07-78-PI-SBP",
+ "file": "rules/atlas/sym/boundary_collocated/cone/CA-K3-07-78-PI-SBP.json",
+ "domain": "cone",
+ "degree": 7,
+ "points": 78,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "bb154ceeeeb6f6ed",
+ "stored": {
+  "res_bound": 8.544899197159409e-15,
+  "res_ok": true,
+  "margin_exact": -2.220446049250313e-16,
+  "minw_exact": 2.618255677379293e-08,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "volume-krawczyk",
+  "dist": 1.4200916093139159e-09,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "equations": 120,
+  "unknowns": 312,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dx": 1.420091607893824e-09,
+  "dw": 8.036068803262458e-15
+ },
+ "seconds": 0.24,
+ "ok_stored": true,
+ "ok_exist": true
+}

@@ -5755,5 +5755,6 @@
   [0.11835245841949119, 0.11835245841949119, 0.11835245841949119, 0.006842308834202627]
  ],
  "copied_from": "rules/boundary_collocated/cube/CA-C3-37-5739-PI-SBP.json",
- "interpolation": {"condition": 3798.945410238855, "degree": 29}
+ "interpolation": {"condition": 3798.945410238855, "degree": 29},
+ "embedding": {"status":"unavailable","degree":35}
 }

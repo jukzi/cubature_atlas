@@ -1,0 +1,34 @@
+{
+ "id": "CA-S2-15-168-PI-SEQW",
+ "file": "rules/atlas/sym/equal_weights/sphere/CA-S2-15-168-PI-SEQW.json",
+ "domain": "sphere",
+ "degree": 15,
+ "points": 168,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "e01d69733c5c8b61",
+ "stored": {
+  "res_bound": 2.684010933159251e-15,
+  "res_ok": true,
+  "margin_exact": -2.297129297383242e-16,
+  "minw_exact": 0.07479982508547127,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 9.704862449275282e-15,
+  "mode": "sym48",
+  "equations": 8,
+  "unknowns": 11,
+  "dist": 1.324274300916316e-14,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.27,
+ "ok_stored": true,
+ "ok_exist": true
+}

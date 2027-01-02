@@ -1,0 +1,34 @@
+{
+ "id": "CA-E4-08-908-PI-EQW",
+ "file": "rules/atlas/asym/equal_weights/hyperspace_gauss/CA-E4-08-908-PI-EQW.json",
+ "domain": "hyperspace_gauss",
+ "degree": 8,
+ "points": 908,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "b80343af2a325f3c",
+ "stored": {
+  "res_bound": 6.499479769681817e-15,
+  "res_ok": true,
+  "margin_exact": 1.0,
+  "minw_exact": 0.010869608371243787,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "gauss-weight-orbit-group",
+  "inside": true,
+  "outside": false,
+  "dist": 4.284698177360299e-12,
+  "equations": 495,
+  "unknowns": 495,
+  "group": 1,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 8.78,
+ "ok_stored": true,
+ "ok_exist": true
+}

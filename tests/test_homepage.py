@@ -29,9 +29,15 @@ const families=[
  F('equal','own',1,E,{triangle:[R('equal',5,12,1,E)]}),
  F('mixed','literature',0,[],{triangle:[R('lit-sym',5,8,2,P),R('lit-out',5,5,0,[])]}),
  F('gauss_legendre','own',2,P,{interval:[R('GL3',3,2,2,P)]},'gauss'),
- F('limit','own',4,P,{})];
-families.at(-1).filter.geometryLimitByDomain={sphere:3};
-const ATLAS={families,formulaFilters:{gauss:{geometry:2,weights:P},lob:{geometry:4,weights:P}}};
+ F('limit','own',5,P,{})];
+families.at(-1).filter.geometryLimitByDomain={sphere:4};
+// Fixed formula families are kept as compact analytic selectors normally,
+// but expose certified stored pairs separately under Embedded.
+const boole=R('Boole',5,5,5,P);
+boole.filter.embedded=true;boole.filter.embeddedWeights=P;
+boole.embedding={degree:3,points:3,status:'found',certified:true};
+families.push({...F('boole','gauss',5,P,{interval:[boole]},'nc'),embeddedOnly:true});
+const ATLAS={families,formulaFilters:{gauss:{geometry:2,weights:P},lob:{geometry:5,weights:P}}};
 const FORMULA=['gauss','lob','cc','nc'], STUB_FORMULA={gauss:{interval:[1,3,5,7,9,11,13,15,17,19]},lob:{interval:[1,3,5,7,9,11,13,15,17,19]}};
 const FORMULA_FILTERS=ATLAS.formulaFilters,ALL_FAMILY_RULES=new Map(families.map(f=>[f,f.rules]));
 const QUALITY_WEIGHTS=[null,'positive','equal','theoretical'];
@@ -72,6 +78,7 @@ assert.equal(homeBestRule('triangle',5).id,'lit-sym'); // ties prefer matching d
 assert.equal(homeBestRule('triangle',6).id,'more-exact'); // higher degree covers it
 assert.equal(homeBestRule('interval',2).n,2);
 assert.equal(homeBestRule('interval',2).deg,3);
+assert.ok(!ruleCatalog.interval.some(item=>item.rule.id==='Boole'));
 assert.equal(homeBestRule('disk',2),null);
 assert.equal(homeBestRule('sphere',5),null);
 assert.equal(homeBestRule('cube',5),null);
@@ -119,7 +126,7 @@ assert.equal(homeBestRule('triangle',5).id,'lit-out');
 quality={geometry:1,weights:2};rebuild();renderHome();
 assert.equal(homeBestRule('triangle',5).id,'equal');
 assert.equal(homeBestRule('sphere',5),null);
-quality={geometry:4,weights:1};rebuild();renderHome();
+quality={geometry:5,weights:1};rebuild();renderHome();
 assert.equal(homeBestRule('sphere',5),null); // boundary filter not meaningful on a closed surface
 assert.equal(homeBestRule('triangle',5),null);
 assert.equal(table.tBodies[0].children[4].children[1+domains.indexOf('triangle')].textContent,'–');
@@ -132,8 +139,9 @@ assert.ok(html.indexOf('id="home-filter-slot"')<html.indexOf('id="home-matrix"')
 assert.ok(html.includes("if(key==='home')$('#home-filter-slot').append(filterBar)"));
 assert.ok(html.includes("else $('#data-domains').after(filterBar)"));
 assert.ok(html.includes("#home-matrix td a{display:block;text-align:right;"));
-assert.ok(html.includes("#home-matrix{border-collapse:separate;border-spacing:0;table-layout:auto;width:100%;font-size:13px;white-space:nowrap}"));
-assert.ok(html.includes("#home-matrix .home-domain-name{display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--ink);text-decoration:none;white-space:nowrap;overflow-wrap:normal;line-height:1.2}"));
+assert.ok(html.includes("#home-matrix{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;font-size:13px;white-space:nowrap}"));
+assert.ok(html.includes("#home-matrix col{width:75px}"));
+assert.ok(html.includes("#home-matrix .home-domain-name{display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--ink);text-decoration:none;white-space:normal;overflow-wrap:anywhere;line-height:1.2}"));
 assert.ok(html.includes("#home-matrix td a,#home-matrix td.home-missing{padding:5px 8px;font:500 13px/18px var(--f-mono)}"));
 assert.ok(html.includes('data-i="homeBestTitle"'));
 assert.ok(html.indexOf('id="tab-home"')<html.indexOf('id="tab-rule"'));
@@ -168,9 +176,44 @@ for(const row of homeAllRows(domains.map(dom=>({dom})))) {
 }
 quality={geometry:0,weights:0};rebuild();renderHome();
 assert.ok(displayedGrades().includes(52));
-quality={geometry:4,weights:1};rebuild();renderHome();
+quality={geometry:5,weights:1};rebuild();renderHome();
 assert.ok(!displayedGrades().includes(37));assert.ok(!displayedGrades().includes(45));
 assert.ok(table.tBodies[0].children.every(r=>r.children.slice(1).some(c=>c.children.length)));
+// Only exact higher-degree pairs qualify, including asymmetric stored rules.
+for(const rule of families[1].rules.triangle){
+  if(rule.deg===5){rule.filter.embedded=true;rule.filter.embeddedWeights=P;rule.embedding={degree:3,points:4,shared:3,extra:1,evaluations:8,status:'found',certified:true};}
+}
+for (const [family,idx,lower,shared] of [[families[0],0,5,5],[families[3],0,5,2]]){
+  const r=family.rules.triangle[idx];r.filter.embedded=true;r.filter.embeddedWeights=P;
+  r.embedding={degree:3,points:lower,shared,extra:lower-shared,evaluations:r.n+lower-shared,status:'found',certified:true};
+}
+quality={geometry:3,weights:1};rebuild();renderHome();
+assert.equal(homeBestRule('triangle',5).id,'smaller-but-free');
+assert.equal(homeBestRule('triangle',5).evaluations,8);
+assert.equal(homeBestRule('triangle',5).n,7);
+assert.equal(homeBestRule('triangle',3),null);
+assert.equal(homeBestRule('triangle',4),null);
+assert.equal(homeBestRule('triangle',5).lowerCount,4);
+assert.equal(homeBestRule('interval',5).src,'f:boole');
+assert.equal(homeBestRule('interval',5).lowerCount,3);
+assert.equal(homeBestRule('interval',3),null);
+assert.ok(!formulaFilterMatch('gauss','interval'));
+assert.deepStrictEqual(table.tBodies[0].children.map(r=>r.children[0].textContent),['3/5']);
+const embeddedLink=table.tBodies[0].children[0].children[1+domains.indexOf('triangle')].children[0];
+assert.equal(embeddedLink.textContent,'8');
+assert.equal(new URL(embeddedLink.href).searchParams.get('qualityVersion'),'3');
+assert.equal(new URL(embeddedLink.href).searchParams.get('n'),'5');
+assert.equal(new URL(embeddedLink.href).searchParams.get('geometry'),'3');
+// Lazy initial data uses the same exact pair and lower count; it must not
+// substitute the degree-five pair for an absent degree-four pair.
+META_ST='idle';META_PROMISE=null;
+ATLAS.homeRules=[[5,5,'f:boole','Boole','Boole',3,5,3,0],[7,5,'f:free','smaller-but-free','free',4,8,3,1]];
+ATLAS.homeMatrix={'3,1':{interval:[-1,-1,-1,-1,0],triangle:[-1,-1,-1,-1,1]}};
+assert.equal(homeBestRule('interval',5).lowerCount,3);
+assert.equal(homeBestRule('interval',4),null);
+assert.equal(homeBestRule('triangle',5).evaluations,8);
+assert.equal(homeBestRule('triangle',5).n,7);
+META_ST='ready';
 assert.ok(html.includes("if(key!=='home'&&typeof ensureMeta==='function')ensureMeta();"));
 assert.ok(!html.includes("urlWrite();\nif(typeof ensureMeta==='function')ensureMeta();"));
 

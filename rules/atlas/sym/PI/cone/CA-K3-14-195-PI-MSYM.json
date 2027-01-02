@@ -210,5 +210,6 @@
  ],
  "residual_reported": 1.0601848938211723e-16,
  "id": "CA-K3-14-195-PI-MSYM",
- "interpolation": {"degree": 8, "condition": 56.09633280889536}
+ "interpolation": {"degree": 8, "condition": 56.09633280889536},
+ "embedding": {"status":"no_reduction","degree":12,"points":195}
 }

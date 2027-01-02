@@ -1,0 +1,33 @@
+{
+ "id": "CA-B4-15-864-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/hyperball/CA-B4-15-864-PI-TW.json",
+ "domain": "hyperball",
+ "degree": 15,
+ "points": 864,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "1d099fe30fe5e2f2",
+ "stored": {
+  "res_bound": 6.329328058315473e-17,
+  "res_ok": true,
+  "margin_exact": 0.007079275092285754,
+  "minw_exact": 0.0016116696848152445,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "orbit-krawczyk",
+  "dist": 8.709911753988795e-11,
+  "pos": true,
+  "neg": false,
+  "equations": 1716,
+  "unknowns": 2160,
+  "orbits": 432,
+  "dev": 1.76499713666891e-11,
+  "box": 5.573727319262917e-37,
+  "quality_proved": "PI"
+ },
+ "seconds": 83.39,
+ "ok_stored": true,
+ "ok_exist": true
+}

@@ -1,0 +1,29 @@
+{
+ "id": "CA-T2-05-9-PI-EMB",
+ "family": "embedded",
+ "domain": "triangle",
+ "dimension": 2,
+ "degree": 5,
+ "points": 9,
+ "quality": "PI",
+ "symmetry": "none",
+ "status": "proven",
+ "origin": "found",
+ "author": "Cubature Atlas numerical search",
+ "method": "Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Generic deterministic equilibrium-start solver (domain=simplex, dim=2, symmetry=chiral) with fold-free geodesic-accelerated Cholesky LM, smooth boundary hinge pull, and minimum-norm Gauss-Newton end-stage",
+ "reproduce": {"script": "code/embedded_layout_search.py", "seed": 421, "command": "python code/cubature_generic.py --dim 2 --degree 5 --domain simplex --symmetry chiral --points 7 && python code/embedded_layout_search.py --domain triangle --degree 5 --high 9 --low 4 5 6 --seed 421 --seconds 12 --out results"},
+ "nodes": [
+  [0.10239909354843789, 0.7959569891336747, 0.06378028850248835],
+  [0.7995142624996114, 0.09964268121976501, 0.06179155441762035],
+  [0.4651700905149144, 0.06602259107211317, 0.07167867511186322],
+  [0.09996700316776211, 0.09975107394873331, 0.06126894504167377],
+  [0.4650385932274521, 0.4078482646554392, 0.0239329964633171],
+  [0.12604752901271934, 0.40878538998654573, 0.048241756545304354],
+  [0.3405247232246549, 0.3459976456976549, 0.09458052099700823],
+  [0.022330362231881087, 0.5027953001379024, 0.03044622371703199],
+  [0.4780443183217803, 0.4829544055705513, 0.04427903920369663]
+ ],
+ "embedding": {"degree": 3, "points": 6, "weights": [[0, 0.06697450959982859], [1, 0.0577318172828491], [2, 0.08172653349172046], [3, 0.057228437112915705], [4, 0.11836159330724388], [5, 0.11797710920544618]], "status": "found", "quality": "PI",
+ "certificate": {"status":"proven","proved":true,"sha":"6cad6ab21ab7746eef301b4873fa8a496548bdcbf6a9f9c0c6272be2787ffa8b","stored_res_bound":7.830000000000001e-15,"mode":"joint-krawczyk","dist":4.170499476362569e-12,"equations":31}},
+ "interpolation": {"degree": 2, "condition": 1.4232427196381865}
+}

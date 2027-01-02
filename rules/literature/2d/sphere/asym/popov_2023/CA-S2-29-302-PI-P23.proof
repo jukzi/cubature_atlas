@@ -1,0 +1,34 @@
+{
+ "id": "CA-S2-29-302-PI-P23",
+ "file": "rules/literature/2d/sphere/asym/popov_2023/CA-S2-29-302-PI-P23.json",
+ "domain": "sphere",
+ "degree": 29,
+ "points": 302,
+ "quality": "PI",
+ "status": null,
+ "sha": "65a48fa3a7e5e125",
+ "stored": {
+  "res_bound": 2.1237897370076892e-16,
+  "res_ok": true,
+  "margin_exact": -2.450450456012487e-16,
+  "minw_exact": 0.003938473116784083,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 7.679211367662009e-16,
+  "mode": "sym12",
+  "equations": 75,
+  "unknowns": 75,
+  "dist": 1.0116339105734907e-12,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.8,
+ "ok_stored": true,
+ "ok_exist": true
+}

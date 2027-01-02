@@ -805,5 +805,6 @@
  ],
  "_symkey": "full",
  "_symorder": 12,
- "interpolation": {"degree": 14, "condition": 134.22656918226934}
+ "interpolation": {"degree": 14, "condition": 134.22656918226934},
+ "embedding": {"status":"unavailable","degree":19}
 }

@@ -88,5 +88,6 @@
  "reference": 64,
  "status": "proven",
  "reproduce": {"script": "code/import_nonsymmetric_polyhedra.py", "seed": null, "command": "python code/import_nonsymmetric_polyhedra.py --author-data author-data --out candidates"},
- "interpolation": {"degree": 7, "condition": 1.1541767817487443}
+ "interpolation": {"degree": 7, "condition": 1.1541767817487443},
+ "embedding": {"status":"no_reduction","degree":9,"points":72}
 }

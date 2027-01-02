@@ -1,0 +1,33 @@
+{
+ "id": "CA-T3-10-286-PI-SINTP",
+ "file": "rules/atlas/sym/interpolation/tetra/CA-T3-10-286-PI-SINTP.json",
+ "domain": "tetra",
+ "degree": 10,
+ "points": 286,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "a5858b3030e5bbeb",
+ "stored": {
+  "res_bound": 8.124457896094201e-15,
+  "res_ok": true,
+  "margin_exact": 0.0126404083404623,
+  "minw_exact": 0.0003564226271299451,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.1102230246251622e-16,
+  "kratio": 0.666666666666672,
+  "mode": "sym24",
+  "equations": 46,
+  "unknowns": 90,
+  "dist": 1.6655529319013075e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.41,
+ "ok_stored": true,
+ "ok_exist": true
+}

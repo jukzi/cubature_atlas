@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-31-2385-PI-SEQW",
+ "file": "rules/atlas/sym/equal_weights/triangle/CA-T2-31-2385-PI-SEQW.json",
+ "domain": "triangle",
+ "degree": 31,
+ "points": 2385,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "ff01c085e07c3fe3",
+ "stored": {
+  "res_bound": 1.400987409683393e-14,
+  "res_ok": true,
+  "margin_exact": 0.00125326444177171,
+  "minw_exact": 0.00020964360587002095,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 8.326672684689157e-17,
+  "kratio": 0.6666666666667249,
+  "mode": "sym6",
+  "equations": 517,
+  "unknowns": 1637,
+  "dist": 6.328277485367911e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 5.76,
+ "ok_stored": true,
+ "ok_exist": true
+}

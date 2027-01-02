@@ -75,5 +75,6 @@
  ],
  "copied_from": "rules/diallo_worku_2026/cube/CA-C3-09-58-PI-DW.json",
  "reference": 30,
- "interpolation": {"condition": 2.9188262269798386, "degree": 4}
+ "interpolation": {"condition": 2.9188262269798386, "degree": 4},
+ "embedding": {"status":"no_reduction","degree":7,"points":58}
 }

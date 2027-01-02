@@ -1,0 +1,22 @@
+{
+  "id": "popov_2014",
+  "tag": "PT14",
+  "role": "literature",
+  "quality": "PI",
+  "name": {
+    "en": "Popov (2014), tetrahedral rotations and inversion Th",
+    "de": "Popov (2014), Tetraeder-Drehungen und Inversion Th"
+  },
+  "short": {
+    "en": "Popov 2014",
+    "de": "Popov 2014"
+  },
+  "description": {
+    "en": "Positive sphere cubature invariant under tetrahedral rotations and inversion Th.",
+    "de": "Positive Kugeloberflächenregeln mit Tetraeder-Drehungen und Inversion Th."
+  },
+  "references": [
+    191
+  ],
+  "author": "A. S. Popov"
+}

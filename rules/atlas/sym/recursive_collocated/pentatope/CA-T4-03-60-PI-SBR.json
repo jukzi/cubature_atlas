@@ -73,5 +73,6 @@
  ],
  "method": "Select candidate orbits on the degree-5 simplex grid and impose degree-3 volume moments with all required trace moments. Mixed-integer orbit selection with independent positive trace weights.",
  "reproduce": {"script": "code/collocated_4d.py", "seed": null, "command": "python -c \"import sys; sys.path.insert(0,'code'); import collocated_4d as solver; original=solver.grid; solver.grid=lambda box,n,lobatto: original(box,5,lobatto); solver.main()\" pentatope --degree 3 --recursive --orbit-floor 0.0001 --seconds 1.5 --out results"},
- "interpolation": {"degree": 3, "condition": 9.344016766202442}
+ "interpolation": {"degree": 3, "condition": 9.344016766202442},
+ "embedding": {"status":"found","degree":1,"points":2,"quality":"PI","weights":[[0,0.008333333333333328],[59,0.03333333333333332]],"certificate":{"status":"proven","proved":true,"sha":"8903bd962f694ea143e3de51c7752a4420a7fe1234ebb12d81f39964dc382798","stored_res_bound":4.480000000000001e-16,"mode":"joint-krawczyk","dist":1.2526987988592533e-09,"equations":40}}
 }

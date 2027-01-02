@@ -1,0 +1,33 @@
+{
+ "id": "CA-C4-03-16-PI-SEQW",
+ "file": "rules/atlas/sym/equal_weights/tesseract/CA-C4-03-16-PI-SEQW.json",
+ "domain": "tesseract",
+ "degree": 3,
+ "points": 16,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "105d0840c78c9c36",
+ "stored": {
+  "res_bound": 7.448874882723285e-17,
+  "res_ok": true,
+  "margin_exact": 0.4226497308103743,
+  "minw_exact": 1.0,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "orbit-krawczyk",
+  "dist": 6.450914878050198e-17,
+  "pos": true,
+  "neg": false,
+  "equations": 2,
+  "unknowns": 2,
+  "orbits": 1,
+  "dev": 6.450914878050197e-17,
+  "box": 1.8570074535412613e-33,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.0,
+ "ok_stored": true,
+ "ok_exist": true
+}

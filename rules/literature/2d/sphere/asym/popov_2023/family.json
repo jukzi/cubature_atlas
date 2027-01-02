@@ -1,0 +1,23 @@
+{
+  "id": "popov_2023",
+  "tag": "P23",
+  "role": "literature",
+  "quality": "PI",
+  "name": {
+    "en": "Popov (2023), icosahedral rotations",
+    "de": "Popov (2023), Ikosaeder-Drehungen"
+  },
+  "short": {
+    "en": "Popov 2023",
+    "de": "Popov 2023"
+  },
+  "description": {
+    "en": "Positive sphere cubature invariant under rotations of an icosahedron.",
+    "de": "Positive Kugeloberflächenregeln, invariant unter Ikosaeder-Drehungen."
+  },
+  "references": [
+    184,
+    183
+  ],
+  "author": "A. S. Popov"
+}

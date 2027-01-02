@@ -59,5 +59,6 @@
  ],
  "method": "Projected Levenberg-Marquardt on fully symmetric orbits with volume and facet masses, followed by greedy orbit elimination and orbit specialisation.",
  "reproduce": {"script": "code/collocated_4d_lm.py", "seed": 85, "command": "python code/collocated_4d_lm.py pentatope --degrees 4 --seed 85 --seconds 10 --factor 1.35 --out results"},
- "interpolation": {"degree": 3, "condition": 8.437358935817135}
+ "interpolation": {"degree": 3, "condition": 8.437358935817135},
+ "embedding": {"status":"found","degree":2,"points":6,"quality":"PI","weights":[[40,0.03472222222222221],[41,0.0013888888888888879],[42,0.0013888888888888892],[43,0.0013888888888888883],[44,0.0013888888888888879],[45,0.0013888888888888883]],"certificate":{"status":"proven","proved":true,"sha":"36183c548b23672317a4fd9c2199385ca1c05169c9879f70cd8dee8e07ed219f","stored_res_bound":3.6160000000000005e-16,"mode":"joint-krawczyk","dist":2.4685226786795713e-13,"equations":85}}
 }

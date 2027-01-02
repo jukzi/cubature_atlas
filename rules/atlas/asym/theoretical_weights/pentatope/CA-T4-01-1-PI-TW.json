@@ -16,5 +16,6 @@
   [0.2, 0.2, 0.2, 0.2, 0.041666666666666664]
  ],
  "copied_from": "rules/atlas/asym/PI/pentatope/CA-T4-01-1-PI-MPC.json",
- "interpolation": {"degree": 0, "condition": 1.0}
+ "interpolation": {"degree": 0, "condition": 1.0},
+ "embedding": {"status":"not_applicable"}
 }

@@ -1,0 +1,34 @@
+{
+ "id": "CA-E2-07-12-PI-PK",
+ "file": "rules/literature/2d/plane_gauss/sym/pinkse_2026/CA-E2-07-12-PI-PK.json",
+ "domain": "plane_gauss",
+ "degree": 7,
+ "points": 12,
+ "quality": "PI",
+ "status": null,
+ "sha": "e71e502b3d0431bc",
+ "stored": {
+  "res_bound": 8.845918145333452e-60,
+  "res_ok": true,
+  "margin_exact": 1.0,
+  "minw_exact": 0.026028358158898784,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "gauss-weight-orbit-group",
+  "inside": true,
+  "outside": false,
+  "dist": 3.680970731850198e-16,
+  "equations": 16,
+  "unknowns": 16,
+  "group": 2,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.01,
+ "ok_stored": true,
+ "ok_exist": true
+}

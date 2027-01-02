@@ -1,0 +1,28 @@
+{
+ "id": "CA-W3-03-8-PI-STW",
+ "domain": "prism",
+ "degree": 3,
+ "dimension": 3,
+ "points": 8,
+ "family": "symmetric_theoretical_weights",
+ "quality": "PI",
+ "symmetry": "full",
+ "origin": "found",
+ "status": "proven",
+ "author": "Cubature Atlas numerical search",
+ "source": "",
+ "method": "Fixed TW weights (not variables), complete D3h orthogonal Dubiner/Legendre moments; genuine refit and orbit deletion 8 to 8. D3h orbit deletion from CA-T2-05-7-PI-MSYM times Gauss-Legendre, refitting invariant moments. F. D. Witherden, P. E. Vincent: On the identification of symmetric quadrature rules for finite element methods. Comput. Math. Appl. 69 (2015).",
+ "reproduce": {"script": "rules/atlas/sym/theoretical_weights/prism/search.py", "seed": [42, 31203], "command": "python code/prism_fixed_orbit_refit.py --from-rule /home/runner/work/cubature_atlas/cubature_atlas/rules/atlas/sym/PI/prism/CA-W3-03-8-PI-MSYM.json --degree 3 --mode TW --seconds 235 --tries 4 --out /tmp/atlas-domain-search-pwcnuq2z/1/out && python rules/atlas/sym/theoretical_weights/prism/search.py --degree 3 --max-points 12 --seconds 240 --seed 31203 --tries 4 --out results"},
+ "nodes": [
+  [0.3333333333333333, 0.3333333333333333, -0.897131454870023, 0.20707924915245224],
+  [0.3333333333333333, 0.3333333333333333, 0.897131454870023, 0.20707924915245224],
+  [0.012363120180418016, 0.49381843990979096, 0.0, 0.1337395325942733],
+  [0.49381843990979096, 0.012363120180418016, 0.0, 0.1337395325942733],
+  [0.49381843990979096, 0.49381843990979096, 0.0, 0.1337395325942736],
+  [0.0259482452115843, 0.0259482452115843, 0.0, 0.06154096797075852],
+  [0.0259482452115843, 0.9481035095768314, 0.0, 0.061540967970758434],
+  [0.9481035095768314, 0.0259482452115843, 0.0, 0.061540967970758434]
+ ],
+ "embedding": {"degree":1,"status":"found","points":2,"quality":"PI","weights":[[0,0.49999999999999994],[1,0.49999999999999994]]},
+ "interpolation": {"degree": 1, "condition": 1.6398592349859462}
+}

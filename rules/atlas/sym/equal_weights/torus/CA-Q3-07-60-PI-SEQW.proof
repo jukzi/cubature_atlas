@@ -1,0 +1,35 @@
+{
+ "id": "CA-Q3-07-60-PI-SEQW",
+ "file": "rules/atlas/sym/equal_weights/torus/CA-Q3-07-60-PI-SEQW.json",
+ "domain": "torus",
+ "degree": 7,
+ "points": 60,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "7da56e86c7774f3d",
+ "stored": {
+  "res_bound": 2.1342640416211803e-16,
+  "res_ok": true,
+  "margin_exact": -3.3306690738754696e-16,
+  "minw_exact": 1.315947253478581,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "torus-central-krawczyk",
+  "dist": 4.70094323962423e-13,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "equations": 43,
+  "unknowns": 90,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dx": 4.700943234923286e-13,
+  "dw": 2.627055807706743e-13
+ },
+ "seconds": 0.01,
+ "ok_stored": true,
+ "ok_exist": true
+}

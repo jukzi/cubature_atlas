@@ -3785,5 +3785,6 @@
  "author": "Cubature Atlas numerical search",
  "method": "Full-symmetry boundary-collocated PI rule on [-1, 1]^3 with fixed RECURSIVE face nodes and 89 interior orbits solved by Levenberg-Marquardt; fixed face nodes from rules/boundary_collocated/square/CA-C2-33-280-PI-SBP.json; compact warm start: stored interior from rules/boundary_collocated/cube/CA-C3-33-3783-PI-SBP.json",
  "reproduce": {"script": "rules/boundary_collocated_recursive/search.py", "seed": 42, "command": "python rules/boundary_collocated_recursive/search.py --domain cube --degree 33 --seed 42 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto"},
- "interpolation": {"condition": 5972.690368016541, "degree": 25}
+ "interpolation": {"condition": 5972.690368016541, "degree": 25},
+ "embedding": {"status":"unavailable","degree":31}
 }

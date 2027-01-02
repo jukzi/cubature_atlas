@@ -1,0 +1,23 @@
+{
+ "domain": "cone",
+ "degree": 1,
+ "dimension": 3,
+ "points": 4,
+ "quality": "PI",
+ "symmetry": "g4",
+ "status": "proven",
+ "origin": "found",
+ "author": "Cubature Atlas numerical search",
+ "method": "Analytic positive symmetric orbit layout with independent complete polynomial rank measurement.",
+ "reproduce": {"script": "code/symmetric_interpolation_search.py", "seed": 42, "command": "python code/symmetric_interpolation_search.py --domain cone --degree 1 --seed 42 --seconds 30 --tries 20 --out results"},
+ "interpolation": {"degree": 1, "condition": 2.190890230020665},
+ "nodes": [
+  [0.25, 0.0, 0.6, 0.2617993877991494],
+  [-0.25, 0.0, 0.6, 0.2617993877991494],
+  [0.0, 0.25, 0.9, 0.2617993877991494],
+  [0.0, -0.25, 0.9, 0.2617993877991494]
+ ],
+ "family": "symmetric_interpolation",
+ "id": "CA-K3-01-4-PI-SINTP",
+ "embedding": {"status":"not_applicable"}
+}

@@ -1,0 +1,28 @@
+{
+  "id": "womersley_2020",
+  "tag": "WMD20",
+  "role": "literature",
+  "quality": "PI",
+  "name": {
+    "en": "Womersley maximum-determinant interpolation rules",
+    "de": "Womersley-Maximum-Determinanten-Interpolationsregeln"
+  },
+  "short": {
+    "en": "Womersley 2020",
+    "de": "Womersley 2020"
+  },
+  "description": {
+    "en": "Positive sphere cubature with one point per dimension of the complete spherical polynomial space.",
+    "de": "Positive Sphärenkubatur mit einem Punkt pro Dimension des vollständigen sphärischen Polynomraums."
+  },
+  "author": "Robert S. Womersley",
+  "references": [
+    245
+  ],
+  "filter": {
+    "geometry": 4,
+    "weights": [
+      "positive"
+    ]
+  }
+}

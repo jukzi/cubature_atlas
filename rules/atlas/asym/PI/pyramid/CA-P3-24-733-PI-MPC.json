@@ -748,5 +748,6 @@
   [0.9846148359817198, 0.9514437780158406, 0.00759490848177713, 5.726360558108826e-05]
  ],
  "copied_from": "rules/literature/3d/pyramid/asym/slobodkins_tausch_2023/CA-P3-24-733-PI-SLT.json",
- "interpolation": {"condition": 88.25676532718083, "degree": 14}
+ "interpolation": {"condition": 88.25676532718083, "degree": 14},
+ "embedding": {"status":"unavailable","degree":22}
 }

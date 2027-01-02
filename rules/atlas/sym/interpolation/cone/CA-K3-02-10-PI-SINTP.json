@@ -1,0 +1,33 @@
+{
+ "id": "CA-K3-02-10-PI-SINTP",
+ "family": "symmetric_interpolation",
+ "domain": "cone",
+ "dimension": 3,
+ "degree": 2,
+ "points": 10,
+ "quality": "PI",
+ "symmetry": "g4",
+ "status": "proven",
+ "origin": "found",
+ "author": "Cubature Atlas numerical search",
+ "method": "D2 parity-character orbit counts; positive normalized cone orthogonal moment fit and invariant linear mass re-solve; independent complete rank measurement.",
+ "reproduce": {"script": "code/cone_symmetric_interpolation.py", "seed": 3402, "command": "python code/cone_symmetric_interpolation.py --degree 2 --seed 3402 --seconds 48 --out results"},
+ "interpolation": {"degree": 2, "condition": 17.78145240988754},
+ "nodes": [
+  [0.0, 0.0, 0.8643470333289437, 0.13170726646189113],
+  [0.0, 0.0, 0.806815422610822, 0.11236160464796145],
+  [0.6936672229426717, 0.0, 0.8680607688608811, 0.161456293988152],
+  [-0.6936672229426717, 0.0, 0.8680607688608811, 0.161456293988152],
+  [0.0, 0.7969912372336301, 0.8645599292793147, 0.11539166035203322],
+  [0.0, -0.7969912372336301, 0.8645599292793147, 0.11539166035203322],
+  [0.08261459182848685, 0.20504694631502135, 0.4051935174107182, 0.06235819285159374],
+  [0.08261459182848685, -0.20504694631502135, 0.4051935174107182, 0.06235819285159374],
+  [-0.08261459182848685, 0.20504694631502135, 0.4051935174107182, 0.06235819285159374],
+  [-0.08261459182848685, -0.20504694631502135, 0.4051935174107182, 0.06235819285159374]
+ ],
+ "_res": 3.180554681463517e-16,
+ "_margin": 0.06756869204568461,
+ "_minw": 0.06235819285159374,
+ "_q": "PI",
+ "embedding": {"status":"not_applicable"}
+}

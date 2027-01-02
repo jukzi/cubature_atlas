@@ -1255,5 +1255,6 @@
   ]
  ],
  "source": "A. Slobodkins and J. Tausch, Computers & Mathematics with Applications 144 (2023), 229\u2013236, DOI 10.1016/j.camwa.2023.06.001; author archive 2024-03-19: https://github.com/arkslobodkins/gen-quad/blob/994f84ff4a39a5dbd5815345f7adf00e3fff2acf/ComputedRules/CUBESIMPLEX/C1T2/quad_cubesimplex_deg15_dims_1_2.txt",
- "interpolation": {"degree": 8, "condition": 8.669604612399102}
+ "interpolation": {"degree": 8, "condition": 8.669604612399102},
+ "embedding": {"status":"no_reduction","degree":13,"points":206}
 }

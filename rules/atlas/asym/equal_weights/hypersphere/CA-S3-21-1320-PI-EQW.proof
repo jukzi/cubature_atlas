@@ -1,0 +1,28 @@
+{
+ "id": "CA-S3-21-1320-PI-EQW",
+ "file": "rules/atlas/asym/equal_weights/hypersphere/CA-S3-21-1320-PI-EQW.json",
+ "domain": "sphere3",
+ "degree": 21,
+ "points": 1320,
+ "quality": "PI",
+ "status": null,
+ "sha": "064bd883b78c7ef1",
+ "stored": {
+  "res_bound": 1.3433698597964571e-14,
+  "res_ok": true,
+  "margin_exact": -3.735965585168797e-16,
+  "minw_exact": 0.014953946062256602,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "exact-sphere3-hopf-product",
+  "dist": 8.391245585984893e-13,
+  "pos": true,
+  "neg": false,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.36,
+ "ok_stored": true,
+ "ok_exist": true
+}

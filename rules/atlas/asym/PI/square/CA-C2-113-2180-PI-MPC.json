@@ -10919,5 +10919,6 @@
       0.003636936698427329
     ]
   ],
- "interpolation": {"degree": 64, "condition": 4994173.866996875}
+ "interpolation": {"degree": 64, "condition": 4994173.866996875},
+ "embedding": {"status":"unavailable","degree":111}
 }

@@ -1,0 +1,28 @@
+{
+ "id": "CA-S3-03-8-PI-EMB",
+ "family": "embedded",
+ "domain": "sphere3",
+ "dimension": 4,
+ "degree": 3,
+ "points": 8,
+ "quality": "PI",
+ "symmetry": "g2",
+ "status": "proven",
+ "origin": "found",
+ "author": "Cubature Atlas numerical search",
+ "method": "Exact antipodal expansion from a joint even-orthogonal-moment fit. Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Exact copy of rules/literature/3d/hypersphere/sym/polytopes_s3_2010/CA-S3-03-8-PI-PS3.json; nodes and weights unchanged. 16-cell (orthoplex): ± coordinate unit vectors; exact geometric construction, coordinates evaluated at 80 decimal digits and rounded once; weights 2π²/N.",
+ "reproduce": {"script": "code/embedded_four_central.py", "seed": 625, "command": "python code/embedded_four_central.py --domain sphere3 --degree 3 --high 8 --low 2 --seed 625 --seconds 12.0 --out results"},
+ "nodes": [
+  [1.996847040925938e-05, -0.023439725105981725, 0.9897394394306351, 0.14094829166665487, 2.467401100272386],
+  [-1.996847040925938e-05, 0.023439725105981725, -0.9897394394306351, -0.14094829166665487, 2.467401100272386],
+  [2.8010310898003517e-05, -0.034048270698509325, 0.14011490874133264, -0.9895496585953995, 2.467401100272314],
+  [-2.8010310898003517e-05, 0.034048270698509325, -0.14011490874133264, 0.9895496585953995, 2.467401100272314],
+  [-0.0008756072356589619, 0.99914489774092, 0.027993827592245637, -0.030414671574605676, 2.467401100272347],
+  [0.0008756072356589619, -0.99914489774092, -0.027993827592245637, 0.030414671574605676, 2.467401100272347],
+  [0.999999616064252, 0.0008762805964741306, 8.233534452912335e-07, -1.7282353697077618e-06, 2.4674011002723106],
+  [-0.999999616064252, -0.0008762805964741306, -8.233534452912335e-07, 1.7282353697077618e-06, 2.4674011002723106]
+ ],
+ "embedding": {"degree": 1, "points": 2, "weights": [[0, 9.869604401089358], [1, 9.869604401089358]], "status": "found", "quality": "PI",
+ "certificate": {"status":"proven","proved":true,"sha":"807922012c4e07d6850a3057715a69b2eaef27bfb40d2d34e5b97406319bc3e3","stored_res_bound":6.270104310681108e-17,"mode":"joint-surface-krawczyk","dist":9.269058333101055e-14,"equations":11,"antipodal":true}},
+ "interpolation": {"degree": 1, "condition": 1.0000000000000024}
+}

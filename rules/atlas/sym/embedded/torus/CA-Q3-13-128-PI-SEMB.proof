@@ -1,0 +1,35 @@
+{
+ "id": "CA-Q3-13-128-PI-SEMB",
+ "file": "rules/atlas/sym/embedded/torus/CA-Q3-13-128-PI-SEMB.json",
+ "domain": "torus",
+ "degree": 13,
+ "points": 128,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "181e0e8e7a062c4b",
+ "stored": {
+  "res_bound": 2.688394057670832e-16,
+  "res_ok": true,
+  "margin_exact": -5.551115123125783e-16,
+  "minw_exact": 0.43459927966179995,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "torus-orbit-krawczyk",
+  "dist": 1.6346172546463108e-14,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "equations": 49,
+  "unknowns": 49,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dx": 1.6346172530116932e-14,
+  "dw": 4.7188729172885505e-15
+ },
+ "seconds": 0.89,
+ "ok_stored": true,
+ "ok_exist": true
+}

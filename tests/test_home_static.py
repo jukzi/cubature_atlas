@@ -47,6 +47,28 @@ class HomeStaticTests(unittest.TestCase):
         self.assertEqual(table["interval", 2]["deg"], 3)
         self.assertEqual(table["interval", 2]["n"], 2)
 
+    def test_embedded_filter_exact_grade_and_secondary_count(self):
+        def pair(rid, degree, count, lower, certified=True, extra=0):
+            return {"id":rid,"deg":degree,"n":count,"q":"PI",
+                    "filter":{"geometry":1,"weights":["positive"],"embedded":certified,
+                              "embeddedWeights":["positive"] if certified else []},
+                    "embedding":{"status":"found","degree":degree-2,"points":lower,"certified":certified,"shared":lower-extra,"extra":extra,"evaluations":count+extra}}
+        data={"families":[{"id":"own","role":"own","filter":{"geometry":1,"weights":["positive"]},
+               "rules":{"triangle":[pair("more-low",5,12,8),pair("less-low",5,12,6),
+                                     pair("not-certified",5,11,4,False),pair("higher",7,20,7),
+                                     pair("partial",5,9,5,extra=2),pair("expensive-partial",5,8,7,extra=6)]}}]}
+        result=static.best_table(data,geometry=3)
+        self.assertNotIn(("triangle",4),result)
+        self.assertEqual(result["triangle",5]["id"],"partial")
+        self.assertEqual(result["triangle",5]["n"],9)
+        self.assertEqual(result["triangle",5]["evaluations"],11)
+        self.assertEqual(result["triangle",7]["id"],"higher")
+        self.assertEqual(static.best_table(data,geometry=3,weights="equal"),{})
+        matrix=static.home_matrix_payload(data,"en")
+        ix=matrix["homeMatrix"]["3,1"]["triangle"][4]
+        self.assertEqual(matrix["homeRules"][ix][0],9)
+        self.assertEqual(matrix["homeRules"][ix][5:], [5,11,3,2])
+
     def test_raw_home_is_visible_translated_and_linked(self):
         for lang in atlas.LANGS:
             with self.subTest(lang=lang):
@@ -54,9 +76,18 @@ class HomeStaticTests(unittest.TestCase):
                 home = re.search(r'<section id="atlas-home"[^>]*>.*?</section>(?=\s*<section id="gebiete")', page, re.S).group()
                 self.assertNotIn('hidden', home.split('>', 1)[0])
                 self.assertIn(self.texts[lang]["homeIntro"], home)
+                self.assertNotIn('cubature_literatur', home)
+                footer = re.search(r'<footer>.*?</footer>', page, re.S).group()
+                self.assertIn('<a href="https://jukzi.github.io/cubature_literatur/" data-i="footerBibliographyLink">'
+                              + static.esc(self.texts[lang]["footerBibliographyLink"]) + "</a>", footer)
+                self.assertIn(static.esc(self.texts[lang]["foot"]), footer)
+                self.assertEqual(page.count('href="https://jukzi.github.io/cubature_literatur/"'), 1)
                 self.assertIn(self.texts[lang]["homeNoScript"], home)
                 self.assertIn(self.texts[lang]["qualityGuideTitle"], home)
                 self.assertIn(self.texts[lang]["qualitySymmetricDetail"], home)
+                for key in ("embeddedHigherFigure", "embeddedLowerFigure"):
+                    self.assertIn('data-i="'+key+'">'+static.esc(self.texts[lang][key])+'</text>', home)
+                    self.assertNotIn("·", self.texts[lang][key])
                 self.assertEqual(page.count('id="quality-guide"'), 1)
                 self.assertIn('href="rules/index.html"', home)
                 self.assertIn('class="home-domain-name" href="./?tab=stats&amp;dom=tetra&amp;geometry=2&amp;weights=1', home)
@@ -72,6 +103,62 @@ class HomeStaticTests(unittest.TestCase):
                 self.assertIn('property="og:url" content="'+atlas.BASE_URL+atlas.LANG_DIRS[lang]+'"', page)
                 self.assertIn('name="twitter:card" content="summary_large_image"', page)
                 self.assertIn('msvalidate.01', page)
+
+    def test_static_menu_before_javascript(self):
+        for lang in atlas.LANGS:
+            with self.subTest(lang=lang):
+                page = atlas.page_html(self.template, self.data, lang, self.texts)
+                header = page.split('<header class="app-header">', 1)[1].split('</header>', 1)[0]
+                nav = re.search(r'<nav[^>]*id="workspaces"[^>]*>.*?</nav>', header, re.S).group()
+                self.assertIn('aria-label="'+self.texts[lang]["workspaceLabel"]+'"', nav)
+                keys = re.findall(r'<button[^>]*data-i="(workspace[^"]+)"[^>]*>(.*?)</button>', nav)
+                self.assertEqual(len(keys), 9)
+                self.assertEqual([label for key,label in keys], [static.esc(self.texts[lang][key]) for key,label in keys])
+                self.assertEqual(nav.count('aria-selected="true"'), 1)
+                self.assertRegex(nav, r'id="tab-home"[^>]*aria-selected="true" tabindex="0"')
+                self.assertRegex(nav, r'id="tab-rule"[^>]*aria-selected="false" tabindex="-1"')
+                self.assertRegex(header, r'id="tabbar"[^>]* hidden>')
+                self.assertRegex(header, r'id="quality-filters"[^>]* hidden>')
+
+    def test_external_assets_preserve_cascade_and_script_for_all_languages(self):
+        import hashlib
+        import tempfile
+        from urllib.parse import urlsplit
+        template = self.template.replace("/*__NEWTON_COTES__*/null", "{}")
+        extracted, assets = atlas.shared_page_assets(template)
+        self.assertEqual(set(assets), {"atlas.js", "atlas.css"})
+        css = "\n".join(re.findall(r"<style>(.*?)</style>", template, re.S))
+        self.assertEqual(assets["atlas.css"].decode(), css.replace("__FONT_DIR__", "../fonts/"))
+        original_app = next(m[1] for m in re.finditer(r"<script>(.*?)</script>", template, re.S)
+                            if "/*__ATLAS__*/null" in m[1])
+        self.assertEqual(assets["atlas.js"].decode(), original_app.replace(
+            "var ATLAS=/*__ATLAS__*/null;",
+            "var ATLAS=window.__atlasPageData;delete window.__atlasPageData;"))
+        self.assertNotIn("/*__ATLAS__*/null", assets["atlas.js"].decode())
+        for lang in atlas.LANGS:
+            data = self.data | {"lang": lang, "preview": True}
+            before = atlas.page_html(template, data, lang, self.texts)
+            page = atlas.page_html(extracted, data, lang, self.texts)
+            def home(html):
+                return re.search(r'<section id="atlas-home"[^>]*>.*?</section>(?=\s*<section id="gebiete")', html, re.S).group()
+            self.assertEqual(home(before), home(page))
+            head = page.split("</head>", 1)[0]
+            self.assertIn("localStorage.getItem('atlasTheme')", head)
+            urls = re.findall(r'(?:href|src)="([^"]+assets/atlas\.(?:js|css)\?v=[0-9a-f]+|assets/atlas\.(?:js|css)\?v=[0-9a-f]+)"', page)
+            self.assertEqual(len(urls), 2)
+            for url in urls:
+                parts = urlsplit(url)
+                filename = Path(parts.path).name
+                self.assertEqual(parts.path, ("" if lang == "en" else "../") + "assets/" + filename)
+                self.assertEqual(parts.query, "v=" + hashlib.sha256(assets[filename]).hexdigest()[:32])
+            self.assertLess(page.index("window.__atlasPageData="), page.index("assets/atlas.js"))
+            inline = re.search(r'window\.__atlasPageData=(.*?);</script>', page, re.S)
+            self.assertEqual(json.loads(inline[1]), data)
+        if shutil.which("node"):
+            with tempfile.TemporaryDirectory() as tmp:
+                path = Path(tmp) / "atlas.js"
+                path.write_bytes(assets["atlas.js"])
+                subprocess.run(["node", "--check", str(path)], check=True)
 
     @unittest.skipUnless(shutil.which("node"), "Node.js not installed")
     def test_initial_matrix_matches_interactive_selection(self):
@@ -129,6 +216,12 @@ assert.equal(mismatches.length,0);
 
     @unittest.skipUnless(shutil.which("node"), "Node.js not installed")
     def test_home_matrix_payload_matches_all_quality_filters(self):
+        # Positive partial pair with a different high-rule count and total cost.
+        records=self.data["families"][0]["rules"]["triangle"]
+        for r,lower,shared in [(records[0],4,4),(records[1],5,2)]:
+            extra=lower-shared
+            r["filter"].update(embedded=True,embeddedWeights=["positive"])
+            r["embedding"]={"status":"found","degree":3,"points":lower,"shared":shared,"extra":extra,"evaluations":r["n"]+extra,"certified":True}
         home_data = static.home_matrix_payload(self.data, "en")
         payload = {"template": self.template, "data": self.data, "home": home_data}
         script = r"""
@@ -149,7 +242,7 @@ for (const d of domains) {
  let fn=eval('('+block.slice(p+'gauss:seq('.length,q+1)+')');
  DOM[d]={gauss:Array.from({length:20},(_,i)=>fn(i+1))};
 }
-for (let g=0; g<=4; g++) {
+for (let g=0; g<=5; g++) {
   for (let w=0; w<=3; w++) {
     const ATLAS=JSON.parse(JSON.stringify(input.data));
     const FORMULA_FILTERS={...ATLAS.formulaFilters}, ALL_FAMILY_RULES=new Map(ATLAS.families.map(f=>[f,f.rules]));
@@ -171,7 +264,7 @@ for (let g=0; g<=4; g++) {
     for(let n=1;n<=19;n++)for(const d of domains){
       const a=fullResults[d+':'+n], b=homeBestRule(d,n);
       assert.equal(Boolean(a), Boolean(b), `${g},${w},${d},${n}`);
-      if(a)for(const k of ['n','deg','id','src'])assert.equal(a[k],b[k],`${g},${w},${d},${n}:${k}`);
+      if(a)for(const k of (g===3?['n','deg','id','src','lowerCount','evaluations','shared','extra']:['n','deg','id','src']))assert.equal(a[k],b[k],`${g},${w},${d},${n}:${k}`);
     }
   }
 }

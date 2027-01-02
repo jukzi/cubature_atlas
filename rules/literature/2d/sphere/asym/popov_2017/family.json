@@ -1,0 +1,22 @@
+{
+  "id": "popov_2017",
+  "tag": "P17",
+  "role": "literature",
+  "quality": "PI",
+  "name": {
+    "en": "Popov (2017), icosahedral rotations and inversion",
+    "de": "Popov (2017), Ikosaeder-Drehungen und Punktspiegelung"
+  },
+  "short": {
+    "en": "Popov 2017",
+    "de": "Popov 2017"
+  },
+  "description": {
+    "en": "Positive sphere cubature invariant under icosahedral rotations and inversion.",
+    "de": "Positive Kugeloberflächenregeln mit Ikosaeder-Drehungen und Punktspiegelung."
+  },
+  "references": [
+    194
+  ],
+  "author": "A. S. Popov"
+}

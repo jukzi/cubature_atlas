@@ -1,0 +1,34 @@
+{
+ "id": "CA-E2-12-50-PI-EMB",
+ "file": "rules/atlas/asym/embedded/plane_gauss/CA-E2-12-50-PI-EMB.json",
+ "domain": "plane_gauss",
+ "degree": 12,
+ "points": 50,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "b1d5e8641f916479",
+ "stored": {
+  "res_bound": 6.465447886872904e-13,
+  "res_ok": true,
+  "margin_exact": 1.0,
+  "minw_exact": 4.8189196653142325e-06,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "gauss-weight-orbit-group",
+  "inside": true,
+  "outside": false,
+  "dist": 9.725991346508161e-12,
+  "equations": 91,
+  "unknowns": 91,
+  "group": 1,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.31,
+ "ok_stored": true,
+ "ok_exist": true
+}

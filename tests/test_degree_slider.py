@@ -56,7 +56,9 @@ drag(b,4);move(b,6);assert.equal(st.n,9);b.emit('change');assert.equal(b.value,9
 const left=control(),right=control();
 for(const q of [left,right])q.parentElement={querySelector:()=>q.output||(q.output={}),querySelectorAll:()=>[]};
 let pair=[{rule:{deg:9}},{rule:{deg:9}}],list=[];
-const fmt=String,navigate=f=>f();
+const fmt=String,navigate=f=>f(),quality={geometry:2},pairDegree=String;
+eval(read('function hasEmbeddedView(', 'function embeddedViewRule('));
+eval(read('function embeddedDegreeHtml(', 'function embeddedNodeButton('));
 function changeComparisonDegree(next,index){
   if(index===undefined){pair[0].rule.deg=next;pair[1].rule.deg=next;}
   else pair[index].rule.deg=next;

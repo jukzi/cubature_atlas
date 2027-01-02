@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-21-127-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/triangle/CA-T2-21-127-PI-TW.json",
+ "domain": "triangle",
+ "degree": 21,
+ "points": 127,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "6f70c11df3f45b19",
+ "stored": {
+  "res_bound": 6.221642551437149e-15,
+  "res_ok": true,
+  "margin_exact": 0.0004699060410356948,
+  "minw_exact": 0.00022884097352843087,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.142621987771343e-16,
+  "kratio": 0.6666666666820056,
+  "mode": "full",
+  "equations": 253,
+  "unknowns": 381,
+  "dist": 2.0471648306715295e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.82,
+ "ok_stored": true,
+ "ok_exist": true
+}

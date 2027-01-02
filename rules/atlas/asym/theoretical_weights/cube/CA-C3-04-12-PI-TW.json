@@ -1,0 +1,32 @@
+{
+ "id": "CA-C3-04-12-PI-TW",
+ "domain": "cube",
+ "dimension": 3,
+ "degree": 4,
+ "points": 12,
+ "family": "theoretical_weights",
+ "quality": "PI",
+ "symmetry": "none",
+ "origin": "found",
+ "status": "proven",
+ "method": "Full Legendre moment prescribed-weight warm deletion; Antipodal box Legendre moments with exact prescribed density, warm removal of complete antipodal pairs; Antipodal box Legendre moments with exact prescribed density, warm removal of complete antipodal pairs; Antipodal box Legendre moments with exact prescribed density, warm removal of complete antipodal pairs; Antipodal box Legendre moments with exact prescribed density, warm removal of complete antipodal pairs; Antipodal box Legendre moments with exact prescribed density, warm removal of complete antipodal pairs; Antipodal box Legendre moments with exact prescribed density, warm removal of complete antipodal pairs; Antipodal box Legendre moments with exact prescribed density, warm removal of complete antipodal pairs; Weights w_i = 8 prod sin(theta_i) / sum_j prod sin(theta_j) (not unknowns), central symmetry, node angles solved with Levenberg-Marquardt in the even moments (code/theoretical_weights.py)",
+ "reproduce": {"script": "code/box_full_density_warm.py", "seed": 1604, "command": "python code/theoretical_weights.py && python code/box_density_warm.py --from-rule rules/atlas/asym/theoretical_weights/cube/CA-C3-16-356-PI-TW.json --degree 15 --target 260 --seconds 115 --seed 456 --out scratch && python code/box_density_warm.py --from-rule scratch/CA-C3-15-260-PI-TW.json --degree 15 --target 240 --seconds 65 --seed 457 --out scratch && python code/box_density_warm.py --from-rule rules/atlas/asym/theoretical_weights/cube/CA-C3-15-248-PI-TW.json --degree 13 --seconds 82 --target 160 --seed 1313 --out scratch/cube13 && python code/box_density_warm.py --from-rule scratch/cube13/CA-C3-13-168-PI-TW.json --degree 11 --seconds 65 --target 100 --seed 1311 --out scratch/cube11 && python code/box_density_warm.py --from-rule scratch/cube11/CA-C3-11-108-PI-TW.json --degree 9 --seconds 65 --target 60 --seed 1309 --out scratch/cube09 && python code/box_density_warm.py --from-rule scratch/cube09/CA-C3-09-64-PI-TW.json --degree 7 --seconds 40 --target 30 --seed 1307 --out scratch/cube07 && python code/box_density_warm.py --from-rule scratch/cube07/CA-C3-07-34-PI-TW.json --degree 5 --seconds 25 --target 12 --seed 1305 --out scratch/cube05 && python code/box_full_density_warm.py --from-rule rules/atlas/asym/theoretical_weights/cube/CA-C3-05-16-PI-TW.json --degree 4 --target 11 --seconds 13.0 --seed 1604 --out out/cube04"},
+ "nodes": [
+  [0.744486667092331, 0.8282218243612087, -0.12576381303689377, 0.6827533684810656],
+  [0.6982140436608246, -0.043660209355055865, -0.8900338672035776, 0.5997668302301612],
+  [-0.17727673124928664, 0.14650236424143875, -0.16415731428776553, 1.7664839226569014],
+  [0.7886323870468143, -0.5533152737163854, 0.33973797233634057, 0.8860637915129836],
+  [0.16416867313104838, -0.9145843081481897, -0.5859530275758943, 0.5946071043470673],
+  [0.8602277843342039, -0.0669126938013513, 0.9936481225501704, 0.1053127978039464],
+  [-0.4102925872064661, -0.7290941057268986, 0.6821945543882532, 0.8394541830427393],
+  [-0.9613923777182376, 0.20244264933429149, 0.5792010192559495, 0.4040868663755675],
+  [-0.8941665102811073, -0.513323138020422, -0.6056503692465939, 0.5624187662857086],
+  [-0.7138763537218766, 0.9566172039309945, 0.38596920036335924, 0.3462078902836369],
+  [0.26132418628981396, 0.49826330336864977, 0.8703535533819738, 0.758055914879038],
+  [-0.47503876165493625, 0.776399760325737, -0.895127031595605, 0.4547885641011831]
+ ],
+ "author": "OpenAI Codex (AI-assisted)",
+ "embedding": {"degree":2,"status":"found","points":10,"quality":"PI","weights":[[0,0.7896070370925917],[1,0.37664204770481413],[2,1.6438908908837127],[3,0.9663660171199593],[4,0.8319199774645818],[6,0.6527887256837196],[7,0.7840581820143409],[8,0.41252415262345976],[10,0.9030948598579622],[11,0.639108109554857]],
+ "certificate": {"status":"proven","proved":true,"sha":"f3ecb357aadd3f55777efe399c715c0d02bf05fd426c410ffb1ae7ee95fcfbc7","stored_res_bound":1.1375000000000002e-16,"mode":"upper-box-lower-weights","dist":3.084558194015039e-10,"equations":10,"proof_sha":"f2aa83465de37d05d70a5f67cf3c516ac9c1e4ef7f2731365002b6d0fa70ad40"}},
+ "interpolation": {"degree": 2, "condition": 2.456086731848807}
+}

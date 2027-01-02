@@ -1,0 +1,27 @@
+{
+ "id": "CA-Y3-03-6-PI-SEQW",
+ "family": "symmetric_equal_weights",
+ "domain": "cylinder",
+ "dimension": 3,
+ "degree": 3,
+ "points": 6,
+ "quality": "PI",
+ "status": "proven",
+ "symmetry": "g16",
+ "origin": "found",
+ "author": "Claude (AI-assisted)",
+ "nodes": [
+  [0.6123724356957946, 0.6123724356957945, 0.0, 1.0471975511965976],
+  [-0.6123724356957945, 0.6123724356957946, 0.0, 1.0471975511965976],
+  [-0.6123724356957947, -0.6123724356957945, 0.0, 1.0471975511965976],
+  [0.6123724356957945, -0.6123724356957947, 0.0, 1.0471975511965976],
+  [0.0, 0.0, -0.9999999999999956, 1.0471975511965976],
+  [0.0, 0.0, 0.9999999999999956, 1.0471975511965976]
+ ],
+ "method": "Exact copy of rules/atlas/asym/equal_weights/cylinder/CA-Y3-03-6-PI-EQW.json; nodes and weights unchanged. Levenberg-Marquardt in the orbit parameters of rules invariant under rotations by 2 pi/4, deterministic start.",
+ "reproduce": {"script": "code/rotsolve.py", "seed": null, "command": "OPENBLAS_NUM_THREADS=1 python code/rotsolve.py cylinder 3 --equal --out results"},
+ "interpolation": {"degree": 1, "condition": 1.000000000000003},
+ "embedding": {"status": "found", "degree": 1, "points": 2, "quality": "PI", "weights": [[0, 3.1415926535897922], [2, 3.141592653589793]],
+ "certificate": {"status":"proven","proved":true,"sha":"1b9a36b35d5d0740047bda0908dbdd1a181733c6f3e84891c491272b0e680e49","stored_res_bound":2.0322897134793387e-16,"mode":"joint-central-krawczyk","dist":1.7391323691430434e-14,"equations":8}},
+ "copied_from": "rules/atlas/asym/equal_weights/cylinder/CA-Y3-03-6-PI-EQW.json"
+}

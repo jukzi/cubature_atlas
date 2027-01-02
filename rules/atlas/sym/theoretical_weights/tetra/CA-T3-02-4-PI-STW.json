@@ -1,0 +1,25 @@
+{
+ "id": "CA-T3-02-4-PI-STW",
+ "family": "symmetric_theoretical_weights",
+ "domain": "tetra",
+ "dimension": 3,
+ "degree": 2,
+ "points": 4,
+ "quality": "PI",
+ "symmetry": "full",
+ "origin": "found",
+ "method": "Exact copy of rules/atlas/asym/PI/tetra/CA-T3-02-4-PI-MPC.json; nodes and weights unchanged. Generic deterministic equilibrium-start solver (domain=simplex, dim=3, symmetry=chiral) with fold-free geodesic-accelerated Cholesky LM, smooth boundary hinge pull, and minimum-norm Gauss-Newton end-stage",
+ "author": "Antigravity (AI-assisted)",
+ "reproduce": {"script": "code/cubature_generic.py", "seed": null, "command": "python code/cubature_generic.py --dim 3 --degree 2 --domain simplex --symmetry chiral --points 4"},
+ "status": "proven",
+ "residual_reported": 1.6653345369377348e-16,
+ "nodes": [
+  [0.13819660112501034, 0.13819660112501045, 0.5854101966249685, 0.04166666666666666],
+  [0.5854101966249685, 0.13819660112501034, 0.13819660112501045, 0.04166666666666666],
+  [0.13819660112501045, 0.5854101966249685, 0.13819660112501034, 0.04166666666666666],
+  [0.13819660112501064, 0.13819660112501045, 0.13819660112501034, 0.04166666666666666]
+ ],
+ "interpolation": {"condition": 1.0000000000000004, "degree": 1},
+ "embedding": {"status": "not_applicable"},
+ "copied_from": "rules/atlas/asym/PI/tetra/CA-T3-02-4-PI-MPC.json"
+}

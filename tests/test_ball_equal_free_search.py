@@ -34,7 +34,13 @@ class BallEqualFreeTests(unittest.TestCase):
         if os.environ.get("CUBATURE_TEST_REQUIRE_NUMBA")=="1":
             self.assertIsNotNone(b._basis_fast)
             self.assertTrue(b._basis_fast.nopython_signatures)
+            # Cached enclosing kernels need not initialize the helper dispatcher
+            # again. Test the compiled helper directly against its Python recurrence.
+            for fast, reference in zip(b._tables_fast(.2, .8, 5, 1.5),
+                                       b._tables(.2, .8, 5, 1.5)):
+                np.testing.assert_array_equal(fast, reference)
             self.assertTrue(b._tables_fast.nopython_signatures)
+            self.assertTrue(all(len(sig) == 4 for sig in b._basis_fast.signatures))
 
     def test_ball_equal_weights_and_count_budget(self):
         X=b.halton_points(20,42)

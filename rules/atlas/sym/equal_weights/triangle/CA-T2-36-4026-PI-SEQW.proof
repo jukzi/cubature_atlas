@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-36-4026-PI-SEQW",
+ "file": "rules/atlas/sym/equal_weights/triangle/CA-T2-36-4026-PI-SEQW.json",
+ "domain": "triangle",
+ "degree": 36,
+ "points": 4026,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "3351aca6a204bb07",
+ "stored": {
+  "res_bound": 1.8166559576907063e-14,
+  "res_ok": true,
+  "margin_exact": 2.546003278454079e-29,
+  "minw_exact": 0.00012419274714356682,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.2374019780357547e-16,
+  "kratio": 0.6666666670914372,
+  "mode": "sym6",
+  "equations": 827,
+  "unknowns": 2742,
+  "dist": 1.3588645478221774e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 12.41,
+ "ok_stored": true,
+ "ok_exist": true
+}

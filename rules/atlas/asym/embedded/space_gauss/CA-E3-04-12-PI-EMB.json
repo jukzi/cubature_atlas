@@ -1,0 +1,32 @@
+{
+ "id": "CA-E3-04-12-PI-EMB",
+ "family": "embedded",
+ "domain": "space_gauss",
+ "dimension": 3,
+ "degree": 4,
+ "points": 12,
+ "quality": "PI",
+ "symmetry": "none",
+ "status": "proven",
+ "origin": "found",
+ "author": "Cubature Atlas numerical search",
+ "method": "Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Original 32-digit numerical table; all coordinates and weights unchanged.",
+ "reproduce": {"script": "code/embedded_search.py", "seed": 892, "command": "python code/embedded_search.py --domain space_gauss --degree 4 --seed 892 --tries 8 --seconds 16.0 --estimate 11 --out results"},
+ "nodes": [
+  [-0.4624460725197075, -1.195271990184944, 0.5657654430835599, 0.45916407302896917],
+  [-0.416305046242079, -0.06381703345386557, -1.3588623264065036, 0.4369068033782206],
+  [-0.789330244861173, 0.9903184915798858, 0.5632674928917911, 0.4748673338227939],
+  [0.8650274112549091, 0.1294870775542447, 0.09686135220546258, 0.9985404834719066],
+  [-1.2334320896890978, -0.1910851351309627, -0.15290122599547493, 0.6529388268803518],
+  [-0.016131903147463173, -0.007007049497395176, 1.3153097276159489, 0.5743141790117534],
+  [2.328103431746744, -1.6988846970143057, 1.395529660929625, 0.025564696033853303],
+  [1.6553884226991675, 2.199007848035454, 1.3398905701372372, 0.03032705841403637],
+  [0.3718579519750952, -1.1348540188897422, -0.6682454996855934, 0.5075602485040075],
+  [2.5596760217911148, 0.3843821668419358, -2.201460214094196, 0.0203370858338518],
+  [0.4186436832791997, 0.01914038882278978, -0.02827167712508923, 0.8453790748460003],
+  [0.028535168006643376, 1.170075619589058, -0.6531943145878643, 0.5424281336059641]
+ ],
+ "embedding": {"degree": 2, "points": 4, "weights": [[0, 1.1305689450005723], [1, 1.1031244390064245], [2, 1.1499852529830967], [3, 2.1846493598416146]], "status": "found", "quality": "PI",
+ "certificate": {"status":"proven","proved":true,"sha":"fdee92c55f132554d9ab82ade65b8ab410cce18923a32dfe683f1364f141598c","stored_res_bound":1.595010133787615e-14,"mode":"joint-krawczyk","dist":2.2117867907729513e-12,"equations":45}},
+ "interpolation": {"degree": 2, "condition": 6.662130643095222}
+}

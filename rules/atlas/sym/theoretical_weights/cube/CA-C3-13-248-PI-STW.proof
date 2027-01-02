@@ -1,0 +1,33 @@
+{
+ "id": "CA-C3-13-248-PI-STW",
+ "file": "rules/atlas/sym/theoretical_weights/cube/CA-C3-13-248-PI-STW.json",
+ "domain": "cube",
+ "degree": 13,
+ "points": 248,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "a70bb2c8aff5ca38",
+ "stored": {
+  "res_bound": 7.388477669728302e-15,
+  "res_ok": true,
+  "margin_exact": 0.0170426324920318,
+  "minw_exact": 0.0034869835310594494,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.0570613009534553e-16,
+  "kratio": 0.6666666666681537,
+  "mode": "sym48",
+  "equations": 23,
+  "unknowns": 36,
+  "dist": 2.2889404160654e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.11,
+ "ok_stored": true,
+ "ok_exist": true
+}

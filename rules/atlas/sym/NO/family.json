@@ -1,0 +1,24 @@
+{
+  "id": "symmetric_pointcount_for_degree_n_NO",
+  "tag": "SMPC",
+  "role": "own",
+  "tableOrder": 91,
+  "filter": {
+    "geometry": 0,
+    "weights": []
+  },
+  "quality": "NO",
+  "name": {
+    "en": "Symmetric NO rules",
+    "de": "Symmetrische NO-Regeln"
+  },
+  "short": {
+    "en": "Symmetric NO",
+    "de": "Symmetrisch NO"
+  },
+  "description": {
+    "en": "NO rules with full atlas symmetry. At least one negative weight and at least one exterior node.",
+    "de": "NO-Regeln mit voller Atlas-Symmetrie. Mindestens ein negatives Gewicht und mindestens ein äußerer Knoten."
+  },
+  "references": []
+}

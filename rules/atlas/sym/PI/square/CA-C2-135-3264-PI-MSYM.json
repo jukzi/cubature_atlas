@@ -3279,5 +3279,6 @@
  "method": "Search with minimal_sym_elim.py and smaller node or orbit trials.; the weights were then minimised in the L2 norm under all moment equations with a penalty for nodes outside the domain and the symmetry kept (tools/minimize_l2.py)",
  "reproduce": {"script": "rules/minimal_fully_symmetric/search.py", "seed": 42, "command": "python rules/minimal_fully_symmetric/search.py --domain square --degree 135 --seed 42 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto"},
  "residual_reported": 4.574804323722219e-15,
- "interpolation": {"degree": 77, "condition": 3184.754214517297}
+ "interpolation": {"degree": 77, "condition": 3184.754214517297},
+ "embedding": {"status":"unavailable","degree":133}
 }

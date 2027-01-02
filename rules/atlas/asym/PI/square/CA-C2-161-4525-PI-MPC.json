@@ -4539,5 +4539,6 @@
  "author": "Cubature Atlas numerical search",
  "method": "Search with cubature_generic.py and smaller node or orbit trials.",
  "reproduce": {"script": "rules/minimal_pointcount_for_degree_n_PI/search.py", "seed": 42, "command": "python rules/minimal_pointcount_for_degree_n_PI/search.py --domain square --degree 161 --seed 42 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto"},
- "interpolation": {"degree": 93, "condition": 6064683.162308726}
+ "interpolation": {"degree": 93, "condition": 6064683.162308726},
+ "embedding": {"status":"unavailable","degree":159}
 }

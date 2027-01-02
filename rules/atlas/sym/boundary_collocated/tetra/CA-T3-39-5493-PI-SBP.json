@@ -5507,5 +5507,6 @@
  "author": "Cubature Atlas numerical search",
  "method": "Full-symmetry diagonal-E SBP boundary-collocated PI rule on the tetrahedron with fixed degree-40 SBP-LGL face nodes and 257 interior orbits solved by Levenberg-Marquardt; fixed face nodes from rules/atlas/sym/boundary_collocated/triangle/CA-T2-40-355-PI-SBP.json; compact warm start: stored interior from rules/atlas/sym/boundary_collocated/tetra/CA-T3-40-5603-PI-SBP.json",
  "reproduce": {"script": "rules/boundary_collocated/search.py", "seed": 42, "command": "python rules/boundary_collocated/search.py --domain tetra --degree 39 --seed 42 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto"},
- "interpolation": {"condition": 2085.3809947730083, "degree": 29}
+ "interpolation": {"condition": 2085.3809947730083, "degree": 29},
+ "embedding": {"status":"unavailable","degree":37}
 }

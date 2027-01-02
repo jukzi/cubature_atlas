@@ -1,0 +1,21 @@
+{
+ "id": "CA-B2-01-1-PI-STW",
+ "family": "symmetric_theoretical_weights",
+ "domain": "disk",
+ "dimension": 2,
+ "degree": 1,
+ "points": 1,
+ "quality": "PI",
+ "symmetry": "none",
+ "origin": "found",
+ "method": "Exact copy of rules/atlas/asym/PI/disk/CA-B2-01-1-PI-MPC.json; nodes and weights unchanged. Symmetric orbit search on the unit disk (code/disk_search.py): group D_2, deterministic ring start, bounded Levenberg-Marquardt on the invariant Zernike equations",
+ "author": "Claude (AI-assisted)",
+ "reproduce": {"script": "code/disk_search.py", "seed": null, "command": "python code/disk_search.py --degree 1 --k 2"},
+ "status": "proven",
+ "nodes": [
+  [0.0, 0.0, 3.141592653589793]
+ ],
+ "interpolation": {"degree": 0, "condition": 1.0},
+ "embedding": {"status": "not_applicable"},
+ "copied_from": "rules/atlas/asym/PI/disk/CA-B2-01-1-PI-MPC.json"
+}

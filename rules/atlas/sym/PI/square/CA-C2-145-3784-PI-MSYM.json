@@ -3798,6 +3798,7 @@
  "author": "Cubature Atlas numerical search",
  "method": "Checkerboard angle lattice start with full D4 symmetry (code/square_lattice_start.py --symmetry full).; the weights were then minimised in the L2 norm under all moment equations with a penalty for nodes outside the domain and the symmetry kept (tools/minimize_l2.py)",
  "reproduce": {"script": "code/square_lattice_start.py", "seed": null, "command": "python code/square_lattice_start.py --degree 145 --rows 87 --lattice odd --symmetry full --out runs"},
- "interpolation": null,
- "residual_reported": 5.951473449397638e-15
+ "interpolation": {"degree": 85, "condition": 38.11896967293864},
+ "residual_reported": 5.951473449397638e-15,
+ "embedding": {"status":"unavailable","degree":143}
 }

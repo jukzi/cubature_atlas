@@ -1,0 +1,34 @@
+{
+ "id": "CA-E4-06-210-PI-INTP",
+ "file": "rules/atlas/asym/interpolation/hyperspace_gauss/CA-E4-06-210-PI-INTP.json",
+ "domain": "hyperspace_gauss",
+ "degree": 6,
+ "points": 210,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "fd8806655a010d35",
+ "stored": {
+  "res_bound": 2.720240263099244e-16,
+  "res_ok": true,
+  "margin_exact": 1.0,
+  "minw_exact": 4.637228691106254e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "gauss-weight-orbit-group",
+  "inside": true,
+  "outside": false,
+  "dist": 1.7605093690921008e-13,
+  "equations": 210,
+  "unknowns": 210,
+  "group": 1,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.86,
+ "ok_stored": true,
+ "ok_exist": true
+}

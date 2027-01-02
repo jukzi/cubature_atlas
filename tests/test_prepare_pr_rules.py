@@ -100,6 +100,39 @@ class PreparePrRulesTests(unittest.TestCase):
                 path.with_suffix(".proof").write_text(proof+"\n")
                 self.assertFalse(ppr.unchanged_proven_copy(str(path),new,"rules/test/interval/"+path.name,"HEAD"))
 
+    def test_embedding_backfill_preserves_historical_copy_after_source_replay_change(self):
+        # The target is already on trusted main. Its source later acquired a
+        # different reproduction command, which is not an edit to this copy.
+        source_path = "rules/atlas/asym/PI/disk/CA-B2-03-1-PI-MPC.json"
+        target_path = "rules/atlas/sym/PI/disk/CA-B2-03-1-PI-MSYM.json"
+        upper = dict(id="CA-B2-03-1-PI-MPC",domain="disk",degree=3,quality="PI",
+                     family="minimal_pointcount_for_degree_n_PI",status="proven",dimension=2,
+                     points=1,nodes=[[0.0,0.0,3.141592653589793]],method="source method",
+                     reproduce=dict(command="new command"))
+        source = json.dumps(upper)
+        target = dict(upper,id="CA-B2-03-1-PI-MSYM",family="minimal_fully_symmetric",
+                      copied_from=source_path,method="copy; source method",reproduce=dict(command="old command"))
+        prior = json.dumps(target)
+        proof = json.dumps(dict(sha=content_sha(prior),ok_stored=True,ok_exist=True,exist=dict(quality_proved="PI")))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/target_path
+            path.parent.mkdir(parents=True)
+            path.with_suffix(".proof").write_text(proof)
+            path.write_text(json.dumps(dict(target,embedding=dict(status="no_reduction",degree=1,points=1))))
+            bindings = {source_path:source,target_path:prior,
+                        source_path[:-5]+".proof":proof,target_path[:-5]+".proof":proof}
+            with patch.object(ppr,"ROOT",tmp), patch.object(ppr,"base_file",side_effect=lambda _base,name:bindings[name]):
+                self.assertTrue(ppr.validate_copied_rule(str(path),"HEAD"))
+                # A changed provenance or numeric token is not metadata-only;
+                # the ordinary source command check must still reject it.
+                path.write_text(json.dumps(dict(target,reproduce=dict(command="incorrect command"))))
+                with self.assertRaisesRegex(ValueError,"source reproduction command"):
+                    ppr.validate_copied_rule(str(path),"HEAD")
+                path.write_text(json.dumps(dict(target,embedding=dict(status="no_reduction",degree=1,points=1))))
+                path.with_suffix(".proof").write_text(proof+"\n")
+                with self.assertRaisesRegex(ValueError,"source reproduction command"):
+                    ppr.validate_copied_rule(str(path),"HEAD")
+
     def test_metadata_only_main_retains_trusted_proof_without_reverification(self):
         raw = '{"id":"CA-C1-01-1-PI-MPC","domain":"interval","degree":1,"quality":"PI","status":"proven","dimension":1,"points":1,"nodes":[[0.000,2.0]]}\n'
         with tempfile.TemporaryDirectory() as tmp:
@@ -134,6 +167,7 @@ class PreparePrRulesTests(unittest.TestCase):
         self.assertFalse(ppr.should_minimize("po", "square", "NO"))
         self.assertFalse(ppr.should_minimize("own", "triangle", "PI", family="boundary_collocated"))
         self.assertFalse(ppr.should_minimize("own", "square", "PI", family="boundary_collocated"))
+        self.assertFalse(ppr.should_minimize("own", "square", "PI", family="embedded"))
         self.assertTrue(ppr.should_minimize("own", "square", "PI", family="minimal_fully_symmetric"))
 
     def test_minimize_timeout_keeps_original_rule(self):
@@ -378,6 +412,7 @@ class PreparePrRulesTests(unittest.TestCase):
                 self.assertEqual(after.pop("status"), "proven")
                 self.assertEqual(after.pop("symmetry"), "full")
                 self.assertEqual(after.pop("interpolation"), {"degree": 0, "condition": 1.0})
+                self.assertEqual(after.pop("embedding"), {"status": "not_applicable"})
                 self.assertEqual(before, after)
                 self.assertEqual(set(changed_list.read_text().splitlines()),
                                  {path.relative_to(repo).as_posix(), sidecar.relative_to(repo).as_posix()})

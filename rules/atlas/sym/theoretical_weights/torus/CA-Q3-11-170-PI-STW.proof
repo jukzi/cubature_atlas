@@ -1,0 +1,35 @@
+{
+ "id": "CA-Q3-11-170-PI-STW",
+ "file": "rules/atlas/sym/theoretical_weights/torus/CA-Q3-11-170-PI-STW.json",
+ "domain": "torus",
+ "degree": 11,
+ "points": 170,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "1e93dac160d69ff8",
+ "stored": {
+  "res_bound": 2.486106863343219e-13,
+  "res_ok": true,
+  "margin_exact": -4.440892098500626e-16,
+  "minw_exact": 0.4644519718159698,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "torus-central-krawczyk",
+  "dist": 5.050969004369509e-09,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "equations": 111,
+  "unknowns": 255,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dx": 5.050968999318539e-09,
+  "dw": 3.595436325779873e-09
+ },
+ "seconds": 0.22,
+ "ok_stored": true,
+ "ok_exist": true
+}

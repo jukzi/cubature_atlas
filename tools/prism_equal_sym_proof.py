@@ -65,12 +65,16 @@ def float_row_sums(inverse, blocks):
         width = block.ncols()
         if start != offset or block.nrows() != m or not 0 < width <= m - start:
             raise ValueError("Jacobian blocks must partition consecutive columns")
-        lo, hi = np.empty((m, width)), np.empty((m, width))
-        for i in range(m):
-            for j in range(width):
-                v = block[i, j]
-                lo[i, j] = np.nextafter(float(v.lower()), -np.inf)
-                hi[i, j] = np.nextafter(float(v.upper()), np.inf)
+        # Read each block once and widen the converted endpoints in arrays,
+        # rather than making two scalar NumPy calls per matrix element.
+        rows = block.tolist()
+        lo = np.fromiter((float(v.lower()) for row in rows for v in row),
+                         dtype=float, count=m*width).reshape(m, width)
+        hi = np.fromiter((float(v.upper()) for row in rows for v in row),
+                         dtype=float, count=m*width).reshape(m, width)
+        del rows
+        lo = np.nextafter(lo, -np.inf)
+        hi = np.nextafter(hi, np.inf)
         mid, rad = V.to_midrad(lo, hi)
         # (J^T C^T)^T; mm_iv encloses interval by exact float matrix.
         P, W = V.mm_iv(mid.T, rad.T, inverse.T)

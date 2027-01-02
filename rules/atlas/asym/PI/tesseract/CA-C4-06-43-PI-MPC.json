@@ -322,5 +322,6 @@
  "_symkey": "none",
  "_symorder": 1,
  "source": "Numerically reduced warm start CA-C4-06-45-PI-SLT, A. Slobodkins and J. Tausch, Computers & Mathematics with Applications 144 (2023), 229\u2013236, DOI 10.1016/j.camwa.2023.06.001; author archive 2024-03-19: https://github.com/arkslobodkins/gen-quad/blob/994f84ff4a39a5dbd5815345f7adf00e3fff2acf/ComputedRules/CUBE/C4/quad_cube_deg6_dim4.txt",
- "interpolation": {"degree": 3, "condition": 3.905046649673604}
+ "interpolation": {"degree": 3, "condition": 3.905046649673604},
+ "embedding": {"status":"no_reduction","degree":4,"points":43}
 }

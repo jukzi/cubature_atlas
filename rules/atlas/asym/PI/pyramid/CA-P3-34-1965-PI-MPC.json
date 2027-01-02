@@ -1980,5 +1980,6 @@
   [0.9460407673806001, -0.9908287479104235, 0.002588828016842483, 1.1721283888514898e-05]
  ],
  "residual_reported": 3.3306690738754696e-16,
- "interpolation": {"condition": 381.18819016775115, "degree": 20}
+ "interpolation": {"condition": 381.18819016775115, "degree": 20},
+ "embedding": {"status":"unavailable","degree":32}
 }

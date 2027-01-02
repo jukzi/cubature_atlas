@@ -705,5 +705,6 @@
  ],
  "symmetry": "g2",
  "copied_from": "rules/literature/4d/tesseract/asym/pinkse_2026/CA-C4-15-690-PI-PK.json",
- "interpolation": {"degree": 8, "condition": 22.78539116224142}
+ "interpolation": {"degree": 8, "condition": 22.78539116224142},
+ "embedding": {"status":"unavailable","degree":13}
 }

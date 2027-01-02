@@ -92,5 +92,6 @@
  "author": "Cubature Atlas numerical search",
  "method": "Search with sphere_orbit_search.py and smaller node or orbit trials.",
  "reproduce": {"script": "rules/minimal_fully_symmetric/search.py", "seed": 42, "command": "python rules/minimal_fully_symmetric/search.py --domain sphere --degree 13 --seed 42 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search'"},
- "interpolation": {"degree": 7, "condition": 12.106062685565421}
+ "interpolation": {"degree": 7, "condition": 12.106062685565421},
+ "embedding": {"status":"no_reduction","degree":11,"points":78}
 }

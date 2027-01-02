@@ -1,0 +1,11 @@
+{
+  "id": "popov_2019",
+  "tag": "PD19",
+  "role": "literature",
+  "quality": "PI",
+  "name": {"en": "Popov (2019), D3d symmetry", "de": "Popov (2019), D3d-Symmetrie"},
+  "short": {"en": "Popov 2019", "de": "Popov 2019"},
+  "description": {"en": "Positive sphere cubature invariant under dihedral rotations and inversion D3d.", "de": "Positive Kugeloberflächenregeln mit Dieder-Drehungen und Inversion D3d."},
+  "references": [189],
+  "author": "A. S. Popov"
+}

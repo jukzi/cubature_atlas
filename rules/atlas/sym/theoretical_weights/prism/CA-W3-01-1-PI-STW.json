@@ -1,0 +1,21 @@
+{
+ "id": "CA-W3-01-1-PI-STW",
+ "family": "symmetric_theoretical_weights",
+ "domain": "prism",
+ "dimension": 3,
+ "degree": 1,
+ "points": 1,
+ "quality": "PI",
+ "origin": "found",
+ "author": "OpenAI Codex (AI-assisted)",
+ "status": "proven",
+ "nodes": [
+  [0.3333333333333333, 0.3333333333333333, -4.7889144458662576e-18, 0.9999999999999999]
+ ],
+ "method": "Exact copy of rules/atlas/asym/PI/prism/CA-W3-01-1-PI-MPC.json; nodes and weights unchanged. Projected damped Newton iteration on Gram-scaled moments with seeded random starts.",
+ "reproduce": {"script": "code/gap_search.py", "seed": 42, "command": "OPENBLAS_NUM_THREADS=1 python code/gap_search.py prism 1 MPC 1 --out results --tries 2"},
+ "symmetry": "full",
+ "interpolation": {"degree": 0, "condition": 1.0},
+ "embedding": {"status": "not_applicable"},
+ "copied_from": "rules/atlas/asym/PI/prism/CA-W3-01-1-PI-MPC.json"
+}

@@ -3,9 +3,10 @@
 
 m >= n+1 (m even) equally spaced nodes with one common weight lie on the boundary circle, so the boundary carries a
 positive rule of degree n. The interior consists of D2 orbits (generic, x axis, y axis, centre). The even Zernike
-moments are fitted by damped minimum-norm Newton steps with positive weights (logarithmic unknowns). A rule is first
-found from a generously sized start and then removed one at a time, re-solving from the previous solution
-(a generic orbit may also be traded for an axis orbit).
+moments are fitted by damped minimum-norm Newton steps with positive weights (logarithmic unknowns). The first start
+has about as many unknowns as equations, with the orbits spread evenly on the hemisphere over the disk by short-range
+repulsion; if no such start solves, a generously sized one is used. Then orbits are removed one at a time, re-solving
+from the previous solution (a generic orbit may also be traded for an axis orbit).
 
     python code/disk_boundary_collocated_search.py 9 11 13 --out DIR
 """
@@ -17,6 +18,7 @@ from pathlib import Path
 
 import numpy as np
 from scipy.linalg import cho_factor, cho_solve
+from scipy.spatial import cKDTree
 from scipy.spatial.distance import cdist, pdist
 
 from fixed_weight_design_search import disk_rows, write_rule
@@ -36,7 +38,7 @@ def setup(n):
     neq=sum(l+1 for l in range(1,n+1))
     Fb=disk_rows(n,1,np.c_[np.cos(ang),np.sin(ang)],neq,False)[0][idx].sum(1)
     return m,ang,neq,idx,Fb
-def solve(n,S,env,maxit=80):
+def solve(n,S,env,maxit=80,patience=(15,12,0.2)):
     m,ang,neq,idx,Fb=env
     a,t,b,c,C,lw=S
     G,Ax,Ay=len(a),len(b),len(c)
@@ -71,7 +73,7 @@ def solve(n,S,env,maxit=80):
             if lam>1e7: return None
         x,cost,R=y,cn,Rn; lam=max(lam/5,1e-13)
         hist.append(cost)
-        if len(hist)>15 and cost>hist[-12]*0.2 and cost>1e-20: return None
+        if len(hist)>patience[0] and cost>hist[-patience[1]]*patience[2] and cost>1e-20: return None
     if np.abs(R).max()>2e-13: return None
     a,t,b,c,lw=np.split(x,cut)
     return [a,t,b,c,C,lw]
@@ -111,6 +113,41 @@ def start(n,env,factor,seed,ax=None,C=1):
     lw=np.full(G+Ax+Ay+C+1,-np.log(total))
     wr=np.maximum(np.cos(a),0.15); lw[:G]+=np.log(wr/wr.mean())
     return [a,th,np.arcsin(rb),np.arcsin(rb*0.98),C,lw]
+def relaxed(n,G,Ax,env,seed,iters=600):
+    """Start with G generic orbits and Ax orbits on each axis, spread evenly on the hemisphere z = sqrt(1-r^2):
+    every point moves away from its neighbours, the mirror images and the boundary ring."""
+    m,ang=env[0],env[1]; rng=np.random.default_rng(seed)
+    h=np.sqrt(4*np.pi/(np.sqrt(3)*(4*G+4*Ax+1+m/2)))
+    i=np.arange(G)+0.5
+    z=1-i/G*0.96-0.02; ph=np.pi/2*((i*0.6180339887+rng.random())%1)
+    P=np.c_[np.sqrt(1-z*z)*np.cos(ph),np.sqrt(1-z*z)*np.sin(ph),z]
+    bx=(np.arange(Ax)+0.7)/(Ax+0.6)*np.pi/2; cy=bx*0.985
+    ring=np.c_[np.cos(ang),np.sin(ang),0*ang]
+    for it in range(iters):
+        X=np.c_[np.sin(bx),0*bx,np.cos(bx)]; Y=np.c_[0*cy,np.sin(cy),np.cos(cy)]
+        full=np.vstack([P*[sx,sy,1] for sx in (1,-1) for sy in (1,-1)]+[X,X*[-1,1,1],Y,Y*[1,-1,1],ring,[[0,0,1.0]]])
+        Q=np.vstack((P,X,Y)); R=1.25*h
+        F=np.zeros_like(Q)
+        for k,near in enumerate(cKDTree(full).query_ball_point(Q,R)):
+            D=Q[k]-full[near]; d=np.linalg.norm(D,axis=1); ok=d>1e-9
+            F[k]=(D[ok]/d[ok,None]*((R-d[ok])/R)[:,None]).sum(0)
+        Q=Q+0.25*h*(1-0.7*it/iters)*F; Q[:,2]=np.maximum(Q[:,2],0.3*h); Q/=np.linalg.norm(Q,axis=1)[:,None]
+        P=Q[:G].copy(); P[:,:2]=np.maximum(np.abs(P[:,:2]),0.3*h); P/=np.linalg.norm(P,axis=1)[:,None]
+        bx=np.sort(np.arctan2(np.abs(Q[G:G+Ax,0]),Q[G:G+Ax,2])); cy=np.sort(np.arctan2(np.abs(Q[G+Ax:,1]),Q[G+Ax:,2]))
+    a=np.arccos(P[:,2]); t=np.arctan2(P[:,1],P[:,0])
+    lw=np.full(G+2*Ax+2,-np.log(4*G+4*Ax+1+m))
+    wr=np.maximum(np.cos(a),0.15); lw[:G]+=np.log(wr/wr.mean())
+    return [a,t,bx,cy,1,lw]
+def even_start(n,env,budget):
+    """First solvable evenly spread start, from the smallest size upwards."""
+    t0=time.time()
+    for factor in (1.0,1.02,1.04,1.06,1.08,1.1,1.16):
+        for Ax,seed in ((n//8,0),(n//8,1),(n//10,2),(n//6,3)):
+            if time.time()-t0>budget: return None
+            G=max(1,int(np.ceil((factor*(len(env[3])+1)-4*Ax-2)/3)))
+            S=solve(n,relaxed(n,G,Ax,env,seed),env,400,(80,60,0.5))
+            if S is not None and good(S,env): return S,seed
+    return None
 def removals(S,env):
     a,t,b,c,C,lw=S; G,Ax,Ay=len(a),len(b),len(c)
     X,W=nodes(S,env)
@@ -149,6 +186,10 @@ def descend(n,S,env,t0,budget):
     return S
 def search(n,budget):
     env=setup(n); t0=time.time(); best=None
+    found=even_start(n,env,budget)
+    if found:
+        S,seed=found; S=descend(n,S,env,time.time(),budget)
+        return nodes(S,env),(len(S[0]),len(S[2]),len(S[3]),S[4],seed)
     plans=[(f,seed,ax,C) for seed in (0,1,2,3) for f in (1.15,1.3) for ax in (n//8,n//5+1,max(1,n//12),n//4+1) for C in (1,0)]
     for f,seed,ax,C in plans:
         if best and time.time()-t0>budget: break

@@ -1,0 +1,22 @@
+{
+ "id": "CA-C2-01-1-PI-STW",
+ "family": "symmetric_theoretical_weights",
+ "domain": "square",
+ "dimension": 2,
+ "degree": 1,
+ "points": 1,
+ "quality": "PI",
+ "symmetry": "full",
+ "origin": "found",
+ "method": "Exact copy of rules/atlas/asym/PI/square/CA-C2-01-1-PI-MPC.json; nodes and weights unchanged. Generic deterministic equilibrium-start solver (domain=cube, dim=2, symmetry=chiral) with fold-free geodesic-accelerated Cholesky LM, smooth boundary hinge pull, and minimum-norm Gauss-Newton end-stage",
+ "author": "Antigravity (AI-assisted)",
+ "reproduce": {"script": "code/cubature_generic.py", "seed": null, "command": "python code/cubature_generic.py --dim 2 --degree 1 --domain cube --symmetry chiral --points 1"},
+ "status": "proven",
+ "residual_reported": 0.0,
+ "nodes": [
+  [0.0, 0.0, 4.0]
+ ],
+ "interpolation": {"degree": 0, "condition": 1.0},
+ "embedding": {"status": "not_applicable"},
+ "copied_from": "rules/atlas/asym/PI/square/CA-C2-01-1-PI-MPC.json"
+}

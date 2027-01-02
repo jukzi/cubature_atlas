@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-06-13-PI-EMB",
+ "family": "embedded",
+ "domain": "square",
+ "dimension": 2,
+ "degree": 6,
+ "points": 13,
+ "quality": "PI",
+ "symmetry": "none",
+ "status": "proven",
+ "origin": "found",
+ "author": "Cubature Atlas numerical search",
+ "method": "Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Generic deterministic equilibrium-start solver (domain=cube, dim=2, symmetry=none) with fold-free geodesic-accelerated Cholesky LM, smooth boundary hinge pull, and minimum-norm Gauss-Newton end-stage; the weights were then minimised in the L2 norm under all moment equations with a penalty for nodes outside the domain and the symmetry kept (tools/minimize_l2.py)",
+ "reproduce": {"script": "code/embedded_layout_search.py", "seed": 421, "command": "python code/cubature_generic.py --dim 2 --degree 6 --domain cube --symmetry none --points 10 && python code/embedded_layout_search.py --domain square --degree 6 --high 13 --low 6 7 8 --seed 421 --seconds 12 --out results"},
+ "nodes": [
+  [-0.9995655727771017, -0.8633391519107059, 0.08399756926404378],
+  [0.5149837455287909, 0.9144261788959303, 0.14320411885967468],
+  [0.8964312635625091, -0.029466800178631125, 0.25307345681412063],
+  [0.406908491026007, -0.8341984775615267, 0.26259509193014163],
+  [-0.8019495746743518, 0.6947962079206786, 0.3239744774837766],
+  [0.01689554181908348, 0.34063994597282865, 0.8394148984818075],
+  [-0.5042576897452253, -0.37531802177027496, 0.5010009521396536],
+  [0.9997542069331511, -0.9114927985351582, 0.06964747271339675],
+  [0.7979444652765479, 0.6864060182837901, 0.28229222938734105],
+  [-0.8545254650409062, -0.039806372241446564, 0.2720977007806486],
+  [-0.3476684054039938, -0.8623891443027093, 0.2838083539969171],
+  [0.5117342209866618, -0.39320368187755783, 0.507517061859355],
+  [-0.27428390376715706, 0.9580790270797959, 0.1773766162891236]
+ ],
+ "embedding": {"degree": 4, "points": 7, "weights": [[0, 0.14067275316416797], [1, 0.40153457848849855], [2, 0.5591187135548398], [3, 0.6225349274176429], [4, 0.46990435558799254], [5, 0.8959916386476382], [6, 0.9102430331392201]], "status": "found", "quality": "PI",
+ "certificate": {"status":"proven","proved":true,"sha":"304924eb97bbea026d43702c4c08b9806df4d7dc9a838b0462af654bc15510d2","stored_res_bound":7.9094418521992e-17,"mode":"joint-krawczyk","dist":1.663520417357843e-15,"equations":43}},
+ "interpolation": {"degree": 3, "condition": 3.326692633622138}
+}

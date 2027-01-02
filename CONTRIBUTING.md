@@ -7,11 +7,13 @@ The maintainer owns `main`. All other changes, including those made by AI agents
 Use the canonical family/domain paths from `tools/rule_paths.py`. Atlas own families reside in `rules/atlas/{sym,asym}/`; their logical IDs remain unchanged.
 
 
-1. Branch from the latest `main` (`ai/<topic>` for AI agents, any name otherwise).
-2. Open a ready-for-review pull request directly against `main` for each improvement, e.g. "tetrahedron degree 21: 509 → 505 nodes".
+1. Branch from the latest `main` (`ai/<topic>` for AI agents, any name otherwise). Bundle related code/documentation changes. Dependent code-only PRs with short CI may be stacked on a code-only PR, then retargeted to `main` and rebased after the parent merges; never stack rule submissions or changes requiring long proofs.
+2. Open a ready-for-review pull request directly against `main` for each rule improvement, e.g. "tetrahedron degree 21: 509 → 505 nodes".
 3. Rule pull requests contain only rule files (`.json`, `.proof`); code and Markdown go into a separate pull request, and rules are never added to a pull request that is already open. Propose only the rule file (`<family-directory>/<domain>/<id>.json`). Optionally run `python tools/build_atlas.py --base origin/main --changed --numerical-only` locally for a fast numerical check (or without `--numerical-only` if you also generated `.proof` locally).
 4. Open the pull request. In CI, `.github/workflows/rigorous.yml` (`tools/prepare_pr_rules.py`) runs a fast numerical check first. If the proposed rule satisfies the moment equations numerically, CI minimises the rule (`tools/minimize_l2.py`, for atlas rules), computes the interval proof (`tools/verify_rigorous.py --strict`), and pushes a commit on top of the pull request branch updating the rule and adding `<id>.proof` (for branches in this repository; fork pull requests receive the updates as a workflow artifact). Once that commit is pushed, all checks run on the final commit and a live preview is published at `https://jukzi.github.io/cubature_atlas/pr-preview/pr-<number>/`. The link appears as a comment in the pull request; the preview is removed when the pull request is closed or merged.
 5. After the merge, the website updates automatically.
+
+For CI search-request PRs, the `check` status fails while any changed search ledger contains a `requested` row. Require `check` in the main branch ruleset; the separate search signal remains successful so the search starts. Completed searches (including misses) are eligible for the normal checks and auto-merge.
 
 ## Rules for rule files
 

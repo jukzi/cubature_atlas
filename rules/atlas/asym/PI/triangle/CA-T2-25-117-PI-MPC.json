@@ -133,5 +133,6 @@
  ],
  "copied_from": "rules/xiao_gimbutas_2010/triangle/CA-T2-25-117-PI-XG.json",
  "reference": 18,
- "interpolation": {"degree": 13, "condition": 6.185214589028043}
+ "interpolation": {"degree": 13, "condition": 6.185214589028043},
+ "embedding": {"status":"no_reduction","degree":23,"points":117}
 }

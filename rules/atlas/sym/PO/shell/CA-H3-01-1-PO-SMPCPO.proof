@@ -1,0 +1,34 @@
+{
+ "id": "CA-H3-01-1-PO-SMPCPO",
+ "file": "rules/atlas/sym/PO/shell/CA-H3-01-1-PO-SMPCPO.json",
+ "domain": "shell",
+ "degree": 1,
+ "points": 1,
+ "quality": "PO",
+ "status": "proposed",
+ "sha": "6fc08e2df97d09f4",
+ "stored": {
+  "res_bound": 1.2519019381727257e-15,
+  "res_ok": true,
+  "margin_exact": -0.5,
+  "minw_exact": 3.6651914291880967,
+  "quality_exact": "PO"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "shell-orbit-group",
+  "dist": 6.661338154412279e-15,
+  "equations": 0,
+  "unknowns": 0,
+  "group": 48,
+  "pos": true,
+  "neg": false,
+  "inside": false,
+  "outside": true,
+  "weights_proved": "P",
+  "quality_proved": "PO"
+ },
+ "seconds": 1.31,
+ "ok_stored": true,
+ "ok_exist": true
+}

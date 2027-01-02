@@ -141,5 +141,6 @@
   [-0.999539244532544, 0.000748110549241033],
   [-0.9999845197710978, 0.00013714108154790267]
  ],
- "interpolation": {"degree": 127, "condition": 13.382619193786988}
+ "interpolation": {"degree": 127, "condition": 13.382619193786988},
+ "embedding": {"status":"no_reduction","degree":127,"points":128}
 }

@@ -105,5 +105,6 @@
  "method": "Neighboring atlas starts and projected Newton fits with normalized weights. Refit after closest-pair merging and low-mass deletions. Warm source rules: rules/minimal_pointcount_for_degree_n_PI/pyramid/CA-P3-11-91-PI-MPC.json; rules/diallo_worku_2026/pyramid/CA-P3-11-92-PI-DW.json.; the weights were then minimised in the L2 norm under all moment equations with a penalty for nodes outside the domain and the symmetry kept (tools/minimize_l2.py)",
  "reproduce": {"script": "rules/minimal_pointcount_for_degree_n_PO/search.py", "seed": 42, "command": "python rules/minimal_pointcount_for_degree_n_PO/search.py --domain pyramid --degree 11 --seed 42 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto"},
  "residual_reported": 6.545172950483948e-16,
- "interpolation": {"condition": 3.935894107428702, "degree": 5}
+ "interpolation": {"condition": 3.935894107428702, "degree": 5},
+ "embedding": {"status":"no_reduction","degree":9,"points":90}
 }

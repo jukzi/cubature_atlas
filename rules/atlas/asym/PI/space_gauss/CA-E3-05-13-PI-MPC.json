@@ -1,0 +1,32 @@
+{
+ "id": "CA-E3-05-13-PI-MPC",
+ "family": "minimal_pointcount_for_degree_n_PI",
+ "domain": "space_gauss",
+ "dimension": 3,
+ "degree": 5,
+ "points": 13,
+ "quality": "PI",
+ "status": "proven",
+ "origin": "found",
+ "method": "Start from the atlas PI rule of the same degree on the ball, map the radii radially to the e^(-r^2) distribution (incomplete gamma function), then Levenberg-Marquardt on all nodes and weights in the orthonormal Hermite basis with weights >= 0, then removal of whole orbits while the system stays solvable (code/gauss_weight_from_ball.py)",
+ "author": "Claude (AI-assisted)",
+ "reproduce": {"script": "code/gauss_weight_from_ball.py", "seed": null, "command": "python code/gauss_weight_from_ball.py ball 3 5 out"},
+ "nodes": [
+  [0.6472007513439063, -1.3039795170850905, 0.6170645075536408, 0.27841639984158534],
+  [-0.07993666220992457, 1.2650039243117863, 0.9451852736424309, 0.2784163998415854],
+  [-1.4355741336151984, 0.3962369164889493, 0.5311527208876013, 0.2784163998415854],
+  [1.2072890076094542, 0.21421238013190183, 0.9982816778362733, 0.27841639984158534],
+  [-0.9861784975472424, -1.1914821668299942, 0.32836293503007535, 0.2784163998415854],
+  [0.2894364307934219, 0.27727621397078284, -1.5294915670560574, 0.27841639984158534],
+  [-0.6472007513439063, 1.3039795170850905, -0.6170645075536408, 0.27841639984158534],
+  [0.07993666220992462, -1.2650039243117863, -0.9451852736424309, 0.2784163998415854],
+  [1.4355741336151984, -0.39623691648894926, -0.5311527208876013, 0.27841639984158534],
+  [-1.2072890076094542, -0.21421238013190186, -0.9982816778362733, 0.2784163998415854],
+  [0.9861784975472425, 1.1914821668299942, -0.3283629350300753, 0.2784163998415854],
+  [-0.2894364307934219, -0.2772762139707828, 1.5294915670560574, 0.27841639984158534],
+  [9.245218411261538e-18, 2.046064141971867e-17, 3.480380630774606e-18, 2.227331198732683]
+ ],
+ "symmetry": "central",
+ "embedding": {"degree":3,"status":"no_reduction","points":13,"reason":"numerically full column rank at degree 3"},
+ "interpolation": {"degree": 2, "condition": 2.828427124746191}
+}

@@ -1,0 +1,34 @@
+{
+ "id": "CA-H3-18-896-PI-EQW",
+ "file": "rules/atlas/asym/equal_weights/shell/CA-H3-18-896-PI-EQW.json",
+ "domain": "shell",
+ "degree": 18,
+ "points": 896,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "d794e8062907bd1a",
+ "stored": {
+  "res_bound": 1.0900924514654105e-16,
+  "res_ok": true,
+  "margin_exact": 0.013159018525035426,
+  "minw_exact": 0.0040906154343617095,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "shell-orbit-group",
+  "dist": 1.1866724680472446e-11,
+  "equations": 1329,
+  "unknowns": 1329,
+  "group": 1,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 2258.51,
+ "ok_stored": true,
+ "ok_exist": true
+}

@@ -1,0 +1,22 @@
+{
+  "id": "xu_2018",
+  "tag": "YX18",
+  "role": "literature",
+  "name": {
+    "en": "Yuan Xu (2018)",
+    "de": "Yuan Xu (2018)"
+  },
+  "short": {
+    "en": "Xu 2018",
+    "de": "Xu 2018"
+  },
+  "description": {
+    "en": "Minimal positive cubature rules for the square with unit weight.",
+    "de": "Minimale positive Kubaturformeln für das Quadrat mit konstanter Gewichtsfunktion."
+  },
+  "author": "Yuan Xu",
+  "quality": "PI",
+  "references": [
+    201
+  ]
+}

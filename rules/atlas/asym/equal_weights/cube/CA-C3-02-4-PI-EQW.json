@@ -20,5 +20,6 @@
   [0.5773502691896257, -0.5773502691896256, -0.5773502691896256, 2.0]
  ],
  "copied_from": "rules/atlas/asym/PI/cube/CA-C3-02-4-PI-MPC.json",
- "interpolation": {"condition": 1.0000000000000004, "degree": 1}
+ "interpolation": {"condition": 1.0000000000000004, "degree": 1},
+ "embedding": {"status":"not_applicable"}
 }

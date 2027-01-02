@@ -1,0 +1,32 @@
+{
+ "id": "CA-C2-05-12-PI-SEQW",
+ "family": "symmetric_equal_weights",
+ "domain": "square",
+ "dimension": 2,
+ "degree": 5,
+ "points": 12,
+ "quality": "PI",
+ "symmetry": "full",
+ "origin": "found",
+ "author": "Claude (AI-assisted)",
+ "status": "proven",
+ "method": "Equal weights 4/N. Symmetry d4; start: cell-centre lattice m x m, Levenberg-Marquardt on the Legendre moments in the orbit coordinates, then orbits are removed while the system stays solvable",
+ "reproduce": {"script": "rules/atlas/sym/equal_weights/square/search.py", "seed": 1029005, "command": "python /home/runner/work/cubature_atlas/cubature_atlas/code/equal_weights_square.py --degree 5 --lattice 4 --sym d4 --out /tmp/atlas-domain-search-tnx09xx7/1/out && python rules/atlas/sym/equal_weights/square/search.py --degree 5 --max-points 16 --seconds 180 --seed 1029005 --tries 4 --out results"},
+ "nodes": [
+  [0.1875924740850801, 0.1875924740850801, 0.3333333333333333],
+  [0.1875924740850801, -0.1875924740850801, 0.3333333333333333],
+  [-0.1875924740850801, 0.1875924740850801, 0.3333333333333333],
+  [-0.1875924740850801, -0.1875924740850801, 0.3333333333333333],
+  [0.8605831869032072, 0.47350358191481323, 0.3333333333333333],
+  [0.8605831869032072, -0.47350358191481323, 0.3333333333333333],
+  [-0.8605831869032072, 0.47350358191481323, 0.3333333333333333],
+  [-0.8605831869032072, -0.47350358191481323, 0.3333333333333333],
+  [0.47350358191481323, 0.8605831869032072, 0.3333333333333333],
+  [0.47350358191481323, -0.8605831869032072, 0.3333333333333333],
+  [-0.47350358191481323, 0.8605831869032072, 0.3333333333333333],
+  [-0.47350358191481323, -0.8605831869032072, 0.3333333333333333]
+ ],
+ "embedding": {"degree":3,"status":"found","points":8,"quality":"PI","weights":[[0,0.33333333333333537],[1,0.33333333333333187],[2,0.3333333333333316],[3,0.333333333333335],[5,0.6666666666666665],[6,0.6666666666666663],[8,0.6666666666666662],[11,0.6666666666666664]],
+ "certificate": {"status":"proven","proved":true,"sha":"15ae3ec169304cbd9d0492131176adec996f8d9b489ed205ae2e4b918c4703b0","stored_res_bound":1.9000000000000003e-16,"mode":"joint-central-krawczyk","dist":1.6591514313420726e-15,"equations":13}},
+ "interpolation": {"degree": 3, "condition": 2.7082829990467596}
+}

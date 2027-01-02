@@ -1,0 +1,22 @@
+{
+  "id": "popov_1995",
+  "tag": "P95",
+  "role": "literature",
+  "quality": "PI",
+  "name": {
+    "en": "Popov (1995), tetrahedral rotations",
+    "de": "Popov (1995), Tetraeder-Drehungen"
+  },
+  "short": {
+    "en": "Popov 1995",
+    "de": "Popov 1995"
+  },
+  "description": {
+    "en": "Positive sphere cubature invariant under tetrahedral rotations, with or without inversion.",
+    "de": "Positive Kugeloberflächenregeln mit Tetraeder-Drehsymmetrie, mit oder ohne Punktspiegelung."
+  },
+  "references": [
+    195
+  ],
+  "author": "A. S. Popov"
+}

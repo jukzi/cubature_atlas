@@ -12,11 +12,12 @@
     "de": "Genz–Malik"
   },
   "description": {
-    "en": "Fully symmetric embedded cubature pair on the four-dimensional cube, sharing points for adaptive error estimation; signed weights.",
-    "de": "Vollsymmetrisches eingebettetes Kubaturpaar auf dem vierdimensionalen Würfel mit gemeinsamen Punkten zur adaptiven Fehlerschätzung; negative Gewichte."
+    "en": "Fully symmetric embedded cubature pairs on orthotopes with interior nodes and signed weights; the smaller rule reuses nodes for adaptive error estimation.",
+    "de": "Vollsymmetrische eingebettete Kubaturpaare auf Orthotopen mit inneren Knoten und vorzeichenbehafteten Gewichten. Die kleinere Regel nutzt vorhandene Knoten zur adaptiven Fehlerschätzung."
   },
   "author": "A. C. Genz and A. A. Malik",
   "references": [
-    152
+    152,
+    173
   ]
 }

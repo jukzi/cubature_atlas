@@ -14,7 +14,7 @@ from efficiency_reference import DIM, mathematical_reference
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL = {
-    "interpolation": (3,1), "boundary": (4,1), "equal": (0,2),
+    "interpolation": (4,1), "boundary": (5,1), "equal": (0,2),
 }
 METHOD = ("10th percentile of best exact-degree PI counts / unrounded mathematical reference, "
           "rounded down to 0.01; sample q>=11 if >=5 grades, otherwise q>=5 if >=3 grades; "

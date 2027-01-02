@@ -1,0 +1,21 @@
+{
+ "id": "CA-B3-01-1-PI-SEQW",
+ "family": "symmetric_equal_weights",
+ "domain": "ball",
+ "dimension": 3,
+ "degree": 1,
+ "points": 1,
+ "quality": "PI",
+ "origin": "found",
+ "author": "OpenAI Codex (AI-assisted)",
+ "status": "proven",
+ "nodes": [
+  [2.1346085981138742e-15, -4.762464954638151e-16, 2.7941204698449964e-15, 4.1887902047863905]
+ ],
+ "method": "Exact copy of rules/atlas/asym/equal_weights/ball/CA-B3-01-1-PI-EQW.json; nodes and weights unchanged. Projected damped Newton iteration on Gram-scaled moments with seeded random starts.",
+ "reproduce": {"script": "code/gap_search.py", "seed": 42, "command": "OPENBLAS_NUM_THREADS=1 python code/gap_search.py ball 1 EQW 1 --out results --tries 2"},
+ "symmetry": "full",
+ "interpolation": {"degree": 0, "condition": 1.0},
+ "embedding": {"status": "not_applicable"},
+ "copied_from": "rules/atlas/asym/equal_weights/ball/CA-B3-01-1-PI-EQW.json"
+}

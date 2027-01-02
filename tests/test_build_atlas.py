@@ -13,6 +13,36 @@ import numpy as np
 
 
 class BuildAtlasTests(unittest.TestCase):
+    def test_round_moments_preserve_scalar_reference_and_order(self):
+        import math
+        for dom in ("disk", "sphere", "ball", "shell", "sphere3", "hyperball"):
+            d = build_atlas.DIM[dom]
+            for p in (0, 1, 8, 21):
+                with self.subTest(domain=dom, degree=p):
+                    exps = [()]
+                    for _ in range(d):
+                        exps = [t + (k,) for t in exps for k in range(p - sum(t) + 1)]
+                    values = []
+                    for t in exps:
+                        if any(a % 2 for a in t):
+                            v = 0.0
+                        else:
+                            k = sum(t)
+                            num = sum(math.lgamma((a + 1) / 2) for a in t)
+                            if dom == "disk":
+                                v = math.exp(num - math.lgamma(k / 2 + 2))
+                            else:
+                                v = 2.0 * math.exp(num - math.lgamma((k + d) / 2))
+                                if dom in ("ball", "hyperball"):
+                                    v /= k + d
+                                elif dom == "shell":
+                                    v = v * (1 - build_atlas.SHELL_R**(k + 3)) / (k + 3)
+                        values.append(v)
+                    actual_exps, actual_values = build_atlas.monomials(dom, p)
+                    np.testing.assert_array_equal(actual_exps, np.asarray(exps))
+                    np.testing.assert_array_equal(actual_values.view("uint64"),
+                                                  np.asarray(values).view("uint64"))
+
     def test_four_dimensional_densities(self):
         deviation = build_atlas.theoretical_weight_deviation
         box = np.array([[0., 0., 0., 0.], [0., 0., 0., .8]])
@@ -67,7 +97,7 @@ class BuildAtlasTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "site_template").mkdir()
-            (root / "site_template" / "index.html").write_text("template", encoding="utf8")
+            (root / "site_template" / "index.html").write_text("<style>p{color:red}</style><script>var ATLAS=/*__ATLAS__*/null;</script>", encoding="utf8")
             texts = {lang: {} for lang in build_atlas.LANGS}
             calls = []
             def payload(*args, **kwargs):
@@ -88,12 +118,16 @@ class BuildAtlasTests(unittest.TestCase):
                     patch.object(build_atlas, "prune_blobs"):
                 build_atlas.build_site([], texts, {}, {})
                 self.assertEqual([data["lang"] for data in calls], list(build_atlas.LANGS))
+                self.assertTrue((root / "site/assets/atlas.css").is_file())
+                self.assertTrue((root / "site/assets/atlas.js").is_file())
                 downloads.assert_called_once()
                 self.assertIs(downloads.call_args.args[1], calls[0])
                 calls.clear()
                 downloads.reset_mock()
                 build_atlas.build_site([], texts, {}, {}, preview=True)
                 self.assertEqual([data["lang"] for data in calls], list(build_atlas.LANGS))
+                self.assertFalse((root / "site/assets/atlas.css").exists())
+                self.assertFalse((root / "site/assets/atlas.js").exists())
                 downloads.assert_not_called()
 
     def test_domain_pts_and_lazy_payload(self):
@@ -410,6 +444,7 @@ class BuildAtlasTests(unittest.TestCase):
 
     def test_moment_residual_matches_direct_sums(self):
         import itertools
+        import math
         import numpy as np
         rng = np.random.default_rng(1)
         for dom, d in build_atlas.DIM.items():
@@ -419,12 +454,53 @@ class BuildAtlasTests(unittest.TestCase):
                 self.assertEqual([tuple(t) for t in exps.tolist()], expected)
                 X, W = rng.uniform(-1, 1, (9, d)), rng.uniform(-1, 1, 9)
                 size = (lambda t: 3.0 ** (t[0] + t[1])) if dom == "torus" else (lambda t: 1.0)    # torus: relative
+                if dom.endswith("_gauss"):    # unbounded domains: relative to the size of the monomial moment
+                    size = lambda t: math.exp(sum(math.lgamma((a + 1) / 2) for a in t))
                 direct = max(abs(float(np.sum(W * np.prod(X ** np.array(t), axis=1))) - v) / size(t)
                              for t, v in zip(expected, exact))
                 self.assertAlmostEqual(build_atlas.moment_residual(dom, n, X, W),
                                        direct / build_atlas.VOL[dom], places=12)
 
+    def test_high_degree_moment_products_preserve_numerical_check(self):
+        # Include signed weights, exterior points and values outside the unit
+        # interval for the scaled torus/Gaussian checks. The independent
+        # reference uses direct exponentiation for every monomial.
+        rng = np.random.default_rng(42)
+        for dom, n, extent in (("square", 51, 1.02), ("torus", 29, 2.8),
+                               ("plane_gauss", 25, 4.0), ("hyperball", 9, 1.02)):
+            d = build_atlas.DIM[dom]
+            X = rng.uniform(-extent, extent, (37, d))
+            if dom == "torus":
+                X[:, 2] /= extent
+            W = rng.uniform(-0.02, 0.04, len(X))
+            if dom.endswith("_gauss"):
+                W *= np.exp(-np.sum(X * X, axis=1))
+            exps, exact = build_atlas.monomials(dom, n)
+            direct = np.array([np.sum(W * np.prod(X ** e, axis=1))
+                               for e in exps])
+            if dom == "torus":
+                scale = 3.0 ** (exps[:, 0] + exps[:, 1])
+            elif dom.endswith("_gauss"):
+                import math
+                scale = np.exp([sum(math.lgamma((v + 1) / 2) for v in e)
+                                for e in exps])
+            else:
+                scale = np.ones(len(exps))
+            expected = np.max(np.abs(direct - exact) / scale) / build_atlas.VOL[dom]
+            got = build_atlas.moment_residual(dom, n, X, W)
+            np.testing.assert_allclose(got, expected, rtol=2e-14, atol=2e-15)
+            # Make the reference moments exactly match the direct evaluation,
+            # then perturb one high-degree moment above the existing cutoff.
+            # Both cases must still be correctly classified.
+            for error in (0.0, 4 * build_atlas.RES_TOL):
+                ref = direct.copy()
+                ref[-1] += error * build_atlas.VOL[dom] * scale[-1]
+                with patch.object(build_atlas, "monomials", return_value=(exps, ref)):
+                    residual = build_atlas.moment_residual(dom, n, X, W)
+                self.assertEqual(residual <= build_atlas.RES_TOL, error == 0.0, (dom, error, residual))
+
     def test_moment_residual_sees_an_error_in_every_monomial(self):
+        import math
         import numpy as np
         for dom, d in build_atlas.DIM.items():
             exps, exact = build_atlas.monomials(dom, 4)
@@ -435,6 +511,8 @@ class BuildAtlasTests(unittest.TestCase):
                 wrong[k] += 1e-6
                 with patch.object(build_atlas, "monomials", return_value=(exps, wrong)):
                     size = 3.0 ** (exps[k][0] + exps[k][1]) if dom == "torus" else 1.0
+                    if dom.endswith("_gauss"):
+                        size = float(np.exp(sum(math.lgamma((a + 1) / 2) for a in exps[k])))
                     self.assertAlmostEqual(build_atlas.moment_residual(dom, 4, X, W) * build_atlas.VOL[dom], 1e-6 / size, places=14)
 
     def test_numerical_only_skips_status_and_symmetry_but_checks_residual(self):

@@ -1,0 +1,31 @@
+{
+ "id": "CA-C3-04-11-PI-EMB",
+ "family": "embedded",
+ "domain": "cube",
+ "dimension": 3,
+ "degree": 4,
+ "points": 11,
+ "quality": "PI",
+ "symmetry": "none",
+ "status": "proven",
+ "origin": "found",
+ "author": "Cubature Atlas numerical search",
+ "method": "Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: taken from the literature (128-digit supplementary table on [-1,1]^3 rounded to double precision, weights multiplied by 8), moment equations re-checked by the build",
+ "reproduce": {"script": "code/embedded_search.py", "seed": 1536440321, "command": "python code/embedded_search.py --domain cube --degree 4 --seed 1536440321 --tries 4 --seconds 175.0 --estimate 10 --out results"},
+ "nodes": [
+  [0.5349146553012909, 0.5015028864608839, 0.13480000107267842, 0.8103193814017885],
+  [-0.9999613177007778, 0.6491870322545932, -0.9199446535805538, 0.2430218939587439],
+  [0.5516238404880149, -0.9996535271041379, -0.9426994028873946, 0.25187110285169156],
+  [0.6853311544033764, 0.6463459093980704, -0.824876539051317, 0.5290111106734536],
+  [0.8689538090232836, -0.4243314598131177, 0.07774825834214849, 0.8575367586870535],
+  [0.6391957182002392, 0.5901454513283135, 0.9967525074585473, 0.3891040918873639],
+  [-0.9221323686278644, -0.9068086032963647, -0.14228843501803956, 0.40898847942745387],
+  [0.08201361962862586, -0.7227396994475868, 0.6972495311282048, 0.960118184490332],
+  [-0.7401197141938523, 0.16573310680898268, 0.6746781827597585, 0.9564277461264616],
+  [-0.32037497086102196, 0.9049424015912562, 0.08691683201743272, 0.8124673350862032],
+  [-0.2353751402845785, -0.19593741239649876, -0.5577990925058599, 1.7811339154093908]
+ ],
+ "embedding": {"degree": 2, "points": 4, "weights": [[0, 2.999141921179057], [1, 1.0252475124868894], [2, 1.0558498928395155]], "status": "found", "quality": "PI", "extra_nodes": [[-0.3978096892743139, -0.3815969099726908, 0.5254662517251067, 2.9197606734945]],
+ "certificate": {"status":"proven","proved":true,"sha":"a75c7c8e7c9218ab83b5adf09c9b6a57708ec5b23d0f7c40679dd3a7bde9052b","stored_res_bound":1.2008652741426419e-14,"mode":"joint-krawczyk","dist":2.656139041622586e-12,"equations":45}},
+ "interpolation": {"degree": 2, "condition": 2.628268157030638}
+}

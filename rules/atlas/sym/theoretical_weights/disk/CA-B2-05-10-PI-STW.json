@@ -1,0 +1,30 @@
+{
+ "id": "CA-B2-05-10-PI-STW",
+ "family": "symmetric_theoretical_weights",
+ "domain": "disk",
+ "dimension": 2,
+ "degree": 5,
+ "points": 10,
+ "quality": "PI",
+ "symmetry": "d2",
+ "origin": "found",
+ "status": "proven",
+ "author": "Cubature Atlas numerical search",
+ "method": "Fully D2 reflection-symmetric Zernike fit on independent circular axis/reflection orbits with prescribed sqrt(1-r^2) density and analytic Jacobian.",
+ "reproduce": {"script": "code/disk_theoretical_orbits.py", "seed": 3455, "command": "python code/disk_theoretical_orbits.py --degree 5 --max-points 10 --seconds 48.0 --seed 3455 --out results"},
+ "nodes": [
+  [0.0, 0.25556614472598904, 0.4770081189291787],
+  [0.0, -0.25556614472598904, 0.4770081189291787],
+  [-0.7556243858006532, -0.2901187368222183, 0.2897451376464929],
+  [-0.7556243858006532, 0.2901187368222183, 0.2897451376464929],
+  [0.7556243858006532, -0.2901187368222183, 0.2897451376464929],
+  [0.7556243858006532, 0.2901187368222183, 0.2897451376464929],
+  [-0.34672659882295737, -0.7798377468222107, 0.2571489662863659],
+  [-0.34672659882295737, 0.7798377468222107, 0.2571489662863659],
+  [0.34672659882295737, -0.7798377468222107, 0.2571489662863659],
+  [0.34672659882295737, 0.7798377468222107, 0.2571489662863659]
+ ],
+ "embedding": {"degree":3,"status":"found","points":8,"quality":"PI","weights":[[0,0.47700811892917844],[1,0.47700811892917866],[2,0.5794902752929858],[5,0.5794902752929862],[6,0.02223627116036272],[7,0.4920616614123689],[8,0.49206166141236923],[9,0.02223627116036274]],
+ "certificate": {"status":"proven","proved":true,"sha":"10fe5a831c552830212f4339b473c81ccfe76354d70dfc6f1fdaffaaa8b69a01","stored_res_bound":1.745810815913927e-16,"mode":"joint-central-krawczyk","dist":4.387701169035246e-15,"equations":13}},
+ "interpolation": {"degree": 2, "condition": 1.3619792594705287}
+}

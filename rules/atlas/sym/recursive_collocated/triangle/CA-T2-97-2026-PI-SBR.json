@@ -2040,5 +2040,6 @@
  "author": "Cubature Atlas numerical search",
  "method": "Full-symmetry diagonal-E SBP boundary-collocated PI rule on the triangle with fixed SBP-LGL edge nodes (facet degree >= 98) and 327 interior orbits solved by Levenberg-Marquardt; compact warm start: stored interior from rules/atlas/sym/boundary_collocated/triangle/CA-T2-100-2086-PI-SBP.json",
  "reproduce": {"script": "rules/atlas/sym/recursive_collocated/search.py", "seed": 42, "command": "python rules/atlas/sym/recursive_collocated/search.py --domain triangle --degree 97 --seed 42 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto"},
- "interpolation": {"degree": 62, "condition": 122306.96406258979}
+ "interpolation": {"degree": 62, "condition": 122306.96406258979},
+ "embedding": {"status":"unavailable","degree":95}
 }

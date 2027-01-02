@@ -1,0 +1,22 @@
+{
+  "id": "popov_2008",
+  "tag": "P08",
+  "role": "literature",
+  "quality": "PI",
+  "name": {
+    "en": "Popov (2008), icosahedral rotations",
+    "de": "Popov (2008), Ikosaeder-Drehungen"
+  },
+  "short": {
+    "en": "Popov 2008",
+    "de": "Popov 2008"
+  },
+  "description": {
+    "en": "Positive sphere cubature invariant under rotations of an icosahedron.",
+    "de": "Positive Kugeloberflächenregeln, invariant unter Ikosaeder-Drehungen."
+  },
+  "references": [
+    184
+  ],
+  "author": "A. S. Popov"
+}

@@ -1,0 +1,33 @@
+{
+ "id": "CA-P3-08-114-PI-SEQW",
+ "file": "rules/atlas/sym/equal_weights/pyramid/CA-P3-08-114-PI-SEQW.json",
+ "domain": "pyramid",
+ "degree": 8,
+ "points": 114,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "848e9f8acd749ef6",
+ "stored": {
+  "res_bound": 6.4436370390038206e-15,
+  "res_ok": true,
+  "margin_exact": 0.0011105047772571237,
+  "minw_exact": 0.011695906432748537,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.038987839165967e-16,
+  "kratio": 0.6666666693454347,
+  "mode": "sym8",
+  "equations": 35,
+  "unknowns": 72,
+  "dist": 1.05323509830241e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.09,
+ "ok_stored": true,
+ "ok_exist": true
+}

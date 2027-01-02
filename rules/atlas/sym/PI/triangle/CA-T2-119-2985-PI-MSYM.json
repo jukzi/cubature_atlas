@@ -2999,5 +2999,6 @@
  "author": "Cubature Atlas numerical search",
  "method": "Search with minimal_sym_elim.py and smaller node or orbit trials.",
  "reproduce": {"script": "rules/atlas/sym/PI/search.py", "seed": 42, "command": "python rules/atlas/sym/PI/search.py --domain triangle --degree 119 --seed 42 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto"},
- "interpolation": {"degree": 75, "condition": 179920.10253684342}
+ "interpolation": {"degree": 75, "condition": 179920.10253684342},
+ "embedding": {"status":"unavailable","degree":117}
 }

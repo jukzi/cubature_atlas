@@ -20,5 +20,6 @@
   [0.7745966692414834, 0.0, 0.0, 0.6981317007977317]
  ],
  "author": "OpenAI Codex (AI-assisted)",
- "interpolation": {"degree": 1, "condition": 1.0000000000000004}
+ "interpolation": {"degree": 1, "condition": 1.0000000000000004},
+ "embedding": {"status":"found","degree":1,"points":2,"quality":"PI","weights":[[0,2.0943951023931953],[5,2.094395102393195]],"certificate":{"status":"proven","proved":true,"sha":"b9f336473e93dbf5f813c140364b2d157e7022c3d52a095f69682d0a0c867ff1","stored_res_bound":1.6344023557496002e-16,"mode":"joint-central-krawczyk","dist":1.5692337190752838e-15,"equations":8}}
 }

@@ -594,5 +594,6 @@
   [0.0316369343042102, 0.0316369343042102, 0.9050891970873693, 6.398500508740641e-05]
  ],
  "numerical_check": {"normalized_monomial_residual": 9.992007221626409e-16},
- "interpolation": {"degree": 12, "condition": 17.31277206322365}
+ "interpolation": {"degree": 12, "condition": 17.31277206322365},
+ "embedding": {"status":"unavailable","degree":20}
 }

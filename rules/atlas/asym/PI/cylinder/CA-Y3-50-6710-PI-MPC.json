@@ -40277,5 +40277,7 @@
    -0.9983011546502799,
    1.0982239644414831e-05
   ]
- ]
+ ],
+ "embedding": {"status":"unavailable","degree":48},
+ "interpolation": {"degree": 31, "condition": 690.1315632389044}
 }

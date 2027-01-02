@@ -1,0 +1,29 @@
+{
+ "id": "CA-B3-02-10-PI-INTP",
+ "family": "interpolation",
+ "domain": "ball",
+ "dimension": 3,
+ "degree": 2,
+ "points": 10,
+ "quality": "PI",
+ "symmetry": "none",
+ "status": "proven",
+ "origin": "found",
+ "author": "Cubature Atlas numerical search",
+ "method": "Positive support reduction from rotated exact angular-radial Gauss-Jacobi product measures, using QR basis selection and successive simplex pivots followed by a square orthogonal polynomial solve.",
+ "reproduce": {"script": "code/round_interpolation_rank.py", "seed": 42, "command": "python code/round_interpolation_rank.py --domain ball --degree 2 --seed 42 --tries 1 --products 3 --seconds 60 --out results"},
+ "interpolation": {"degree": 2, "condition": 9.412294252663195},
+ "nodes": [
+  [0.7127745832092278, 0.4771804851972502, 0.4062720853682392, 0.3482371953661432],
+  [-0.9224038885252321, 0.1921930915092115, -0.11418717651861075, 0.02871853738416964],
+  [-0.33135410837116447, -0.3708018924279873, 0.8084035135432076, 0.24761318066081078],
+  [-0.6903358838815739, 0.5218620275880117, 0.3897463545163764, 0.3031241804381648],
+  [0.11019251560258944, -0.37572895872817214, -0.8172192314572861, 0.33012388156359496],
+  [-0.18433418807649468, 0.7964200899425454, -0.3910215603103087, 0.6222531796799162],
+  [-0.36275233558868425, -0.5119059992617395, -0.45427193501777596, 0.31789079721838936],
+  [0.5560669556061485, -0.08518121350869638, 0.5324788275115694, 0.40576495738420676],
+  [0.6707636844395021, -0.16377518789395754, -0.3510751592856478, 0.4601008314425064],
+  [-0.24092321828973995, -0.2995262032207386, 0.13019348435933945, 1.1249634636484884]
+ ],
+ "embedding": {"status":"not_applicable"}
+}

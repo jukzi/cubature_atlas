@@ -1,0 +1,21 @@
+{
+ "id": "CA-H3-01-1-PO-SMPCPO",
+ "family": "symmetric_pointcount_for_degree_n_PO",
+ "domain": "shell",
+ "degree": 1,
+ "dimension": 3,
+ "points": 1,
+ "quality": "PO",
+ "symmetry": "full",
+ "nodes": [
+  [-2.98248250541538e-19, 3.784089613128696e-20, 3.008711485351976e-19, 3.6651914291880967]
+ ],
+ "status": "proven",
+ "origin": "found",
+ "author": "Cubature Atlas numerical search",
+ "method": "Exact copy of rules/atlas/asym/PO/shell/CA-H3-01-1-PO-MPC.json; nodes and weights unchanged. Projected moment fit with domain-aware surface/volume constraints and smaller point-count trials.",
+ "reproduce": {"script": "rules/atlas/asym/PO/search.py", "seed": 1517176067, "command": "python rules/atlas/asym/PO/search.py --domain shell --degree 1 --seed 1517176067 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto"},
+ "interpolation": {"degree": 0, "condition": 1.0},
+ "embedding": {"status": "not_applicable"},
+ "copied_from": "rules/atlas/asym/PO/shell/CA-H3-01-1-PO-MPC.json"
+}

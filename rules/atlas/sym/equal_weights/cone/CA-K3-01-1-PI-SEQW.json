@@ -1,0 +1,21 @@
+{
+ "id": "CA-K3-01-1-PI-SEQW",
+ "family": "symmetric_equal_weights",
+ "domain": "cone",
+ "dimension": 3,
+ "degree": 1,
+ "points": 1,
+ "quality": "PI",
+ "status": "proven",
+ "symmetry": "g2",
+ "origin": "found",
+ "author": "Claude (AI-assisted)",
+ "nodes": [
+  [0.0, 0.0, 0.7500000000000001, 1.0471975511965976]
+ ],
+ "method": "Exact copy of rules/atlas/asym/PI/cone/CA-K3-01-1-PI-MPC.json; nodes and weights unchanged. Levenberg-Marquardt in the orbit parameters of rules invariant under rotations by 2 pi/1, deterministic start.",
+ "reproduce": {"script": "code/rotsolve.py", "seed": null, "command": "OPENBLAS_NUM_THREADS=1 python code/rotsolve.py cone 1 --out results"},
+ "interpolation": {"degree": 0, "condition": 1.0},
+ "embedding": {"status": "not_applicable"},
+ "copied_from": "rules/atlas/asym/PI/cone/CA-K3-01-1-PI-MPC.json"
+}

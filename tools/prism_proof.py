@@ -201,15 +201,14 @@ def check(n, Xq, Wq, *, stored=None):
         for p in range(N):
             val, gr = node_rows(n, idx, Xc[p][0], Xc[p][1], Xc[p][2], with_jacobian)
             wp = Wc[p]
-            for k in range(M):
-                F[k] = F[k] + wp * val[k]
-                if with_jacobian:
-                    gx, gy, gz = gr[k]
-                    s_ = sc[k] * float(wp.mid())
-                    J[k, 4 * p] = float(gx.mid()) * s_
-                    J[k, 4 * p + 1] = float(gy.mid()) * s_
-                    J[k, 4 * p + 2] = float(gz.mid()) * s_
-                    J[k, 4 * p + 3] = float(val[k].mid()) * sc[k]
+            F = [f + wp * v for f, v in zip(F, val)]
+            if with_jacobian:
+                # The inverse is only a numerical proposal; the later
+                # certified Jacobian still uses every original Arb entry.
+                mids = np.fromiter((float(g.mid()) for row in gr for g in row),
+                                   dtype=float, count=3*M).reshape(M, 3)
+                J[:, 4*p:4*p+3] = mids * (np.asarray(sc)*float(wp.mid()))[:, None]
+                J[:, 4*p+3] = np.fromiter((float(v.mid()) for v in val), dtype=float, count=M) * sc
         F[0] = F[0] - 1
         return [F[k] * sc[k] for k in range(M)], J
 
@@ -277,11 +276,23 @@ def check(n, Xq, Wq, *, stored=None):
                         for jj, c in need:
                             Jblock[k, jj] = (wb * gr[k][c] * s_) if c < 3 else (val[k] * s_)
                 yield start, Jblock
-        row_sums = krawczyk_row_sums(Cmat, jacobian_blocks())
+        # The symmetric-prism proof already uses a certified binary64
+        # product enclosure with explicitly outward Arb endpoints. Try
+        # it first, retaining the exact Arb product whenever it cannot
+        # certify this same box (including ill-conditioned corrections).
+        row_sums = None
+        if M >= 128:
+            from prism_equal_sym_proof import float_row_sums
+            bounds = float_row_sums(Cm, jacobian_blocks())
+            if np.all(np.isfinite(bounds)) and all(abs(CF[a]) + arb(rs)*rb < rb
+                                                   for a, rs in enumerate(bounds)):
+                row_sums = bounds
+        if row_sums is None:
+            row_sums = krawczyk_row_sums(Cmat, jacobian_blocks())
         worst = 0.0
         ok = True
         for a, rs in enumerate(row_sums):
-            lhs = abs(CF[a]) + rs * rb
+            lhs = abs(CF[a]) + arb(rs) * rb
             if not (lhs < rb):
                 ok = False
                 worst = max(worst, float((lhs / rb).upper()))

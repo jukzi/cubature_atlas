@@ -87,5 +87,6 @@
   [0.17388358561041592, 0.02257649739679326, 0.06358545033438183, 0.0014594580644740932]
  ],
  "author": "OpenAI Codex (AI-assisted)",
- "interpolation": {"condition": 4.782175309440079, "degree": 5}
+ "interpolation": {"condition": 4.782175309440079, "degree": 5},
+ "embedding": {"status":"no_reduction","degree":7,"points":73}
 }

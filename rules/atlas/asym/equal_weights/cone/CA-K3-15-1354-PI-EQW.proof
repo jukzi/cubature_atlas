@@ -1,0 +1,36 @@
+{
+ "id": "CA-K3-15-1354-PI-EQW",
+ "file": "rules/atlas/asym/equal_weights/cone/CA-K3-15-1354-PI-EQW.json",
+ "domain": "cone",
+ "degree": 15,
+ "points": 1354,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "680359b7bb11e3ef",
+ "stored": {
+  "res_bound": 2.9593865521536487e-16,
+  "res_ok": true,
+  "margin_exact": 2.9999999999752447e-06,
+  "minw_exact": 0.0007734103036902494,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "volume-krawczyk-axial",
+  "dist": 2.1723489122825764e-14,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "equations": 275,
+  "unknowns": 1354,
+  "rotation_order": 3,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dx": 1.172348910110227e-14,
+  "dw": 1.0842021724855044e-19
+ },
+ "seconds": 3.98,
+ "ok_stored": true,
+ "ok_exist": true
+}

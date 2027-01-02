@@ -1,0 +1,33 @@
+{
+ "id": "CA-C2-18-108-PI-EMB",
+ "file": "rules/atlas/asym/embedded/square/CA-C2-18-108-PI-EMB.json",
+ "domain": "square",
+ "degree": 18,
+ "points": 108,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "c76d65bcdbed00d0",
+ "stored": {
+  "res_bound": 5.388428586413869e-15,
+  "res_ok": true,
+  "margin_exact": 0.0014059817262149,
+  "minw_exact": 0.00016667347911686784,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 2.2586043112543064e-16,
+  "kratio": 0.6666666667999851,
+  "mode": "full",
+  "equations": 190,
+  "unknowns": 324,
+  "dist": 1.9842455528226245e-14,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.32,
+ "ok_stored": true,
+ "ok_exist": true
+}

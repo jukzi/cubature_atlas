@@ -1,0 +1,46 @@
+{
+ "id": "CA-S3-01-1-PO-MPC",
+ "file": "rules/atlas/asym/PO/hypersphere/CA-S3-01-1-PO-MPC.json",
+ "domain": "sphere3",
+ "degree": 1,
+ "points": 1,
+ "quality": "PO",
+ "status": "proposed",
+ "sha": "ae15ce7e54abe4e8",
+ "stored": {
+  "res_bound": 9.745916958878511e-16,
+  "res_ok": true,
+  "margin_exact": -0.9999999999999998,
+  "minw_exact": 19.739208802178698,
+  "quality_exact": "PO"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "sphere-ambient-centroid",
+  "dist": 1.9237668981999755e-14,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PO",
+  "inside": false,
+  "outside": true,
+  "equations": 5,
+  "unknowns": 5,
+  "witness": {
+   "nodes": [
+    [
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "weights": [
+    "2*pi^2"
+   ]
+  }
+ },
+ "seconds": 0.02,
+ "ok_stored": true,
+ "ok_exist": true
+}

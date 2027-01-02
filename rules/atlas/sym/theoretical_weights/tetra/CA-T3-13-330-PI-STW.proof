@@ -1,0 +1,33 @@
+{
+ "id": "CA-T3-13-330-PI-STW",
+ "file": "rules/atlas/sym/theoretical_weights/tetra/CA-T3-13-330-PI-STW.json",
+ "domain": "tetra",
+ "degree": 13,
+ "points": 330,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "8143f4fcd30fb4e8",
+ "stored": {
+  "res_bound": 8.127185997719836e-15,
+  "res_ok": true,
+  "margin_exact": 0.000490707094933,
+  "minw_exact": 2.1586900661394335e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 7.703953859422298e-17,
+  "kratio": 0.6666666666728713,
+  "mode": "sym24",
+  "equations": 63,
+  "unknowns": 97,
+  "dist": 2.2558544032337792e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.54,
+ "ok_stored": true,
+ "ok_exist": true
+}

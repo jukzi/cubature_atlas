@@ -1,0 +1,33 @@
+{
+ "id": "CA-C3-17-350-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/cube/CA-C3-17-350-PI-TW.json",
+ "domain": "cube",
+ "degree": 17,
+ "points": 350,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "9ade198b91882083",
+ "stored": {
+  "res_bound": 8.178842554173102e-15,
+  "res_ok": true,
+  "margin_exact": 0.0013686595122281,
+  "minw_exact": 0.001088421743603725,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 3.672647847140326e-16,
+  "kratio": 0.6666666671556305,
+  "mode": "sym2",
+  "equations": 525,
+  "unknowns": 700,
+  "dist": 2.6304360636631062e-14,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.77,
+ "ok_stored": true,
+ "ok_exist": true
+}

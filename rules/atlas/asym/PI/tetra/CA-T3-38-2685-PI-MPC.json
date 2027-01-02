@@ -2705,5 +2705,6 @@
  "_margin": 4.568034839280699e-11,
  "_minw": 6.35348483146768e-07,
  "_q": "PI",
- "interpolation": {"condition": 282.49058658622135, "degree": 23}
+ "interpolation": {"condition": 282.49058658622135, "degree": 23},
+ "embedding": {"status":"unavailable","degree":36}
 }

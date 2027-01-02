@@ -1,0 +1,22 @@
+{
+  "id": "papanicolopulos_corrected_2018",
+  "tag": "PC18",
+  "role": "literature",
+  "name": {
+    "en": "Papanicolopulos corrected tables",
+    "de": "Papanicolopulos, korrigierte Tabellen"
+  },
+  "short": {
+    "en": "Papanicolopulos corrected",
+    "de": "Papanicolopulos korrigiert"
+  },
+  "description": {
+    "en": "Corrected published triangle cubature rules from the Sommariva archive, based on the 2016 formulas of S.-A. Papanicolopulos. The rules have positive weights; some use exterior nodes to reduce the point count. Exact rotational symmetry is not a requirement.",
+    "de": "Korrigierte veröffentlichte Dreieckskubaturregeln aus dem Sommariva-Archiv auf Grundlage der Formeln von S.-A. Papanicolopulos (2016). Die Gewichte sind positiv; einige Regeln verwenden äußere Knoten zur Verringerung der Knotenzahl. Exakte Drehsymmetrie ist keine Voraussetzung."
+  },
+  "author": "S.-A. Papanicolopulos (original formulas); Sommariva corrected table archive",
+  "references": [
+    38,
+    231
+  ]
+}

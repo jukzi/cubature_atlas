@@ -3,7 +3,7 @@
 A rule of degree n is exact if sum_i w_i Y(x_i) = integral of Y over the sphere for the (n+1)^2 spherical harmonics Y_lm
 (l <= n).  The proof shows that an exact rule with nodes on the sphere exists within a certified distance of the stored
 numbers and certifies the sign of its weights; it is an existence proof like the one of tools/verify_rigorous.py for the other
-domains.
+domains. The ambient degree-one singleton has an independent exterior centroid proof instead.
 
 Method (Krawczyk test on a square subsystem):
   * Unknowns: the weight w_r and up to two chart parameters t_r of every orbit representative.  The node of the chart is
@@ -293,21 +293,23 @@ class Harmonics:
             ex_re = [[0] * nrep for _ in range(L)]
             ex_im = [[0] * nrep for _ in range(L)]
             for (za, r2), ks in self.zkeys.items():
-                rep = int(self.rep[ks[0]])
-                pr = [0, 0, 0, 0]
+                # Equal absolute heights and squared radii can occur in
+                # distinct orbits with different weights (e.g. dual tetrahedra).
+                # Keep the shared recurrence, but accumulate per representative.
+                by_rep = {}
                 for k in ks:
+                    rep = int(self.rep[k])
+                    pr = by_rep.setdefault(rep, [0, 0, 0, 0])
                     a, b = self.wcur[(self.X[k], self.Y[k])]
-                    if self.Z[k] < 0:
-                        pr[2] += a
-                        pr[3] += b
-                    else:
-                        pr[0] += a
-                        pr[1] += b
+                    j = 2 if self.Z[k] < 0 else 0
+                    pr[j] += a
+                    pr[j+1] += b
                 Tz = self.Tcache[(za, r2)]
-                for i, t in enumerate(Tz):
-                    sg = -1 if i % 2 else 1
-                    ex_re[i][rep] += t * (pr[0] + sg * pr[2])
-                    ex_im[i][rep] += t * (pr[1] + sg * pr[3])
+                for rep, pr in by_rep.items():
+                    for i, t in enumerate(Tz):
+                        sg = -1 if i % 2 else 1
+                        ex_re[i][rep] += t * (pr[0] + sg * pr[2])
+                        ex_im[i][rep] += t * (pr[1] + sg * pr[3])
             self.exact[m] = (ex_re, ex_im)
         for i in range(L):
             if i % 2 == 1:
@@ -915,12 +917,44 @@ def check(n, Xq, Wq):
     if vr is None:
         import verify_rigorous
         bind(verify_rigorous)
+    if n == 1 and len(Xq) == len(Wq) == 1:
+        from sphere_singleton_proof import check as check_singleton
+        margin = -abs(sum(v*v for v in Xq[0]) - 1)
+        lo, hi = (4*p for p in PI_FR)
+        return check_singleton(Xq, Wq, lo, hi, margin, RES_TOL, INSIDE_TOL)
     X = np.array([[float(v) for v in p] for p in Xq])
     W = np.array([float(v) for v in Wq])
     dev = max(abs(sum(v * v for v in p) - 1) for p in Xq)       # | |x|^2 - 1 | exactly
     margin = -float(dev) / 1.0
     minw = min(Wq)
-    exist = prove_sphere(n, X, W)
+    q = ("P" if minw > 0 else "N") + ("I" if margin >= -INSIDE_TOL else "O")
+    from surface_proof_scope import exterior_surface_reason
+    reason = exterior_surface_reason("sphere", n, q)
+    if reason:
+        res = exact_stored_residual(n, Xq, Wq)
+        stored = dict(res_bound=float(res), res_ok=bool(res <= RES_TOL),
+                      margin_exact=float(margin), minw_exact=float(minw), quality_exact=q)
+        return stored, dict(proved=False, mode="sphere-surface-scope", reason=reason)
+    # For larger exact O_h rules, keep the decimal center and use the
+    # complete invariant system in Arb. This avoids binary64 interval
+    # overestimation; an unavailable certificate leaves the old path intact.
+    exist = None
+    # A complete square interpolation system needs only weights as
+    # variables: exact normalized decimal directions remain fixed.
+    if minw > 0 and len(Wq) == (n+1)**2:
+        try:
+            from sphere_fixed_interpolation_proof import prove as prove_fixed
+            exist = prove_fixed(n, Xq, Wq, vr, res_tol=RES_TOL, inside_tol=INSIDE_TOL)
+        except ImportError:
+            pass
+    if exist is None and n >= 45 and minw > 0:
+        try:
+            from sphere_octahedral_proof import prove as prove_octahedral
+            exist = prove_octahedral(n, Xq, Wq)
+        except ImportError:
+            pass
+    if exist is None:
+        exist = prove_sphere(n, X, W)
     if not exist.get("proved") and n <= 14 and len(Wq) == 72:
         # A proper icosahedral 12+60 orbit has fewer invariant equations than
         # the signed-permutation subgroup recognized by prove_sphere.
@@ -928,7 +962,13 @@ def check(n, Xq, Wq):
         ico = sphere_icosahedral_proof.prove(n, Xq, Wq)
         if ico is not None:
             exist = ico
-    q = ("P" if minw > 0 else "N") + ("I" if margin >= -INSIDE_TOL else "O")
+    if not exist.get("proved") and minw > 0:
+        # Exact proper-icosahedral orbits need not be signed-permutation
+        # orbits. Independently certify the full invariant system.
+        from sphere_icosahedral_generic_proof import prove as prove_y
+        ico = prove_y(n, Xq, Wq)
+        if ico is not None:
+            exist = ico
     res = exist.get("res_bound", float("inf"))
     if minw < 0:
         # The signed branch is bounded by the independent stored-decimal

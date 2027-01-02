@@ -31,5 +31,6 @@
  ],
  "residual_reported": 4.3246662170512514e-16,
  "copied_from": "rules/minimal_fully_symmetric/pyramid/CA-P3-05-15-PI-MSYM.json",
- "interpolation": {"condition": 1.4637698025415082, "degree": 2}
+ "interpolation": {"condition": 1.4637698025415082, "degree": 2},
+ "embedding": {"status":"no_reduction","degree":3,"points":15}
 }

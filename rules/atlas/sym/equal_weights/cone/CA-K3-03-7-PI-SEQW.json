@@ -1,0 +1,28 @@
+{
+ "id": "CA-K3-03-7-PI-SEQW",
+ "family": "symmetric_equal_weights",
+ "domain": "cone",
+ "dimension": 3,
+ "degree": 3,
+ "points": 7,
+ "quality": "PI",
+ "status": "proven",
+ "symmetry": "g4",
+ "origin": "found",
+ "author": "Claude (AI-assisted)",
+ "nodes": [
+  [-0.005279710493070027, 0.5587006258497351, 0.9504306164885907, 0.1495996501709425],
+  [0.005279710493070081, -0.5587006258497351, 0.9504306164885907, 0.1495996501709425],
+  [0.7245364866996132, 0.006846856284834163, 0.8333333333333336, 0.1495996501709425],
+  [-0.7245364866996132, -0.006846856284833959, 0.8333333333333336, 0.1495996501709425],
+  [-0.0043593690018784515, 0.4613097996294097, 0.6615742262567168, 0.1495996501709425],
+  [0.004359369001878497, -0.4613097996294097, 0.6615742262567168, 0.1495996501709425],
+  [0.0, 0.0, 0.3593236478427154, 0.1495996501709425]
+ ],
+ "method": "Exact copy of rules/atlas/asym/equal_weights/cone/CA-K3-03-7-PI-EQW.json; nodes and weights unchanged. Levenberg-Marquardt in the orbit parameters of rules invariant under rotations by 2 pi/2, deterministic start.",
+ "reproduce": {"script": "code/rotsolve.py", "seed": null, "command": "OPENBLAS_NUM_THREADS=1 python code/rotsolve.py cone 3 --equal --out results"},
+ "interpolation": {"degree": 1, "condition": 1.0000000000000067},
+ "embedding": {"status": "found", "degree": 1, "points": 3, "quality": "PI", "weights": [[1, 0.3205719411375949], [4, 0.5574380374517484], [5, 0.16918757260725417]],
+ "certificate": {"status":"proven","proved":true,"sha":"c359d216984e3656df7ba53010e78c379df0eea54379d31d0a5afd3c71d17218","stored_res_bound":3.227063222218202e-16,"mode":"joint-krawczyk","dist":2.315858556228425e-14,"equations":24}},
+ "copied_from": "rules/atlas/asym/equal_weights/cone/CA-K3-03-7-PI-EQW.json"
+}

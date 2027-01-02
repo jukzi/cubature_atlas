@@ -1,0 +1,33 @@
+{
+ "id": "CA-P3-10-101-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/pyramid/CA-P3-10-101-PI-TW.json",
+ "domain": "pyramid",
+ "degree": 10,
+ "points": 101,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "0f3dbcd85de80e50",
+ "stored": {
+  "res_bound": 6.488872082860419e-15,
+  "res_ok": true,
+  "margin_exact": 0.000794193962679705,
+  "minw_exact": 0.0008838679352139768,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 3.123321194638423e-16,
+  "kratio": 0.6666701103522702,
+  "mode": "full",
+  "equations": 286,
+  "unknowns": 404,
+  "dist": 6.66265011369375e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.19,
+ "ok_stored": true,
+ "ok_exist": true
+}

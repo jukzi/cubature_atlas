@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: verify-atlas-${{ github.event.pull_request.number || github.ref }}
@@ -22,38 +23,67 @@ jobs:
         with:
           # A pull_request checkout is the test merge; its first parent is the base.
           fetch-depth: ${{ github.event_name == 'pull_request' && 2 || 1 }}
-          sparse-checkout: .github/actions/cached-worktree
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/actions/cached-worktree/
+            /tools/pr_stage.py
+            /tools/search_request_schema.py
+      # Keep the existing, always-present check suitable as a required
+      # status check on main. The separate search signal must stay successful
+      # to start the trusted workflow_run; never use its success to permit merge.
+      - name: Block merging outstanding search requests
+        if: github.event_name == 'pull_request'
+        run: python3 tools/pr_stage.py --base HEAD^1 --require-search-complete
+      - name: Classify intermediate data-only PR
+        id: stage
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        run: python3 tools/pr_stage.py --base HEAD^1 >> "$GITHUB_OUTPUT"
+      - name: Defer checks to the generated search/proof commit
+        if: steps.stage.outputs.stage == 'rule_pending' || steps.stage.outputs.stage == 'ledger_only'
+        run: echo "No independent final check yet; interval preparation checks initial rules, and the final commit is checked normally." >> "$GITHUB_STEP_SUMMARY"
       - uses: ./.github/actions/cached-worktree
+        if: steps.stage.outputs.stage == 'normal' || steps.stage.outputs.stage == ''
         with:
           publish: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
       - uses: actions/setup-python@v6
+        if: steps.stage.outputs.stage == 'normal' || steps.stage.outputs.stage == ''
         with:
           python-version: "3.12"
-      - uses: actions/cache@v5
-        with:
-          path: ~/.cache/pip
-          key: ${{ runner.os }}-pip-3.12-numpy-scipy-numba
-          restore-keys: |
-            ${{ runner.os }}-pip-3.12-
-      - run: python -m pip install numpy scipy numba
-      # Check proposals before the pending-proof shortcut. A push may contain
-      # multiple commits, so compare with the previous branch tip.
+          cache: pip
+          cache-dependency-path: requirements-search.txt
+      - run: python -m pip install -r requirements-search.txt
+        if: steps.stage.outputs.stage == 'normal' || steps.stage.outputs.stage == ''
+      # A coalesced main run must include all changes since the last
+      # successful main check, not just the final push's event.before.
+      # If the comparison cannot be established, verify every family.
       - name: Check family membership
+        if: steps.stage.outputs.stage == 'normal' || steps.stage.outputs.stage == ''
         env:
-          BEFORE: ${{ github.event.before }}
+          GH_TOKEN: ${{ github.token }}
           OPENBLAS_NUM_THREADS: "1"
         run: |
           if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
             python tools/check_families.py --base HEAD^1
-          elif [ "$GITHUB_EVENT_NAME" = push ] && [[ "$BEFORE" =~ [1-9a-f] ]]; then
-            git fetch --no-tags --depth=1 origin "$BEFORE"
-            python tools/check_families.py --base "$BEFORE"
+          elif [ "$GITHUB_REF" = refs/heads/main ]; then
+            base=$(gh api --method GET "repos/${GITHUB_REPOSITORY}/actions/workflows/verify-atlas.yml/runs" \
+              -f branch=main -f status=success -f per_page=30 \
+              --jq '.workflow_runs | map(select(.event == "push" or .event == "workflow_dispatch")) | .[0].head_sha // empty' || true)
+            if [[ "$base" =~ ^[0-9a-f]{40}$ ]] &&
+               git fetch --no-tags --depth=1 origin "$base" &&
+               git diff --quiet "$base" HEAD -- tools/ code/ requirements-search.txt reference_data/ \
+                 .github/workflows/verify-atlas.yml ':(glob)rules/**/family.json' ':(glob)rules/**/check.py'; then
+              echo "Checking all accumulated family rule changes since verified main $base"
+              python tools/check_families.py --base "$base"
+            else
+              echo "No compatible successful main baseline; checking every family"
+              python tools/check_families.py
+            fi
           else
             python tools/check_families.py
           fi
       - name: Check for rules awaiting interval proofs
         id: pending
-        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && steps.stage.outputs.stage == 'normal'
         run: |
           out=$(python tools/prepare_pr_rules.py --base HEAD^1 --check-pending)
           echo "$out" >> "$GITHUB_OUTPUT"
@@ -61,7 +91,7 @@ jobs:
             echo "Skipping full atlas check until Interval proofs minimises the proposed rule(s) and commits their .proof file(s)." >> "$GITHUB_STEP_SUMMARY"
           fi
       - name: Verify changed rules (pull request)
-        if: github.event_name == 'pull_request' && steps.pending.outputs.pending != 'true'
+        if: github.event_name == 'pull_request' && steps.pending.outputs.pending != 'true' && (steps.stage.outputs.stage == 'normal' || steps.stage.outputs.stage == '')
         run: |
           if git diff --quiet HEAD^1 HEAD -- tools/build_atlas.py tools/rule_io.py tools/atlas_symmetry.py ':(glob)rules/*/family.json' ':(glob)rules/literature/*d/*/family.json' ':(glob)rules/literature/*d/*/*/*/family.json' ':(glob)rules/atlas/*/family.json' ':(glob)rules/atlas/*/*/family.json'; then
             python tools/build_atlas.py --base HEAD^1 --changed

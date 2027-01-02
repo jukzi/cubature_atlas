@@ -2,6 +2,8 @@
 
 Lessons on the numerical methods that hold for more than one domain. Start with [SEARCH_PROMPT.md](SEARCH_PROMPT.md). "Sum" is the sum of N − atlas over the PI cells of a test range; smaller is better. deg/N means degree/nodes.
 
+CI search diagnostics: the family driver runs specialist subprocesses unbuffered and prints a bounded initial/final log on completion or timeout, including partial stdout/stderr. A completed numerical miss is not an impossibility proof; use actual attempted counts and residuals with `result_seconds` to choose a changed strategy.
+
 ## `code/cubature_generic.py`
 - **4D pentatope**: degree 3, 8 nodes, symmetry none, seed 41, variable projection reached PI (normalized monomial residual 4.2e-17). All eight one-node deletions followed by 100 LM steps on relative monomial errors stalled above 4.7e-3.
 
@@ -16,7 +18,7 @@ Lessons on the numerical methods that hold for more than one domain. Start with 
 
 ### Favorable (degree, group) pairs (`code/favorable_pairs.py`)
 
-Pairs whose default start reaches N_G without filling or trimming converge more often (62 of 73 against 110 of 227 up to degree 60), but N_G is usually above Z and the atlas. On the square the rotated angle lattice only has the sizes 2k(k+1) and 2k(k+1) + 1; C4 is favorable at 1, 2, 3, 6, 7, 10, 11, 24, 25, 62, 63. A D4 rule of even degree n is exact to n + 1. Cube: no PI rule below the atlas. Tetrahedron up to degree 40: only 2 favorable pairs.
+Pairs whose default start reaches N_G without filling or trimming converge more often (62 of 73 against 110 of 227 up to degree 60), but N_G is usually above Z and the atlas. On the square the rotated angle lattice only has the sizes 2k(k+1) and 2k(k+1) + 1; C4 is favorable at 1, 2, 3, 6, 7, 10, 11, 24, 25, 62, 63. A D4 rule of even degree p is exact to p + 1. Cube: no PI rule below the atlas. Tetrahedron up to degree 40: only 2 favorable pairs.
 
 ### Tried without gain in the solver
 
@@ -79,7 +81,7 @@ Fixed orbit structure, coordinates and square-root weights carried through risin
 - Triangle, 708 nodes: degree 34 is reached with and without continuation, so the gain cannot be attributed to continuation; the damped solver matters. Continuation gave the larger margin (5.55e-4 against 1.44e-7).
 - Use the weight barrier first; `--weight-teleport fallback` retries only after all solvers miss the target. Keep the angular barrier in both passes. Randomise only the fixed centre weight: randomising every relocated weight lost five hits and added one.
 - `--both` compares both frequency orders. `--trio` runs unrotated grids with angular projection (1/16 spacing, barrier below 1/8 spacing): try every target from d − 2 to d + 1 around the inverse atlas Z count d, even after a miss.
-- Odd cube n: count cell centres as rows and run both nonempty phases with full axis permutations. The cube sweep n = 2 to 50 gave nothing below the fully symmetric family; change the orbit selection before repeating it.
+- Odd cube p: count cell centres as rows and run both nonempty phases with full axis permutations. The cube sweep p = 2 to 50 gave nothing below the fully symmetric family; change the orbit selection before repeating it.
 - Large tetrahedra: measure the basis construction separately from the solve.
 
 ## L2 minimisation and proofs
@@ -121,3 +123,19 @@ degree-6 PO test reached the moment matrix bound of ten nodes.
 - Orbit exchanges can increase degrees of freedom without increasing point count: in S3, splitting a 6-orbit into two 3-orbits adds a free variable at fixed N; in S4, 24→12+4+4 reduces N by4 while increasing free variables by3. Combine exchanges with centroid swaps and fixed-mass continuation. Refit and apply full exactness, quality and symmetry checks, especially when dropping symmetry for Best PI.
 - 4D high-degree warm route (`code/four_d_warm_search.py`): B4 orthogonal Legendre products and homogeneous S5 Bernstein moments, analytic Jacobians, whole-orbit continuation and RAM-checked workspace. From proven tesseract degree17/1384, seed42, cap2218 reached degree19 2193→2185→2177 (full residual 4.22e-15); another 2169 trial stalled at 6.23e-7 after 25s. Pentatope degree17 from 16/956, cap1500, reached 81.6% continuation at 1496 nodes but no accepted rule in 45s (best invariant residual 0.0214); do not report an intermediate hit.
 - **4D, 2026-12-30**: hop_4d.py (delete one node, relocate 1-3) lowered PI on tesseract 8/9 and pentatope 6-10. Pentatope TW degrees 12-14 solve numerically but the interval proof finds a singular Jacobian (condition 8e13 to 1e16), also with extra nodes and after breaking symmetry.
+
+### Embedded pair search
+
+`code/embedded_search.py` fits the full upper and lower orthogonal moment systems jointly with a mapped interior node chart and positive weights. The first S of H high nodes are shared; E low-only nodes can supplement the lower rule, with K=S+E<H. The combined cost H+E is minimized. Each coordinate-chart direction perturbs all node columns together to obtain the pointwise Jacobian blocks; a pair is checked independently at both degrees and the lower rule must fail the next degree. Try removing high-only, low-only or shared nodes, or merge a low-only node into a high-only point first; then reduce the lower support at unchanged union count. Existing fixed-coordinate subsets are read-only incumbents; CI must prove shared-node existence, not just two unrelated exact rules.
+
+### Fully symmetric interpolation
+
+A complete interpolatory rule has exactly `dim(P_q)` unisolvent nodes. On a centrally symmetric domain, evaluation intertwines inversion on polynomials with the node permutation. The latter has trace 0 or 1 (only the origin could be fixed), whereas the complete polynomial trace is the alternating sum of homogeneous dimensions, of magnitude at least 2 for positive degree in dimension at least 2. On spheres and the torus the even defining polynomial subtracts the corresponding lower-degree trace; the resulting trace is still negative or greater than one. Thus `sym/interpolation` excludes those domains. Prism and pyramid degree 1 are also excluded by the orbit-size constraints of their reflection groups. Simplex barycentric lattice orbit templates can give full-rank positive rules on triangle, tetrahedron and pentatope; cone degree 1 and prism degree 2 have analytic starts. Higher grades on cone, prism and pyramid need specialized solvers. This is a structural exclusion, not a heuristic point-count cap.
+
+Symmetric embedded rules require independently full symmetry of each weighted subrule (including lower-only nodes); fixed-node positive lower orbit masses can be solved by LP and whole-orbit deletion, then checked against the complete moment equations. This is distinct from a joint movable-node solver and can miss smaller or partial pairs.
+
+- Quality-independent deletion: `quality_reduce_asym.py` removes one node from an already checked rule; `quality_reduce_sym.py` removes a full orbit while retaining affine stabilizer coordinates. Neither fit constrains real masses or coordinates to a desired class. Geodesic acceleration reuses the LM factorization. On spheres and torus, include the full ambient polynomial span (not only the surface quotient), with an independent nonsingular basis/reference measure and true surface moments. Classify PI/PO/NI/NO only after convergence via the stock tests. The moment-matrix rank is the only pre-deletion count bound; workspace limits derive from available RAM.
+
+- Degree-one ambient exterior cubature on S²/S³ admits the exact singleton at the origin with weight 4π/2π² respectively. Certify the unprojected constant and linear moments and the enclosed physical-area witness in `sphere_singleton_proof.py`; spherical charts apply to surface nodes only. The degree-two and higher proof routes are unchanged.
+
+- 4D fixed-weight simplex initialization: use the analytic homogeneous Jacobi norm product rather than a (p+1)^4 Gauss grid of all Dubiner values. Sample the group-averaged basis in proportion to its exact nonconstant invariant rank (Burnside monomial traces), verify full rank, and account for live RAM before the compact SVD and derivative workspace. Pentatope C5 p17/p20 rank 1196/2125; basis initialization measured 12.3/62.5s, peak RSS 0.60/1.19 GiB, invariant discrepancy <=1.51e-13; old p17 single full-grid matrix alone was 5.03 GB, with multiple copies. Two interrupted #4283 searches had no numerical outcome; retry only after this initialization repair.

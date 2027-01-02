@@ -1,0 +1,54 @@
+{
+ "id": "CA-E2-05-7-PI-VZG",
+ "family": "vanzandt_gaussian_2019",
+ "domain": "plane_gauss",
+ "dimension": 2,
+ "degree": 5,
+ "points": 7,
+ "quality": "PI",
+ "status": "proven",
+ "symmetry": "d6",
+ "origin": "literature",
+ "author": "J. R. Van Zandt",
+ "source": "J. R. Van Zandt, Efficient Cubature Rules, Electronic Transactions on Numerical Analysis 51 (2019), 219-239, DOI 10.1553/etna_vol51s219, problem E_n^{r^2} (weight exp(-r^2) over R^d), table of the ancillary file quad.txt of arXiv:1712.07309.",
+ "method": "Original 32-digit numerical table; all coordinates and weights unchanged.",
+ "nodes": [
+  [
+   0.0000000000000000000000000000000,
+   0.0000000000000000000000000000000,
+   1.5707963267948966135101329655299
+  ],
+  [
+   -1.2247448713915889625349079417318,
+   0.7071067811865475244008443621048,
+   0.26179938779914950034803193072246
+  ],
+  [
+   0.0000000000000000000000000000000,
+   -1.4142135623730949738352959509606,
+   0.26179938779914947259245631509354
+  ],
+  [
+   0.0000000000000000000000000000000,
+   1.4142135623730949738352959509606,
+   0.26179938779914947259245631509354
+  ],
+  [
+   1.2247448713915889625349079417318,
+   -0.7071067811865475244008443621048,
+   0.26179938779914950034803193072246
+  ],
+  [
+   1.2247448713915889625349079417318,
+   0.7071067811865475244008443621048,
+   0.26179938779914950034803193072246
+  ],
+  [
+   -1.2247448713915889625349079417318,
+   -0.7071067811865475244008443621048,
+   0.26179938779914950034803193072246
+  ]
+ ],
+ "interpolation": {"degree": 2, "condition": 2.44948974278318},
+ "embedding": {"degree":3,"status":"no_reduction","points":7,"reason":"numerically full column rank at degree 3"}
+}

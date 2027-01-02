@@ -990,5 +990,6 @@
  ],
  "copied_from": "rules/atlas/asym/PI/sphere/CA-S2-53-974-PI-MPC.json",
  "reference": 40,
- "interpolation": {"degree": 28, "condition": 88778.52517681793}
+ "interpolation": {"degree": 28, "condition": 88778.52517681793},
+ "embedding": {"status":"unavailable","degree":51}
 }

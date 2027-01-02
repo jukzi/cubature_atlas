@@ -1,0 +1,35 @@
+{
+ "id": "CA-Q3-09-110-PI-SEMB",
+ "file": "rules/atlas/sym/embedded/torus/CA-Q3-09-110-PI-SEMB.json",
+ "domain": "torus",
+ "degree": 9,
+ "points": 110,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "40155cbd1c7c7f67",
+ "stored": {
+  "res_bound": 5.217519601651665e-13,
+  "res_ok": true,
+  "margin_exact": -4.440892098500626e-16,
+  "minw_exact": 0.717789410988317,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "torus-central-krawczyk",
+  "dist": 9.134908264914454e-09,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "equations": 73,
+  "unknowns": 165,
+  "weights_proved": "P",
+  "quality_proved": "PI",
+  "dx": 9.134908255779542e-09,
+  "dw": 3.4555210185926805e-09
+ },
+ "seconds": 0.21,
+ "ok_stored": true,
+ "ok_exist": true
+}

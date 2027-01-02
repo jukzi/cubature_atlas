@@ -1,0 +1,33 @@
+{
+ "id": "CA-P3-12-169-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/pyramid/CA-P3-12-169-PI-TW.json",
+ "domain": "pyramid",
+ "degree": 12,
+ "points": 169,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "d66bdc8e24aad516",
+ "stored": {
+  "res_bound": 7.050839413892106e-15,
+  "res_ok": true,
+  "margin_exact": 0.00033830811451667,
+  "minw_exact": 0.0002982143876189495,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.809857740239542e-16,
+  "kratio": 0.666743098494121,
+  "mode": "full",
+  "equations": 455,
+  "unknowns": 676,
+  "dist": 6.12461200922099e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.41,
+ "ok_stored": true,
+ "ok_exist": true
+}

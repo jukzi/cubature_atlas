@@ -1001,5 +1001,6 @@
  ],
  "copied_from": "rules/diallo_worku_2026/cube/CA-C3-27-984-PI-DW.json",
  "reference": 30,
- "interpolation": {"condition": 8.847203121742263, "degree": 13}
+ "interpolation": {"condition": 8.847203121742263, "degree": 13},
+ "embedding": {"status":"unavailable","degree":25}
 }

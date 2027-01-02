@@ -1,0 +1,30 @@
+{
+ "id": "CA-T2-04-10-PI-SEQW",
+ "family": "symmetric_equal_weights",
+ "domain": "triangle",
+ "dimension": 2,
+ "degree": 4,
+ "points": 10,
+ "quality": "PI",
+ "symmetry": "full",
+ "origin": "found",
+ "author": "Claude (AI-assisted)",
+ "status": "proven",
+ "method": "Equal weights 1/(2N). Start: centroid lattice of the m^2 sub-triangles grouped in C3 orbits, Levenberg-Marquardt on one angle pair per orbit with all Dubiner moments, complex-step Jacobian",
+ "reproduce": {"script": "rules/atlas/sym/equal_weights/triangle/search.py", "seed": 36504, "command": "python /home/runner/work/cubature_atlas/cubature_atlas/code/equal_weights_triangle_sym.py --degree 4 --m 4 --reduce --out /tmp/atlas-domain-search-0ck9ju8w/1/out && python rules/atlas/sym/equal_weights/triangle/search.py --degree 4 --max-points 11 --seconds 180 --seed 36504 --tries 4 --out results"},
+ "nodes": [
+  [0.09009635659702478, 0.09009635659702475, 0.05],
+  [0.8198072868059504, 0.09009635659702478, 0.05],
+  [0.09009635659702475, 0.8198072868059504, 0.05],
+  [0.22647689412963626, 0.22647689412963615, 0.05],
+  [0.5470462117407277, 0.22647689412963626, 0.05],
+  [0.22647689412963615, 0.5470462117407277, 0.05],
+  [0.48169123552085086, 0.4816912355208507, 0.05],
+  [0.03661752895829843, 0.48169123552085086, 0.05],
+  [0.4816912355208507, 0.03661752895829843, 0.05],
+  [0.3333333333333333, 0.3333333333333333, 0.05]
+ ],
+ "embedding": {"degree":2,"status":"found","points":5,"quality":"PI","weights":[[0,0.07825048810702499],[1,0.078250488107025],[5,0.2733051922240401],[8,0.0685572345771916],[9,0.0016365969847183842]],
+ "certificate": {"status":"proven","proved":true,"sha":"63e7307e86f13890c6737b002668899657b47169afdfa3a920fbbbc0cc2a1126","stored_res_bound":1.4840000000000003e-16,"mode":"joint-krawczyk","dist":9.843889619458661e-14,"equations":21}},
+ "interpolation": {"degree": 2, "condition": 1.000000000000025}
+}

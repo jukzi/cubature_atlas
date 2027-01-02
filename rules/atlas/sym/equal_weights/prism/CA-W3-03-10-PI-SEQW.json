@@ -1,0 +1,31 @@
+{
+ "id": "CA-W3-03-10-PI-SEQW",
+ "domain": "prism",
+ "degree": 3,
+ "dimension": 3,
+ "points": 10,
+ "family": "symmetric_equal_weights",
+ "quality": "PI",
+ "symmetry": "full",
+ "origin": "found",
+ "status": "proven",
+ "author": "Cubature Atlas numerical search",
+ "source": "",
+ "method": "D3h fixed-weight independent orbit layout, orthogonal Dubiner/Legendre refit. Independent full-symmetry orbit-count layout (0, 2, 0, 0, 1, 0)",
+ "reproduce": {"script": "code/prism_fixed_product_search.py", "seed": 42, "command": "python code/prism_fixed_product_search.py --degree 3 --max-points 12 --mode EQW --seed 42 --seconds 12 --out results"},
+ "nodes": [
+  [0.3333333333333333, 0.3333333333333333, -0.9273241309646241, 0.1],
+  [0.3333333333333333, 0.3333333333333333, 0.9273241309646241, 0.1],
+  [0.3333333333333333, 0.3333333333333333, -0.8981851829090544, 0.1],
+  [0.3333333333333333, 0.3333333333333333, 0.8981851829090544, 0.1],
+  [0.017403602605038655, 0.23825631911951292, 0.0, 0.1],
+  [0.017403602605038655, 0.7443400782754483, 0.0, 0.1],
+  [0.23825631911951292, 0.017403602605038655, 0.0, 0.1],
+  [0.23825631911951292, 0.7443400782754483, 0.0, 0.1],
+  [0.7443400782754483, 0.017403602605038655, 0.0, 0.1],
+  [0.7443400782754483, 0.23825631911951292, 0.0, 0.1]
+ ],
+ "embedding": {"degree":1,"status":"found","points":2,"quality":"PI","weights":[[0,0.5],[1,0.49999999999999994]],
+ "certificate": {"status":"proven","proved":true,"sha":"360e0aaff3ccf4e6d877e66d2bc14a7700b793f63ac47c041fcaaa76dc527966","stored_res_bound":6.000000000000001e-17,"mode":"joint-krawczyk","dist":1.602189173044081e-14,"equations":24}},
+ "interpolation": {"degree": 1, "condition": 1.0000000000000053}
+}

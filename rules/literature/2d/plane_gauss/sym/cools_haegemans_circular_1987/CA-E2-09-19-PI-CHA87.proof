@@ -1,0 +1,34 @@
+{
+ "id": "CA-E2-09-19-PI-CHA87",
+ "file": "rules/literature/2d/plane_gauss/sym/cools_haegemans_circular_1987/CA-E2-09-19-PI-CHA87.json",
+ "domain": "plane_gauss",
+ "degree": 9,
+ "points": 19,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "9ce1629bb1075498",
+ "stored": {
+  "res_bound": 1.268487988938591e-59,
+  "res_ok": true,
+  "margin_exact": 1.0,
+  "minw_exact": 0.005503108958834958,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "gauss-weight-orbit-group",
+  "inside": true,
+  "outside": false,
+  "dist": 2.7078394487498114e-16,
+  "equations": 15,
+  "unknowns": 15,
+  "group": 4,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.17,
+ "ok_stored": true,
+ "ok_exist": true
+}

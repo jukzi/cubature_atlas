@@ -374,6 +374,51 @@ def inclusion(evaluate, slots, eqs):
 
 
 def orthonormal_rows(J):
+    """Use native Arb block projections for large square-system selection.
+
+    This is only a numerical column-selection heuristic. The independent
+    Krawczyk inclusion still evaluates all moments and the enclosed Jacobian.
+    Midpoints prevent interval widths accumulating in the heuristic, just as
+    in the original scalar Gram-Schmidt implementation.
+    """
+    if len(J) < 64:
+        return _orthonormal_rows_scalar(J)
+    rows = _orthonormal_rows_blocked(J)
+    if rows is not None and np.isfinite(rows).all():
+        defect = np.max(np.abs(rows @ rows.T - np.eye(len(rows))))
+        if defect < 1e-8:
+            return rows
+    return _orthonormal_rows_scalar(J)
+
+
+def _orthonormal_rows_blocked(J):
+    from flint import arb_mat
+    done = []
+    block_size = 24
+    for start in range(0, len(J), block_size):
+        rows = J[start:start+block_size]
+        panel = arb_mat([[x.mid() for x in row] for row in rows])
+        # Apply previous orthogonal panels using FLINT matrix multiplication.
+        for q, qt in done:
+            panel = (panel - (panel * qt) * q).mid()
+        local = []
+        for i, row in enumerate(panel.tolist()):
+            v = row
+            size = sum((x*x for x in rows[i]), v[0]*0).mid()
+            for q in local:
+                dot = sum((x*y for x,y in zip(v,q)), v[0]*0).mid()
+                v = [(x-dot*y).mid() for x,y in zip(v,q)]
+            norm = sum((x*x for x in v), v[0]*0)
+            if not float(norm.mid()) > 1e-60 * float(size.mid()):
+                return None
+            norm = norm.sqrt()
+            local.append([(x/norm).mid() for x in v])
+        q = arb_mat(local)
+        done.append((q, q.transpose()))
+    return np.array([[float(x) for x in row] for q, _ in done for row in q.tolist()])
+
+
+def _orthonormal_rows_scalar(J):
     """Float copy of J after making its rows orthonormal (Gram-Schmidt on the midpoints), None if they are dependent."""
     done = []
     for row in J:
@@ -390,6 +435,9 @@ def orthonormal_rows(J):
     return np.array([[float(x) for x in q] for q in done])
 
 
+PRECISE_RADIUS_DIGITS = (30,)       # radii 10^-digits of the boxes tried by precise_krawczyk, in this order
+
+
 def precise_krawczyk(evaluate, J0):
     """Krawczyk inclusion for the square system f(x0 + d) = 0, preconditioned with an inverse in ball arithmetic.
 
@@ -403,25 +451,35 @@ def precise_krawczyk(evaluate, J0):
         return None
     Y = arb_mat([[inverse[i, j].mid() for j in range(size)] for i in range(size)])
     centre = [arb(0)] * size
-    for _ in range(8):
+    stop = 10.0 ** -(max(PRECISE_RADIUS_DIGITS) + 10)
+    for _ in range(14):
         f, _ = evaluate(centre, False)
         step = Y * arb_mat(size, 1, f)
         centre = [(centre[i] - step[i, 0]).mid() for i in range(size)]
         largest = max(abs(float(step[i, 0].mid())) for i in range(size))
-        if largest < 1e-40:
+        if largest < stop:
             break
     if not largest < 1e-25 or max(abs(float(c)) for c in centre) > 1e-5:
         return None
+    # for a badly conditioned system the inverse at the stored numbers is no preconditioner at the moved centre:
+    # invert the Jacobian at the centre (any matrix Y is allowed in the test)
+    _, jac_centre = evaluate(centre, True)
+    try:
+        inverse = arb_mat([[jac_centre[i][j].mid() for j in range(size)] for i in range(size)]).inv()
+        Y = arb_mat([[inverse[i, j].mid() for j in range(size)] for i in range(size)])
+    except ZeroDivisionError:
+        pass
     f, _ = evaluate(centre, False)
     step = Y * arb_mat(size, 1, f)
-    radius = arb(10) ** -30
-    box = [arb(0, radius)] * size
-    _, jac = evaluate([centre[i] + box[i] for i in range(size)], True)
     identity = arb_mat(size, size, [1 if i == j else 0 for i in range(size) for j in range(size)])
-    K = -step + (identity - Y * arb_mat(jac)) * arb_mat(size, 1, box)
-    if not all(K[i, 0].abs_upper() < radius for i in range(size)):
-        return None
-    return np.array([float(centre[i].abs_upper() + radius) for i in range(size)]) * (1 + 1e-12)
+    for digits in PRECISE_RADIUS_DIGITS:
+        radius = arb(10) ** -digits
+        box = [arb(0, radius)] * size
+        _, jac = evaluate([centre[i] + box[i] for i in range(size)], True)
+        K = -step + (identity - Y * arb_mat(jac)) * arb_mat(size, 1, box)
+        if all(K[i, 0].abs_upper() < radius for i in range(size)):
+            return np.array([float(centre[i].abs_upper() + radius) for i in range(size)]) * (1 + 1e-12)
+    return None
 
 
 def select(J0, size_eq):
@@ -767,6 +825,11 @@ def check(dom, n, Xq, Wq):
     res = stored_residual(dom, n, Xq, Wq) if dom == "shell" else stored_residual(dom, n, X, W)
     if not res <= RES_TOL:
         return dict(res_bound=res, res_ok=False, **base), dict(proved=False, mode=mode, reason="the stored numbers fail")
+    if dom == "torus":
+        from surface_proof_scope import exterior_surface_reason
+        scope = exterior_surface_reason(dom, n, quality)
+        if scope:
+            return dict(res_bound=res, res_ok=True, **base), dict(proved=False, mode=mode, reason=scope)
     reason = "no symmetry group fits"
     for m, group in groups:
         if dom == "shell":

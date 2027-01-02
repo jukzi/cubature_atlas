@@ -1,0 +1,27 @@
+{
+ "id": "CA-C2-04-7-PI-EMB",
+ "family": "embedded",
+ "domain": "square",
+ "dimension": 2,
+ "degree": 4,
+ "points": 7,
+ "quality": "PI",
+ "symmetry": "none",
+ "status": "proven",
+ "origin": "found",
+ "author": "Cubature Atlas numerical search",
+ "method": "Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Generic deterministic equilibrium-start solver (domain=cube, dim=2, symmetry=mirror) with fold-free geodesic-accelerated Cholesky LM, smooth boundary hinge pull, and minimum-norm Gauss-Newton end-stage. Archived search result from b74e66e1c9bb97e150a02505479ed762e50597c7 at results/ladder-square/square-4/CA-C2-04-6-PI-MPC.json; the weights were then minimised in the L2 norm under all moment equations with a penalty for nodes outside the domain and the symmetry kept (tools/minimize_l2.py). The refinement used OPENBLAS_NUM_THREADS=1 and --max-iter 15.",
+ "reproduce": {"script": "code/embedded_layout_search.py", "seed": 421, "command": "python code/cubature_generic.py --dim 2 --degree 4 --domain cube && python code/embedded_layout_search.py --domain square --degree 4 --high 7 --low 3 4 5 --seed 421 --seconds 12 --out results"},
+ "nodes": [
+  [-0.6166442347855248, -0.6452772645051691, 0.7618262098833712],
+  [0.7528195842412138, -0.2028407481906328, 0.6597533389896219],
+  [-0.24142902814171152, 0.7472898522414142, 0.717249600855233],
+  [0.010353935919711788, -0.0582360643706914, 0.8713118308982332],
+  [0.5386660334809894, -0.9983470813667255, 0.2953919077658668],
+  [-0.9992154913308138, 0.44756947140319325, 0.3155015565747692],
+  [0.7741609356657331, 0.77541928928204, 0.3789655550328987]
+ ],
+ "embedding": {"degree": 2, "points": 3, "weights": [[0, 1.1799763043794478], [1, 1.4166086307867714], [2, 1.4034150648337809]], "status": "found", "quality": "PI",
+ "certificate": {"status":"proven","proved":true,"sha":"781a01354e04bce6946e78a8859cf8072771714ee34373c8ed8805f2eade7ade","stored_res_bound":9.87955978070581e-15,"mode":"joint-krawczyk","dist":4.1800221290755947e-13,"equations":21}},
+ "interpolation": {"degree": 2, "condition": 1.6405631996591585}
+}

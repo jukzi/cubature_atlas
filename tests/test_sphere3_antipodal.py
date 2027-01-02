@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"tools"))
 from verify_4d import radial_volume_scale, radial_check
-from sphere3_antipodal_proof import prove_antipodal, reflection_setup, prove_orbits
+from sphere3_antipodal_proof import prove_antipodal, reflection_setup, prove_orbits, prove_equal_free
 
 
 def rotated_crosspolytope():
@@ -44,6 +44,31 @@ class AntipodalProofTests(unittest.TestCase):
     def test_nonexact_degree_is_not_certified(self):
         nodes=rotated_crosspolytope()
         self.assertFalse(prove_antipodal(5,nodes,[F(1,8)]*8)["proved"])
+
+    def test_unrestricted_equal_weight_design(self):
+        import numpy as np
+        # Union of two equal-weight degree-two designs: a crosspolytope
+        # and a regular simplex. Rotate the simplex and perturb one
+        # coordinate so neither a template nor exact antipodes apply.
+        basis = np.linalg.qr(np.eye(5)[:, :4] - 0.2)[0]
+        rot = np.linalg.qr(np.random.default_rng(42).normal(size=(4,4)))[0]
+        simplex = np.sqrt(5/4) * basis @ rot
+        points = list(rotated_crosspolytope()) + [tuple(F(float(v)) for v in x)
+                                                 for x in simplex]
+        points[-1] = tuple(x+F(1,10**14) for x in points[-1])
+        W = [F(1,len(points))]*len(points)
+        result = prove_equal_free(2,points,W)
+        self.assertTrue(result["proved"],result)
+        self.assertTrue(result["pos"])
+        self.assertLess(result["dist"],1e-10)
+        volume = radial_volume_scale(True)[2]
+        stored, proof = radial_check("sphere3",2,points,[w*volume for w in W])
+        self.assertTrue(stored["res_ok"])
+        self.assertEqual(proof["mode"],"equal-free-sphere3-krawczyk")
+        self.assertFalse(prove_equal_free(3,points,W)["proved"])
+        wrong = W.copy()
+        wrong[0] += F(1,1000)
+        self.assertFalse(prove_equal_free(2,points,wrong)["proved"])
 
     def test_reflection_restricted_polynomials(self):
         nodes=rotated_crosspolytope()

@@ -1,0 +1,25 @@
+{
+ "id": "CA-C3-03-6-PI-TW",
+ "domain": "cube",
+ "dimension": 3,
+ "degree": 3,
+ "points": 6,
+ "family": "theoretical_weights",
+ "quality": "PI",
+ "symmetry": "central",
+ "origin": "found",
+ "status": "proven",
+ "method": "Antipodal box Legendre moments with exact prescribed density, warm removal of complete antipodal pairs; Antipodal box Legendre moments with exact prescribed density, warm removal of complete antipodal pairs; Antipodal box Legendre moments with exact prescribed density, warm removal of complete antipodal pairs; Antipodal box Legendre moments with exact prescribed density, warm removal of complete antipodal pairs; Antipodal box Legendre moments with exact prescribed density, warm removal of complete antipodal pairs; Antipodal box Legendre moments with exact prescribed density, warm removal of complete antipodal pairs; Antipodal box Legendre moments with exact prescribed density, warm removal of complete antipodal pairs; Antipodal box Legendre moments with exact prescribed density, warm removal of complete antipodal pairs; Weights w_i = 8 prod sin(theta_i) / sum_j prod sin(theta_j) (not unknowns), central symmetry, node angles solved with Levenberg-Marquardt in the even moments (code/theoretical_weights.py)",
+ "reproduce": {"script": "code/box_density_warm.py", "seed": null, "command": "python code/theoretical_weights.py && python code/box_density_warm.py --from-rule rules/atlas/asym/theoretical_weights/cube/CA-C3-16-356-PI-TW.json --degree 15 --target 260 --seconds 115 --seed 456 --out scratch && python code/box_density_warm.py --from-rule scratch/CA-C3-15-260-PI-TW.json --degree 15 --target 240 --seconds 65 --seed 457 --out scratch && python code/box_density_warm.py --from-rule rules/atlas/asym/theoretical_weights/cube/CA-C3-15-248-PI-TW.json --degree 13 --seconds 82 --target 160 --seed 1313 --out scratch/cube13 && python code/box_density_warm.py --from-rule scratch/cube13/CA-C3-13-168-PI-TW.json --degree 11 --seconds 65 --target 100 --seed 1311 --out scratch/cube11 && python code/box_density_warm.py --from-rule scratch/cube11/CA-C3-11-108-PI-TW.json --degree 9 --seconds 65 --target 60 --seed 1309 --out scratch/cube09 && python code/box_density_warm.py --from-rule scratch/cube09/CA-C3-09-64-PI-TW.json --degree 7 --seconds 40 --target 30 --seed 1307 --out scratch/cube07 && python code/box_density_warm.py --from-rule scratch/cube07/CA-C3-07-34-PI-TW.json --degree 5 --seconds 25 --target 12 --seed 1305 --out scratch/cube05 && python code/box_density_warm.py --from-rule scratch/cube05/CA-C3-05-16-PI-TW.json --degree 3 --seconds 16 --target 4 --seed 1303 --out scratch/cube03"},
+ "nodes": [
+  [0.599800100714035, 0.3193985261123725, -0.8605625489292167, 1.1089454516136261],
+  [0.3734684846035599, 0.5752898873539902, 0.4738216615332737, 1.9186194615726584],
+  [0.8280536742216229, -0.7757636805315159, 0.28921651462891185, 0.9724350868137157],
+  [-0.599800100714035, -0.3193985261123725, 0.8605625489292167, 1.1089454516136261],
+  [-0.3734684846035599, -0.5752898873539902, -0.4738216615332737, 1.9186194615726584],
+  [-0.8280536742216229, 0.7757636805315159, -0.28921651462891185, 0.9724350868137157]
+ ],
+ "embedding": {"degree":1,"status":"found","points":2,"quality":"PI","weights":[[0,3.999999999999998],[3,3.9999999999999982]],
+ "certificate": {"status":"proven","proved":true,"sha":"3b51c7622a0c9581b61f8b87aa49c5782a984f44cee65784714fc6107ca49fcc","stored_res_bound":4.750000000000001e-16,"mode":"joint-central-krawczyk","dist":3.900000037607279e-15,"equations":8}},
+ "interpolation": {"degree": 1, "condition": 1.4046370271429172}
+}

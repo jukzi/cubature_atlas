@@ -52,6 +52,8 @@ def reference_rule(domain,n):
     d=DIM[domain]
     if domain in BOX:
         return product_rule([roots_legendre(n)]*d)
+    if domain.endswith('_gauss'):
+        return product_rule([np.polynomial.hermite.hermgauss(n+4)]*d)
     if domain in ('triangle','tetra','pentatope'):
         return simplex_rule(d,n)
     if domain=='prism':
@@ -95,6 +97,27 @@ class InterpolationTest(unittest.TestCase):
                 A=evaluation_matrix(domain,4,x)
                 self.assertEqual(A.shape,(len(w),space_dimension(domain,4)))
                 np.testing.assert_allclose(A.T@(w[:,None]*A),np.eye(A.shape[1]),atol=3e-12 if domain in ('shell','torus','cone','cylinder') else 2e-13,rtol=0)
+
+    def test_stable_round_volume_bases(self):
+        from add_interpolation import general_basis
+        for domain in ('cone','cylinder','shell'):
+            with self.subTest(domain=domain):
+                x,w = reference_rule(domain,10)
+                A = evaluation_matrix(domain,8,x)
+                np.testing.assert_allclose(A.T@(w[:,None]*A),
+                    np.eye(A.shape[1]),atol=2e-12,rtol=0)
+                # The old low-degree orthonormal basis spans the same
+                # space; changing it must not change singular values.
+                sample=x[::17]
+                np.testing.assert_allclose(
+                    svdvals(evaluation_matrix(domain,4,sample)),
+                    svdvals(general_basis(domain,4,sample)),rtol=5e-10,atol=2e-10)
+        # Homogenization remains polynomial and finite at the cone apex.
+        points=np.array([[0.,0.,0.],[.2,.1,.3],[.4,0.,.9]])
+        values=evaluation_matrix('cone',26,points)
+        self.assertEqual(values.shape,(3,space_dimension('cone',26)))
+        self.assertTrue(np.all(np.isfinite(values)))
+        self.assertAlmostEqual(values[0,0],math.sqrt(3/math.pi))
 
     def test_new_domain_dimensions_and_rank(self):
         self.assertEqual(space_dimension('torus',4),34)

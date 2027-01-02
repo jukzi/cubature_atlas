@@ -1,0 +1,19 @@
+{
+  "id": "gauss_hermite_1952",
+  "tag": "GH",
+  "role": "literature",
+  "name": {
+    "en": "Gauss–Hermite rules (literature)",
+    "de": "Gauß–Hermite-Regeln (Literatur)"
+  },
+  "short": {
+    "en": "Gauss–Hermite",
+    "de": "Gauß–Hermite"
+  },
+  "description": {
+    "en": "The m-point Gauss–Hermite rule for the integral of f(x) e^(−x²) over the real line has the exact degree 2m−1 and is optimal (the nodes are the zeros of the Hermite polynomial H_m). Nodes and weights are computed with 60 digits and rounded to double precision (code/import_gauss_hermite.py); the zeros are tabulated by Salzer, Zucker and Capuano (1952). Only the one-dimensional rules are stored.",
+    "de": "Die m-Punkt-Gauß–Hermite-Regel für das Integral von f(x) e^(−x²) über die reelle Gerade hat den exakten Grad 2m−1 und ist optimal (die Knoten sind die Nullstellen des Hermite-Polynoms H_m). Knoten und Gewichte werden mit 60 Stellen berechnet und auf doppelte Genauigkeit gerundet (code/import_gauss_hermite.py); die Nullstellen sind bei Salzer, Zucker und Capuano (1952) tabelliert. Nur die eindimensionalen Regeln werden gespeichert."
+  },
+  "references": [175],
+  "author": "C. F. Gauss, C. Hermite"
+}

@@ -3,7 +3,7 @@
   "tag": "FJ1",
   "role": "literature",
   "filter": {
-    "geometry": 3,
+    "geometry": 4,
     "weights": [
       "positive"
     ]

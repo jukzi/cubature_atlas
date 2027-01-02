@@ -1,0 +1,29 @@
+{
+ "id": "CA-B4-03-8-PI-SEQW",
+ "domain": "hyperball",
+ "family": "symmetric_equal_weights",
+ "dimension": 4,
+ "degree": 3,
+ "points": 8,
+ "quality": "PI",
+ "origin": "literature",
+ "status": "proven",
+ "symmetry": "full",
+ "author": "Hammer–Stroud / A. H. Stroud",
+ "source": "P. C. Hammer and A. H. Stroud, Numerical Evaluation of Multiple Integrals II, Math. Comp. 12 (1958), 272–280, DOI10.1090/S0025-5718-1958-0102176-6; Stroud 1971; checked against public mathematical transcription at https://github.com/zfergus/legacy-quadpy/tree/main/src/quadpy/sn (GPL-3.0 source; numerical/analytic facts reproduced independently).",
+ "method": "Exact copy of rules/atlas/asym/PI/hyperball/CA-B4-03-8-PI-MPC.json; nodes and weights unchanged. Exact copy of rules/literature/4d/hyperball/sym/stroud_1971/CA-B4-03-8-PI-ST.json; nodes and weights unchanged. Hammer–Stroud 11-n (S_n:3-1), axis rule; no numerical fitting. Exact analytical parameters evaluated then rounded once, or published decimal parameters preserved to their stated precision.",
+ "nodes": [
+  [-0.816496580927726, 0.0, 0.0, 0.0, 0.6168502750680849],
+  [0.0, -0.816496580927726, 0.0, 0.0, 0.6168502750680849],
+  [0.0, 0.0, -0.816496580927726, 0.0, 0.6168502750680849],
+  [0.0, 0.0, 0.0, -0.816496580927726, 0.6168502750680849],
+  [0.0, 0.0, 0.0, 0.816496580927726, 0.6168502750680849],
+  [0.0, 0.0, 0.816496580927726, 0.0, 0.6168502750680849],
+  [0.0, 0.816496580927726, 0.0, 0.0, 0.6168502750680849],
+  [0.816496580927726, 0.0, 0.0, 0.0, 0.6168502750680849]
+ ],
+ "copied_from": "rules/atlas/asym/PI/hyperball/CA-B4-03-8-PI-MPC.json",
+ "interpolation": {"degree": 1, "condition": 1.0000000000000004},
+ "embedding": {"status": "found", "degree": 1, "points": 2, "quality": "PI", "weights": [[0, 2.46740110027234], [7, 2.46740110027234]],
+ "certificate": {"status":"proven","proved":true,"sha":"9f7c43a63b333bf0c396351272c10ef7ac4d5dd6bca4f01f751b3f301b765193","stored_res_bound":1.399413241778645e-16,"mode":"joint-central-krawczyk","dist":1.3811655147974763e-15,"equations":12}}
+}

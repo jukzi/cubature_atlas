@@ -1,0 +1,27 @@
+{
+ "id": "CA-S2-03-6-PI-SEQW",
+ "family": "symmetric_equal_weights",
+ "domain": "sphere",
+ "dimension": 3,
+ "degree": 3,
+ "points": 6,
+ "quality": "PI",
+ "status": "proven",
+ "symmetry": "full",
+ "origin": "found",
+ "author": "OpenAI Codex (AI-assisted)",
+ "method": "Exact copy of rules/atlas/sym/PI/sphere/CA-S2-03-6-PI-MSYM.json; nodes and weights unchanged. Octahedral orbit deletion and specialization with invariant moment refitting. Start CA-S2-25-264-PI-SYM. Orbit elimination on the sphere (surface of the ball) with octahedral symmetry: start from the Lebedev rule of the next higher order with its orbit parameters, drop the orbit of the smallest total weight (then the next one) while the moment equations of the Oh-invariant polynomials I2^a I3^b (4a + 6b <= n) remain solvable by Levenberg-Marquardt with positive weights.",
+ "reproduce": {"script": "code/low_degree_orbits.py", "seed": null, "command": "code/sphere_orbit_search.py --degree 25 --from-rule /tmp/lebsrc/CA-S2-29-302-PI-LEB.json --rule-dir /tmp/ruleout25b && OPENBLAS_NUM_THREADS=1 python code/low_degree_orbits.py rules/fully_symmetric/sphere/CA-S2-25-264-PI-SYM.json --degree 3 --out /tmp/complete"},
+ "nodes": [
+  [1.0, 0.0, 0.0, 2.0943951023931953],
+  [-1.0, 0.0, 0.0, 2.0943951023931953],
+  [0.0, 1.0, 0.0, 2.0943951023931953],
+  [0.0, -1.0, 0.0, 2.0943951023931953],
+  [0.0, 0.0, 1.0, 2.0943951023931953],
+  [0.0, 0.0, -1.0, 2.0943951023931953]
+ ],
+ "interpolation": {"degree": 1, "condition": 1.0000000000000002},
+ "embedding": {"status": "found", "degree": 1, "points": 2, "quality": "PI", "weights": [[0, 6.2831853071795845], [1, 6.2831853071795845]],
+ "certificate": {"status":"proven","proved":true,"sha":"f19ec1f92785d7e441dda66d43d3d4cbaad08d0cc48af108bbf9d22644e10694","stored_res_bound":3.146374315122606e-16,"mode":"joint-surface-krawczyk","dist":3.9538506022840174e-15,"equations":7,"antipodal":true}},
+ "copied_from": "rules/atlas/sym/PI/sphere/CA-S2-03-6-PI-MSYM.json"
+}

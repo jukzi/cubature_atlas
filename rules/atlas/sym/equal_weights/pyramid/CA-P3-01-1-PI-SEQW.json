@@ -1,0 +1,21 @@
+{
+ "id": "CA-P3-01-1-PI-SEQW",
+ "family": "symmetric_equal_weights",
+ "domain": "pyramid",
+ "dimension": 3,
+ "degree": 1,
+ "points": 1,
+ "quality": "PI",
+ "status": "proven",
+ "symmetry": "full",
+ "origin": "found",
+ "author": "OpenAI Codex (AI-assisted)",
+ "method": "Exact copy of rules/atlas/asym/PI/pyramid/CA-P3-01-1-PI-MPC.json; nodes and weights unchanged. Retained the symmetric node count of CA-P3-01-1-PI-SYM. C4v orbits c (c centre line, a axis cross, d diagonals). Levenberg-Marquardt solve of the independent monomial moments scaled by their exact integrals from horizontal square slices.",
+ "reproduce": {"script": "code/pyramid_pi.py", "seed": null, "command": "python code/pyramid_symmetric.py --out results && python code/pyramid_pi.py --symmetric results --out results"},
+ "nodes": [
+  [0.0, 0.0, 0.25, 1.3333333333333333]
+ ],
+ "interpolation": {"condition": 1.0, "degree": 0},
+ "embedding": {"status": "not_applicable"},
+ "copied_from": "rules/atlas/asym/PI/pyramid/CA-P3-01-1-PI-MPC.json"
+}

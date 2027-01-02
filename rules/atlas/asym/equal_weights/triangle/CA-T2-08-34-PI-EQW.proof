@@ -1,0 +1,33 @@
+{
+ "id": "CA-T2-08-34-PI-EQW",
+ "file": "rules/atlas/asym/equal_weights/triangle/CA-T2-08-34-PI-EQW.json",
+ "domain": "triangle",
+ "degree": 8,
+ "points": 34,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "0ee8dbd375917017",
+ "stored": {
+  "res_bound": 4.365755576624339e-15,
+  "res_ok": true,
+  "margin_exact": 0.01581113195981234,
+  "minw_exact": 0.014705882352941176,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 1.3832561715810455e-16,
+  "kratio": 0.6666666666676272,
+  "mode": "full",
+  "equations": 45,
+  "unknowns": 102,
+  "dist": 8.863697090868728e-16,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.16,
+ "ok_stored": true,
+ "ok_exist": true
+}

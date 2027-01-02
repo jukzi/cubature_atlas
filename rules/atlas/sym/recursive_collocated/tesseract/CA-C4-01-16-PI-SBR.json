@@ -29,5 +29,6 @@
  ],
  "method": "Mixed-integer orbit selection with independent positive trace weights.",
  "reproduce": {"script": "code/collocated_4d.py", "seed": null, "command": "python code/collocated_4d.py tesseract --degree 1 --recursive --out results"},
- "interpolation": {"degree": 1, "condition": 1.7320508075688772}
+ "interpolation": {"degree": 1, "condition": 1.7320508075688772},
+ "embedding": {"status":"not_applicable"}
 }

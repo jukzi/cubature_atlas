@@ -1,0 +1,33 @@
+{
+ "id": "CA-W3-19-600-PI-STW",
+ "file": "rules/atlas/sym/theoretical_weights/prism/CA-W3-19-600-PI-STW.json",
+ "domain": "prism",
+ "degree": 19,
+ "points": 600,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "5537331c1fb6759d",
+ "stored": {
+  "res_bound": 9.301034766774463e-15,
+  "res_ok": true,
+  "margin_exact": 0.00040463160195527943,
+  "minw_exact": 7.557120878908831e-05,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "prism-d3h-variable",
+  "dist": 1.779954392373526e-15,
+  "pos": true,
+  "neg": false,
+  "weights_proved": "P",
+  "seconds": 1.28,
+  "equations": 166,
+  "unknowns": 233,
+  "orbits": 68,
+  "quality_proved": "PI"
+ },
+ "seconds": 1.65,
+ "ok_stored": true,
+ "ok_exist": true
+}

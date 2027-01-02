@@ -72,5 +72,6 @@
  ],
  "method": "Projected damped Newton iteration on Gram-scaled moments with seeded random starts.",
  "reproduce": {"script": "code/gap_search.py", "seed": 42, "command": "OPENBLAS_NUM_THREADS=1 python /home/user/cubature_atlas/code/gap_search.py --out cone --tries 8 cone 8 TW 58"},
- "interpolation": {"degree": 5, "condition": 40.99940288685099}
+ "interpolation": {"degree": 5, "condition": 40.99940288685099},
+ "embedding": {"status":"no_reduction","degree":6,"points":58}
 }

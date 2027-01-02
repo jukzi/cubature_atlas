@@ -14155,5 +14155,6 @@
  "method": "Exact copy of rules/atlas/sym/PI/pyramid/CA-P3-59-14140-PI-MSYM.json; nodes and weights unchanged. Search with pyramid_elim.py and smaller node or orbit trials.",
  "reproduce": {"script": "rules/minimal_fully_symmetric/search.py", "seed": 42, "command": "python rules/minimal_fully_symmetric/search.py --domain pyramid --degree 59 --seed 42 --tries 4 --timeout 180 --author 'Cubature Atlas numerical search' --solver auto --starter auto"},
  "copied_from": "rules/atlas/sym/PI/pyramid/CA-P3-59-14140-PI-MSYM.json",
- "interpolation": {"degree": 41, "condition": 2987834.4971628236}
+ "interpolation": {"degree": 41, "condition": 2987834.4971628236},
+ "embedding": {"status":"unavailable","degree":57}
 }

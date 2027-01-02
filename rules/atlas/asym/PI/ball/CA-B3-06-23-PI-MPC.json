@@ -36,5 +36,6 @@
   [-0.46150337818046666, 0.3003539913804648, -0.7299945853030292, 0.13665687468180168]
  ],
  "method": "Positive interior weighted Cartesian orthonormal moment fit with Numba analytic derivatives. Warm deletion from CA-B3-06-29-PI-MPC; merged closest neighbor by weight, ranked by weight-distance and weight; seed 20261236; 250 damped iterations per attempt. Source blob 3cc991b41cda68d9b86a95899fa09ffa8d434197. Successful deletion indices (zero-based current ordering, nearest neighbor receives removed mass and weighted-average coordinates): [27, 24, 5, 21, 13, 13]. Coordinate map p/sqrt(1+|p|^2), log weights; initial damping 1e-4; columns scaled by reciprocal max(column norm,0.005), damping scaled by mean normal-matrix diagonal; accepted step reduces squared residual with max mapped displacement 0.75 then damping/4, otherwise damping*5.",
- "interpolation": {"degree": 3, "condition": 1.9760567169190275}
+ "interpolation": {"degree": 3, "condition": 1.9760567169190275},
+ "embedding": {"status":"no_reduction","degree":4,"points":23}
 }

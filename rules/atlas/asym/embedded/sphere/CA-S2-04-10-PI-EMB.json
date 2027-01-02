@@ -1,0 +1,30 @@
+{
+ "id": "CA-S2-04-10-PI-EMB",
+ "family": "embedded",
+ "domain": "sphere",
+ "dimension": 3,
+ "degree": 4,
+ "points": 10,
+ "quality": "PI",
+ "symmetry": "none",
+ "status": "proven",
+ "origin": "found",
+ "author": "Cubature Atlas numerical search",
+ "method": "Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: Exact copy of rules/literature/2d/sphere/asym/tanaka_2023/CA-S2-04-10-PI-TAN23.json; nodes and weights unchanged. Convert the published polar theta and azimuthal phi directly to Cartesian coordinates, and multiply original weights (sum 1) by 4π for the unit sphere surface measure; no refitting, rotation or alteration.",
+ "reproduce": {"script": "code/embedded_layout_search.py", "seed": 442, "command": "python code/embedded_layout_search.py --domain sphere --degree 4 --high 10 --low 4 5 6 7 8 --seed 442 --seconds 24 --out results"},
+ "nodes": [
+  [0.732178680450513, 0.6063515252781599, -0.31024539913847937, 1.182505096576954],
+  [-0.07806620452784122, 0.46593092438868267, 0.881370547164429, 1.1825050965684476],
+  [0.13028877514165593, -0.7791159166774461, 0.6131910170998511, 1.3394066158638218],
+  [-0.474064662232058, -0.7771312060725973, -0.41392002194983873, 1.396263401595188],
+  [0.7013188297952638, -0.580464662052497, -0.4137785338594574, 1.3962634015951885],
+  [-0.8896106394029692, 0.3349918347365185, -0.3104406238250743, 1.1825050965769632],
+  [-0.028140357817452336, 0.16889049911152057, -0.9852330280556814, 1.33940661589363],
+  [0.8191386558254369, 0.08600142898129527, 0.5671116439870298, 1.1825050965600346],
+  [-0.16502617991979981, 0.9862810206662547, 0.004013504031256499, 1.1825050965689192],
+  [-0.8026506639886009, -0.1853582615537605, 0.5669164193004342, 1.1825050965600248]
+ ],
+ "embedding": {"degree": 2, "points": 7, "weights": [[0, 2.365010193106174], [1, 2.36501019311678], [2, 1.9884704098283272], [3, 1.396263401555023], [4, 1.3962634015549873], [5, 2.3650101931061625], [6, 0.6903428220916441]], "status": "found", "quality": "PI",
+ "certificate": {"status":"proven","proved":true,"sha":"a911690a626a6ca64cfd16110c164144ee9b2526b3fa774965e343dd5026e306","stored_res_bound":6.799829144905109e-13,"mode":"joint-surface-krawczyk","dist":2.4362244130534074e-10,"equations":34,"antipodal":false}},
+ "interpolation": {"degree": 2, "condition": 1.086631190214533}
+}

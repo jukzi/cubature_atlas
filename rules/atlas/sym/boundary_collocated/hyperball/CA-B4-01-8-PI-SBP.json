@@ -21,5 +21,6 @@
  ],
  "method": "Analytic B4 axis and diagonal orbits with a positive S3 boundary trace; radial moments in the squared radius.",
  "reproduce": {"script": "code/hyperball_sbp.py", "command": "python code/hyperball_sbp.py --degree 1 --out results"},
- "interpolation": {"degree": 1, "condition": 1.224744871391589}
+ "interpolation": {"degree": 1, "condition": 1.224744871391589},
+ "embedding": {"status":"not_applicable"}
 }

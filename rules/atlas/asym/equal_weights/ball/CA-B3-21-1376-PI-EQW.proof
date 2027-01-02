@@ -1,0 +1,38 @@
+{
+ "id": "CA-B3-21-1376-PI-EQW",
+ "file": "rules/atlas/asym/equal_weights/ball/CA-B3-21-1376-PI-EQW.json",
+ "domain": "ball",
+ "degree": 21,
+ "points": 1376,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "6f68493ea64b3fb0",
+ "stored": {
+  "res_bound": 9.825367926286561e-17,
+  "res_ok": true,
+  "margin_exact": 0.013200420212057917,
+  "minw_exact": 0.0030441789278970862,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "ball-cartesian-central",
+  "dist": 1.8000356850443339e-13,
+  "r": 3.750047239761636e-15,
+  "equations": 946,
+  "unknowns": 2752,
+  "free": 1806,
+  "orbits": 688,
+  "contraction": 2.7856763187545427e-09,
+  "ratio": 0.5000000020696082,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 12.02,
+ "ok_stored": true,
+ "ok_exist": true
+}

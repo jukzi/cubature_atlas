@@ -1,0 +1,27 @@
+{
+ "id": "CA-P3-02-8-PI-STW",
+ "domain": "pyramid",
+ "degree": 2,
+ "dimension": 3,
+ "points": 8,
+ "family": "symmetric_theoretical_weights",
+ "quality": "PI",
+ "symmetry": "full",
+ "origin": "found",
+ "status": "proven",
+ "author": "Cubature Atlas numerical search",
+ "method": "Fixed TW weights (not variables), complete D4 orthogonal collapsed Legendre/Jacobi moments; genuine refit and orbit deletion 8 to 8. Fixed EQW weights (not variables), complete D4 orthogonal collapsed Legendre/Jacobi moments; genuine refit and orbit deletion 10 to 8. C4v edge-midpoint or compact face/lattice orbit construction and reduction, requiring positive volume weights and separate positive degree-exact rules on the square base and four triangular sides.",
+ "reproduce": {"script": "rules/atlas/sym/theoretical_weights/pyramid/search.py", "seed": [42, 31402], "command": "python code/pyramid_fixed_orbit_refit.py --from-rule /home/runner/work/cubature_atlas/cubature_atlas/rules/atlas/sym/equal_weights/pyramid/CA-P3-02-8-PI-SEQW.json --degree 2 --mode TW --seconds 175 --tries 4 --out /tmp/atlas-domain-search-y5g2fl1n/1/out --drop-batch 1 && python rules/atlas/sym/theoretical_weights/pyramid/search.py --degree 2 --max-points 8 --seconds 180 --seed 31402 --tries 4 --out results"},
+ "nodes": [
+  [-0.7476165678254498, -0.0, 0.06078879461861933, 0.17053001217383812],
+  [-0.0, -0.7476165678254498, 0.06078879461861933, 0.17053001217383812],
+  [-0.0, 0.7476165678254498, 0.06078879461861933, 0.17053001217383812],
+  [0.7476165678254498, -0.0, 0.06078879461861933, 0.17053001217383812],
+  [-0.3417064384297855, -0.3417064384297855, 0.4481912219438256, 0.1628033211594952],
+  [-0.3417064384297855, 0.3417064384297855, 0.4481912219438256, 0.1628033211594952],
+  [0.3417064384297855, -0.3417064384297855, 0.4481912219438256, 0.1628033211594952],
+  [0.3417064384297855, 0.3417064384297855, 0.4481912219438256, 0.1628033211594952]
+ ],
+ "embedding": {"status":"not_applicable"},
+ "interpolation": {"degree": 1, "condition": 1.0234550692705795}
+}
