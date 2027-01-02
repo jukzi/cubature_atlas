@@ -7,7 +7,7 @@
  "points": 8,
  "quality": "PI",
  "symmetry": "full",
- "status": "proposed",
+ "status": "proven",
  "origin": "found",
  "author": "Cubature Atlas numerical search",
  "method": "Fixed upper nodes, lower equal masses on the axial pair and first planar triple for full linear rank; positive lower weights on complete symmetry orbits. Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction. Warm high rule: D3h orbit deletion from CA-T2-05-7-PI-MSYM times Gauss-Legendre, refitting invariant moments. F. D. Witherden, P. E. Vincent: On the identification of symmetric quadrature rules for finite element methods. Comput. Math. Appl. 69 (2015).",
@@ -22,5 +22,7 @@
   [0.06000000000000002, 0.8799999999999999, 0.0, 0.08389389710032186],
   [0.8799999999999999, 0.06000000000000002, 0.0, 0.08389389710032186]
  ],
- "embedding": {"degree": 1, "points": 5, "weights": [[0, 0.2], [1, 0.2], [2, 0.2], [3, 0.2], [4, 0.2]], "status": "found", "quality": "PI"}
+ "embedding": {"degree": 1, "points": 5, "weights": [[0, 0.2], [1, 0.2], [2, 0.2], [3, 0.2], [4, 0.2]], "status": "found", "quality": "PI",
+ "certificate": {"status":"proven","proved":true,"sha":"ff6d711a1bd6ee3cd0a364f060b34949c4c7ebdf1a757d648c361c6fbbccc48c","stored_res_bound":4.333333333333334e-18,"mode":"upper-box-lower-weights","dist":7.322146686503679e-14,"equations":4,"proof_sha":"bc9c82859ecc3ffc046cbae9b4c5fb0c78fa991bef5e87030bda2a15759ea4f0"}},
+ "interpolation": {"degree": 1, "condition": 1.4678461586045595}
 }
