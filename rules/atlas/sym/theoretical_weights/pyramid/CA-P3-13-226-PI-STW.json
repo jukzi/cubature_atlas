@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "full",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "method": "Symmetric prescribed-density pyramid refinement in the complete invariant orthogonal basis; D4 orbit deletion from degree 16 / 251 nodes to 226. Fully symmetric (C4v) strictly positive, strictly interior cubature rule for total polynomial degree 16 on the square pyramid (orbit counts [7, 12, 21, 14]), verified in extended precision and interval arithmetic.",
  "reproduce": {"script": "code/pyramid_fixed_orbit_refit.py", "seed": 42, "command": "python code/pyramid_fixed_orbit_refit.py --from-rule rules/atlas/sym/PI/pyramid/CA-P3-16-251-PI-MSYM.json --degree 13 --mode TW --seconds 195 --tries 16 --out results --positive-gap --nearest-first --drop-batch 1"},
@@ -239,5 +239,7 @@
   [0.37605392325707887, 0.6017672088127328, 0.10867733801168658, 0.01270115424880172],
   [0.6017672088127328, -0.37605392325707887, 0.10867733801168658, 0.01270115424880172],
   [0.6017672088127328, 0.37605392325707887, 0.10867733801168658, 0.01270115424880172]
- ]
+ ],
+ "embedding": {"degree":11,"status":"no_reduction","points":226,"reason":"numerically full column rank at degree 10"},
+ "interpolation": {"degree": 8, "condition": 16.55656248516532}
 }
