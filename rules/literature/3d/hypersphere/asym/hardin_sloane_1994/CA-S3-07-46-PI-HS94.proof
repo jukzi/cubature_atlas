@@ -1,0 +1,30 @@
+{
+ "id": "CA-S3-07-46-PI-HS94",
+ "file": "rules/literature/3d/hypersphere/asym/hardin_sloane_1994/CA-S3-07-46-PI-HS94.json",
+ "domain": "sphere3",
+ "degree": 7,
+ "points": 46,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "9963321ebfdedf4f",
+ "stored": {
+  "res_bound": 1.0012000234816521e-41,
+  "res_ok": true,
+  "margin_exact": -1e-40,
+  "minw_exact": 0.3652035962836117,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "exact-projective-sphere3",
+  "pos": true,
+  "neg": false,
+  "homogeneous_degree": 6,
+  "projective_forms": 23,
+  "dist": 4.9407250732575913e-42,
+  "quality_proved": "PI"
+ },
+ "seconds": 0.35,
+ "ok_stored": true,
+ "ok_exist": true
+}
