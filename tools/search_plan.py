@@ -269,6 +269,9 @@ def best_by_degree(rows):
 
 @lru_cache(maxsize=None)
 def lower_bound(family, dom, q):
+    # This planner lists only positive families. Its shared proven floor
+    # includes the certified spherical cap bound; the empirical forecast
+    # below remains an independent search-start estimate.
     low = search.admissible_lower_bound(FAMILIES[family], dom, q, "PI")[0]
     if family in ("symmetric", "symmetric_equal_weights", "symmetric_theoretical_weights", "boundary-collocated"):
         # The smallest nonzero orbit of B3/B4 is axial. The centre

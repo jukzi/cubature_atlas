@@ -491,6 +491,18 @@ def admissible_lower_bound(family, dom, n, quality):
         # origin, so the possible one-row rank loss cannot occur.
         origin_possible = dom != "shell" or quality in ("PO", "NO")
         strengthen(2*m-int(s%2==0 and origin_possible), "central parity evaluation rank (Möller)")
+    if dom in ("disk", "plane_gauss") and n >= 9:
+        # Verlinden and Cools (1992), Theorems 1 and 4, Section 5,
+        # doi:10.1007/BF01385517. For degree 4k+1, equality in the
+        # Möller bound requires origin plus k regular (2k+4)-gons.
+        # Their exact radial polynomial test excludes equality for
+        # k=2..20 on the uniform disk and k=2..25 on the Gaussian plane.
+        # The theorem starts with arbitrary real nodes and weights;
+        # therefore it also excludes signed and exterior formulas.
+        # Degree monotonicity permits applying any proven lower degree,
+        # without extrapolating beyond the published range.
+        k = min((n-1)//4, 20 if dom == "disk" else 25)
+        strengthen(k*(2*k+4)+2, "Verlinden–Cools circular Möller gap")
     if dom == "hyperball" and n >= 5 and quality == "PI":
         # Noskov and Schmid (2004), §5 and Table 1,
         # doi:10.1016/j.cam.2003.12.024. A 21-node degree-five
@@ -530,6 +542,45 @@ def admissible_lower_bound(family, dom, n, quality):
             strengthen(fisher+2, "positive sphere Fisher gap (Cheng--Yu)")
             rational = (160*m*m+400*m+220)//147+1
             strengthen(rational, "positive sphere rational cap bound (Cheng--Yu)")
+    if dom in ("sphere", "sphere3") and quality == "PI":
+        # Exact positive unit-sphere rules only, never signed or outside.
+        # DGS and Yudin (1997) apply also to arbitrary positive weights;
+        # the latter uses a certified root bracket and cap integral.
+        from spherical_lower_bound import dgs_bound, certified_bound
+        ambient = atlas.DIM[dom]
+        strengthen(dgs_bound(n, ambient), "positive spherical Fisher bound")
+        strengthen(certified_bound(n, ambient), "positive spherical cap bound (Yudin)")
+        # Andreev (2000), Theorem 1 and (3)--(5), explicitly applies
+        # to positively weighted designs; exact rational certificate in
+        # docs/hypersphere.md and the regression test. Higher p inherits.
+        if dom == "sphere3" and n >= 11:
+            strengthen(120, "positive S3 degree-11 bound (Andreev)")
+        # Bannai--Damerell (1979), Theorem 1,
+        # doi:10.2969/JMSJ/03110199: no tight spherical 2s-design
+        # for s>=3 in ambient d>=3. For n>=2s, equality N=dim P_s
+        # would give a square invertible evaluation matrix V satisfying
+        # V.T W V=I in an orthonormal basis for normalized measure.
+        # Hence W^{-1}=VV.T; its diagonal is the constant Christoffel
+        # kernel dim P_s by rotational invariance. Thus all weights
+        # are positive and equal to 1/N, forcing the forbidden design.
+        # Signed rules already start at rank+1; exclude exterior scope.
+        if n >= 6:
+            strengthen(rank+1, "no tight even spherical design (Bannai--Damerell)")
+        if dom == "sphere3":
+            # At the odd Fisher bound N=2m, every open generic hemisphere
+            # must contain m nodes: the signed linear-form Gram identity
+            # forces both hemispheres to span the parity space. Hence nodes
+            # are antipodally paired, and square parity evaluation forces
+            # equal pair masses; odd exactness splits them equally. The
+            # tight 5/7-design contradictions in docs/hypersphere.md then
+            # apply also to arbitrary positive weights, without assuming
+            # equal weights or symmetry. Higher degrees inherit the bounds.
+            if n >= 5:
+                strengthen(21, "no tight positive S3 degree-five formula")
+            if n >= 7:
+                strengthen(41, "no tight positive S3 degree-seven formula")
+            from spherical_lower_bound import s3_polynomial_bound
+            strengthen(s3_polynomial_bound(n), "positive S3 polynomial LP bound (Boyvalenkov–Nikova)")
     if n == 3 and dom == "tetra" and quality in ("PI","PO","NO"):
         # The tetrahedron's homogeneous barycentric cubic moment tensor
         # has an exact 5-term Hammer decomposition: barycentric columns
@@ -547,6 +598,14 @@ def admissible_lower_bound(family, dom, n, quality):
         # fixes the original weights. Thus every such rule is NI, never
         # exterior. This certificate allows a quality-specific lower bound.
         strengthen(6,"unique five-node tetrahedral cubic decomposition is NI")
+    if dom == "triangle" and n >= 3 and n % 2:
+        # For degree 2s+1 the uniform triangle's compressed multiplication
+        # commutator has maximal skew rank 2*floor((s+1)/2), by the Jacobi
+        # three-term recurrence (Rasputin 1983; Berens–Schmid 1992,
+        # doi:10.1007/978-94-011-2646-5_3). See docs/triangle.md for the
+        # explicit norm argument and the signed/exterior scope.
+        s = (n-1)//2
+        strengthen(comb(s+2, 2)+(s+1)//2, "triangle Möller commutator rank")
     if n in (3,5,7) and dom in ("triangle", "square", "tetra", "cube"):
         strengthen(_commutator_bound(dom,n), "exact multiplication commutator rank")
     if dom == "triangle" and family in SYMMETRIC and n >= 3 and quality == "PI":

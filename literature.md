@@ -231,6 +231,12 @@ The 19-node degree-nine Gaussian plane formula reproduced by Wilde et al. (2021)
 
 > Summary: orthogonal polynomials characterize compact formulas of degrees seven and nine for two-dimensional integrals invariant under reflection in both coordinate axes.
 
+### P. Delsarte, J. M. Goethals, J. J. Seidel: [Spherical codes and designs](https://doi.org/10.1007/BF03187604). Geometriae Dedicata 6(3) (1977), 363–388.
+
+The classical spherical Fisher bound underlies the certified lower-bound implementation; the positive-weight extension is documented in the sphere and hypersphere search notes.
+
+> Summary: Derives size bounds for spherical codes and spherical designs using Gegenbauer polynomials and characterizes equality cases.
+
 ### A. Grundmann, H.-M. Möller: Invariant Integration Formulas for the n-Simplex by Combinatorial Methods. SIAM J. Numer. Anal. 15 (1978), 282–290. <https://doi.org/10.1137/0715019>
 
 Fully symmetric simplex rules with signed weights and successive embedded odd-degree companions are included in the Grundmann–Möller family.
@@ -260,6 +266,12 @@ _No abstract available._
 ### F. Sharipkhodzhaeva: Cubature formulas of the ninth and eleventh degrees of accuracy for a sphere of n-dimensional space. Zh. Vychisl. Mat. Mat. Fiz. 19(4) (1979), 1033–1036. <https://www.mathnet.ru/eng/zvmmf5384>
 
 Formula (4) for ambient dimension four gives a signed fully symmetric 104-node hypersphere formula of degree nine, expanded directly from its algebraic orbit generators; family `sharipkhodzhaeva_1979`.
+
+### E. Bannai, R. M. Damerell: [Tight spherical designs. I](https://doi.org/10.2969/JMSJ/03110199). J. Math. Soc. Japan 31(1) (1979), 199–207.
+
+Theorem 1 excludes tight even designs of degree at least six in ambient dimension at least three. Its consequence for positive cubature is documented in `docs/sphere.md`.
+
+> Summary: Establishes arithmetic restrictions and nonexistence results for spherical designs attaining the classical cardinality bound.
 
 ### A. C. Genz, A. A. Malik: Remarks on algorithm 006: An adaptive algorithm for numerical integration over an N-dimensional rectangular region. J. Comput. Appl. Math. 6(4) (1980), 295–302. <https://doi.org/10.1016/0771-050X(80)90039-X>
 
@@ -411,6 +423,18 @@ Equation 9.27(iii) supplies a positive degree-five formula on the 3-sphere using
 
 The lower-sign positive solution in equations (7)–(8) of the [Russian original](https://www.mathnet.ru/eng/znsl1726) has 57 nodes at degree seven for the four-dimensional cube. It agrees numerically with the existing Frontin et al. (2021) rule, so this is historical attribution rather than a duplicate rule.
 
+### P. Verlinden, R. Cools: On cubature formulae of degree 4k+1 attaining Möller's lower bound for integrals with circular symmetry. Numer. Math. 61 (1992), 395–407. <https://doi.org/10.1007/BF01385517>
+
+Theorem 4 and Section 5 strengthen the necessary search/planning bounds for the uniform disk and Gaussian plane; equality in Möller's bound is ruled out for the indicated finite degree ranges.
+
+> Summary: A formula attaining the lower bound must consist of concentric regular polygons and a central node. An exact polynomial criterion determines whether the bound is attainable for a radially symmetric integral.
+
+### H. Berens, H. J. Schmid: On the number of nodes of odd degree cubature formulae for integrals with Jacobi weights on a simplex. In: T. O. Espelid, A. Genz (eds.), Numerical Integration, NATO ASI Series C 357 (1992), 37–44. <https://doi.org/10.1007/978-94-011-2646-5_3>
+
+Used to extend the proven Möller lower bound for uniform triangles to all odd degrees; the exact Jacobi norm and rank derivation is in `docs/triangle.md`.
+
+> Derives the rank of the Möller matrix for simplex Jacobi integrals from the orthogonal polynomial recurrence.
+
 ### S. B. Stoyanova: Cubature formulae of the fifteenth degree of accuracy for a hypersphere. Comput. Math. Math. Phys. 32(12) (1992) 1675–1683. <https://www.mathnet.ru/eng/zvmmf2787>
 
 Equation (9) is evaluated algebraically for S² and S³ by `code/import_stoyanova_1992.py`, yielding signed 15th-degree formulas with exact normalized moment identities. The decimal tables are not transcribed.
@@ -429,11 +453,29 @@ The published parametric construction (equations (2), (4), (9), Theorem 1 and Se
 
 > The authors generalize fully symmetric nested cubature formulas to product measures, including uniform hypercubes and Gaussian weights. Their recursive generators yield rules whose odd exactness degrees increase by two.
 
+### P. Boyvalenkov, S. Nikova: [New lower bounds for some spherical designs](https://doi.org/10.1007/3-540-57843-9_21). Lecture Notes in Computer Science 781 (1994), 207–216.
+
+The polynomial LP construction gives the rational positive-weight certificates in `docs/hypersphere.md`.
+
+> Summary: Improves lower bounds for spherical design cardinality using nonnegative polynomials with appropriately signed high-degree Gegenbauer coefficients.
+
+### M. Taylor: [Cubature for the Sphere and the Discrete Spherical Harmonic Transform](https://doi.org/10.1137/0732030). SIAM J. Numer. Anal. 32(2) (1995).
+
+The even-degree nonexistence result strengthens the positive spherical cubature lower bound in `tools/family_search.py`.
+
+> Summary: Uses tight spherical design nonexistence to exclude equality in the classical even-degree cubature bound and discusses consequences for discrete spherical harmonic transforms.
+
 ### A. S. Popov: Cubature formulae for a sphere which are invariant with respect to the tetrahedral group. Zh. Vychisl. Mat. Mat. Fiz. 35(3) (1995), 459–466. <https://www.mathnet.ru/eng/zvmmf2437>
 
 The degree-12 and degree-15 rules are used in the family `popov_1995`. The paper also contains the earlier degree-8 and degree-11 formulas that occur in later collections.
 
 > Invariant positive quadrature formulas for tetrahedral rotations and inversion are constructed; the paper tabulates four formulas of degrees 8, 11, 12 and 15 with sixteen significant digits.
+
+### N. N. Andreev: A minimal design of order 11 on the 3-sphere. Mat. Zametki 67(4) (2000), 489–497; Math. Notes 67(4) (2000), 417–424. <https://doi.org/10.4213/mzm863>
+
+Theorem 1 and the explicit nonnegative Gegenbauer polynomial give the exact necessary node-count bound for positively weighted hypersphere rules of degree at least eleven, used by the search planner.
+
+> Summary: Proves that the regular 600-cell realizes a minimum-cardinality spherical 11-design, including a lower bound for weighted designs, and minimizes a point-charge energy.
 
 ### R. Cools, K. Kim: A survey of known and new cubature formulas for the unit disk. Korean J. Comput. Appl. Math. 7(3) (2000) 477–485. <https://doi.org/10.1007/BF03012263>
 
@@ -493,6 +535,18 @@ Five-term recurrence algorithm for the Jacobi–Kronrod matrix of a $(2m+1)$-poi
 
 > The Jacobi matrix of the (2n+1)-point Gauss-Kronrod quadrature rule for a given measure is calculated efficiently by a five-term recurrence relation. The algorithm uses only rational operations and is therefore also useful for obtaining the Jacobi-Kronrod matrix analytically. The nodes and weights can then be computed directly by standard software for Gaussian quadrature formulas.
 
+### V. A. Yudin: Lower bounds for spherical designs. Izv. Math. 61(3) (1997), 673–683. <https://doi.org/10.1070/IM1997V061N03ABEH000132>
+
+The nonnegative harmonic kernel in Theorems 1–2 gives the certified spherical-cap lower bound used in the search and planning tools, with a positive-weight extension documented in the sphere search notes.
+
+> Summary: Uses a nonnegative function with controlled Gegenbauer coefficients to establish a lower bound for spherical design cardinality that improves the known asymptotic dimension dependence.
+
+### P. Boyvalenkov, S. Nikova: [Improvements of the Lower Bounds on the Size of Some Spherical Designs](https://www.math.bas.bg/infres/MathBalk/MB-12/MB-12-151-160.pdf). Mathematica Balkanica 12 (1998), 151–160.
+
+The polynomial LP bounds give exact necessary thresholds for positive-weight S³ rules, documented with rational certificates in `docs/hypersphere.md`; the degree-12 example is a further instance of their polynomial construction.
+
+> Summary: Develops improved lower bounds for spherical design size through new choices of nonnegative Gegenbauer polynomials.
+
 ### A. S. Popov: Cubature formulas on a sphere that are invariant with respect to octahedron rotation groups. Zhurnal Vychislitel'noi Matematiki i Matematicheskoi Fiziki 38(1) (1998), 34–41. <https://www.mathnet.ru/eng/zvmmf1959>
 
 The six positive proper-octahedral formulas parametrized in section 3 and Tables 2–6 form the family `popov_1998`.
@@ -535,6 +589,12 @@ The two explicit octahedral rotation rules from the paper are used in the family
 
 > The work selects positive compact formulas invariant under specified symmetry using the leading error term; it develops octahedral formulae through order 35 and gives parameters for degrees 26 and 27.
 
+### R. Cools, H. J. Schmid: On the (non)-existence of some cubature formulas: gaps between a theory and its applications. J. Complexity 19 (2003), 403–405. <https://doi.org/10.1016/S0885-064X(03)00013-X>
+
+Theorem 1 supplies the uniform triangle and square lower bounds. The triangle bound is enforced in the search planner for all odd degrees.
+
+> Surveys the gap between mathematical lower bounds and attained node counts for triangle and square cubature.
+
 ### R. Cools: An encyclopaedia of cubature formulas. J. Complexity 19 (2003) 445–453. <https://doi.org/10.1016/S0885-064X(03)00011-6>
 
 The online database at KU Leuven (https://nines.cs.kuleuven.be/ecf/) asks to cite this article together with the two compilations above; cited in the documentation.
@@ -568,6 +628,12 @@ Section 5 establishes the degree-five lower bound in four dimensions, used in th
 ### N. Victoir: Asymmetric cubature formulae with few points in high dimension for symmetric measures. SIAM J. Numer. Anal. 42(1) (2004), 209–227. <https://doi.org/10.1137/S0036142902407952>
 
 Section 5.4 and Table 5.5 reproduce the positive fully symmetric Stroud degree-five rule with 24 nodes on the closed four-dimensional unit ball. It has eight axial nodes and sixteen boundary nodes. The formula is represented in the existing Stroud family, with Victoir as the checked source; the cited Stroud book table was not independently inspected.
+
+### E. Bannai, A. Munemasa, B. Venkov: [The nonexistence of certain tight spherical designs](https://www.mathnet.ru/eng/aa616). Algebra i Analiz 16(4) (2004), 1–23; St. Petersburg Math. J. 16(4) (2005), 609–625. <https://doi.org/10.1090/S1061-0022-05-00868-X>
+
+The introductory dimension restrictions provide background for the elementary tight odd-design contradictions proved for positively weighted hypersphere rules in `docs/hypersphere.md`.
+
+> Summary: Uses arithmetic and lattice-theoretic methods to exclude several previously open tight spherical design cases.
 
 ### A. S. Popov: The search for the best cubature formulae invariant under the octahedral group of rotations with inversion for a sphere. Siberian Journal of Numerical Mathematics 8(2) (2005), 143–148. <https://www.mathnet.ru/eng/sjvm216>
 
