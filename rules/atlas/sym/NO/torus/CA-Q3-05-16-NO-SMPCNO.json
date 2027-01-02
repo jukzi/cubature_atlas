@@ -1,0 +1,33 @@
+{
+ "domain": "torus",
+ "degree": 5,
+ "dimension": 3,
+ "points": 16,
+ "quality": "NO",
+ "nodes": [
+  [-5.291680577995028, 0.0, 0.0, 0.3519571931440721],
+  [5.291680577995028, 0.0, 0.0, 0.3519571931440721],
+  [0.0, -3.223728810492932, 0.0, -3.823916675276978],
+  [0.0, 3.223728810492932, 0.0, -3.823916675276978],
+  [-1.464544597478104, -2.2893256931283616, 0.0, 8.313272732289269],
+  [-1.464544597478104, 2.2893256931283616, 0.0, 8.313272732289269],
+  [1.464544597478104, -2.2893256931283616, 0.0, 8.313272732289269],
+  [1.464544597478104, 2.2893256931283616, 0.0, 8.313272732289269],
+  [-1.8174429515538157, 0.0, -0.8623048304803334, 9.54377399811604],
+  [-1.8174429515538157, 0.0, 0.8623048304803334, 9.54377399811604],
+  [1.8174429515538157, 0.0, -0.8623048304803334, 9.54377399811604],
+  [1.8174429515538157, 0.0, 0.8623048304803334, 9.54377399811604],
+  [0.0, -2.907337631602066, -0.8754743318854433, 3.6181418128398506],
+  [0.0, -2.907337631602066, 0.8754743318854433, 3.6181418128398506],
+  [0.0, 2.907337631602066, -0.8754743318854433, 3.6181418128398506],
+  [0.0, 2.907337631602066, 0.8754743318854433, 3.6181418128398506]
+ ],
+ "symmetry": "g8",
+ "id": "CA-Q3-05-16-NO-SMPCNO",
+ "family": "symmetric_pointcount_for_degree_n_NO",
+ "origin": "found",
+ "status": "proposed",
+ "author": "Cubature Atlas numerical search",
+ "method": "Unrestricted real-mass whole-orbit elimination from CA-Q3-05-24-PI-MSYM, removed orbit indices [4, 3]; invariant orthogonal moments, geodesic-accelerated LM. Quality classified after convergence. Exact copy of rules/literature/2d/torus/asym/noskov_fedotova_2003/CA-Q3-05-24-PI-NF03.json; nodes and weights unchanged. Example 1, equations (4)–(6): evaluate the two roots with sum 40/11 and product 131/44, z²=1-(rho-2)². Obtain coefficients from the exact published linear moment equations and expand the square/reflection orbits; multiply normalized coefficients by 8 pi².",
+ "reproduce": {"script": "code/quality_reduce_sym.py", "seed": [5355], "command": "python code/quality_reduce_sym.py --from-rule rules/atlas/sym/PI/torus/CA-Q3-05-24-PI-MSYM.json --degree 5 --seconds 12 --seed 5355 --steps 25 --out results"}
+}
