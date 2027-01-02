@@ -154,8 +154,10 @@
  "id": "CA-C4-09-144-NI-SMPC",
  "family": "symmetric_pointcount_for_degree_n_NI",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "method": "Unrestricted real-mass whole-orbit elimination from CA-C4-09-145-NI-SMPC, removed orbit indices [0]; invariant orthogonal moments, geodesic-accelerated LM. Quality classified after convergence. Exact copy of rules/literature/4d/tesseract/sym/stoyanova_1997/CA-C4-09-145-NI-STO.json; nodes and weights unchanged. Evaluate the published orbit equations (5)–(16), with q=0.6245 for n=4 as specified in Table 1, using exact rational block elimination and 70-digit quadratic roots, then round to double precision. No refitting of printed nodes or weights. code/import_stoyanova_1997.py",
- "reproduce": {"script": "code/quality_reduce_sym.py", "seed": [222673263], "command": "python code/quality_reduce_sym.py --from-rule 'rules\\atlas\\sym\\NI\\tesseract\\CA-C4-09-145-NI-SMPC.json' --degree 9 --seconds 20 --seed 222673263 --steps 20 --out results"}
+ "reproduce": {"script": "code/quality_reduce_sym.py", "seed": [222673263], "command": "python code/quality_reduce_sym.py --from-rule 'rules\\atlas\\sym\\NI\\tesseract\\CA-C4-09-145-NI-SMPC.json' --degree 9 --seconds 20 --seed 222673263 --steps 20 --out results"},
+ "embedding": {"degree":7,"status":"no_reduction","points":144,"reason":"numerically full column rank at degree 6"},
+ "interpolation": {"degree": 4, "condition": 6.199470263138813}
 }
