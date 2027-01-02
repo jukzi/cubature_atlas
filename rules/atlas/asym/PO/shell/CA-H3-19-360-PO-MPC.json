@@ -8,7 +8,7 @@
  "quality": "PO",
  "symmetry": "central",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Lattice or radial-layer start, Levenberg-Marquardt on the invariant moment equations of a symmetry group, orbit removal (code/orbit_domain_lattice.py).",
  "reproduce": {"script": "code/quality_reduce_asym.py", "seed": [2669011638, 143762397, 2990808756, 2020471671], "command": "python code/orbit_domain_lattice.py --domain shell --degrees 19 --out out && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\shell\\CA-H3-19-364-PI-MPC.json' --degree 19 --seconds 20.0 --seed 2669011638 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PO\\shell\\CA-H3-19-363-PO-MPC.json' --degree 19 --seconds 20.0 --seed 143762397 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PO\\shell\\CA-H3-19-362-PO-MPC.json' --degree 19 --seconds 20.0 --seed 2990808756 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PO\\shell\\CA-H3-19-361-PO-MPC.json' --degree 19 --seconds 20.0 --seed 2020471671 --steps 20 --tries 12 --out results"},
@@ -373,5 +373,7 @@
   [-0.09951481682185268, -0.5416657818230359, -0.8444130647338066, 0.0013935183805026414],
   [0.051119511145481925, 0.1744967213597039, 0.9771466559539518, 0.002986065005322024],
   [-0.051119511145481994, -0.1744967213597039, -0.9771466559539518, 0.002986065005322027]
- ]
+ ],
+ "embedding": {"degree":17,"status":"unavailable","reason":"degree 11: requested work limit exceeded"},
+ "interpolation": {"degree": 10, "condition": 13.240482308173421}
 }

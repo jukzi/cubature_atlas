@@ -8,7 +8,7 @@
  "quality": "PO",
  "symmetry": "central",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Lattice or radial-layer start, Levenberg-Marquardt on the invariant moment equations of a symmetry group, orbit removal (code/orbit_domain_lattice.py).",
  "reproduce": {"script": "code/quality_reduce_asym.py", "seed": [2779768104, 2722218967], "command": "python code/orbit_domain_lattice.py --domain shell --degrees 17 --out out && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\shell\\CA-H3-17-268-PI-MPC.json' --degree 17 --seconds 20.0 --seed 2779768104 --steps 20 --tries 12 --out results && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PO\\shell\\CA-H3-17-267-PO-MPC.json' --degree 17 --seconds 20.0 --seed 2722218967 --steps 20 --tries 12 --out results"},
@@ -279,5 +279,7 @@
   [0.09849226294168799, 0.6447281694283444, -0.7362355151713154, 0.004624045958921687],
   [-0.2056209978164322, 0.3369077620062823, 0.9292590201883646, 0.0020852073272059537],
   [0.20562099781643217, -0.3369077620062822, -0.9292590201883646, 0.002085207327205961]
- ]
+ ],
+ "embedding": {"degree":15,"status":"unavailable","reason":"degree 10: requested work limit exceeded"},
+ "interpolation": {"degree": 9, "condition": 15.970042609224445}
 }
