@@ -17,7 +17,9 @@ from pathlib import Path
 
 import numpy as np
 from scipy.linalg import cho_factor, cho_solve, qr, solve_triangular
-from scipy.special import roots_jacobi
+from four_d_basis import (simplex_dubiner_scale, invariant_basis,
+                          invariant_dimension, fixed_workspace_bytes)
+from search_memory import workspace_budget_bytes
 
 ATLAS = Path(__file__).resolve().parents[1]
 
@@ -172,34 +174,13 @@ class Problem:
         self.center = center
         M = len(self.E)
         if self.simplex:
-            n = degree + 1
-            axes = []
-            for k in range(4):
-                t, w = roots_jacobi(n, 3 - k, 0)
-                axes.append(((t + 1) / 2, w / w.sum()))
-            grid = np.array(list(itertools.product(*[v[0] for v in axes])))
-            qw = np.prod(np.array(list(itertools.product(*[v[1] for v in axes]))), axis=1)
-            x = np.zeros_like(grid)
-            left = np.ones(len(grid))
-            for k in range(4):
-                x[:, k] = left * grid[:, k]
-                left = left * (1 - grid[:, k])
-            V = dubiner(x, self.E, degree, False)[0]
-            self.scale = 1 / np.sqrt(qw @ (V * V))
-        # Orthonormal basis of the invariant moment space.
+            self.scale = simplex_dubiner_scale(self.E)
+        # Orthonormal coefficients of all nonconstant invariant moments.
         rng = np.random.default_rng(12345)
         if self.order > 1:
-            S = np.zeros((2 * M, M))
-            y = rng.dirichlet(np.ones(5), 2 * M)[:, 1:] if self.simplex else rng.uniform(-1, 1, (2 * M, 4))
-            for A, b in self.G:
-                S += self.basis_values(y @ A.T + b)
-            S /= self.order
-            _, sv, vt = np.linalg.svd(S, full_matrices=False)
-            keep = vt[sv > sv[0] * 1e-9].T
-            # Remove the constant function (first basis function).
-            keep = keep[1:]
-            u, sv, _ = np.linalg.svd(keep, full_matrices=False)
-            self.U = u[:, sv > 1e-8]
+            basis = invariant_basis(self.E, self.G, self.simplex,
+                                    self.basis_values, rng)
+            self.U = basis[1:]
         else:
             self.U = None
         self.m = M - 1 if self.U is None else self.U.shape[1]
@@ -410,7 +391,19 @@ def write(out, domain, degree, x, w, seed, command, method):
 
 def search(a):
     start = time.time()
-    P = Problem(a.domain, a.degree, a.group, a.center)
+    simplex = a.domain == "pentatope"
+    e = exponents(a.degree)
+    group = group_elements(simplex, (SIMPLEX_GROUPS if simplex else CUBE_GROUPS)[a.group])
+    rank = invariant_dimension(e, group, simplex) - 1
+    orbits = a.orbits or int(np.ceil(rank / 4)) + a.extra
+    if fixed_workspace_bytes(e, group, simplex, orbits) > workspace_budget_bytes():
+        print("4D fixed-weight system exceeds available workspace.", flush=True)
+        return
+    try:
+        P = Problem(a.domain, a.degree, a.group, a.center)
+    except MemoryError as exc:
+        print(exc, flush=True)
+        return
     nz = 5 if a.domain == "pentatope" else 4
     bound = int(np.ceil(P.m / 4))
     orbits = a.orbits or bound + a.extra
