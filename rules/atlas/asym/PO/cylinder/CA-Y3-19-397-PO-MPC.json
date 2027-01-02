@@ -8,7 +8,7 @@
  "quality": "PO",
  "symmetry": "none",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Gauss-Jacobi product start from disk rule CA-B2-19-68-PI-MPC, then orbit elimination (C2)",
  "reproduce": {"script": "code/quality_reduce_asym.py", "seed": 2693216979, "command": "disk rule x Gauss-Jacobi heights, C2 orbit elimination && python code/quality_reduce_asym.py --from-rule 'rules\\atlas\\asym\\PI\\cylinder\\CA-Y3-19-398-PI-MPC.json' --degree 19 --seconds 20.0 --seed 2693216979 --steps 20 --tries 12 --out results"},
@@ -410,5 +410,7 @@
   [0.8184359436184839, -0.5173727161645213, -0.17119145851959772, 0.011675859267851226],
   [-0.7387724560984317, 0.4723096252049612, 0.13764240340498096, 0.01745616491360197],
   [0.7713748156550719, -0.4379460971352118, 0.209837897156355, 0.016942844873712348]
- ]
+ ],
+ "embedding": {"degree":17,"status":"unavailable","reason":"degree 12: requested work limit exceeded"},
+ "interpolation": {"degree": 11, "condition": 44.4695172178981}
 }
