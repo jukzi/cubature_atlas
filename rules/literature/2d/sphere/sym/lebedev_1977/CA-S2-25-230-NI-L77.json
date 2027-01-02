@@ -247,5 +247,7 @@
   [-0.4864661535886647, -0.8436365210688943, -0.2272181808998187, 0.05900817004291968]
  ],
  "_symkey": "full",
- "_symorder": 48
+ "_symorder": 48,
+ "embedding": {"degree":23,"status":"unavailable","reason":"degree 23: requested work limit exceeded"},
+ "interpolation": {"degree": 12, "condition": 3.7175183732594053}
 }
