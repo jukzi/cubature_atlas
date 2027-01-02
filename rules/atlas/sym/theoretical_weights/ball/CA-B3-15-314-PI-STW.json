@@ -8,7 +8,7 @@
  "quality": "PI",
  "symmetry": "full",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "method": "Full octahedral orbit fit with the normalized physical theoretical density; concentric radial shells with independently varied orbit radii and shapes.",
  "reproduce": {"script": "rules/atlas/sym/theoretical_weights/ball/search.py", "seed": 45215, "command": "python code/spherical_density_orbits.py --domain ball --degree 15 --max-points 325 --seconds 985 --seed 45215 --starts 4 --min-points 140 --warm /home/runner/work/cubature_atlas/cubature_atlas/rules/atlas/sym/theoretical_weights/ball/CA-B3-13-233-PI-STW.json --balanced --out results && python rules/atlas/sym/theoretical_weights/ball/search.py --degree 15 --max-points 325 --seconds 990 --seed 45215 --tries 4 --out results"},
  "nodes": [
@@ -326,5 +326,7 @@
   [0.5501595962882381, -0.2381665360417149, 0.2381665360417149, 0.023406923723831654],
   [0.5501595962882381, 0.2381665360417149, -0.2381665360417149, 0.023406923723831654],
   [0.5501595962882381, 0.2381665360417149, 0.2381665360417149, 0.023406923723831654]
- ]
+ ],
+ "embedding": {"degree":13,"status":"unavailable","reason":"degree 11: requested work limit exceeded"},
+ "interpolation": {"degree": 8, "condition": 13.389049354010945}
 }
