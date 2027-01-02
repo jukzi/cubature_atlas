@@ -138,5 +138,7 @@
    0.966039517951965,
    0.17189417422740386
   ]
- ]
+ ],
+ "embedding": {"degree":1,"status":"found","points":4,"quality":"PI","weights":[[3,1.2545018592085408],[6,2.1494547107647963],[10,2.4232045230581982],[15,2.1728389069684626]],
+ "certificate": {"status":"proven","proved":true,"sha":"9825deaba9e21983249b0178a98aba1f9d49282c6e5a70067278c11b039d3c70","stored_res_bound":2.6250000000000003e-16,"mode":"upper-box-lower-weights","dist":2.6791283876395556e-12,"equations":4,"proof_sha":"9f3042609818b5c8be47e9f27c70d58dc1bcfbd35daf7b4e7f8e181395ad54c2"}}
 }

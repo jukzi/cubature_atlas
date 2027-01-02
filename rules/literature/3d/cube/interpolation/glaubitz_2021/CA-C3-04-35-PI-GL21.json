@@ -228,5 +228,7 @@
    1.0,
    0.16887964365011227
   ]
- ]
+ ],
+ "embedding": {"degree":2,"status":"found","points":6,"quality":"PI","weights":[[4,0.8888888888888891],[7,0.2962962962962962],[9,1.7777777777777772],[19,0.8888888888888883],[24,2.3703703703703702],[28,1.7777777777777772]],
+ "certificate": {"status":"proven","proved":true,"sha":"7eeffccd267431927ab31e0f9923c6b7dac84cd33e3c138db2e676d6d9306c38","stored_res_bound":2.2500000000000006e-16,"mode":"joint-krawczyk","dist":1.2064678971162497e-13,"equations":45}}
 }
