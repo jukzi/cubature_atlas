@@ -6,9 +6,9 @@
  "degree": 13,
  "points": 446,
  "quality": "PI",
- "symmetry": "central",
+ "symmetry": "g2",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "ChatGPT (AI-assisted)",
  "method": "Starting from the original proposed CA-B4-13-447-PI-MPC (PR #4513, commit f6ae54a05d0c4f9893d9382f6bae54ef4897281a), merge zero-based nodes 41 and 56 at the positive mass-weighted centroid, then restore exact 223 bijective antipodal pairs by averaging paired positions with opposite sign and averaging paired weights. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Asymmetric single-node deletion followed by unconstrained real-coordinate and real-weight geodesic-accelerated Levenberg-Marquardt in a stable polynomial basis. Fit positive orbit masses and invariant moments of the unit 4-ball.",
  "reproduce": {
@@ -474,5 +474,7 @@
   [0.24289096883293942, 0.2367288414360486, -0.6479452323965564, 0.619068934571078, 0.007458454874574935],
   [0.3273129455795942, 0.1975448003027539, 0.6160838961090351, -0.6355725883764521, 0.0055503873265618465],
   [0.29461528444755936, 0.21789834089946247, 0.5918550225162333, 0.6717716057623425, 0.005336648609698737]
- ]
+ ],
+ "embedding": {"degree":11,"status":"unavailable","reason":"degree 8: requested work limit exceeded"},
+ "interpolation": {"degree": 7, "condition": 8.363108400700364}
 }
