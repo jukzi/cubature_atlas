@@ -1,0 +1,34 @@
+{
+ "id": "CA-B2-13-35-PI-AG26",
+ "file": "rules/literature/2d/disk/sym/an_ge_2026/CA-B2-13-35-PI-AG26.json",
+ "domain": "disk",
+ "degree": 13,
+ "points": 35,
+ "quality": "PI",
+ "status": "proven",
+ "sha": "7edd332e1e84a171",
+ "stored": {
+  "res_bound": 1.4084723967658482e-13,
+  "res_ok": true,
+  "margin_exact": 0.0021671060637813433,
+  "minw_exact": 0.018289165059075317,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "r": 4.5098466208066464e-13,
+  "mode": "d2",
+  "equations": 28,
+  "unknowns": 29,
+  "dist": 2.717646099936904e-12,
+  "pos": true,
+  "neg": false,
+  "inside": true,
+  "outside": false,
+  "weights_proved": "P",
+  "quality_proved": "PI"
+ },
+ "seconds": 0.02,
+ "ok_stored": true,
+ "ok_exist": true
+}
