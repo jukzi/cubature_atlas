@@ -1,19 +1,19 @@
 {
-  "id": "CA-S2-97-3212-PI-WUT26",
-  "family": "wuttke_2026",
-  "domain": "sphere",
-  "dimension": 3,
-  "degree": 97,
-  "points": 3212,
-  "quality": "PI",
-  "origin": "literature",
-  "author": "J. Wuttke (2026)",
-  "reference": 243,
-  "source": "J. Wuttke, Quadrature rules on the sphere, s2quadrature v2.1.0, DOI 10.5281/zenodo.25495992 (CC BY 4.0); https://jugit.fz-juelich.de/mlz/lib/s2quadrature/-/raw/4c6533ed337746b319b68c9d1769ad878ce1a165/rules/L097_Y_N03212_r1.qr; SHA256 0f22de731c1cf5113852351f50f7fabb482b249d1ecddc8df1e27638ec90540e. History: Authors: J Wuttke | Release: s2quadrature 1.0.0 | Citation: https://go.fzj.de/s2q (2026); preprint in preparation | Contribution: new rule",
-  "license": "CC BY 4.0",
-  "method": "Unchanged Cartesian coordinates and relative weights from exact release QR file L097_Y_N03212_r1.qr; weights multiplied by 4*pi to convert normalized spherical mean to surface integral, using 80-digit decimal arithmetic. No fitting. Source declared group Y, max_abs_err_proven=True.",
-  "status": "proven",
-  "symmetry": "t",
+ "id": "CA-S2-97-3212-PI-WUT26",
+ "family": "wuttke_2026",
+ "domain": "sphere",
+ "dimension": 3,
+ "degree": 97,
+ "points": 3212,
+ "quality": "PI",
+ "origin": "literature",
+ "author": "J. Wuttke (2026)",
+ "reference": 243,
+ "source": "J. Wuttke, Quadrature rules on the sphere, s2quadrature v2.1.0, DOI 10.5281/zenodo.25495992 (CC BY 4.0); https://jugit.fz-juelich.de/mlz/lib/s2quadrature/-/raw/4c6533ed337746b319b68c9d1769ad878ce1a165/rules/L097_Y_N03212_r1.qr; SHA256 0f22de731c1cf5113852351f50f7fabb482b249d1ecddc8df1e27638ec90540e. History: Authors: J Wuttke | Release: s2quadrature 1.0.0 | Citation: https://go.fzj.de/s2q (2026); preprint in preparation | Contribution: new rule",
+ "license": "CC BY 4.0",
+ "method": "Unchanged Cartesian coordinates and relative weights from exact release QR file L097_Y_N03212_r1.qr; weights multiplied by 4*pi to convert normalized spherical mean to surface integral, using 80-digit decimal arithmetic. No fitting. Source declared group Y, max_abs_err_proven=True.",
+ "status": "proven",
+ "symmetry": "t",
  "nodes": [
   [0.8506508083520399321815404970630111, 0.5257311121191336060256690848478766, 0, 0.0020946164622385974728383107393663236075296472689529819717399936641392796627901409],
   [0.8506508083520399321815404970630111, -0.5257311121191336060256690848478766, 0, 0.0020946164622385974728383107393663236075296472689529819717399936641392796627901409],
@@ -3227,5 +3227,6 @@
   [-0.8599252045108269785451780201758865, -0.5080696018588568579420969882801691, 0.0489277254120306748557178800407091, 0.0032162236581488607388282665261776869657068616606739728843629504488632905104298594],
   [-0.8771601083463267074157618020899575, 0.4801829416601823700691648551398738, 0.0038061613778564581122019649863428, 0.0032162236581488607388282665261776869657068616606739728843629504488632905104298594],
   [-0.8771601083463267074157618020899575, -0.4801829416601823700691648551398738, -0.0038061613778564581122019649863428, 0.0032162236581488607388282665261776869657068616606739728843629504488632905104298594]
- ]
+ ],
+ "embedding": {"degree":95,"status":"unavailable","reason":"degree 56: requested work limit exceeded"}
 }

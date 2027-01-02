@@ -1,19 +1,19 @@
 {
-  "id": "CA-S2-103-3588-PI-WUT26",
-  "family": "wuttke_2026",
-  "domain": "sphere",
-  "dimension": 3,
-  "degree": 103,
-  "points": 3588,
-  "quality": "PI",
-  "origin": "literature",
-  "author": "J. Wuttke (2026)",
-  "reference": 243,
-  "source": "J. Wuttke, Quadrature rules on the sphere, s2quadrature v2.1.0, DOI 10.5281/zenodo.25495992 (CC BY 4.0); https://jugit.fz-juelich.de/mlz/lib/s2quadrature/-/raw/4c6533ed337746b319b68c9d1769ad878ce1a165/rules/L103_Th_N03588_r1.qr; SHA256 e7fc584024559ed8ec68dc492bf90b48d058a653a0afed8b1cfd7db7e27d81e5. History: Authors: J Wuttke | Release: s2quadrature 1.0.0 | Citation: https://go.fzj.de/s2q (2026); preprint in preparation | Contribution: new rule",
-  "license": "CC BY 4.0",
-  "method": "Unchanged Cartesian coordinates and relative weights from exact release QR file L103_Th_N03588_r1.qr; weights multiplied by 4*pi to convert normalized spherical mean to surface integral, using 80-digit decimal arithmetic. No fitting. Source declared group Th, max_abs_err_proven=True.",
-  "status": "numerical",
-  "symmetry": "th",
+ "id": "CA-S2-103-3588-PI-WUT26",
+ "family": "wuttke_2026",
+ "domain": "sphere",
+ "dimension": 3,
+ "degree": 103,
+ "points": 3588,
+ "quality": "PI",
+ "origin": "literature",
+ "author": "J. Wuttke (2026)",
+ "reference": 243,
+ "source": "J. Wuttke, Quadrature rules on the sphere, s2quadrature v2.1.0, DOI 10.5281/zenodo.25495992 (CC BY 4.0); https://jugit.fz-juelich.de/mlz/lib/s2quadrature/-/raw/4c6533ed337746b319b68c9d1769ad878ce1a165/rules/L103_Th_N03588_r1.qr; SHA256 e7fc584024559ed8ec68dc492bf90b48d058a653a0afed8b1cfd7db7e27d81e5. History: Authors: J Wuttke | Release: s2quadrature 1.0.0 | Citation: https://go.fzj.de/s2q (2026); preprint in preparation | Contribution: new rule",
+ "license": "CC BY 4.0",
+ "method": "Unchanged Cartesian coordinates and relative weights from exact release QR file L103_Th_N03588_r1.qr; weights multiplied by 4*pi to convert normalized spherical mean to surface integral, using 80-digit decimal arithmetic. No fitting. Source declared group Th, max_abs_err_proven=True.",
+ "status": "proven",
+ "symmetry": "th",
  "nodes": [
   [0.9994176781556037850989155636541651, 0.0341219077728952428608697007367446, 0, 0.0034744380279338163608144523680583714131814246851922216694532446747266157230970228],
   [0.9994176781556037850989155636541651, -0.0341219077728952428608697007367446, 0, 0.0034744380279338163608144523680583714131814246851922216694532446747266157230970228],
@@ -3603,5 +3603,6 @@
   [-0.5946110912663828974489564189672066, 0.5848769246701732012808504490974798, -0.5516852663714718155672415535740082, 0.0027076572506513351739379505274304597892527859597319652305104279950060003785222068],
   [-0.5946110912663828974489564189672066, -0.5848769246701732012808504490974798, 0.5516852663714718155672415535740082, 0.0027076572506513351739379505274304597892527859597319652305104279950060003785222068],
   [-0.5946110912663828974489564189672066, -0.5848769246701732012808504490974798, -0.5516852663714718155672415535740082, 0.0027076572506513351739379505274304597892527859597319652305104279950060003785222068]
- ]
+ ],
+ "embedding": {"degree":101,"status":"unavailable","reason":"degree 59: requested work limit exceeded"}
 }

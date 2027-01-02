@@ -1,19 +1,19 @@
 {
-  "id": "CA-S2-99-3308-PI-WUT26",
-  "family": "wuttke_2026",
-  "domain": "sphere",
-  "dimension": 3,
-  "degree": 99,
-  "points": 3308,
-  "quality": "PI",
-  "origin": "literature",
-  "author": "J. Wuttke (2026)",
-  "reference": 243,
-  "source": "J. Wuttke, Quadrature rules on the sphere, s2quadrature v2.1.0, DOI 10.5281/zenodo.25495992 (CC BY 4.0); https://jugit.fz-juelich.de/mlz/lib/s2quadrature/-/raw/4c6533ed337746b319b68c9d1769ad878ce1a165/rules/L099_Th_N03308_r1.qr; SHA256 22e0e73b4a0f9f711360f28c79cfdadb15ea4bab5e7f3292ccc0e6649110f41c. History: Authors: J Wuttke | Release: s2quadrature 1.0.0 | Citation: https://go.fzj.de/s2q (2026); preprint in preparation | Contribution: new rule",
-  "license": "CC BY 4.0",
-  "method": "Unchanged Cartesian coordinates and relative weights from exact release QR file L099_Th_N03308_r1.qr; weights multiplied by 4*pi to convert normalized spherical mean to surface integral, using 80-digit decimal arithmetic. No fitting. Source declared group Th, max_abs_err_proven=True.",
-  "status": "proven",
-  "symmetry": "th",
+ "id": "CA-S2-99-3308-PI-WUT26",
+ "family": "wuttke_2026",
+ "domain": "sphere",
+ "dimension": 3,
+ "degree": 99,
+ "points": 3308,
+ "quality": "PI",
+ "origin": "literature",
+ "author": "J. Wuttke (2026)",
+ "reference": 243,
+ "source": "J. Wuttke, Quadrature rules on the sphere, s2quadrature v2.1.0, DOI 10.5281/zenodo.25495992 (CC BY 4.0); https://jugit.fz-juelich.de/mlz/lib/s2quadrature/-/raw/4c6533ed337746b319b68c9d1769ad878ce1a165/rules/L099_Th_N03308_r1.qr; SHA256 22e0e73b4a0f9f711360f28c79cfdadb15ea4bab5e7f3292ccc0e6649110f41c. History: Authors: J Wuttke | Release: s2quadrature 1.0.0 | Citation: https://go.fzj.de/s2q (2026); preprint in preparation | Contribution: new rule",
+ "license": "CC BY 4.0",
+ "method": "Unchanged Cartesian coordinates and relative weights from exact release QR file L099_Th_N03308_r1.qr; weights multiplied by 4*pi to convert normalized spherical mean to surface integral, using 80-digit decimal arithmetic. No fitting. Source declared group Th, max_abs_err_proven=True.",
+ "status": "proven",
+ "symmetry": "th",
  "nodes": [
   [0.5773502691896257645091487805019575, 0.5773502691896257645091487805019575, 0.5773502691896257645091487805019575, 0.0042313733627684413302601807654562411861840610844094001472845131184349035430815777],
   [0.5773502691896257645091487805019575, 0.5773502691896257645091487805019575, -0.5773502691896257645091487805019575, 0.0042313733627684413302601807654562411861840610844094001472845131184349035430815777],
@@ -3323,5 +3323,6 @@
   [-0.6228971095138701640907628980315098, 0.5261080452821595182814110723837122, -0.5789728108025892690045672456849690, 0.0041339561363220380311614608780733219168133467252676166690415022210313212490335540],
   [-0.6228971095138701640907628980315098, -0.5261080452821595182814110723837122, 0.5789728108025892690045672456849690, 0.0041339561363220380311614608780733219168133467252676166690415022210313212490335540],
   [-0.6228971095138701640907628980315098, -0.5261080452821595182814110723837122, -0.5789728108025892690045672456849690, 0.0041339561363220380311614608780733219168133467252676166690415022210313212490335540]
- ]
+ ],
+ "embedding": {"degree":97,"status":"unavailable","reason":"degree 57: requested work limit exceeded"}
 }
