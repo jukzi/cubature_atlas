@@ -1,0 +1,36 @@
+{
+ "id": "CA-B4-20-3100-PI-TW",
+ "file": "rules/atlas/asym/theoretical_weights/hyperball/CA-B4-20-3100-PI-TW.json",
+ "domain": "hyperball",
+ "degree": 20,
+ "points": 3100,
+ "quality": "PI",
+ "status": "proposed",
+ "sha": "b1a798fdf0ea5e70",
+ "stored": {
+  "res_bound": 1.4035069402969864e-14,
+  "res_ok": true,
+  "margin_exact": 0.004933121503256034,
+  "minw_exact": 0.00039707244159104373,
+  "quality_exact": "PI"
+ },
+ "exist": {
+  "proved": true,
+  "mode": "cyclic-fixed-tw-krawczyk",
+  "pos": true,
+  "neg": false,
+  "dist": 6.160977289069866e-08,
+  "equations": 425,
+  "unknowns": 496,
+  "orbits": 124,
+  "group_order": 25,
+  "frequency": 9,
+  "box": 2.7516464158932603e-24,
+  "contraction": 1.7514156436018453e-11,
+  "theoretical_weights_proved": true,
+  "quality_proved": "PI"
+ },
+ "seconds": 10.75,
+ "ok_stored": true,
+ "ok_exist": true
+}
