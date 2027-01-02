@@ -2,8 +2,10 @@
 import argparse
 from contextlib import contextmanager
 from concurrent.futures import ThreadPoolExecutor
+import hashlib
 import json
 import os
+import posixpath
 from pathlib import Path, PurePosixPath
 import re
 import stat
@@ -177,7 +179,141 @@ def downloaded_artifact(artifact):
             yield z, started
 
 
-def extract_zip(z, artifact, dest, remaining, preview, started):
+POINT_CHUNK = re.compile(r"^data/pts-[A-Za-z0-9_-]+\.json\.gz$")
+PREVIEW_PAGES = ("index.html", "de/index.html", "ru/index.html", "zh/index.html")
+PAGE_DATA_MARKER = "<script>window.__atlasPageData="
+INLINE_PAGE_DATA_MARKER = "\nvar ATLAS="
+POINT_REFERENCE = re.compile(rb"pts-[A-Za-z0-9_-]+\.json\.gz")
+PAGE_DATA_MAX = 8 * 1024 * 1024
+
+
+def stream_sha256(stream):
+    digest = hashlib.sha256()
+    for block in iter(lambda: stream.read(1024 * 1024), b""):
+        digest.update(block)
+    return digest.hexdigest()
+
+
+class MainPointChunks:
+    """Immutable point-chunk bytes already deployed at main's stable URLs."""
+
+    def __init__(self, site):
+        self.site = Path(site)
+        self.files = {}
+        for path in (self.site / "data").glob("pts-*.json.gz"):
+            name = path.relative_to(self.site).as_posix()
+            if not POINT_CHUNK.fullmatch(name) or not path.is_file() or path.is_symlink():
+                continue
+            with path.open("rb") as stream:
+                self.files[name] = (path.stat().st_size, stream_sha256(stream))
+        self.max_saving = sum(size for size, _ in self.files.values())
+
+    def identical(self, archive, info):
+        known = self.files.get(info.filename)
+        if known is None or known[0] != info.file_size:
+            return False
+        # The ZIP's CRC, filename and size alone do not prove equality.
+        with archive.open(info) as stream:
+            return stream_sha256(stream) == known[1]
+
+
+def preview_page_data(archive, pages):
+    """Recognize only the current builder's four relative-data HTML pages."""
+    parsed = {}
+    for name in PREVIEW_PAGES:
+        info = pages.get(name)
+        if info is None or info.file_size > PAGE_DATA_MAX:
+            return None
+        try:
+            html = archive.read(info).decode("utf8")
+            markers = [PAGE_DATA_MARKER, INLINE_PAGE_DATA_MARKER]
+            if sum(html.count(m) for m in markers) != 1:
+                return None
+            marker = next(m for m in markers if m in html)
+            start = html.index(marker) + len(marker)
+            data, end = json.JSONDecoder().raw_decode(html[start:])
+            terminator = ";</script>" if marker == PAGE_DATA_MARKER else ";"
+            if not isinstance(data, dict) or not html[start + end:].startswith(terminator):
+                return None
+            expected = "data/" if name == "index.html" else "../data/"
+            links = data.get("links")
+            if not isinstance(links, dict) or links.get("ptsBase") != expected:
+                return None
+            refs = data.get("ptsHash")
+            if not isinstance(refs, dict) or not all(isinstance(v, str) for v in refs.values()):
+                return None
+            # Only normal versioned basenames, never URLs supplied by a PR.
+            used = set()
+            for value in refs.values():
+                basename, sep, version = value.partition("?v=")
+                filename = "data/" + basename
+                if sep and POINT_CHUNK.fullmatch(filename) and re.fullmatch(r"[a-fA-F0-9]{8,128}", version):
+                    used.add(filename)
+            parsed[name] = (html, start, start + end, data, used)
+        except (UnicodeError, ValueError, RecursionError):
+            return None
+    return parsed
+
+
+def shared_preview_points(z, selected, dest, main):
+    """Return omitted identical files and rewritten HTML, or no optimization.
+
+    Match bytes from validated ZIP entries against the already extracted main
+    artifact. Keep each page's original ?v query; the browser's existing
+    version-mismatch guard still protects an old page after a deployment.
+    """
+    if not main.files:
+        return set(), {}
+    try:
+        relative = dest.relative_to(main.site)
+    except ValueError:
+        return set(), {}
+    if (len(relative.parts) != 2 or relative.parts[0] != "pr-preview" or
+            not re.fullmatch(r"pr-[0-9]+", relative.parts[1])):
+        return set(), {}
+    by_name = {f.filename: f for f in selected}
+    pages = preview_page_data(z, by_name)
+    if not pages:
+        return set(), {}
+    # Only suppress files which all four recognized language pages refer to.
+    referenced = set.intersection(*(value[4] for value in pages.values()))
+    # If a legacy page/asset also contains a direct static link, retain the
+    # local chunk rather than switching only the dynamic viewer's URL.
+    static_refs = set()
+    for html, start, end, _, _ in pages.values():
+        static_refs.update(POINT_REFERENCE.findall((html[:start] + html[end:]).encode("utf8")))
+    for name, info in by_name.items():
+        if name in pages or Path(name).suffix not in (".html", ".js", ".css"):
+            continue
+        if info.file_size > PAGE_DATA_MAX:
+            return set(), {}
+        static_refs.update(POINT_REFERENCE.findall(z.read(info)))
+    omitted = {name for name in referenced
+               if name in by_name and Path(name).name.encode("ascii") not in static_refs
+               and main.identical(z, by_name[name])}
+    if not omitted:
+        return set(), {}
+    # The validated destination is inside the assembled site. No external
+    # origin, symlink or PR-controlled URL is introduced.
+    start_path = (dest / "data").relative_to(main.site).as_posix()
+    mapping = {name: posixpath.relpath(name, start_path) for name in omitted}
+    rewritten = {}
+    try:
+        for name, (html, start, end, data, _) in pages.items():
+            for key, value in data["ptsHash"].items():
+                basename, sep, version = value.partition("?v=")
+                filename = "data/" + basename
+                if sep and filename in mapping and re.fullmatch(r"[a-fA-F0-9]{8,128}", version):
+                    data["ptsHash"][key] = mapping[filename] + sep + version
+            # Same escaping as the builder, especially for literal </script>.
+            payload = json.dumps(data, ensure_ascii=False, separators=(",", ":"), allow_nan=False).replace("</", "<\\/")
+            rewritten[name] = (html[:start] + payload + html[end:]).encode("utf8")
+    except (UnicodeError, ValueError, RecursionError):
+        return set(), {}
+    return omitted, rewritten
+
+
+def extract_zip(z, artifact, dest, remaining, preview, started, main_points=None):
     """Reject paths, symlinks and oversized archives before writing any file."""
     seen = set()
     total = 0
@@ -199,13 +335,34 @@ def extract_zip(z, artifact, dest, remaining, preview, started):
             continue
         selected.append(info)
         total += info.file_size
-        if total > remaining:
+        # A full preview can reuse no more than all main point bytes.
+        # Image-only and main artifacts keep the original strict bound.
+        potential = main_points.max_saving if preview is True and main_points is not None else 0
+        if total > remaining + potential:
             raise SiteSizeLimit("Combined Pages site exceeds the 1 GB size limit")
+    omitted, rewritten = set(), {}
+    if preview is True and main_points is not None:
+        omitted, rewritten = shared_preview_points(z, selected, dest, main_points)
+    saved = sum(info.file_size for info in selected if info.filename in omitted)
+    total -= saved
+    # Count the actual UTF-8 bytes of rewritten HTML before any extraction.
+    total += sum(len(rewritten[info.filename]) - info.file_size for info in selected
+                 if info.filename in rewritten)
+    if total > remaining:
+        raise SiteSizeLimit("Combined Pages site exceeds the 1 GB size limit")
     if selected:
         dest.mkdir(parents=True, exist_ok=True)
-        z.extractall(dest, selected)
+        z.extractall(dest, [info for info in selected
+                            if info.filename not in omitted and info.filename not in rewritten])
+        for filename, contents in rewritten.items():
+            path = dest / filename
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(contents)
+        if saved:
+            print("Reused %d byte-identical main point chunks: %d bytes saved"
+                  % (len(omitted), saved), flush=True)
         for info in selected:
-            if not info.is_dir():
+            if not info.is_dir() and info.filename not in omitted:
                 print("  Artifact %s file %s: %d bytes uncompressed, %d bytes in ZIP" %
                       (artifact["id"], json.dumps(info.filename, ensure_ascii=True), info.file_size, info.compress_size), flush=True)
     print("Extracted artifact %s: %d bytes (%.1f s total)" % (artifact["id"], total, time.monotonic() - started), flush=True)
@@ -217,21 +374,22 @@ def extract(artifact, dest, remaining, preview=False):
         return extract_zip(z, artifact, dest, remaining, preview, started)
 
 
-def extract_preview(artifact, dest, remaining):
+def extract_preview(artifact, dest, remaining, main_points=None):
     """Return (selected byte count, size limited), downloading at most once."""
     hint = preview_size_hint(artifact)
-    too_big = hint is not None and hint > remaining
+    potential = main_points.max_saving if main_points is not None else 0
+    too_big = hint is not None and hint > remaining + potential
     if too_big:
         if NO_IMAGES_NAME.fullmatch(artifact.get("name", "")):
-            print("Artifact %s needs at least %d bytes; only %d remain, no rule images, skipping download."
-                  % (artifact["id"], hint, remaining), flush=True)
+            print("Artifact %s needs at least %d bytes; only %d remain plus at most %d reusable main bytes, no rule images, skipping download."
+                  % (artifact["id"], hint, remaining, potential), flush=True)
             return 0, True
-        print("Artifact %s needs at least %d bytes; only %d remain, trying images only."
-              % (artifact["id"], hint, remaining), flush=True)
+        print("Artifact %s needs at least %d bytes; only %d remain plus at most %d reusable main bytes, trying images only."
+              % (artifact["id"], hint, remaining, potential), flush=True)
     with downloaded_artifact(artifact) as (z, started):
         if not too_big:
             try:
-                return extract_zip(z, artifact, dest, remaining, True, started), False
+                return extract_zip(z, artifact, dest, remaining, True, started, main_points), False
             except SiteSizeLimit:
                 pass
         try:
@@ -378,6 +536,7 @@ def assemble(dest, manifest):
         raise RuntimeError("No main site artifact: run the Cubature Atlas workflow on main first")
     artifact, run = max(candidates, key=lambda pair: pair[1]["created_at"])
     remaining = LIMIT - extract(artifact, dest, LIMIT)
+    main_points = MainPointChunks(dest)
     result = []
     prs = pages(repo_path() + "/pulls?state=open&per_page=100")
     # Prefer recently updated PRs, but never let a preview block the main site.
@@ -405,7 +564,7 @@ def assemble(dest, manifest):
         n = pr["number"]
         entry = {"number": n, "sha": head["sha"], "run": run["html_url"]}
         pr_dir = dest / "pr-preview" / ("pr-%d" % n)
-        size, limited = extract_preview(artifact, pr_dir, remaining)
+        size, limited = extract_preview(artifact, pr_dir, remaining, main_points)
         remaining -= size
         if limited:
             print("::warning::PR %d preview omitted: insufficient Pages space" % n)
