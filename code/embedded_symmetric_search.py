@@ -190,6 +190,25 @@ def main():
                        key=lambda p: (int(p.stem.split("-")[3]), str(p)))
     best = None
     cmd = "python code/embedded_symmetric_search.py " + shlex.join(sys.argv[1:])
+    # Preserve complete physical symmetry orbits while jointly reducing
+    # the independently proved high/low union. Fixed-node LP remains a
+    # fallback for a domain where this nonlinear warm fit stalls.
+    if not args.from_rule:
+        from embedded_union_warm import search_catalog
+        def save_union(result,source):
+            nonlocal best
+            key=es.pair_cost(result)
+            if best is not None and key>=best:
+                return
+            rec=es.candidate_record(args.domain,args.degree,result,source,cmd,args.seed)
+            rec["family"]="symmetric_embedded"
+            rec["id"]=rec["id"].replace("-EMB","-SEMB")
+            rec["reproduce"]["script"]="code/embedded_symmetric_search.py"
+            write_rule(args.out/(rec["id"]+".json"),rec)
+            best=key
+            print("FOUND",rec["id"],"K/U",key[1],key[0],flush=True)
+        search_catalog(ROOT/"rules",args.domain,args.degree,max(0.,end-time.monotonic())*.55,
+                       args.seed,cap,symmetric=True,on_result=save_union)
     for path in paths:
         left = end-time.monotonic()
         if left <= 0:

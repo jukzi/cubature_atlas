@@ -511,12 +511,18 @@ def search(domain,degree,seed=42,tries=4,seconds=60,estimate=None,rules=None,on_
     best_source = None
     baseline = None
     baseline_certified = False
+    # Prioritize the two independent, physically deduplicated proved
+    # formulas before the possibly expensive fixed-upper companion scan.
+    from embedded_union_warm import search_catalog
+    remaining = max(0.,deadline-time.monotonic())
+    warm = search_catalog(rules,domain,degree,remaining*.45,seed,max_evaluations)
+    stored_deadline = min(deadline,time.monotonic()+max(0.,deadline-time.monotonic())*.35)
     for path,rule,x,w in higher:
-        if time.monotonic()>=deadline:
+        if time.monotonic()>=stored_deadline:
             break
         if max_evaluations is not None and len(w) > max_evaluations:
             continue
-        found = stored_start(domain,degree,rule,(deadline-time.monotonic())/max(2,len(higher)))
+        found = stored_start(domain,degree,rule,(stored_deadline-time.monotonic())/max(2,len(higher)))
         if (found is not None and (max_evaluations is None or pair_cost(found)[0] <= max_evaluations)
                 and (best is None or pair_cost(found)<pair_cost(best))):
             best, best_source = found, (path,rule)
@@ -549,6 +555,9 @@ def search(domain,degree,seed=42,tries=4,seconds=60,estimate=None,rules=None,on_
         if on_result is not None:
             on_result(best,best_source)
         return True
+
+    if warm is not None:
+        accept(*warm)
 
     if domain in GAUSSIAN and degree==3 and best is None:
         # A compact axial warm start gives degree three in every Gaussian
@@ -623,7 +632,9 @@ def candidate_record(domain,degree,result,source,command,seed):
     rid = f"CA-{atlas.SYM[domain]}-{degree:02d}-{len(wh)}-PI-EMB"
     method = "Joint positive orthogonal-moment fit of embedded pair with shared physical nodes; minimize distinct evaluations before low-weight support reduction."
     if source:
-        _,original = source
+        _,original = source[:2]
+        if len(source)>2:
+            method += " Warm independent lower rule: "+source[3]["id"]+" ("+str(source[2])+")."
         if original.get("method"):
             method += " Warm high rule: "+original["method"]
         reproduce = original.get("reproduce") or {}
