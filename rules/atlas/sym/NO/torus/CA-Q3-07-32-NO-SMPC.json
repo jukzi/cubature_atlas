@@ -42,8 +42,10 @@
  "id": "CA-Q3-07-32-NO-SMPC",
  "family": "symmetric_pointcount_for_degree_n_NO",
  "origin": "found",
- "status": "proposed",
+ "status": "proven",
  "author": "Cubature Atlas numerical search",
  "method": "Unrestricted real-mass whole-orbit elimination from CA-Q3-07-36-NI-SMPC, removed orbit indices [7]; invariant orthogonal moments, geodesic-accelerated LM. Quality classified after convergence. Exact copy of rules/literature/2d/torus/asym/fedotova_2024/CA-Q3-07-36-NI-FE.json; nodes and weights unchanged. Orbit structure and the printed 4-digit values of the publication, refined by Gauss-Newton on the exact moment equations (code/import_torus_fedotova.py); weights multiplied by the surface area 8 pi^2.",
- "reproduce": {"script": "code/quality_reduce_sym.py", "seed": [2467724969], "command": "python code/quality_reduce_sym.py --from-rule 'rules\\atlas\\sym\\NI\\torus\\CA-Q3-07-36-NI-SMPC.json' --degree 7 --seconds 20 --seed 2467724969 --steps 20 --out results"}
+ "reproduce": {"script": "code/quality_reduce_sym.py", "seed": [2467724969], "command": "python code/quality_reduce_sym.py --from-rule 'rules\\atlas\\sym\\NI\\torus\\CA-Q3-07-36-NI-SMPC.json' --degree 7 --seconds 20 --seed 2467724969 --steps 20 --out results"},
+ "embedding": {"degree":5,"status":"no_reduction","points":32,"reason":"numerically full column rank at degree 5"},
+ "interpolation": {"degree": 3, "condition": 2.945780590851396}
 }
